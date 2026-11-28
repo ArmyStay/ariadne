@@ -29,6 +29,7 @@ class DemoSiteTest(unittest.TestCase):
         self.patcher = patch.object(demo_site, 'ROOT', self.root); self.patcher.start(); self.addCleanup(self.patcher.stop)
         self.git = patch.object(demo_site.subprocess, 'check_output', side_effect=lambda command, **_: 'a' * 40 + '\n' if 'rev-parse' in command else '')
         self.git.start(); self.addCleanup(self.git.stop)
+        (self.site / 'demo-source.sha256').write_text(demo_site.source_identity(demo_site.sources()) + '\n')
 
     def test_valid_build_records_revision_and_busts_entry_cache(self):
         demo_site.stamp(self.site); demo_site.verify(self.site)
@@ -52,6 +53,10 @@ class DemoSiteTest(unittest.TestCase):
     def test_missing_wasm_or_js_is_rejected(self):
         (self.site / 'app.wasm').unlink()
         with self.assertRaisesRegex(ValueError, 'missing'): demo_site.stamp(self.site)
+
+    def test_old_distribution_cannot_be_stamped_with_new_source_identity(self):
+        (self.root / 'ui/app/src/commonMain/Screen.kt').write_text('newer design')
+        with self.assertRaisesRegex(ValueError, 'marker is missing/stale'): demo_site.stamp(self.site)
 
     def test_source_changes_cannot_be_certified_as_current(self):
         demo_site.stamp(self.site)

@@ -19,6 +19,9 @@ def sources():
         paths.extend(p for p in (ROOT / folder).rglob('*') if p.is_file())
     return {str(p.relative_to(ROOT)): digest(p) for p in sorted(paths)}
 
+def source_identity(hashes):
+    return hashlib.sha256('\n'.join(f'{name} {value}' for name, value in sorted(hashes.items())).encode()).hexdigest()
+
 def stamp(site):
     index = site / 'index.html'
     html = index.read_text()
@@ -37,9 +40,12 @@ def stamp(site):
     sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip())
     source_hashes = sources()
-    source_id = hashlib.sha256(json.dumps(source_hashes, sort_keys=True).encode()).hexdigest()
+    source_id = source_identity(source_hashes)
+    compiled_identity = site / 'demo-source.sha256'
+    if not compiled_identity.is_file() or compiled_identity.read_text().strip() != source_id:
+        raise ValueError('Built source marker is missing/stale. Rebuild the Wasm distribution from current shared UI.')
     html = html.replace('<head>', f'<head>\n<meta name="ariadne-build" content="{sha}">')
-    html = html.replace('src="ariadne.js"', f'src="ariadne.js?v={source_id}"')
+    html = html.replace('src="ariadne.js"', f'src="ariadne.js?v={sha}-{source_id}"')
     index.write_text(html)
     manifest = {'commit': sha, 'dirty': dirty, 'sourceId': source_id,
                 'builtAt': datetime.now(timezone.utc).isoformat(), 'renderer': 'shared-compose',
