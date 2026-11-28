@@ -80,6 +80,7 @@ jobs:
       - name: Real shared UI across browser viewports
         run: |
           set -euo pipefail
+          exec > >(tee "$RUNNER_TEMP/browser-check.log") 2>&1
           npm ci --prefix tools/demo-browser
           (cd tools/demo-browser && npx playwright install --with-deps chromium)
           mkdir -p "$RUNNER_TEMP/webroot"
@@ -89,6 +90,17 @@ jobs:
           trap 'kill "$server"' EXIT
           DEMO_SHOTS="$RUNNER_TEMP/demo-shots" node tools/demo-browser/check.mjs
 
+      - name: Browser diagnostics in Checks
+        if: failure()
+        run: |
+          python3 - <<'PYBROWSER'
+          import os, pathlib
+          p = pathlib.Path(os.environ['RUNNER_TEMP']) / 'browser-check.log'
+          if p.exists():
+              text = p.read_text()[-14000:]
+              print('::error::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PYBROWSER
+
       - name: Browser screenshots and diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -97,6 +109,7 @@ jobs:
           path: |
             ${{ runner.temp }}/demo-shots
             ${{ runner.temp }}/web-build.log
+            ${{ runner.temp }}/browser-check.log
             ${{ runner.temp }}/site/build-info.json
 
       - if: github.ref == 'refs/heads/main'
@@ -150,12 +163,21 @@ jobs:
             head -c 400 "$RUNNER_TEMP/page.html" | tr '\n' ' '
             exit 1
           fi
-          curl --fail --retry 5 --retry-delay 5 -H 'Cache-Control: no-cache' \
-            "${url}build-info.json?commit=$EXPECTED_SHA" -o "$RUNNER_TEMP/live-build.json"
-          python3 - <<'PY'
-          import json, os, pathlib
-          info = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'live-build.json').read_text())
-          assert info['commit'] == os.environ['EXPECTED_SHA'], 'The live site is still serving an old build'
-          assert info['renderer'] == 'shared-compose' and not info['dirty'], 'Unexpected demo source'
-          print('Live site matches deployed commit:', info['commit'])
-          PY
+          python3 - <<'PYVERIFY'
+          import json, os, time, urllib.request
+          url = os.environ.get('URL') or 'https://armystay.github.io/ariadne/'
+          expected = os.environ['EXPECTED_SHA']
+          for attempt in range(18):
+              try:
+                  req = urllib.request.Request(url + 'build-info.json?commit=' + expected + '&attempt=' + str(attempt), headers={'Cache-Control':'no-cache'})
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      info = json.load(response)
+                  assert info['commit'] == expected, 'The live site is still serving an old build'
+                  assert info['renderer'] == 'shared-compose' and not info['dirty'], 'Unexpected demo source'
+                  print('Live site matches deployed commit:', info['commit'])
+                  break
+              except Exception as error:
+                  if attempt == 17: raise
+                  print('Waiting for the current deployment:', error)
+                  time.sleep(5)
+          PYVERIFY
