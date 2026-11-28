@@ -1,5 +1,17 @@
 package com.ariadne.app.ui.pages
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.ariadne.design.SectionHead
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -302,33 +314,28 @@ private fun FeedbackWords(detail: String, paper: Paper) {
 
 @Composable
 public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
-    var amount by remember { mutableStateOf("") }
-    var currency by remember(state.trip?.id) {
-        mutableStateOf(state.trip?.baseCurrency?.code ?: "INR")
-    }
-    var date by remember(state.today) { mutableStateOf(state.today?.iso.orEmpty()) }
-    var merchant by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf<Category?>(null) }
+    val tripId = state.trip?.id
+    var amount by rememberSaveable(tripId) { mutableStateOf("") }
+    var currency by rememberSaveable(tripId) { mutableStateOf(state.trip?.baseCurrency?.code ?: "INR") }
+    var date by rememberSaveable(tripId) { mutableStateOf(state.today?.iso.orEmpty()) }
+    var merchant by rememberSaveable(tripId) { mutableStateOf("") }
+    var note by rememberSaveable(tripId) { mutableStateOf("") }
+    var categoryName by rememberSaveable(tripId) { mutableStateOf<String?>(null) }
+    val category = Category.ofOrNull(categoryName)
     var error by remember { mutableStateOf<String?>(null) }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
 
     Page(
         paper = paper,
         wide = wide,
         railDocked = state.railDocked,
         onToggleRail = { model.toggleRail() },
-        backdrop = {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                FlightSky(
-                    paper,
-                    Modifier.widthIn(max = 1080.dp).fillMaxWidth().fillMaxHeight().alpha(0.48f),
-                )
-            }
-        },
     ) {
         Column(
-            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
-                .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
+            // Page already owns the horizontal inset. Applying it twice halved
+            // the useful phone width and clipped category labels.
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 44.dp),
         ) {
             Masthead(
                 number = "",
@@ -336,7 +343,9 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 title = "Add an expense",
                 paper = paper,
                 wide = wide,
-                lede = "No photograph needed. This is saved as a confirmed entry.",
+                compact = true,
+                titleSize = if (wide) 46.sp else 34.sp,
+                lede = "Keep an expense without a photograph.",
             )
             Spacer(Modifier.height(22.dp))
             if (state.trip == null) {
@@ -352,77 +361,112 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 return@Column
             }
 
-            val save = {
-                error = model.saveManualEntry(
-                    amountText = amount,
-                    currencyCode = currency,
-                    dateText = date,
-                    merchant = merchant,
-                    category = category,
-                    note = note,
-                )
-            }
-            if (wide) {
-                Row(horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(0.85f)) {
-                        SectionMark("amount", paper)
-                        Spacer(Modifier.height(10.dp))
-                        LineField("amount paid", amount, "0.00", paper, { amount = it }, serif = true)
-                        CurrencyField("currency", currency, paper, onChoose = { currency = it })
-                    }
-                    Column(Modifier.weight(1.15f)) {
-                        SectionMark("details", paper)
-                        Spacer(Modifier.height(10.dp))
-                        ManualDetails(date, state.today?.iso ?: "YYYY-MM-DD", merchant, note, category, paper,
-                            onDate = { date = it }, onMerchant = { merchant = it }, onNote = { note = it },
-                            onCategory = { category = if (category == it) null else it })
-                        ManualSave(state.busy, error, paper, save, { model.back() })
-                    }
-                }
-            } else {
-                SectionMark("amount", paper)
+            LineField(
+                label = "amount",
+                value = amount,
+                placeholder = "0.00",
+                paper = paper,
+                onChange = { amount = it; error = null },
+                serif = true,
+                keyboardType = KeyboardType.Decimal,
+                textSize = 32.sp,
+            )
+            Spacer(Modifier.height(8.dp))
+            CurrencyField(
+                label = "Currency",
+                code = currency,
+                paper = paper,
+                onChoose = { currency = it; error = null },
+            )
+            Spacer(Modifier.height(28.dp))
+            LineField(
+                label = "Date · YYYY-MM-DD",
+                value = date,
+                placeholder = state.today?.iso ?: "YYYY-MM-DD",
+                paper = paper,
+                onChange = { date = it; error = null },
+                serif = false,
+            )
+            Spacer(Modifier.height(24.dp))
+            LineField(
+                label = "Where · optional",
+                value = merchant,
+                placeholder = "Merchant or place",
+                paper = paper,
+                onChange = { merchant = it.take(60) },
+                serif = false,
+            )
+            Spacer(Modifier.height(24.dp))
+            Label("Category · optional", paper, color = paper.inkSoft)
+            Spacer(Modifier.height(12.dp))
+            ManualCategories(category, paper) { categoryName = if (category == it) null else it.name }
+            Spacer(Modifier.height(24.dp))
+            LineField(
+                label = "note · optional",
+                value = note,
+                placeholder = "Anything to remember",
+                paper = paper,
+                onChange = { note = it.take(140) },
+                serif = false,
+            )
+            error?.let {
                 Spacer(Modifier.height(10.dp))
-                LineField("amount paid", amount, "0.00", paper, { amount = it }, serif = true)
-                CurrencyField("currency", currency, paper, onChoose = { currency = it })
-                Spacer(Modifier.height(16.dp))
-                SectionMark("details", paper)
-                Spacer(Modifier.height(10.dp))
-                ManualDetails(date, state.today?.iso ?: "YYYY-MM-DD", merchant, note, category, paper,
-                    onDate = { date = it }, onMerchant = { merchant = it }, onNote = { note = it },
-                    onCategory = { category = if (category == it) null else it })
-                ManualSave(state.busy, error, paper, save, { model.back() })
+                Body(it, paper, color = paper.blue, size = 12.sp, lineHeight = 18.sp)
             }
-            Spacer(Modifier.height(38.dp))
+            Spacer(Modifier.height(22.dp))
+            Action(
+                if (state.busy) "Saving…" else "Save expense",
+                paper,
+                {
+                    error = model.saveManualEntry(
+                        amountText = amount,
+                        currencyCode = currency,
+                        dateText = date,
+                        merchant = merchant,
+                        category = category,
+                        note = note,
+                    )
+                    if (error == null) {
+                        focus.clearFocus()
+                        keyboard?.hide()
+                    }
+                },
+                accent = true,
+                enabled = !state.busy,
+            )
+            Spacer(Modifier.height(12.dp))
+            QuietAction("Cancel", paper, {
+                focus.clearFocus()
+                keyboard?.hide()
+                model.back()
+            }, color = paper.inkSoft)
+            Spacer(Modifier.height(12.dp))
+            Body("Saved to this trip as a confirmed expense.", paper,
+                color = paper.inkFaint, size = 12.sp, lineHeight = 18.sp)
         }
     }
 }
 
+/** Natural-width labels wrap to new rows; none are shortened to fit a three-column grid. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ManualDetails(
-    date: String, datePlaceholder: String, merchant: String, note: String, category: Category?, paper: Paper,
-    onDate: (String) -> Unit, onMerchant: (String) -> Unit, onNote: (String) -> Unit,
-    onCategory: (Category) -> Unit,
-) {
-    LineField("date · YYYY-MM-DD", date, datePlaceholder, paper, onDate, serif = false)
-    LineField("merchant or place · optional", merchant, "Where it was", paper, onMerchant, serif = false)
-    Spacer(Modifier.height(8.dp))
-    Label("category · optional", paper, color = paper.inkSoft)
-    Spacer(Modifier.height(5.dp))
-    CategoryChips(selected = category, paper = paper, onSelect = onCategory)
-    Spacer(Modifier.height(8.dp))
-    LineField("note · optional", note, "Anything to remember", paper, onNote, serif = false)
-}
-
-@Composable
-private fun ManualSave(busy: Boolean, error: String?, paper: Paper, save: () -> Unit, cancel: () -> Unit) {
-    error?.let {
-        Spacer(Modifier.height(10.dp))
-        Body(it, paper, color = paper.blue, size = 12.sp, lineHeight = 18.sp)
+private fun ManualCategories(selected: Category?, paper: Paper, onSelect: (Category) -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Category.entries.forEach { category ->
+            val chosen = category == selected
+            Box(Modifier.heightIn(min = 48.dp)
+                .background(if (chosen) paper.ink else paper.raised)
+                .border(Bone.Hairline, if (chosen) paper.ink else paper.edgeStrong)
+                .tap("Choose ${category.label}", role = Role.Checkbox) { onSelect(category) }
+                .semantics { toggleableState = if (chosen) ToggleableState.On else ToggleableState.Off }
+                .padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                // Body allows wrapping at large text sizes, unlike the one-line Label component.
+                Body(category.label, paper, color = if (chosen) paper.onBlue else paper.inkMid,
+                    size = 13.sp, lineHeight = 19.sp)
+            }
+        }
     }
-    Spacer(Modifier.height(18.dp))
-    Action(if (busy) "Saving…" else "Save expense", paper, save, accent = true, enabled = !busy)
-    Spacer(Modifier.height(8.dp))
-    QuietAction("Cancel", paper, cancel, color = paper.inkSoft)
 }
 
 @Composable

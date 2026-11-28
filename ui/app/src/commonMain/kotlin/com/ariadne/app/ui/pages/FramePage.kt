@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -138,72 +140,73 @@ public fun FramePage(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(paper.bg)) {
-        SheetHead(
-            title = model.titleOf(capture).substringBefore(" · "),
-            status = status.label,
-            paper = paper,
-        ) { model.keepFrameForLater() }
-
-        Rule(paper, Modifier.padding(horizontal = Bone.Margin), color = paper.edgeStrong)
-
-        if (wide) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 56.dp, vertical = 26.dp),
-                horizontalArrangement = Arrangement.spacedBy(44.dp),
-            ) {
-                Box(Modifier.weight(1.05f)) {
-                    PhotoCard(capture, model, paper, photoHeight = 520.dp)
-                }
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    SheetReadout(headline, subline, paper)
-                    Spacer(Modifier.height(30.dp))
-                    SheetActions(
-                    status = status,
-                    paper = paper,
-                    onKeep = { model.keepFrameForLater() },
-                    onOpen = { model.openFrame(capture.id) },
-                    onSay = say,
-                    listening = listening,
-                )
-                }
-            }
-        } else {
-            // Nothing scrolls and nothing overlaps. The card is given whatever height
-            // is left between the head and the two answers, and the photograph inside
-            // it takes what the card's own head leaves: on a phone that is the
-            // largest picture the page can hold, on a small window it shrinks rather
-            // than pushing the amount off the bottom.
-            Spacer(Modifier.height(18.dp))
-            PhotoCard(
-                capture = capture,
-                model = model,
+    Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = if (wide) 1180.dp else Dp.Unspecified).fillMaxSize()) {
+            SheetHead(
+                title = model.titleOf(capture).substringBefore(" · "),
+                status = status.label,
                 paper = paper,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = Bone.Margin),
-            )
-            Spacer(Modifier.height(20.dp))
-            Column(Modifier.fillMaxWidth().padding(horizontal = Bone.Margin)) {
-                SheetReadout(headline, subline, paper)
-                Spacer(Modifier.height(22.dp))
-                SheetActions(
-                    status = status,
-                    paper = paper,
-                    onKeep = { model.keepFrameForLater() },
-                    onOpen = { model.openFrame(capture.id) },
-                    onSay = say,
-                    listening = listening,
-                )
+            ) { model.keepFrameForLater() }
+
+            Rule(paper, Modifier.padding(horizontal = Bone.Margin), color = paper.edgeStrong)
+
+            if (wide) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 56.dp, vertical = 26.dp),
+                    horizontalArrangement = Arrangement.spacedBy(44.dp),
+                ) {
+                    Box(Modifier.weight(1.05f)) {
+                        PhotoCard(capture, model, paper, photoHeight = 520.dp)
+                    }
+                    Column(
+                        Modifier.weight(1f),
+                    ) {
+                        SheetReadout(headline, subline, paper)
+                        Spacer(Modifier.height(30.dp))
+                        SheetActions(
+                            status = status,
+                            paper = paper,
+                            onKeep = { model.keepFrameForLater() },
+                            onOpen = { model.openFrame(capture.id) },
+                            onSay = say,
+                            listening = listening,
+                        )
+                    }
+                }
+            } else {
+                // Nothing scrolls and nothing overlaps. The card is given whatever height
+                // is left between the head and the two answers, and the photograph inside
+                // it takes what the card's own head leaves: on a phone that is the
+                // largest picture the page can hold, on a small window it shrinks rather
+                // than pushing the amount off the bottom.
                 Spacer(Modifier.height(18.dp))
+                PhotoCard(
+                    capture = capture,
+                    model = model,
+                    paper = paper,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = Bone.Margin),
+                )
+                Spacer(Modifier.height(20.dp))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Bone.Margin)) {
+                    SheetReadout(headline, subline, paper)
+                    Spacer(Modifier.height(22.dp))
+                    SheetActions(
+                        status = status,
+                        paper = paper,
+                        onKeep = { model.keepFrameForLater() },
+                        onOpen = { model.openFrame(capture.id) },
+                        onSay = say,
+                        listening = listening,
+                    )
+                    Spacer(Modifier.height(18.dp))
+                }
             }
         }
     }

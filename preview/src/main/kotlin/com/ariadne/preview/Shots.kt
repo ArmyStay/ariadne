@@ -66,6 +66,15 @@ fun main(args: Array<String>) {
         // The register: every trip on this device, one of them active.
         Shot("02a-trips", 440, 900, route = { it.go(Route.Trips) }),
         Shot("02a-trips-desktop", 1200, 800, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-small", 360, 640, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.Trips) }),
+        Shot("02e-manual", 440, 900, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-small", 320, 640, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-desktop", 1200, 800, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-200", 440, 900, fontScale = 2f, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-categories-200", 440, 900, fontScale = 2f,
+            route = { it.go(Route.ManualEntry) }, scrollTo = 0.65f),
+        Shot("02e-manual-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.ManualEntry) }),
         Shot("02c-stats", 440, 900, route = { it.go(Route.Stats) }),
         Shot("02c-stats-desktop", 1200, 800, route = { it.go(Route.Stats) }),
         // Finished through the real ritual, so the breakdown below is the one the
@@ -130,6 +139,12 @@ fun main(args: Array<String>) {
         Shot("06-record", 440, 900, route = { it.openRecord(null) }, settle = 1),
         Shot("06b-detail", 440, 900, route = { it.openDetailFirst() }, settle = 1),
         Shot("06b-detail-desktop", 1200, 800, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06-record-laptop", 1366, 768, route = { it.openRecord(null) }, settle = 1),
+        Shot("06-record-ultrawide", 2560, 1080, route = { it.openRecord(null) }, settle = 1),
+        Shot("06-record-night-wide", 1440, 900, theme = Settings.Theme.DARK, route = { it.openRecord(null) }, settle = 1),
+        Shot("06b-detail-small", 320, 568, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06b-detail-short-window", 1024, 500, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06b-detail-narrow-window", 800, 600, route = { it.openDetailFirst() }, settle = 1),
         Shot("07-trip-card", 440, 1000, route = { it.go(Route.TripCard("0")) }),
         Shot("08-search", 440, 900, route = { it.go(Route.Search) }),
         // Night paper, now reachable from Preferences instead of only from a still.

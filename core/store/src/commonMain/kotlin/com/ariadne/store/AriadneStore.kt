@@ -101,8 +101,11 @@ public class AriadneStore(
 
     public suspend override fun deleteTrip(id: String): Unit = withContext(io) {
         q.transaction {
+            q.deleteTravellerEntriesForTrip(id)
+            q.deleteTravellersForTrip(id)
+            q.deleteCapturesForTrip(id)
+            q.deleteDayCardsForTrip(id)
             q.deleteTrip(id)
-            q.selectDayCards(id).executeAsList()
         }
         bump()
     }
@@ -110,22 +113,26 @@ public class AriadneStore(
     // -- capture: CaptureRepository ---------------------------------------
 
     override suspend fun insert(capture: Capture): Unit = withContext(io) {
-        q.insertCapture(
-            id = capture.id,
-            tripId = capture.tripId,
-            localDate = capture.localDate.iso,
-            photoPath = capture.photoPath,
-            createdAt = capture.createdAt,
-            state = capture.state.name,
-            amountMinor = capture.amountMinor,
-            currency = capture.currency?.code,
-            merchant = capture.merchant,
-            extractionConfidence = capture.extractionConfidence,
-            confirmedAt = capture.confirmedAt,
-            markedNoAmount = if (capture.markedNoAmount) 1L else 0L,
-            category = capture.category?.name,
-            note = capture.note,
-        )
+        q.transaction {
+            q.insertCapture(
+                id = capture.id,
+                tripId = capture.tripId,
+                localDate = capture.localDate.iso,
+                photoPath = capture.photoPath,
+                createdAt = capture.createdAt,
+                state = capture.state.name,
+                amountMinor = capture.amountMinor,
+                currency = capture.currency?.code,
+                merchant = capture.merchant,
+                extractionConfidence = capture.extractionConfidence,
+                confirmedAt = capture.confirmedAt,
+                markedNoAmount = if (capture.markedNoAmount) 1L else 0L,
+                category = capture.category?.name,
+                note = capture.note,
+            )
+            q.recordCaptureRate(capture.rateScaled, capture.rateDate?.iso, capture.id)
+            q.updateCaptureRetry(capture.failedAttempts.toLong(), capture.retryNotBefore, capture.id)
+        }
         bump()
     }
 
@@ -172,6 +179,22 @@ public class AriadneStore(
 
     override suspend fun delete(id: String): Unit = withContext(io) {
         q.deleteCapture(id)
+        bump()
+    }
+
+    override suspend fun nextReadyForExtraction(now: Long): Capture? = withContext(io) {
+        q.selectNextExtraction(now).executeAsOneOrNull()?.let(::toCapture)
+    }
+
+    override suspend fun nextRetryAt(): Long? = withContext(io) {
+        q.selectNextRetryAt().executeAsOneOrNull()?.retryNotBefore
+    }
+
+    override suspend fun updateStateAndRetry(id: String, state: CaptureState, attempts: Int, due: Long?): Unit = withContext(io) {
+        q.transaction {
+            q.updateCaptureRetry(attempts.toLong(), due, id)
+            q.updateCaptureState(state.name, id)
+        }
         bump()
     }
 
@@ -398,6 +421,8 @@ public class AriadneStore(
         note = row.note,
         rateScaled = row.rateScaled,
         rateDate = LocalDay.parseOrNull(row.rateDate),
+        failedAttempts = row.failedAttempts.toInt(),
+        retryNotBefore = row.retryNotBefore,
     )
 
     override suspend fun updateDetail(

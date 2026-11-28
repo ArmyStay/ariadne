@@ -54,8 +54,8 @@ import androidx.compose.ui.unit.sp
  *    section marks, and
  *  - a **text column** that never exceeds [Bone.Measure], so prose stays
  *    readable however wide the window gets,
- *  - with the whole thing hung from the *left* of the page rather than floated in
- *    the middle, which is what a printed book does.
+ *  - with the rail and text kept as one spread, centred only when a wide window
+ *    has space outside the reading measure. The background always fills it.
  *
  * On a phone the rail collapses to zero and the grid becomes one column again —
  * that is the honest mobile answer, not a compromise.
@@ -72,7 +72,7 @@ public object Grid {
 }
 
 /**
- * The page itself: paper, inset, and hung from the left on a wide screen.
+ * The page itself: full-bleed paper with a bounded reading spread on wide screens.
  *
  * `rail` is drawn only when there is room for it. The content column is what
  * scrolls, or the whole page does — pages choose, because a page with a pinned
@@ -91,7 +91,7 @@ public fun Page(
 ) {
     Box(
         modifier.fillMaxSize().background(paper.bg),
-        contentAlignment = Alignment.TopStart,
+        contentAlignment = if (wide) Alignment.TopCenter else Alignment.TopStart,
     ) {
         // The wash a page opens on, if it has one: drawn first, filling the page,
         // never inside the scroller. A backdrop that scrolls is a photograph of
@@ -101,8 +101,8 @@ public fun Page(
         }
         Row(
             Modifier
+                .widthIn(max = if (wide) Grid.Spread + Bone.MarginWide * 2 else Dp.Unspecified)
                 .fillMaxWidth()
-                .widthIn(max = Grid.Spread + Bone.MarginWide * 2)
                 .padding(
                     start = if (wide) Bone.MarginWide else Bone.Margin,
                     end = if (wide) Bone.MarginWide else Bone.Margin,
@@ -532,13 +532,9 @@ public fun ScrollingMargin(
     content: @Composable ColumnScope.(ScrollState) -> Unit,
 ) {
     val scroll = rememberScrollState()
-    Box(Modifier.fillMaxSize().background(ground ?: paper.bg)) {
+    Box(Modifier.fillMaxSize().background(ground ?: paper.bg).clipToBounds(), contentAlignment = Alignment.TopCenter) {
         if (backdrop != null) Box(Modifier.fillMaxSize()) { backdrop() }
-        Row(
-            Modifier
-                .fillMaxSize()
-                .then(if (backdrop == null) Modifier.background(ground ?: paper.bg) else Modifier),
-        ) {
+        Row(Modifier.widthIn(max = if (wide) Grid.Spread + Bone.MarginWide * 2 else Dp.Unspecified).fillMaxSize()) {
             Column(
                 Modifier
                     .weight(1f)
