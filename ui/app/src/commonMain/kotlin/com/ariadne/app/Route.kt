@@ -231,6 +231,8 @@ public data class SpendingRecord(
 public data class AppUiState(
     public val route: Route = Route.Onboarding,
     public val isStartingUp: Boolean = true,
+    /** Wall-clock date, separate from `today`, which also tracks the record being browsed. */
+    public val calendarToday: LocalDay? = null,
     /**
      * Where Back goes, oldest first.
      *
@@ -324,7 +326,10 @@ public data class AppUiState(
      * pastes it wherever they already talk to us. The flag is what lets the card say
      * *copied* instead of repeating the promise.
      */
+    public val manualVoiceRequested: Boolean = false,
+    public val manualDraft: ManualExpenseDraft? = null,
     public val feedbackCopied: Boolean = false,
+    public val feedbackCopyError: String? = null,
 
     /**
      * Every trip this device holds, open and closed, newest first.
@@ -335,6 +340,7 @@ public data class AppUiState(
      * would be a question nobody wants at a market stall.
      */
     public val trips: List<Trip> = emptyList(),
+    public val tripRegisterMetrics: Map<String, TripRegisterMetrics> = emptyMap(),
 
     /** Which trip a new capture lands in. Null only before the first trip exists. */
     public val activeTripId: String? = null,

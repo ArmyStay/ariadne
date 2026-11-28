@@ -63,6 +63,7 @@ public class AppModel(
             storageDisclosure = storageDisclosure,
             rateDisclosure = rateDisclosure,
             canFetchRates = rateSource != null,
+            calendarToday = clock.today(),
         ),
     )
 
@@ -299,6 +300,7 @@ public class AppModel(
                 }
                 // Routes and the saved theme are now ready to appear together.
                 _state.value = _state.value.copy(isStartingUp = false)
+                refreshCalendar()
                 startReminderLoop()
                 offerReminderOnce()
                 onStartedAction?.invoke()
@@ -355,6 +357,19 @@ public class AppModel(
      * Saves a photo-free expense as already confirmed. It never enters the OCR
      * outbox, and its empty photo path is rendered as a manual record marker.
      */
+    public fun openManualEntryWithVoice() {
+        _state.value = _state.value.copy(manualVoiceRequested = true)
+        go(Route.ManualEntry)
+    }
+
+    public fun consumeManualVoiceRequest() {
+        _state.value = _state.value.copy(manualVoiceRequested = false)
+    }
+
+    public fun keepManualDraft(draft: ManualExpenseDraft) {
+        _state.value = _state.value.copy(manualDraft = draft)
+    }
+
     public fun saveManualEntry(
         amountText: String,
         currencyCode: String,
@@ -381,6 +396,7 @@ public class AppModel(
         if (!RecordDates.isFiled(day, clock.today())) {
             return "That day hasn't happened yet. Add it on the day, or choose today or an earlier day."
         }
+        if (note.length > ExpenseNotes.Limit) return "Keep the note within ${ExpenseNotes.Limit} characters."
         scope.launch {
             _state.value = _state.value.copy(busy = true)
             val createdAt = clock.nowMillis()
@@ -397,7 +413,7 @@ public class AppModel(
                     merchant = merchant.trim().take(60).ifBlank { null },
                     confirmedAt = createdAt,
                     category = category,
-                    note = note.trim().take(140).ifBlank { null },
+                    note = note.trim().ifBlank { null },
                 )
                 store.insert(capture)
                 pinRate(capture, capture.amountMinor, currency)
@@ -406,6 +422,7 @@ public class AppModel(
                 loadTripDays(trip)
                 _state.value = _state.value.copy(busy = false)
                 go(Route.Home)
+                _state.value = _state.value.copy(manualDraft = null)
                 say("Manual expense saved.")
             } catch (failure: CancellationException) {
                 throw failure
@@ -819,6 +836,23 @@ public class AppModel(
         }
     }
 
+    /** Reset the clipboard confirmation when the person edits or reopens their report. */
+    public fun clearFeedbackCopy() {
+        _state.value = _state.value.copy(feedbackCopied = false, feedbackCopyError = null)
+    }
+
+    /** Copies only what the person writes: no automatic trip, receipt or financial metadata. */
+    public fun copyFeedbackNote(message: String = "", topic: String = "General") {
+        val note = buildString {
+            appendLine("Ariadne — ${topic.take(40)} feedback")
+            appendLine()
+            appendLine(message.trim().take(2000).ifBlank { "What I was doing:\nWhat happened:\nWhat I expected:" })
+        }
+        val copied = runCatching { clipboard?.copy(note) == true }.getOrDefault(false)
+        _state.value = _state.value.copy(feedbackCopied = copied,
+            feedbackCopyError = if (copied) null else "Clipboard unavailable. You can select and copy your note below.")
+    }
+
     /**
      * The trip card as text, for the share sheet.
      *
@@ -833,31 +867,6 @@ public class AppModel(
      * interface as the camera and the file system. With no implementation the
      * label simply never flips, which is honest: nothing was copied.
      */
-    /**
-     * Puts a feedback note on the clipboard.
-     *
-     * No request, no address, no account: this build has nowhere to send a report
-     * to, and a "send" that quietly does nothing is worse than a copy that says what
-     * it did. The note carries the shape of the answer we need — what were you
-     * doing, what happened — and the two facts that make a report actionable, the
-     * trip and the size of the record.
-     */
-    public fun copyFeedbackNote() {
-        val state = _state.value
-        val note = buildString {
-            appendLine("Ariadne — feedback")
-            appendLine()
-            appendLine("What I was doing:")
-            appendLine("What happened:")
-            appendLine()
-            appendLine("Trip: ${state.trip?.name ?: "none"}")
-            appendLine("Days: ${state.dayCards.size} · entries: ${state.categoryTotals.sumOf { it.captures }}")
-            appendLine("Base currency: ${state.trip?.baseCurrency?.code ?: state.dayCurrency}")
-        }
-        val copied = clipboard?.copy(note) == true
-        _state.value = _state.value.copy(feedbackCopied = copied)
-    }
-
     public fun copyCardToClipboard() {
         val text = tripCardText()
         if (text.isEmpty()) return
@@ -1554,7 +1563,7 @@ public class AppModel(
     }
 
     public fun editDetailNote(text: String) {
-        _state.value = _state.value.copy(detailNote = text.take(140))
+        _state.value = _state.value.copy(detailNote = text.take(ExpenseNotes.Limit))
     }
 
     /** Tapping the chosen category again clears it: a category is never required. */
@@ -1899,6 +1908,7 @@ public class AppModel(
     // -- navigation --------------------------------------------------------
 
     public fun go(route: Route) {
+        refreshCalendar()
         val current = _state.value.route
         if (current == route) return
         // Moving between pages closes whatever is open over them: an overlay belongs
@@ -1933,6 +1943,7 @@ public class AppModel(
                     .takeLast(MAX_HISTORY)
             },
         )
+        if (route == Route.Trips) refreshTrips()
         if (route == Route.Stats) {
             _state.value = _state.value.copy(spendingLoaded = false)
             scope.launch { runCatching { loadSpendingRecords() }.onFailure(::report) }
@@ -1947,6 +1958,7 @@ public class AppModel(
      * to do nothing is how an app gets a reputation for ignoring the gesture.
      */
     public fun back(): Boolean {
+        refreshCalendar()
         val state = _state.value
         // Whatever is open over the page is what Back closes first. That is the
         // platform's own expectation, and it is also the reason the overlays are
@@ -2017,8 +2029,14 @@ public class AppModel(
     /** Re-read the register: after a trip is created, closed or deleted. */
     public fun refreshTrips() {
         scope.launch {
-            val register = runCatching { store.trips() }.getOrDefault(emptyList())
-            _state.value = _state.value.copy(trips = register)
+            runCatching {
+                val register = store.trips()
+                val metrics = register.associate { trip ->
+                    val cards = store.dayCards(trip.id)
+                    trip.id to TripRegisterMetrics(cards.size, cards.count { !it.isClosed })
+                }
+                _state.value = _state.value.copy(trips = register, tripRegisterMetrics = metrics)
+            }.onFailure(::report)
         }
     }
 
@@ -2309,6 +2327,12 @@ public class AppModel(
         return null
     }
 
+    /** Refresh presentation without changing the selected record or settling any entries. */
+    public fun refreshCalendar() {
+        val day = clock.today()
+        if (_state.value.calendarToday != day) _state.value = _state.value.copy(calendarToday = day)
+    }
+
     /**
      * The fallback every target shares: once a day, after the chosen time, say it.
      *
@@ -2322,7 +2346,7 @@ public class AppModel(
         scope.launch {
             while (true) {
                 kotlinx.coroutines.delay(30_000)
-                runCatching { tickReminder() }.onFailure(::report)
+                runCatching { refreshCalendar(); tickReminder() }.onFailure(::report)
             }
         }
     }

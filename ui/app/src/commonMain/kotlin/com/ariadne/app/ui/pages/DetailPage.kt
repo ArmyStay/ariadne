@@ -560,6 +560,7 @@ internal fun LineField(
     enabled: Boolean = true,
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
     textSize: androidx.compose.ui.unit.TextUnit = if (serif) 22.sp else 18.sp,
+    singleLine: Boolean = true,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -593,14 +594,16 @@ internal fun LineField(
             } else BasicTextField(
                 value = value,
                 onValueChange = onChange,
-                singleLine = true,
+                singleLine = singleLine,
+                minLines = if (singleLine) 1 else 3,
+                maxLines = if (singleLine) 1 else 6,
                 textStyle = TextStyle(
                     fontFamily = if (serif) Bone.Serif else Bone.Sans,
                     fontSize = textSize,
                     color = paper.ink,
                 ),
                 cursorBrush = SolidColor(paper.blue),
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = if (singleLine) ImeAction.Done else ImeAction.Default),
                 keyboardActions = KeyboardActions(onDone = {
                     focusManager.clearFocus()
                     keyboard?.hide()

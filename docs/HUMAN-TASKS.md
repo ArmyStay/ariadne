@@ -176,8 +176,13 @@ the table stays as it is now and nobody has to guess.
   Meta Connect device has ever been in this loop. Pairing needs the developer switch in
   Meta AI and the app id/token from the Wearables Developer Center
   (`manifestPlaceholders` in `app/android/build.gradle.kts` are `0`/`0` today).
-- **Voice.** Needs a device with an `android.speech.RecognitionService`. In an emulator
-  without one, the microphone correctly says so rather than pretending.
+- **Voice.** Bundled Vosk English dictation now requires Ariadne microphone permission,
+  not an external recognition service. Test a clean install in airplane mode; permission
+  denial/revocation; cancellation, background/rotation; first-use extraction with low
+  storage; 60-second timeout; and real Indian-English speech on an Android phone. Native
+  model inference was checked on desktop, not Android. Confirm APK native-library/16 KB
+  page compatibility, actual peak RAM, model-load latency and transcript accuracy before
+  claiming device validation. See `docs/OFFLINE-VOICE.md`.
 
 ---
 

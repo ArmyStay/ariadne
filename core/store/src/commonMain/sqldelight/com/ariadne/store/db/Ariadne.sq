@@ -35,9 +35,6 @@ UPDATE trip SET closedAt = ? WHERE id = ?;
 deleteTravellerEntriesForTrip:
 DELETE FROM travellerEntry WHERE travellerId IN (SELECT id FROM traveller WHERE tripId = ?);
 
-deleteTravellersForTrip:
-DELETE FROM traveller WHERE tripId = ?;
-
 deleteCapturesForTrip:
 DELETE FROM capture WHERE tripId = ?;
 
