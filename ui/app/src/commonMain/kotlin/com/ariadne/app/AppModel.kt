@@ -1202,6 +1202,7 @@ public class AppModel(
             settings = settings.copy(homeCurrency = currency)
             store.saveSettings(settings)
             _state.value = _state.value.copy(trip = updated)
+            loadSpendingRecords()
         }
     }
 
@@ -1688,20 +1689,14 @@ public class AppModel(
         }
     }
 
-    /**
-     * Deletes one photograph's row, and its bytes.
-     *
-     * Two taps, never one, exactly as a trip is deleted: this is the only copy of
-     * the record, and an undo after the bytes are gone would be a lie. What does
-     * *not* happen matters too — the day's total, the trip's total and the search
-     * index are all re-read from the store afterwards, so nothing keeps quoting a
-     * figure whose receipt has just been thrown away.
-     */
+    /** Opens the explicit confirmation for deleting this photograph. */
     public fun armEntryDeletion() {
-        _state.value = _state.value.copy(entryDeleteArmed = !_state.value.entryDeleteArmed)
+        _state.value = _state.value.copy(entryDeleteArmed = true)
     }
 
-    /** Puts the armed delete away without deleting anything. */
+    /** Closes the delete confirmation without changing the record. */
+    public fun cancelEntryDeletion() = entryDeleteArmedOff()
+
     private fun entryDeleteArmedOff() {
         _state.value = _state.value.copy(entryDeleteArmed = false)
     }
@@ -1713,15 +1708,11 @@ public class AppModel(
         scope.launch {
             _state.value = _state.value.copy(busy = true)
             runCatching {
-                // The bytes first, then the row: a row that outlives its file is a
-                // broken photograph on a page, and a file that outlives its row is
-                // only wasted space.
-                if (files != null && capture.photoPath.isNotBlank() &&
-                    !capture.photoPath.startsWith("demo:")
-                ) {
-                    runCatching { files.delete(capture.photoPath) }
-                }
+                // A short restore offer needs the original bytes to remain available.
+                // They are removed when the offer expires or is dismissed.
+                if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY) dismissNotice()
                 store.delete(capture.id)
+                lastDeletedEntry = capture
                 _state.value = _state.value.copy(
                     busy = false,
                     detail = null,
@@ -1734,10 +1725,10 @@ public class AppModel(
                     runCatching { loadTripDays(trip) }
                 }
                 if (back()) {
-                    say("The photograph is gone.")
+                    say("Photograph deleted", "Restore", NoticeKind.RESTORE_ENTRY)
                 } else {
                     go(Route.Home)
-                    say("The photograph is gone.")
+                    say("Photograph deleted", "Restore", NoticeKind.RESTORE_ENTRY)
                 }
             }.onFailure { failure ->
                 _state.value = _state.value.copy(busy = false)
@@ -1778,6 +1769,7 @@ public class AppModel(
     )
 
     private var lastEdit: EditSnapshot? = null
+    private var lastDeletedEntry: Capture? = null
     private var noticeSeq = 0L
 
     /** Say the last thing that happened, and forget it after long enough to act. */
@@ -1790,19 +1782,63 @@ public class AppModel(
         // offer about the last tap, so it is allowed to sit a little longer.
         millis: Long = 9_000,
     ) {
+        if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY && kind != NoticeKind.RESTORE_ENTRY) {
+            discardPendingEntryRestore()
+        }
         noticeSeq += 1
         val id = noticeSeq
         _state.value = _state.value.copy(notice = Notice(text, actionLabel, id, kind))
         scope.launch {
             kotlinx.coroutines.delay(millis)
-            if (_state.value.notice?.id == id) _state.value = _state.value.copy(notice = null)
+            if (_state.value.notice?.id == id) {
+                if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY) discardPendingEntryRestore()
+                _state.value = _state.value.copy(notice = null)
+            }
         }
     }
 
     /** Put the notice away. The offer goes with it: no undo for a notice you closed. */
     public fun dismissNotice() {
+        if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY) discardPendingEntryRestore()
         _state.value = _state.value.copy(notice = null)
         lastEdit = null
+    }
+
+    /** The deleted row is removed immediately; this offer restores its row and pinned rate. */
+    public fun restoreDeletedEntry() {
+        val capture = lastDeletedEntry ?: return
+        if (_state.value.notice?.kind != NoticeKind.RESTORE_ENTRY) return
+        lastDeletedEntry = null
+        _state.value = _state.value.copy(notice = null, busy = true)
+        scope.launch {
+            runCatching {
+                if (store.findById(capture.id) == null) store.insert(capture)
+                store.recordRate(capture.id, capture.rateScaled, capture.rateDate?.iso)
+                val trip = store.trip(capture.tripId)
+                if (trip != null && _state.value.trip?.id == trip.id) {
+                    index.rebuild(store.confirmedForTrip(trip.id))
+                    refreshDay(capture.localDate)
+                    loadTripDays(trip)
+                }
+                if (_state.value.route == Route.Stats) loadSpendingRecords()
+                _state.value = _state.value.copy(busy = false)
+                say("Photograph restored")
+            }.onFailure { failure ->
+                lastDeletedEntry = capture
+                _state.value = _state.value.copy(busy = false)
+                say("Couldn't restore the photograph", "Try again", NoticeKind.RESTORE_ENTRY)
+                report(failure)
+            }
+        }
+    }
+
+    /** Permanently removes the bytes after the time-limited restore offer ends. */
+    private fun discardPendingEntryRestore() {
+        val capture = lastDeletedEntry ?: return
+        lastDeletedEntry = null
+        if (files != null && capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")) {
+            scope.launch { runCatching { files.delete(capture.photoPath) } }
+        }
     }
 
     /**
@@ -1957,6 +1993,10 @@ public class AppModel(
                     .takeLast(MAX_HISTORY)
             },
         )
+        if (route == Route.Stats) {
+            _state.value = _state.value.copy(spendingLoaded = false)
+            scope.launch { runCatching { loadSpendingRecords() }.onFailure(::report) }
+        }
     }
 
     /**
@@ -1992,7 +2032,10 @@ public class AppModel(
         // The place being returned to owns its own figures; re-read them rather
         // than showing what it looked like before the page that was open on top.
         val trip = state.trip
-        if (trip != null) scope.launch { runCatching { loadTripDays(trip) } }
+        if (trip != null) scope.launch {
+            runCatching { loadTripDays(trip) }
+            if (target == Route.Stats) runCatching { loadSpendingRecords() }.onFailure(::report)
+        }
         return true
     }
 
@@ -2387,6 +2430,8 @@ public class AppModel(
                 openCloseDay(_state.value.today)
             }
 
+            NoticeKind.RESTORE_ENTRY -> restoreDeletedEntry()
+
             NoticeKind.UNDO, null -> undoLastEdit()
         }
     }
@@ -2678,6 +2723,55 @@ public class AppModel(
         )
     }
 
+    /** Loads finished amounts across trips for the date-filtered Stats report. */
+    private suspend fun loadSpendingRecords() {
+        val trips = store.trips()
+        val home = _state.value.trip?.homeCurrency ?: settings.homeCurrency
+        val records = trips.flatMap { trip ->
+            store.confirmedForTrip(trip.id).mapNotNull { capture ->
+                val raw = capture.amountMinor ?: return@mapNotNull null
+                val currency = capture.currency ?: return@mapNotNull null
+                SpendingRecord(
+                    date = capture.localDate,
+                    category = capture.category,
+                    homeMinor = spendingAmountInHome(capture, trip, home),
+                    sourceMinor = raw,
+                    sourceCurrency = currency,
+                )
+            }
+        }.sortedBy { LocalDay.toEpochDay(it.date) }
+        _state.value = _state.value.copy(
+            spendingRecords = records,
+            spendingHomeCurrency = home,
+            spendingLoaded = true,
+        )
+    }
+
+    /** Converts first at the receipt's saved trip rate, then to the home currency. */
+    private fun spendingAmountInHome(capture: Capture, trip: Trip, home: CurrencyCode): Long? {
+        val raw = capture.amountMinor ?: return null
+        val source = capture.currency ?: return null
+        val date = capture.rateDate ?: capture.localDate
+        if (source == home) return raw
+
+        val sourceMoney = Money.ofMinor(raw)
+        val tripBase = if (source == trip.baseCurrency) {
+            sourceMoney
+        } else {
+            val intoTrip = capture.rateScaled?.let {
+                fx.convertAt(sourceMoney, source, trip.baseCurrency, it)
+            } ?: fx.convert(sourceMoney, source, trip.baseCurrency, date)
+            if (!intoTrip.applied) return fx.convert(sourceMoney, source, home, date)
+                .takeIf { it.applied }?.amount?.minorUnits
+            intoTrip.amount
+        }
+        if (trip.baseCurrency == home) return tripBase.minorUnits
+        return fx.convert(tripBase, trip.baseCurrency, home, date)
+            .takeIf { it.applied }?.amount?.minorUnits
+            ?: fx.convert(sourceMoney, source, home, date)
+                .takeIf { it.applied }?.amount?.minorUnits
+    }
+
     private suspend fun refreshDay(day: LocalDay) {
         val trip = _state.value.trip ?: return
         // Nightfall is trip-and-day scoped; the global open-capture queue is only for background work.
@@ -2723,6 +2817,7 @@ public class AppModel(
                 ?.let { c -> c.amountMinor?.let { Money.ofMinor(it).format(c.currency ?: trip.baseCurrency, false) } }
                 ?: _state.value.amountInput,
         )
+        if (_state.value.route == Route.Stats) loadSpendingRecords()
     }
 
     private fun LocalDay.coerceInto(trip: Trip): LocalDay = when {
