@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
@@ -27,6 +28,7 @@ import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.FigureRow
+import com.ariadne.design.FlightSky
 import com.ariadne.design.Label
 import com.ariadne.design.Numeral
 import com.ariadne.design.Masthead
@@ -70,7 +72,16 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
     // something the ritual can be opened for any more.
     val tripClosed = state.trip?.isClosed == true
 
-    ScrollingMargin(paper, wide, margin = if (wide) 56.dp else Bone.Margin) { _ ->
+    ScrollingMargin(
+        paper,
+        wide,
+        margin = if (wide) 56.dp else Bone.Margin,
+        backdrop = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                FlightSky(paper, Modifier.fillMaxSize().alpha(0.48f))
+            }
+        },
+    ) { _ ->
         Masthead(
             number = "",
             eyebrow = state.trip?.name ?: "Record",

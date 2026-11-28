@@ -1,6 +1,5 @@
 package com.ariadne.app.ui.pages
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,15 +17,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.ui.LocalKeyboardUp
@@ -54,6 +62,8 @@ import com.ariadne.model.CurrencyCatalog
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.symbol
 import com.ariadne.design.tap
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Page — one capture, open in the hand.
@@ -105,7 +115,8 @@ public fun DetailPage(
     // edited and the buttons that finish it are both above the keyboard rather than
     // behind it.
     val typing = LocalKeyboardUp.current && !wide
-    val armed = state.entryDeleteArmed
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var deleteConfirmationOpen by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
         // Wide: one centred, scrolling spread. Phone: a fixed frame whose middle
@@ -120,7 +131,10 @@ public fun DetailPage(
                 .then(
                     if (wide) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(),
                 )
-                .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
+                .padding(
+                    horizontal = if (wide) Bone.MarginWide else Bone.Margin,
+                    vertical = if (typing) 8.dp else 22.dp,
+                ),
         ) {
             Masthead(
                 number = "",
@@ -130,35 +144,27 @@ public fun DetailPage(
                 italic = true,
                 // Deleting lives where a hand looks for it — the corner of the page,
                 // not a quiet line scrolled past the save buttons.
-                trailing = if (capture != null && !readOnly) {
-                    {
-                        DeleteMark(paper, armed) {
-                            if (armed) model.deleteEntryNow() else model.armEntryDeletion()
+                compact = typing,
+                titleSize = if (typing) 24.sp else null,
+                trailing = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        DetailIconButton("Close photograph", paper, trash = false) {
+                            keyboardController?.hide()
+                            deleteConfirmationOpen = false
+                            model.closeDetail()
+                        }
+                        if (capture != null && !readOnly) {
+                            DetailIconButton("Delete photograph", paper, trash = true) {
+                                keyboardController?.hide()
+                                model.armEntryDeletion()
+                                deleteConfirmationOpen = true
+                            }
                         }
                     }
-                } else {
-                    null
                 },
             )
 
-            if (capture != null && !readOnly && armed) {
-                // The first tap said nothing; this is the part of the two-tap rule
-                // that says what the second one will do.
-                Spacer(Modifier.height(16.dp))
-                Body(
-                    "Tap the mark once more to delete this photograph and its figures. " +
-                        "This cannot be undone, and there is no copy anywhere else.",
-                    paper,
-                    serif = true,
-                    color = paper.inkSoft,
-                    size = 14.sp,
-                    lineHeight = 21.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-                QuietAction("Keep it", paper, { model.armEntryDeletion() }, color = paper.inkSoft)
-            }
-
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(if (typing) 8.dp else 24.dp))
 
             if (capture == null) {
                 Body(
@@ -184,21 +190,19 @@ public fun DetailPage(
                         }
                     }
                     Column(Modifier.weight(1f)) {
-                        key(typedAmount, merchant, category, typedNote) {
-                            Fields(
-                                capture = capture,
-                                typedAmount = typedAmount,
-                                merchant = merchant,
-                                category = category,
-                                typedNote = typedNote,
-                                model = model,
-                                paper = paper,
-                                currency = currency,
-                                options = currencyOptions,
-                                keypad = true,
-                                readOnly = readOnly,
-                            )
-                        }
+                        Fields(
+                            capture = capture,
+                            typedAmount = typedAmount,
+                            merchant = merchant,
+                            category = category,
+                            typedNote = typedNote,
+                            model = model,
+                            paper = paper,
+                            currency = currency,
+                            options = currencyOptions,
+                            keypad = true,
+                            readOnly = readOnly,
+                        )
                     }
                 }
             } else {
@@ -228,21 +232,20 @@ public fun DetailPage(
                             }
                         }
                         Spacer(Modifier.height(20.dp))
-                        key(typedAmount, merchant, category, typedNote) {
-                            Fields(
-                                capture = capture,
-                                typedAmount = typedAmount,
-                                merchant = merchant,
-                                category = category,
-                                typedNote = typedNote,
-                                model = model,
-                                paper = paper,
-                                currency = currency,
-                                options = currencyOptions,
-                                keypad = false,
-                                readOnly = readOnly,
-                            )
-                        }
+                        Fields(
+                            capture = capture,
+                            typedAmount = typedAmount,
+                            merchant = merchant,
+                            category = category,
+                            typedNote = typedNote,
+                            model = model,
+                            paper = paper,
+                            currency = currency,
+                            options = currencyOptions,
+                            keypad = false,
+                            readOnly = readOnly,
+                            compactEditing = typing,
+                        )
                         Spacer(Modifier.height(20.dp))
                     }
                     // Two keyboards at once is a screen with nowhere left to look:
@@ -261,50 +264,86 @@ public fun DetailPage(
 
             if (wide) Spacer(Modifier.height(28.dp))
         }
+
+        if (deleteConfirmationOpen && capture != null) {
+            DeleteConfirmationDialog(
+                paper = paper,
+                onDismiss = {
+                    deleteConfirmationOpen = false
+                    model.cancelEntryDeletion()
+                },
+                onDelete = {
+                    deleteConfirmationOpen = false
+                    model.deleteEntryNow()
+                },
+            )
+        }
     }
 }
 
-/**
- * The delete, marked rather than lettered, in the corner the eye checks first.
- *
- * It is still two taps, and it is still the same control for both: the first tap
- * fills the mark and the page prints what the second one will take away. Filling it
- * is not decoration — an armed mark that looks exactly like a waiting one is how a
- * deletion happens by accident.
- */
 @Composable
-private fun DeleteMark(paper: Paper, armed: Boolean, onClick: () -> Unit) {
+private fun DetailIconButton(purpose: String, paper: Paper, trash: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            // The target is a finger's width even though the mark is not.
-            .size(44.dp)
-            .tap(if (armed) "Delete it now" else "Delete this photograph") { onClick() }
-            .semantics {
-                contentDescription = if (armed) {
-                    "Delete this photograph. Tap once more to confirm"
-                } else {
-                    "Delete this photograph"
-                }
-            },
+            .size(48.dp)
+            .tap(purpose) { onClick() }
+            .semantics { contentDescription = purpose },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
+        androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
+            val ink = paper.inkMid
+            val w = size.width
+            val h = size.height
+            if (!trash) {
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.16f, h * 0.16f), androidx.compose.ui.geometry.Offset(w * 0.84f, h * 0.84f), 1.8f)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.84f, h * 0.16f), androidx.compose.ui.geometry.Offset(w * 0.16f, h * 0.84f), 1.8f)
+            } else {
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.16f, h * 0.28f), androidx.compose.ui.geometry.Offset(w * 0.84f, h * 0.28f), 1.6f)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.38f, h * 0.18f), androidx.compose.ui.geometry.Offset(w * 0.62f, h * 0.18f), 1.6f)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.35f), androidx.compose.ui.geometry.Offset(w * 0.32f, h * 0.84f), 1.6f)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.75f, h * 0.35f), androidx.compose.ui.geometry.Offset(w * 0.68f, h * 0.84f), 1.6f)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.32f, h * 0.84f), androidx.compose.ui.geometry.Offset(w * 0.68f, h * 0.84f), 1.6f)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.42f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.75f), 1.3f)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteConfirmationDialog(
+    paper: Paper,
+    onDismiss: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
             Modifier
-                .size(if (armed) 38.dp else 30.dp)
-                .background(if (armed) paper.blue else paper.bg, CircleShape)
-                .border(
-                    Bone.Hairline,
-                    if (armed) paper.blue else paper.edgeStrong,
-                    CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .widthIn(max = 380.dp)
+                .padding(horizontal = 24.dp)
+                .background(paper.raised)
+                .border(Bone.Hairline, paper.edgeStrong)
+                .padding(24.dp),
         ) {
-            Canvas(Modifier.size(12.dp)) {
-                val ink = if (armed) paper.onBlue else paper.inkMid
-                val w = size.width
-                val h = size.height
-                drawLine(ink, Offset(w * 0.1f, h * 0.1f), Offset(w * 0.9f, h * 0.9f), 1.7f)
-                drawLine(ink, Offset(w * 0.9f, h * 0.1f), Offset(w * 0.1f, h * 0.9f), 1.7f)
+            Title("Delete this photograph?", paper, size = 22.sp)
+            Spacer(Modifier.height(10.dp))
+            Body(
+                "Its expense details will be removed too. You can restore it from the message at the bottom for a few seconds.",
+                paper,
+                color = paper.inkSoft,
+                size = 14.sp,
+                lineHeight = 20.sp,
+            )
+            Spacer(Modifier.height(16.dp))
+            Rule(paper, color = paper.edge)
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                QuietAction("Keep it", paper, onDismiss, color = paper.inkSoft)
+                QuietAction("Delete", paper, onDelete, color = paper.ink)
             }
         }
     }
@@ -333,7 +372,7 @@ private fun PhotoLine(capture: com.ariadne.model.Capture, paper: Paper) {
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 15.sp)
             Spacer(Modifier.height(2.dp))
-            Label("typing · the photograph is safe", paper, color = paper.inkFaint)
+            Label("${capture.localDate.iso} · photograph stays safe", paper, color = paper.inkFaint)
         }
     }
 }
@@ -379,25 +418,28 @@ private fun Fields(
     options: List<String>,
     keypad: Boolean,
     readOnly: Boolean = false,
+    compactEditing: Boolean = false,
 ) {
     // Named `state` on purpose in this file, but it shadows the page's AppUiState, so
     // anything from the page is passed in rather than read here.
     val state = capture
     Column(Modifier.fillMaxWidth()) {
-        // The figure, set as type rather than as a box: it is the page's subject.
-        Label("Amount", paper, color = paper.inkSoft)
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Numeral(currency.symbol(), paper, color = paper.inkSoft, size = 20.sp)
-            Spacer(Modifier.width(8.dp))
-            Numeral(
-                typedAmount.ifEmpty { "0" },
-                paper,
-                size = 44.sp,
-                weight = FontWeight.Medium,
-            )
+        if (!compactEditing) {
+            // The figure, set as type rather than as a box: it is the page's subject.
+            Label("Amount", paper, color = paper.inkSoft)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Numeral(currency.symbol(), paper, color = paper.inkSoft, size = 20.sp)
+                Spacer(Modifier.width(8.dp))
+                Numeral(
+                    typedAmount.ifEmpty { "0" },
+                    paper,
+                    size = 44.sp,
+                    weight = FontWeight.Medium,
+                )
+            }
         }
-        if (capture.hasUnconfirmedAmount && !readOnly) {
+        if (!compactEditing && capture.hasUnconfirmedAmount && !readOnly) {
             val extractedAmount = capture.amountMinor?.let {
                 com.ariadne.model.Money.ofMinor(it).formatWithSymbol(capture.currency ?: currency)
             }
@@ -416,10 +458,12 @@ private fun Fields(
                 OutlineAction("No, let me enter it", paper, { model.rejectDetailExtractedAmount() })
             }
         }
-        Spacer(Modifier.height(14.dp))
-        Rule(paper)
-        Spacer(Modifier.height(14.dp))
-        if (keypad && !readOnly) {
+        if (!compactEditing) {
+            Spacer(Modifier.height(14.dp))
+            Rule(paper)
+            Spacer(Modifier.height(14.dp))
+        }
+        if (!compactEditing && keypad && !readOnly) {
             if (!capture.hasUnconfirmedAmount) {
                 RuledKeypad(
                     paper = paper,
@@ -432,20 +476,22 @@ private fun Fields(
             Spacer(Modifier.height(10.dp))
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            options.forEach { code ->
-                CurrencyChip(
-                    code,
-                    paper,
-                    selected = code == currency.code,
-                    enabled = !readOnly,
-                ) {
-                    model.changeDetailCurrency(code)
+        if (!compactEditing) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.forEach { code ->
+                    CurrencyChip(
+                        code,
+                        paper,
+                        selected = code == currency.code,
+                        enabled = !readOnly,
+                    ) {
+                        model.changeDetailCurrency(code)
+                    }
                 }
             }
         }
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(if (compactEditing) 12.dp else 28.dp))
 
         // Merchant: one line, written over the hairline rather than boxed.
         LineField(
@@ -518,6 +564,8 @@ internal fun LineField(
     serif: Boolean,
     enabled: Boolean = true,
 ) {
+    val bringIntoView = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth()) {
         Label(label, paper, color = paper.inkSoft)
         Spacer(Modifier.height(8.dp))
@@ -548,6 +596,15 @@ internal fun LineField(
                 cursorBrush = SolidColor(paper.blue),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .bringIntoViewRequester(bringIntoView)
+                    .onFocusEvent { focus ->
+                        if (focus.isFocused) scope.launch {
+                            // Let Android resize the page for the IME before moving
+                            // the active line above it.
+                            delay(220)
+                            bringIntoView.bringIntoView()
+                        }
+                    }
                     .semantics { contentDescription = label },
             )
         }

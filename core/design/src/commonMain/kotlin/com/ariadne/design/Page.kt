@@ -528,24 +528,32 @@ public fun ScrollingMargin(
     margin: Dp = if (wide) Bone.MarginWide else Bone.Margin,
     vertical: Dp = 22.dp,
     ground: Color? = null,
+    backdrop: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(ScrollState) -> Unit,
 ) {
     val scroll = rememberScrollState()
-    Row(Modifier.fillMaxSize().background(ground ?: paper.bg)) {
-        Column(
+    Box(Modifier.fillMaxSize().background(ground ?: paper.bg)) {
+        if (backdrop != null) Box(Modifier.fillMaxSize()) { backdrop() }
+        Row(
             Modifier
-                .weight(1f)
                 .fillMaxSize()
-                .verticalScroll(scroll)
-                .padding(horizontal = margin, vertical = vertical),
-        ) { content(scroll) }
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .padding(end = if (wide) (margin - 4.dp).coerceAtLeast(2.dp) else 0.dp)
-                .padding(top = vertical, bottom = vertical),
+                .then(if (backdrop == null) Modifier.background(ground ?: paper.bg) else Modifier),
         ) {
-            ScrollRail(scroll, paper, Modifier.fillMaxHeight())
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = margin, vertical = vertical),
+            ) { content(scroll) }
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .padding(end = if (wide) (margin - 4.dp).coerceAtLeast(2.dp) else 0.dp)
+                    .padding(top = vertical, bottom = vertical),
+            ) {
+                ScrollRail(scroll, paper, Modifier.fillMaxHeight())
+            }
         }
     }
 }

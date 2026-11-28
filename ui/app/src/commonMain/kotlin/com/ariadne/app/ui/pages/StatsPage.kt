@@ -2,12 +2,9 @@ package com.ariadne.app.ui.pages
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,37 +13,30 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
-import com.ariadne.app.Route
-import com.ariadne.design.Action
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
-import com.ariadne.design.DiscBadge
-import com.ariadne.design.Glyph
-import com.ariadne.design.Icon
 import com.ariadne.design.Label
-import com.ariadne.design.Leaf
-import com.ariadne.design.LinkAction
-import com.ariadne.design.Masthead
-import com.ariadne.design.Note
 import com.ariadne.design.Numeral
 import com.ariadne.design.Paper
 import com.ariadne.design.RailFigure
@@ -54,32 +44,51 @@ import com.ariadne.design.Rule
 import com.ariadne.design.Title
 import com.ariadne.design.animatedLong
 import com.ariadne.design.tap
-import com.ariadne.model.CategoryTotal
+import com.ariadne.model.Category
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
-import com.ariadne.model.symbol
-import kotlin.math.abs
 
 /**
- * What the trip came to, on four leaves of paper.
- *
- * Four readings of the same finished entries, in the order a person asks for them:
- * the total and its fence, how it arrived day by day, what it was for, and what it
- * was paid in. Each is a card with one disc, one tracked label and one figure — the
- * page a traveller photographs from across a table, not a dashboard to operate.
- *
- * Three rules the cards keep, because the page is a ledger and not a coach:
- *
- * - **Only finished entries are counted**, and the qualifier sits inside the card
- *   that owns the figure ("finished entries only"), not three sections below it.
- * - **The chart is drawn from this trip's days**, one bar per day, scaled to the
- *   largest of them. No illustrative series, no comparison to other people.
- * - **Nothing is invented.** No budget, no rate, no currency, no category is shown
- *   that the record does not have; what is absent says so quietly.
+ * A concise spending summary followed by a day chart and two register-like
+ * breakdowns. The figures come from finished entries across the device's trips.
  */
 @Composable
 public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val window = remember { mutableStateOf(StatsWindow.ALL) }
+    val records = state.spendingRecords
+    val today = state.today ?: records.maxByOrNull { LocalDay.toEpochDay(it.date) }?.date
+        ?: LocalDay.fromEpochDay(0)
+    val firstDate = records.minByOrNull { LocalDay.toEpochDay(it.date) }?.date
+    val start = when (window.value) {
+        StatsWindow.ALL -> firstDate ?: today
+        StatsWindow.SEVEN_DAYS -> today.plusDays(-6)
+        StatsWindow.THIRTY_DAYS -> today.plusDays(-29)
+    }
+    val inRange = records.filter { it.date >= start && it.date <= today }
+    val converted = inRange.filter { it.homeMinor != null }
+    val rangeTotal = converted.sumOf { it.homeMinor ?: 0L }
+    val appTotal = records.sumOf { it.homeMinor ?: 0L }
+    val allTimeUnconvertedCount = records.count { it.homeMinor == null }
+    val unconvertedCount = inRange.count { it.homeMinor == null }
+    val averageDays = when (window.value) {
+        StatsWindow.ALL -> ((firstDate ?: today).daysUntil(today) + 1).coerceAtLeast(1)
+        StatsWindow.SEVEN_DAYS -> 7
+        StatsWindow.THIRTY_DAYS -> 30
+    }
+    val average = roundedAverage(rangeTotal, averageDays)
+    val categoryTotals = converted
+        .groupBy { it.category }
+        .map { (category, rows) -> CategorySpend(category, rows.sumOf { it.homeMinor ?: 0L }, rows.size) }
+        .filter { it.amount > 0L }
+        .sortedByDescending { it.amount }
+    val currencyTotals = inRange.groupBy { it.sourceCurrency }
+        .map { (currency, rows) ->
+            currency to Pair(rows.sumOf { it.sourceMinor }, rows.size)
+        }
+        .sortedByDescending { it.second.first }
+    val chartValues = chartBuckets(inRange, start, today, window.value)
+
     TabPage(
         paper,
         wide,
@@ -87,292 +96,468 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         onToggleRail = { model.toggleRail() },
         rail = {
             RailFigure(
-                "the trip",
-                Money.ofMinor(state.tripTotalMinor)
-                    .formatWithSymbol(state.trip?.baseCurrency ?: CurrencyCode.of(state.dayCurrency)),
+                "all trips",
+                Money.ofMinor(appTotal).formatWithSymbol(state.spendingHomeCurrency),
                 paper,
                 16.sp,
             )
             Spacer(Modifier.height(26.dp))
-            RailFigure("entries", "${state.categoryTotals.sumOf { it.captures }}", paper, 26.sp)
+            RailFigure("entries", "${records.size}", paper, 26.sp)
             Spacer(Modifier.height(26.dp))
-            Label("finished only", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            Label(state.spendingHomeCurrency.code, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
-        // The trip's figure, not the open day's: this page is about the whole thing,
-        // and a headline that disagreed with the breakdown below it would be a bug
-        // wearing a design.
-        val base = state.trip?.baseCurrency ?: CurrencyCode.of(state.dayCurrency)
-        val tripTotal = state.tripTotalMinor
-
-        Masthead(
-            number = "03",
-            eyebrow = "Stats",
-            title = "Your travel stats",
-            paper = paper,
-            italic = true,
-            wide = wide,
-            lede = "A quick look at this trip's spending, and what it went on.",
+        Spacer(Modifier.height(if (wide) 8.dp else 2.dp))
+        Title("Spending", paper, size = if (wide) 46.sp else 38.sp, italic = true)
+        Spacer(Modifier.height(4.dp))
+        Body(
+            "Across all trips · ${state.spendingHomeCurrency.code}",
+            paper,
+            color = paper.inkSoft,
+            size = 12.sp,
+            lineHeight = 17.sp,
         )
-
-        Spacer(Modifier.height(if (wide) 24.dp else 20.dp))
-        TripTotalCard(state, base, tripTotal, paper, wide)
-
-        if (wide) {
-            // The total anchors the page; the detail reads as two related columns
-            // beneath it instead of a long stack of equally weighted cards.
-            Spacer(Modifier.height(22.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(Modifier.weight(1.15f)) {
-                    if (state.dayFigures.isNotEmpty()) SpendCard(state, base, paper, wide = true)
-                    if (state.tripPerCurrency.isNotEmpty()) {
-                        Spacer(Modifier.height(20.dp))
-                        CurrencyCard(state.tripPerCurrency, paper)
-                    }
-                }
-                Column(Modifier.weight(0.85f)) {
-                    if (state.categoryTotals.isNotEmpty()) {
-                        CategoryCard(state.categoryTotals, base, tripTotal, paper)
-                        PatternLine(state.categoryTotals, base, paper)
-                    } else if (state.dayFigures.isEmpty()) {
-                        Body(
-                            "Nothing has been tallied yet. The figures appear here the first time you confirm an entry.",
-                            paper,
-                            color = paper.inkSoft,
-                            size = 15.sp,
-                            lineHeight = 22.sp,
-                        )
-                    }
-                }
-            }
+        Spacer(Modifier.height(14.dp))
+        Rule(paper, color = paper.edgeStrong)
+        Spacer(Modifier.height(12.dp))
+        WindowSelector(window.value, paper) { window.value = it }
+        Spacer(Modifier.height(3.dp))
+        Body(windowLabel(window.value, start, today, firstDate), paper, color = paper.inkFaint, size = 10.sp)
+        Spacer(Modifier.height(16.dp))
+        if (!state.spendingLoaded) {
+            Body("Loading your spending…", paper, color = paper.inkSoft, size = 13.sp)
         } else {
-            if (state.dayFigures.isNotEmpty()) {
-                Spacer(Modifier.height(18.dp))
-                SpendCard(state, base, paper, wide = false)
+            SpendingSummary(
+                rangeTotal = rangeTotal,
+                average = average,
+                averageDays = averageDays,
+                appTotal = appTotal,
+                allTimeUnconvertedCount = allTimeUnconvertedCount,
+                showAppTotal = window.value != StatsWindow.ALL,
+                window = window.value,
+                currency = state.spendingHomeCurrency,
+                unconvertedCount = unconvertedCount,
+                paper = paper,
+                wide = wide,
+            )
+
+            state.trip?.budgetMinor?.let { budget ->
+                Spacer(Modifier.height(20.dp))
+                TripBudget(state, budget, paper)
             }
-            if (state.categoryTotals.isNotEmpty()) {
-                Spacer(Modifier.height(18.dp))
-                CategoryCard(state.categoryTotals, base, tripTotal, paper)
-                PatternLine(state.categoryTotals, base, paper)
+
+            Spacer(Modifier.height(24.dp))
+            WhereMoneyWent(
+                totals = categoryTotals,
+                total = rangeTotal,
+                unconvertedCount = unconvertedCount,
+                currency = state.spendingHomeCurrency,
+                paper = paper,
+                wide = wide,
+            )
+
+            if (currencyTotals.isNotEmpty()) {
+                Spacer(Modifier.height(28.dp))
+                CurrencyBreakdown(currencyTotals, paper)
             }
-            if (state.tripPerCurrency.isNotEmpty()) {
-                Spacer(Modifier.height(18.dp))
-                CurrencyCard(state.tripPerCurrency, paper)
-            } else if (state.categoryTotals.isEmpty() && state.dayFigures.isEmpty()) {
-            Spacer(Modifier.height(20.dp))
+
+            if (chartValues.isNotEmpty()) {
+                Spacer(Modifier.height(28.dp))
+                DailySpending(chartValues, state.spendingHomeCurrency, window.value, paper)
+            }
+        }
+        if (state.spendingLoaded && records.isEmpty()) {
+            Spacer(Modifier.height(22.dp))
+            Rule(paper, color = paper.edge)
+            Spacer(Modifier.height(14.dp))
             Body(
-                "Nothing has been tallied yet. The figures appear here the first time you confirm an entry.",
+                "No finished expenses yet. Confirm an expense and it will appear here.",
                 paper,
                 color = paper.inkSoft,
-                size = 15.sp,
-                lineHeight = 22.sp,
+                size = 14.sp,
+                lineHeight = 21.sp,
             )
-            }
         }
-
-        Spacer(Modifier.height(26.dp))
-        // Nothing to settle on a day already filed: the bar goes inert rather than
-        // opening a ritual with an empty stack.
-        val todayClosed = state.dayCards.firstOrNull { it.localDate == state.today }?.isClosed == true
-        val tripClosed = state.trip?.isClosed == true
-        Action(
-            "Close today",
-            paper,
-            { model.openCloseDay(state.today) },
-            accent = true,
-            enabled = state.stack.isNotEmpty() && !todayClosed && !tripClosed,
-            corner = 12.dp,
-        )
-
-        Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LinkAction("Privacy policy", paper, { model.go(Route.PrivacyPolicy) })
-            Box(
-                Modifier
-                    .padding(horizontal = 12.dp)
-                    .width(Bone.Hairline)
-                    .height(12.dp)
-                    .background(paper.edgeStrong),
-            )
-            LinkAction("Terms of use", paper, { model.go(Route.Terms) })
-        }
-
         Spacer(Modifier.height(96.dp))
     }
 }
 
-/**
- * A card's head: the disc, then the words — and, for the three sections below the
- * first, the numeral the rest of the book numbers its sections with, set in the
- * same tracked label rather than as a separate element. One title per card, always.
- */
 @Composable
-private fun CardHead(
+private fun SpendingSummary(
+    rangeTotal: Long,
+    average: Long,
+    averageDays: Int,
+    appTotal: Long,
+    allTimeUnconvertedCount: Int,
+    showAppTotal: Boolean,
+    window: StatsWindow,
+    currency: CurrencyCode,
+    unconvertedCount: Int,
     paper: Paper,
-    glyph: Glyph,
-    label: String,
-    trailing: (@Composable () -> Unit)? = null,
+    wide: Boolean,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        DiscBadge(paper, glyph = glyph)
-        Spacer(Modifier.width(12.dp))
-        Label(label, paper, color = paper.inkMid, size = 9.sp, tracking = 1.5.sp)
-        if (trailing != null) {
-            Spacer(Modifier.weight(1f))
-            trailing()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.weight(1f)) {
+            Body(if (window == StatsWindow.ALL) "Spent across all trips" else "Spent in this period",
+                paper, color = paper.inkSoft, size = 12.sp)
+            Spacer(Modifier.height(2.dp))
+            Numeral(Money.ofMinor(animatedLong(rangeTotal)).formatWithSymbol(currency), paper,
+                size = if (wide) 37.sp else 30.sp, weight = FontWeight.Medium)
         }
+        Spacer(Modifier.width(14.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Body("Average per day", paper, color = paper.inkFaint, size = 11.sp)
+            Spacer(Modifier.height(4.dp))
+            Numeral(Money.ofMinor(average).formatWithSymbol(currency), paper,
+                size = if (wide) 18.sp else 15.sp, weight = FontWeight.Medium)
+            Body("over $averageDays days", paper, color = paper.inkFaint, size = 9.sp)
+        }
+    }
+    if (showAppTotal) {
+        Spacer(Modifier.height(12.dp))
+        Rule(paper, color = paper.edge)
+        Row(Modifier.fillMaxWidth().padding(top = 9.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Body("All-time total · all trips", paper, color = paper.inkSoft, size = 12.sp)
+            Numeral(Money.ofMinor(appTotal).formatWithSymbol(currency), paper, color = paper.inkMid, size = 14.sp)
+        }
+        if (allTimeUnconvertedCount > 0) {
+            Spacer(Modifier.height(4.dp))
+            Body("$allTimeUnconvertedCount couldn't be converted.", paper,
+                color = paper.inkFaint, size = 10.sp)
+        }
+    }
+    if (unconvertedCount > 0) {
+        Spacer(Modifier.height(7.dp))
+        Body("$unconvertedCount ${if (unconvertedCount == 1) "amount" else "amounts"} couldn't be converted and aren't included.",
+            paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
+    }
+    Spacer(Modifier.height(14.dp))
+    Rule(paper, color = paper.edgeStrong)
+}
+
+private enum class StatsWindow(val optionLabel: String) {
+    ALL("All time"),
+    SEVEN_DAYS("7 days"),
+    THIRTY_DAYS("30 days"),
+}
+
+private data class CategorySpend(
+    val category: Category?,
+    val amount: Long,
+    val entries: Int,
+)
+
+private fun roundedAverage(total: Long, days: Int): Long {
+    val divisor = days.coerceAtLeast(1).toLong()
+    val quotient = total / divisor
+    val remainder = total % divisor
+    return quotient + if (remainder * 2 >= divisor) 1 else 0
+}
+
+private fun windowLabel(window: StatsWindow, start: LocalDay, end: LocalDay, firstDate: LocalDay?): String =
+    when (window) {
+        StatsWindow.ALL -> if (firstDate == null) "No recorded dates" else "${spokenDate(firstDate)} – ${spokenDate(end)}"
+        else -> "${spokenDate(start)} – ${spokenDate(end)}"
+    }
+
+private fun spokenDate(day: LocalDay): String =
+    "${day.day} ${listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[day.month - 1]} ${day.year}"
+
+private fun chartBuckets(
+    records: List<com.ariadne.app.SpendingRecord>,
+    start: LocalDay,
+    today: LocalDay,
+    window: StatsWindow,
+): List<Pair<String, Long>> {
+    val converted = records.filter { it.homeMinor != null }
+    if (window == StatsWindow.ALL) {
+        return converted.groupBy { it.date.iso.substring(0, 7) }
+            .toSortedMap()
+            .entries.toList()
+            .takeLast(12)
+            .map { (key, rows) ->
+                val month = key.substringAfter('-').toIntOrNull() ?: 1
+                val label = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[(month - 1).coerceIn(0, 11)]
+                label to rows.sumOf { it.homeMinor ?: 0L }
+            }
+    }
+    val count = start.daysUntil(today).coerceAtLeast(0) + 1
+    return (0 until count).map { offset ->
+        val day = start.plusDays(offset)
+        day.day.toString() to converted.asSequence().filter { it.date == day }.sumOf { it.homeMinor ?: 0L }
     }
 }
 
-// ── I. the trip so far ─────────────────────────────────────────────────────
-
 @Composable
-private fun TripTotalCard(state: AppUiState, base: CurrencyCode, total: Long, paper: Paper, wide: Boolean) {
-    Leaf(paper) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
+    val trip = state.trip ?: return
+    val spent = state.tripTotalMinor.coerceAtLeast(0L)
+    val remaining = budget - spent
+    val progress = (spent.toDouble() / budget.coerceAtLeast(1L).toDouble()).toFloat().coerceIn(0f, 1f)
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                CardHead(paper, Glyph.Trip, "the trip so far")
-                Spacer(Modifier.height(if (wide) 18.dp else 16.dp))
-                // Two type sizes, one baseline: the symbol is smaller than the figure,
-                // never lower than it. Bottom-aligning them put the rupee under the
-                // digits' descender and it read as a separate mark.
-                Row {
-                    Numeral(
-                        base.symbol(),
-                        paper,
-                        color = paper.inkFaint,
-                        size = if (wide) 24.sp else 19.sp,
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                    Numeral(
-                        // Counts to the new total rather than snapping: this figure is
-                        // read against a fence, and seeing which way it moved is the point.
-                        Money.ofMinor(animatedLong(total)).format(base),
-                        paper,
-                        size = if (wide) 46.sp else 36.sp,
-                        weight = FontWeight.Medium,
-                        modifier = Modifier.alignByBaseline().padding(start = 4.dp),
-                    )
-                }
+                Title("${trip.name} budget", paper, size = 17.sp)
+                Label("current trip · ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp)
             }
-            Spacer(Modifier.width(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                Label("finished entries only", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.1.sp)
-                val budget = state.trip?.budgetMinor
-                if (budget != null) {
-                    val remaining = budget - total
-                    Spacer(Modifier.height(if (wide) 14.dp else 10.dp))
-                    Label("against a budget of", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.1.sp)
-                    Spacer(Modifier.height(3.dp))
-                    // The fence and which side of it, in one line: the number under
-                    // it is the distance, and it never wears red.
-                    Label(
-                        Money.ofMinor(budget).formatWithSymbol(base) + if (remaining >= 0) " left" else " over",
-                        paper,
-                        color = paper.inkMid,
-                        size = 9.sp,
-                        tracking = 1.0.sp,
-                    )
-                    Spacer(Modifier.height(7.dp))
-                    Numeral(
-                        Money.ofMinor(abs(remaining)).format(base),
-                        paper,
-                        color = paper.blue,
-                        size = if (wide) 20.sp else 17.sp,
-                        weight = FontWeight.Medium,
-                    )
-                } else {
-                    Spacer(Modifier.height(if (wide) 14.dp else 10.dp))
-                    Label("no budget set", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.1.sp)
-                }
+            Numeral(
+                if (spent > 0L && progress < 0.01f) "<1%" else "${(progress * 100).toInt()}%",
+                paper,
+                color = paper.inkMid,
+                size = 14.sp,
+            )
+        }
+        Spacer(Modifier.height(9.dp))
+        Box(Modifier.fillMaxWidth().height(5.dp).background(paper.edge)) {
+            Box(Modifier.fillMaxWidth(progress).fillMaxSize().background(paper.blue))
+        }
+        Spacer(Modifier.height(7.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Body("Spent ${Money.ofMinor(spent).formatWithSymbol(trip.baseCurrency)} of ${Money.ofMinor(budget).formatWithSymbol(trip.baseCurrency)}",
+                paper, color = paper.inkSoft, size = 10.sp)
+            Body(
+                if (remaining >= 0L) "${Money.ofMinor(remaining).formatWithSymbol(trip.baseCurrency)} left"
+                else "${Money.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency)} over",
+                paper,
+                color = paper.inkMid,
+                size = 10.sp,
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Rule(paper, color = paper.edge)
+    }
+}
+
+@Composable
+private fun WhereMoneyWent(
+    totals: List<CategorySpend>,
+    total: Long,
+    unconvertedCount: Int,
+    currency: CurrencyCode,
+    paper: Paper,
+    wide: Boolean,
+) {
+    Title("Where it went", paper, size = 23.sp)
+    Spacer(Modifier.height(4.dp))
+    Body("By category · ${currency.code} · selected period", paper, color = paper.inkFaint, size = 11.sp)
+    Spacer(Modifier.height(12.dp))
+    Rule(paper, color = paper.edge)
+    Spacer(Modifier.height(12.dp))
+
+    if (totals.isEmpty() || total <= 0L) {
+        Body(
+            if (unconvertedCount > 0) {
+                "Category totals will appear when the $unconvertedCount unconverted ${if (unconvertedCount == 1) "expense has" else "expenses have"} a saved rate."
+            } else {
+                "No expenses in this period yet. Categories appear here after an expense is recorded."
+            },
+            paper,
+            color = paper.inkSoft,
+            size = 14.sp,
+            lineHeight = 20.sp,
+        )
+        return
+    }
+
+    val leader = totals.first()
+    val leadingName = leader.category?.label ?: "Uncategorised"
+    val leadSentence = if (totals.size == 1 && leader.category == null) {
+        "No categories chosen yet — ${Money.ofMinor(total).formatWithSymbol(currency)} is unassigned."
+    } else if (totals.size == 1) {
+        "All categorized spend in this range went to $leadingName: ${Money.ofMinor(leader.amount).formatWithSymbol(currency)}."
+    } else {
+        "$leadingName led at ${Money.ofMinor(leader.amount).formatWithSymbol(currency)} (${shareLabel(leader.amount, total)} of this period)."
+    }
+    Body(leadSentence, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
+    Spacer(Modifier.height(5.dp))
+    val splitExplanation = buildString {
+        append(
+            when {
+                totals.size >= 2 -> "Segment size shows each category's share of spending."
+                leader.category == null -> "Add a category to an expense to see a category split."
+                else -> "Only $leadingName has spending in this range."
+            },
+        )
+        if (unconvertedCount > 0) {
+            append(" $unconvertedCount ${if (unconvertedCount == 1) "expense has" else "expenses have"} no saved currency rate, so ${if (unconvertedCount == 1) "it is" else "they are"} left out.")
+        }
+    }
+    Body(splitExplanation, paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
+    Spacer(Modifier.height(12.dp))
+
+    // A full ring says nothing when one category owns every expense, so let the
+    // ranked figure tell that story directly and reserve the chart for a real split.
+    if (totals.size < 2) {
+        CategoryRows(totals, total, currency, paper)
+        return
+    }
+
+    if (wide) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CategoryDonut(totals, total, currency, paper, Modifier.size(136.dp))
+            Column(Modifier.weight(1f)) { CategoryRows(totals, total, currency, paper) }
+        }
+    } else {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CategoryDonut(totals, total, currency, paper, Modifier.size(136.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        CategoryRows(totals, total, currency, paper)
+    }
+}
+
+@Composable
+private fun CategoryDonut(
+    totals: List<CategorySpend>,
+    total: Long,
+    currency: CurrencyCode,
+    paper: Paper,
+    modifier: Modifier,
+) {
+    Box(
+        modifier.semantics {
+            contentDescription = "Spending by category: " + totals.joinToString { row ->
+                "${row.category?.label ?: "Uncategorised"}, ${Money.ofMinor(row.amount).formatWithSymbol(currency)}, ${shareLabel(row.amount, total)}"
+            }
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val thickness = 8.dp.toPx()
+            var angle = -90f
+            val gap = if (totals.size > 1) 1.5f else 0f
+            totals.forEachIndexed { index, row ->
+                val sweep = (row.amount.toDouble() / total.toDouble() * 360.0).toFloat()
+                val tint = (index.toFloat() / (totals.lastIndex.coerceAtLeast(1))) * 0.30f
+                drawArc(
+                    color = lerp(paper.blue, paper.bg, tint),
+                    startAngle = angle + gap / 2f,
+                    sweepAngle = (sweep - gap).coerceAtLeast(0.3f),
+                    useCenter = false,
+                    topLeft = Offset(thickness / 2f, thickness / 2f),
+                    size = Size(size.width - thickness, size.height - thickness),
+                    style = Stroke(width = thickness, cap = StrokeCap.Butt),
+                )
+                angle += sweep
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Rule(paper, color = paper.edge)
-        Spacer(Modifier.height(13.dp))
-        Note(
-            "Only entries that were finished. Anything still waiting across this trip is not in " +
-                "this figure, and is not counted as zero.",
-            paper,
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Label("PERIOD TOTAL", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.sp)
+            Spacer(Modifier.height(3.dp))
+            Numeral(Money.ofMinor(total).formatWithSymbol(currency), paper, size = 15.sp, weight = FontWeight.Medium)
+        }
     }
 }
 
-// ── II. daily spending ─────────────────────────────────────────────────────
-
 @Composable
-private fun SpendCard(state: AppUiState, base: CurrencyCode, paper: Paper, wide: Boolean) {
-    // The whole trip by default — this page answers "what did it come to", and a
-    // window that hid the early days would answer a different question. The pill
-    // offers the shorter reading rather than imposing it.
-    val lastSeven = remember { mutableStateOf(false) }
-    val days: List<LocalDay> = state.dayCards.map { it.localDate }
-    val shown = if (lastSeven.value) days.takeLast(7) else days
-    val values = shown.map { day -> day to (state.dayFigures[day.iso] ?: 0L) }
-
-    Leaf(paper) {
-        CardHead(paper, Glyph.Stats, "II · daily spending", trailing = {
-            RangePill(paper, lastSeven.value) { lastSeven.value = !lastSeven.value }
-        })
-        Spacer(Modifier.height(18.dp))
-        SpendChart(values, base, paper)
-        Spacer(Modifier.height(16.dp))
-        Rule(paper, color = paper.edge)
-        Spacer(Modifier.height(13.dp))
-        Note(
-            "One bar per day of the trip, in the base currency. A day with nothing finished " +
-                "is a day with no bar, not a day with a zero.",
-            paper,
-        )
-    }
-}
-
-/** A pill that says which slice of the trip the chart is drawn from, and changes it. */
-@Composable
-private fun RangePill(paper: Paper, lastSeven: Boolean, onToggle: () -> Unit) {
-    val shape = RoundedCornerShape(50)
-    Row(
-        Modifier
-            .tap(if (lastSeven) "Draw the chart from the whole trip" else "Draw the chart from the last seven days") {
-                onToggle()
+private fun CategoryRows(totals: List<CategorySpend>, total: Long, currency: CurrencyCode, paper: Paper) {
+    totals.forEachIndexed { index, row ->
+        val fraction = (row.amount.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
+        val tint = (index.toFloat() / (totals.lastIndex.coerceAtLeast(1))) * 0.48f
+        val color = lerp(paper.blue, paper.bg, tint)
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(9.dp).background(color))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Title(row.category?.label ?: "Uncategorised", paper, size = 15.sp, italic = row.category == null)
+                Label(
+                    "${row.entries} ${if (row.entries == 1) "entry" else "entries"} · ${shareLabel(row.amount, total)}",
+                    paper,
+                    color = paper.inkFaint,
+                    size = 9.sp,
+                )
             }
-            .clip(shape)
-            .border(Bone.Hairline, paper.edgeStrong, shape)
-            .heightIn(min = 44.dp)
-            .padding(start = 13.dp, end = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Label(
-            if (lastSeven) "last 7 days" else "this trip",
-            paper,
-            color = paper.inkMid,
-            size = 9.sp,
-            tracking = 1.1.sp,
-        )
-        Spacer(Modifier.width(7.dp))
-        // The glyph is a forward angle; a range hands you the rest of the range, so
-        // it points down. Rotated rather than drawn twice.
-        Icon(Glyph.Chevron, paper, size = 12.dp, color = paper.inkFaint, modifier = Modifier.rotate(90f))
+            Numeral(Money.ofMinor(row.amount).formatWithSymbol(currency), paper, size = 14.sp, weight = FontWeight.Medium)
+        }
+        if (index < totals.lastIndex) Rule(paper, color = paper.edge)
+    }
+    Spacer(Modifier.height(4.dp))
+    Rule(paper, color = paper.edgeStrong)
+}
+
+private fun shareLabel(amount: Long, total: Long): String {
+    val share = amount.toDouble() / total.coerceAtLeast(1L).toDouble()
+    return if (share > 0.0 && share < 0.01) "<1%" else "${(share * 100.0).toInt()}%"
+}
+
+@Composable
+private fun CurrencyBreakdown(
+    totals: List<Pair<CurrencyCode, Pair<Long, Int>>>,
+    paper: Paper,
+) {
+    Title("By currency", paper, size = 23.sp)
+    Spacer(Modifier.height(4.dp))
+    Body("Amounts as paid · kept in their original currencies", paper, color = paper.inkFaint, size = 11.sp)
+    Spacer(Modifier.height(12.dp))
+    Rule(paper, color = paper.edge)
+    totals.forEachIndexed { index, (currency, values) ->
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Title(currency.code, paper, size = 16.sp)
+                Label("${values.second} ${if (values.second == 1) "expense" else "expenses"}",
+                    paper, color = paper.inkFaint, size = 9.sp)
+            }
+            Numeral(Money.ofMinor(values.first).formatWithSymbol(currency), paper, size = 15.sp, weight = FontWeight.Medium)
+        }
+        if (index < totals.lastIndex) Rule(paper, color = paper.edge)
     }
 }
 
 @Composable
-private fun SpendChart(values: List<Pair<LocalDay, Long>>, base: CurrencyCode, paper: Paper) {
+private fun DailySpending(values: List<Pair<String, Long>>, currency: CurrencyCode, window: StatsWindow, paper: Paper) {
+    Title("Spending over time", paper, size = 23.sp)
+    Spacer(Modifier.height(4.dp))
+    Body(
+        when (window) {
+            StatsWindow.ALL -> "Monthly · most recent 12 months · ${currency.code}"
+            else -> "Daily · ${currency.code}"
+        },
+        paper, color = paper.inkFaint, size = 11.sp,
+    )
+    Spacer(Modifier.height(10.dp))
+    Rule(paper, color = paper.edge)
+    Spacer(Modifier.height(13.dp))
+    SpendChart(values, currency, paper)
+}
+
+@Composable
+private fun WindowSelector(selected: StatsWindow, paper: Paper, onChoose: (StatsWindow) -> Unit) {
+    Row(Modifier.fillMaxWidth()) {
+        StatsWindow.entries.forEach { window ->
+            Column(
+                Modifier.weight(1f).heightIn(min = 44.dp)
+                    .tap("Show ${window.optionLabel}") { onChoose(window) }
+                    .padding(end = 8.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Body(window.optionLabel, paper,
+                    color = if (window == selected) paper.blue else paper.inkFaint, size = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.fillMaxWidth().height(if (window == selected) 2.dp else Bone.Hairline)
+                    .background(if (window == selected) paper.blue else paper.edge))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpendChart(values: List<Pair<String, Long>>, base: CurrencyCode, paper: Paper) {
     if (values.isEmpty()) return
     val maxMinor = values.maxOfOrNull { it.second } ?: 0L
     val step = niceStep(((maxMinor + 3) / 4).coerceAtLeast(1))
     val top = step * 4
     val ticks = (0..4).map { it * step }
-    val peak = values.maxByOrNull { it.second }?.takeIf { it.second > 0 }
-    val chartHeight = if (values.size > 14) 118.dp else 134.dp
+    val chartHeight = if (values.size > 14) 104.dp else 116.dp
 
     Row(Modifier.fillMaxWidth()) {
         // The money, down the left, each label level with its own rule.
@@ -398,50 +583,14 @@ private fun SpendChart(values: List<Pair<LocalDay, Long>>, base: CurrencyCode, p
         Column(Modifier.weight(1f)) {
             Box(Modifier.fillMaxWidth().height(chartHeight)) {
                 Plot(values, top, paper, Modifier.fillMaxSize())
-                if (peak != null) {
-                    // The largest day, named. A chart without one number on it makes
-                    // the reader estimate, and this page exists to avoid estimating.
-                    BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val slot = maxWidth / values.size
-                        val centre = slot * (values.indexOf(peak) + 0.5f)
-                        val barTop = chartHeight * (1f - (peak.second.toDouble() / top).toFloat())
-                        val bubbleWidth = 92.dp
-                        val inset = 4.dp
-                        Box(
-                            Modifier
-                                .offset(
-                                    x = (centre - bubbleWidth / 2)
-                                        .coerceIn(inset, (maxWidth - bubbleWidth - inset).coerceAtLeast(inset)),
-                                    y = (barTop - 30.dp).coerceIn(0.dp, chartHeight - 26.dp),
-                                )
-                                .widthIn(min = bubbleWidth)
-                                .background(paper.raised, RoundedCornerShape(9.dp))
-                                .border(Bone.Hairline, paper.edge, RoundedCornerShape(9.dp))
-                                .padding(horizontal = 8.dp, vertical = 5.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Numeral(
-                                Money.ofMinor(peak.second).formatWithSymbol(base),
-                                paper,
-                                color = paper.blue,
-                                size = 10.sp,
-                            )
-                        }
-                    }
-                }
             }
             Spacer(Modifier.height(9.dp))
             Row(Modifier.fillMaxWidth()) {
-                values.forEach { (day, _) ->
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        Body(
-                            day.iso.takeLast(2),
-                            paper,
-                            color = paper.inkFaint,
-                            size = 9.sp,
-                            lineHeight = 10.sp,
-                        )
-                    }
+            values.forEachIndexed { index, (label, _) ->
+                val showLabel = values.size <= 10 || index == 0 || index == values.lastIndex || index % 5 == 4
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (showLabel) Body(label, paper, color = paper.inkFaint, size = 8.sp, lineHeight = 10.sp)
+                }
                 }
             }
         }
@@ -450,7 +599,7 @@ private fun SpendChart(values: List<Pair<LocalDay, Long>>, base: CurrencyCode, p
 
 /** Gridlines and bars. No fills, no legend, no axes drawn as furniture. */
 @Composable
-private fun Plot(values: List<Pair<LocalDay, Long>>, top: Long, paper: Paper, modifier: Modifier) {
+private fun Plot(values: List<Pair<String, Long>>, top: Long, paper: Paper, modifier: Modifier) {
     Canvas(modifier) {
         val height = size.height
         val width = size.width
@@ -518,100 +667,3 @@ private fun niceStep(raw: Long): Long {
 }
 
 // ── III. what it was ───────────────────────────────────────────────────────
-
-@Composable
-private fun CategoryCard(totals: List<CategoryTotal>, base: CurrencyCode, totalBaseMinor: Long, paper: Paper) {
-    Leaf(paper) {
-        CardHead(paper, Glyph.Record, "III · what it was")
-        Spacer(Modifier.height(6.dp))
-        totals.forEach { row ->
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    // A category you chose is set straight; the column that holds
-                    // the rest is italic, because it is the absence of a claim.
-                    Title(
-                        row.category?.label ?: "Uncategorised",
-                        paper,
-                        size = 19.sp,
-                        italic = row.category == null,
-                        color = if (row.category == null) paper.inkSoft else paper.ink,
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Label(
-                        "${row.captures} entr${if (row.captures == 1) "y" else "ies"}",
-                        paper,
-                        color = paper.inkFaint,
-                        size = 8.sp,
-                        tracking = 1.2.sp,
-                    )
-                }
-                Numeral(
-                    Money.ofMinor(row.baseMinor).formatWithSymbol(base),
-                    paper,
-                    size = 17.sp,
-                    weight = FontWeight.Medium,
-                )
-            }
-            Rule(paper, color = paper.edge)
-        }
-
-        if (totals.isNotEmpty() && totalBaseMinor > 0) {
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Label("of", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.3.sp)
-                Numeral(
-                    Money.ofMinor(totalBaseMinor).formatWithSymbol(base),
-                    paper,
-                    size = 15.sp,
-                    weight = FontWeight.Medium,
-                )
-            }
-            Rule(paper, color = paper.edge)
-        }
-
-        Spacer(Modifier.height(13.dp))
-        Note(
-            "Nothing here is sorted for you. A category is a claim you make on an entry, " +
-                "and most entries never need one.",
-            paper,
-        )
-    }
-}
-
-// ── IV. by currency ────────────────────────────────────────────────────────
-
-@Composable
-private fun CurrencyCard(perCurrency: Map<String, Long>, paper: Paper) {
-    val entries = perCurrency.entries.toList()
-    Leaf(paper) {
-        CardHead(paper, Glyph.Budget, "IV · by currency")
-        Spacer(Modifier.height(4.dp))
-        entries.forEachIndexed { index, (code, minor) ->
-            val currency = CurrencyCode.of(code)
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DiscBadge(paper, text = currency.symbol(), size = 32.dp)
-                Spacer(Modifier.width(12.dp))
-                Title(code, paper, size = 17.sp)
-                Spacer(Modifier.weight(1f))
-                Numeral(
-                    Money.ofMinor(minor).formatWithSymbol(currency),
-                    paper,
-                    size = 17.sp,
-                    weight = FontWeight.Medium,
-                )
-            }
-            if (index < entries.lastIndex) Rule(paper, color = paper.edge)
-        }
-        Spacer(Modifier.height(13.dp))
-        Note("These are the amounts as they were paid, not converted.", paper)
-    }
-}
