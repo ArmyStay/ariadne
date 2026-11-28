@@ -109,6 +109,13 @@ recogniser app — a query, not a permission. Voice uses an external recognition
 with `EXTRA_PREFER_OFFLINE` as a best-effort hint. Providers can ignore it and upload
 audio; the app warns before launch and offers typing instead.
 
+A source declaration is not packaging proof. The manifest explicitly preserves the
+Bluetooth scan flag through merging; CI runs `tools/permission-check.sh` on the debug
+APK using `apkanalyzer manifest print`. Check release APKs with the same gate before
+shipping. The gate fails if artifact-inspection tooling is absent; it never silently
+substitutes source XML. Device scanning and SDK IPC/network behavior still require
+hardware testing.
+
 ---
 
 ## 3. Desktop (JVM)
@@ -116,7 +123,7 @@ audio; the app warns before launch and offers typing instead.
 | | Requirement |
 | --- | --- |
 | JDK | 17+ (21 in CI) |
-| OCR | Tess4J, which needs the native Tesseract libraries |
+| OCR | Active desktop path: the Tesseract command-line executable on PATH. Tess4J remains for recognizer fixtures, not the live graph |
 
 ```bash
 ./gradlew :app:desktop:run

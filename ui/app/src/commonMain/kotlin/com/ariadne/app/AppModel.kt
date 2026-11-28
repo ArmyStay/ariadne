@@ -56,6 +56,8 @@ public class AppModel(
     private val rateDisclosure: String = "Rates are entered manually and kept in the current preview session.",
     private val initialCaptureBytes: ByteArray? = null,
 ) {
+    private val photoLifecycle = PhotoLifecycle(store, files, outbox)
+
     private val _state = MutableStateFlow(
         AppUiState(
             storageDisclosure = storageDisclosure,
@@ -210,8 +212,11 @@ public class AppModel(
                     // caveat about the wrong moment.
                     _state.value = _state.value.copy(reminderNote = currentReminderNote())
                 }
-                runCatching { outbox.resume() }.onFailure(::report)
-                runCatching { extraction.drain() }.onFailure(::report)
+                // Recovery precedes queue resume: complete orphan photos become rows,
+                // and durable deletion markers must be replayed before any OCR writes.
+                val recovery = runCatching { photoLifecycle.recover() }.onFailure(::report)
+                if (recovery.isSuccess) runCatching { outbox.resume() }.onFailure(::report)
+                if (recovery.isSuccess) runCatching { extraction.drain() }.onFailure(::report)
                 val trips = runCatching { store.trips() }.getOrElse {
                     report(it)
                     emptyList()
@@ -631,40 +636,14 @@ public class AppModel(
     }
 
     private suspend fun persistPhotograph(trip: Trip, day: LocalDay, bytes: ByteArray): Capture {
-        val id = newId()
-        val path = if (bytes.isEmpty()) {
-            com.ariadne.store.PhotoPaths.capturePath(trip.id, day, id)
-        } else {
-            val photoFiles = files
-                ?: throw IllegalStateException("Photo storage is unavailable on this platform.")
-            photoFiles.write(trip.id, day, id, bytes)
-        }
-        val capture = Capture(
-            id = id,
-            tripId = trip.id,
-            localDate = day,
-            photoPath = path,
-            createdAt = clock.nowMillis(),
-            state = CaptureState.QUEUED,
-        )
-        try {
-            store.insert(capture)
-        } catch (failure: Exception) {
-            if (bytes.isNotEmpty()) {
-                try {
-                    files?.delete(path)
-                } catch (cleanupFailure: Exception) {
-                    report(cleanupFailure)
-                }
-            }
-            throw failure
-        }
-        return capture
+        return photoLifecycle.persist(trip.id, day, newId(), clock.nowMillis(), bytes)
     }
 
     private fun captureFailed(failure: Exception) {
         report(failure)
-        val message = "The photograph could not be kept. Try again."
+        val message = if (failure is PendingPhotoException)
+            "The photograph is saved, but its record could not be written. Restart to recover it."
+        else "The photograph could not be kept. Try again."
         _state.value = _state.value.copy(captureError = message)
         say(message)
     }
@@ -813,18 +792,16 @@ public class AppModel(
         if (!_state.value.deleteArmed) return
         scope.launch {
             _state.value = _state.value.copy(busy = true)
-            if (files != null) {
-                runCatching {
-                    // Every capture, not only the finished ones: a photo whose
-                    // row goes with the trip would otherwise sit in the folder forever.
-                    store.capturesForTrip(trip.id).forEach { capture ->
-                        if (capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")) {
-                            files.delete(capture.photoPath)
-                        }
-                    }
-                }
+            try {
+                photoLifecycle.deleteTrip(trip.id)
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (failure: Exception) {
+                report(failure)
+                _state.value = _state.value.copy(busy = false)
+                say("The trip could not be fully deleted. Its remaining photographs are kept for retry.")
+                return@launch
             }
-            store.deleteTrip(trip.id)
             index.rebuild(emptyList())
             _state.value = AppUiState(
                 route = Route.NewTrip,
@@ -1315,17 +1292,17 @@ public class AppModel(
         val currency = capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
         val parsed = if (noAmount) null else Money.parseOrNull(_state.value.amountInput, currency)
         scope.launch {
-            store.updateDetails(
-                id = capture.id,
-                amountMinor = parsed?.minorUnits,
-                currencyCode = if (noAmount) null else currency.code,
-                merchant = capture.merchant,
-                markedNoAmount = noAmount,
-                confirmedAt = clock.nowMillis(),
-            )
-            pinRate(capture, parsed?.minorUnits, currency)
-            outbox.apply(capture.id, if (noAmount) QueueEvent.MarkedNoAmount else QueueEvent.AmountEntered)
-            outbox.apply(capture.id, QueueEvent.Confirmed)
+            if (!outbox.editCapture(capture.id, confirm = true, noAmount = noAmount) {
+                store.updateDetails(
+                    id = capture.id,
+                    amountMinor = parsed?.minorUnits,
+                    currencyCode = if (noAmount) null else currency.code,
+                    merchant = capture.merchant,
+                    markedNoAmount = noAmount,
+                    confirmedAt = clock.nowMillis(),
+                )
+                pinRate(capture, parsed?.minorUnits, currency)
+            }) return@launch
             val day = capture.localDate
             refreshDay(day)
             val remaining = _state.value.stack.filter { it.id != capture.id }
@@ -1372,20 +1349,9 @@ public class AppModel(
         val day = (state.value.route as? Route.CloseDay)?.day ?: state.value.today ?: stack.first().localDate
         scope.launch {
             stack.forEach { capture ->
-                store.updateDetails(
-                    id = capture.id,
-                    amountMinor = null,
-                    currencyCode = null,
-                    merchant = capture.merchant,
-                    markedNoAmount = true,
-                    confirmedAt = now,
-                )
-                when (capture.state) {
-                    CaptureState.CONFIRMED, CaptureState.ARCHIVED -> Unit
-                    CaptureState.NEEDS_CONFIRMATION -> Unit
-                    else -> outbox.apply(capture.id, QueueEvent.MarkedNoAmount)
+                outbox.editCapture(capture.id, confirm = true, noAmount = true) { current ->
+                    store.updateDetails(current.id, null, null, current.merchant, true, now)
                 }
-                runCatching { outbox.apply(capture.id, QueueEvent.Confirmed) }
             }
             refreshDay(day)
             _state.value = _state.value.copy(stack = emptyList(), stackIndex = 0, amountInput = "", route = Route.Record(day))
@@ -1409,22 +1375,11 @@ public class AppModel(
         scope.launch {
             ready.forEach { capture ->
                 val currency = capture.currency ?: trip.baseCurrency
-                store.updateDetails(
-                    id = capture.id,
-                    amountMinor = capture.amountMinor,
-                    currencyCode = currency.code,
-                    merchant = capture.merchant,
-                    markedNoAmount = false,
-                    confirmedAt = clock.nowMillis(),
-                )
-                pinRate(capture, capture.amountMinor, currency)
-                when (capture.state) {
-                    CaptureState.NEEDS_CONFIRMATION -> Unit
-                    CaptureState.NEEDS_AMOUNT, CaptureState.FAILED -> outbox.apply(capture.id, QueueEvent.AmountEntered)
-                    CaptureState.QUEUED, CaptureState.EXTRACTING -> return@forEach
-                    CaptureState.CONFIRMED, CaptureState.ARCHIVED -> Unit
+                outbox.editCapture(capture.id, confirm = true) {
+                    store.updateDetails(capture.id, capture.amountMinor, currency.code, capture.merchant,
+                        false, clock.nowMillis())
+                    pinRate(capture, capture.amountMinor, currency)
                 }
-                outbox.apply(capture.id, QueueEvent.Confirmed)
             }
             val day = (state.value.route as? Route.CloseDay)?.day ?: state.value.today ?: ready.first().localDate
             refreshDay(day)
@@ -1571,17 +1526,17 @@ public class AppModel(
             ?: return
         val code = currency ?: capture.currency ?: state.trip?.baseCurrency ?: CurrencyCode.of("INR")
         scope.launch {
-            store.updateDetails(
-                id = capture.id,
-                amountMinor = minor,
-                currencyCode = code.code,
-                merchant = capture.merchant,
-                markedNoAmount = false,
-                confirmedAt = clock.nowMillis(),
-            )
-            pinRate(capture, minor, code)
-            outbox.apply(capture.id, QueueEvent.AmountEntered)
-            outbox.apply(capture.id, QueueEvent.Confirmed)
+            if (!outbox.editCapture(capture.id, confirm = true) {
+                store.updateDetails(
+                    id = capture.id,
+                    amountMinor = minor,
+                    currencyCode = code.code,
+                    merchant = capture.merchant,
+                    markedNoAmount = false,
+                    confirmedAt = clock.nowMillis(),
+                )
+                pinRate(capture, minor, code)
+            }) return@launch
             refreshDay(capture.localDate)
             val fresh = _state.value.dayCapturesAll.values.asSequence()
                 .flatten().firstOrNull { it.id == capture.id }
@@ -1674,7 +1629,11 @@ public class AppModel(
         if (_state.value.busy) return
         scope.launch {
             _state.value = _state.value.copy(busy = true)
-            runCatching { extraction.extractOne(capture.id, capture.photoPath) }.onFailure(::report)
+            runCatching {
+                if (!extraction.reread(capture.id, capture.photoPath)) {
+                    say("This photograph is already being read or has been settled.")
+                }
+            }.onFailure(::report)
             val fresh = runCatching { store.findById(capture.id) }.getOrNull()
             runCatching { refreshDay(capture.localDate) }
             _state.value.trip?.let { loadTripDays(it) }
@@ -1716,12 +1675,7 @@ public class AppModel(
                 // The bytes first, then the row: a row that outlives its file is a
                 // broken photograph on a page, and a file that outlives its row is
                 // only wasted space.
-                if (files != null && capture.photoPath.isNotBlank() &&
-                    !capture.photoPath.startsWith("demo:")
-                ) {
-                    runCatching { files.delete(capture.photoPath) }
-                }
-                store.delete(capture.id)
+                photoLifecycle.deleteCapture(capture)
                 _state.value = _state.value.copy(
                     busy = false,
                     detail = null,
@@ -1870,23 +1824,20 @@ public class AppModel(
             state = capture.state,
         )
         scope.launch {
-            store.updateDetail(
-                id = capture.id,
-                amountMinor = parsed?.minorUnits,
-                currencyCode = if (parsed == null) null else currency.code,
-                merchant = _state.value.detailMerchant.trim().ifBlank { null },
-                category = _state.value.detailCategory?.name,
-                note = _state.value.detailNote.trim().ifBlank { null },
-            )
-            // Same rule as the stack: the figure someone just saved is converted at
-            // the rate of that capture's day, and pinned there.
-            pinRate(capture, parsed?.minorUnits, currency)
-            if (parsed != null || keepWithoutAmount) {
-                // A figure entered here is a decided figure, so the card leaves the
-                // close-day stack through the same door the pager uses.
-                outbox.apply(capture.id, if (keepWithoutAmount) QueueEvent.MarkedNoAmount else QueueEvent.AmountEntered)
-                outbox.apply(capture.id, QueueEvent.Confirmed)
-            }
+            if (!outbox.editCapture(capture.id, confirm = parsed != null || keepWithoutAmount,
+                    noAmount = keepWithoutAmount) {
+                store.updateDetail(
+                    id = capture.id,
+                    amountMinor = parsed?.minorUnits,
+                    currencyCode = if (parsed == null) null else currency.code,
+                    merchant = _state.value.detailMerchant.trim().ifBlank { null },
+                    category = _state.value.detailCategory?.name,
+                    note = _state.value.detailNote.trim().ifBlank { null },
+                )
+                // Same rule as the stack: the figure someone just saved is converted at
+                // the rate of that capture's day, and pinned there.
+                pinRate(capture, parsed?.minorUnits, currency)
+            }) return@launch
             val saved = store.findById(capture.id)
             index.rebuild(store.confirmedForTrip(capture.tripId))
             refreshDay(capture.localDate)

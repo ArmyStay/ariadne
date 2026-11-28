@@ -22,11 +22,24 @@ public class ReceiptParser(
 
     public fun parse(lines: List<String>): ExtractionOutcome {
         if (lines.isEmpty()) return ExtractionOutcome.Nothing(text = "")
+        // Reject, never truncate: a total beyond a cutoff must not turn a subtotal into the total.
+        if (lines.size > MAX_LINES) return ExtractionOutcome.Failed("OCR text has too many lines")
+        var size = 0
+        for (line in lines) {
+            if (line.length > MAX_LINE_CHARS || line.length + 1 > MAX_TEXT_CHARS - size) {
+                return ExtractionOutcome.Failed("OCR text is too large")
+            }
+            if (line.any { it == '\u0000' || it in '\u202a'..'\u202e' || it in '\u2066'..'\u2069' }) {
+                return ExtractionOutcome.Failed("OCR text contains hidden controls")
+            }
+            size += line.length + 1
+        }
         val text = lines.joinToString("\n")
         val normalized = lines.map { it.trim() }.filter { it.isNotEmpty() }
         if (normalized.isEmpty()) return ExtractionOutcome.Nothing(text = text)
 
-        val currency = detectCurrency(normalized) ?: fallbackCurrency
+        val detectedCurrency = detectCurrency(normalized)
+        val currency = detectedCurrency ?: fallbackCurrency
         val amount = detectAmount(normalized)
         val merchant = detectMerchant(normalized)
         val date = detectDate(normalized)
@@ -36,7 +49,7 @@ public class ReceiptParser(
         }
 
         val confidence = amount.confidence *
-            (if (detectCurrency(normalized) != null) 1.0 else CURRENCY_PENALTY) *
+            (if (detectedCurrency != null) 1.0 else CURRENCY_PENALTY) *
             (if (merchant != null) 1.0 else MERCHANT_PENALTY)
 
         if (amount.confidence < confidenceFloor) {
@@ -45,7 +58,7 @@ public class ReceiptParser(
             return ExtractionOutcome.Nothing(confidence = confidence, text = text)
         }
 
-        val currencyExplicit = detectCurrency(normalized) != null
+        val currencyExplicit = detectedCurrency != null
         val minor = toMinorUnits(amount.value, currency)
 
         // Money and a merchant: the merchant is a bonus, not a precondition. The
@@ -107,6 +120,11 @@ public class ReceiptParser(
             if (isNegativeContext && !isTotalLine) return@forEachIndexed
 
             for (match in NUMBER.findAll(raw)) {
+                // OCR is not an accounting grammar: leave signed/parenthesized values
+                // for manual entry rather than silently turning a refund into spending.
+                val before = raw.substring(0, match.range.first).takeLast(12)
+                val after = raw.substring(match.range.last + 1).trimStart()
+                if (before.any { it in "-−+(" } || after.firstOrNull() in listOf('-', '−', ')')) continue
                 val value = parseNumber(match.value) ?: continue
                 if (value.whole == 0L && value.fraction == 0L) continue
                 if (value.whole > MAX_PLAUSIBLE_WHOLE) continue
@@ -147,22 +165,22 @@ public class ReceiptParser(
             lastDot >= 0 -> if (cleaned.length - lastDot - 1 in 1..2) '.' else null
             else -> null
         }
-        val digitsOnly = if (decimalSep == null) {
-            cleaned.filter { it.isDigit() }
-        } else {
-            val whole = cleaned.substringBeforeLast(decimalSep).filter { it.isDigit() }
-            val fraction = cleaned.substringAfterLast(decimalSep).filter { it.isDigit() }
-            return BigDecimalish(
-                whole = whole.ifEmpty { "0" }.toLongOrNull() ?: return null,
-                fraction = fraction.toLongOrNull() ?: return null,
-                scale = fraction.length.coerceAtMost(3),
-            ).let {
-                if (fraction.length > 3) BigDecimalish(it.whole, fraction.take(3).toLong(), 3) else it
-            }
+        val wholeText = if (decimalSep == null) cleaned else cleaned.substringBeforeLast(decimalSep)
+        val fraction = if (decimalSep == null) "" else cleaned.substringAfterLast(decimalSep)
+        val grouping = if (decimalSep == '.') ',' else if (decimalSep == ',') '.'
+            else if (wholeText.contains(',')) ',' else '.'
+        if (decimalSep != null && wholeText.contains(decimalSep)) return null
+        val groups = wholeText.split(grouping)
+        if (groups.any { it.isEmpty() || it.any { char -> char !in '0'..'9' } }) return null
+        if (groups.size > 1) {
+            val western = groups.first().length in 1..3 && groups.drop(1).all { it.length == 3 }
+            val indian = groups.first().length in 1..2 && groups.last().length == 3 &&
+                groups.drop(1).dropLast(1).all { it.length == 2 }
+            if (!western && !indian) return null
         }
-        if (digitsOnly.isEmpty()) return null
-        val whole = digitsOnly.toLongOrNull() ?: return null
-        return BigDecimalish(whole, 0, 0)
+        val whole = groups.joinToString("").toLongOrNull() ?: return null
+        if (fraction.isNotEmpty() && (fraction.length !in 1..2 || fraction.any { it !in '0'..'9' })) return null
+        return BigDecimalish(whole, if (fraction.isEmpty()) 0 else fraction.toLong(), fraction.length)
     }
 
     private fun hasCurrencyAdjacency(line: String, range: IntRange): Boolean {
@@ -267,6 +285,10 @@ public class ReceiptParser(
     }
 
     public companion object {
+        public const val MAX_LINES: Int = 512
+        public const val MAX_LINE_CHARS: Int = 4096
+        public const val MAX_TEXT_CHARS: Int = 65_536
+
         public const val DEFAULT_FLOOR: Double = 0.35
         public const val MERCHANT_MIN_CONFIDENCE: Double = 0.45
 
@@ -283,7 +305,7 @@ public class ReceiptParser(
         private const val MAX_PLAUSIBLE_WHOLE = 9_999_999L
         private const val MERCHANT_SCAN_DEPTH = 4
 
-        private val NUMBER = Regex("""\d[\d.,]*\d|\d""")
+        private val NUMBER = Regex("""[0-9][0-9.,]*""")
 
         private val TOTAL_WORDS = listOf(
             "total", "amount due", "grand total", "balance due", "net payable",
