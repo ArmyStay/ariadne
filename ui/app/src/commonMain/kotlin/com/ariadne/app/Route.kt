@@ -218,7 +218,7 @@ public data class Notice(
     public val kind: NoticeKind = NoticeKind.UNDO,
 )
 
-public enum class NoticeKind { UNDO, CLOSE_DAY }
+public enum class NoticeKind { UNDO, CLOSE_DAY, RESTORE }
 
 public data class AppUiState(
     public val route: Route = Route.Onboarding,
