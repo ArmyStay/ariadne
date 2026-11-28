@@ -35,7 +35,7 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
 "$T/kotlinc/bin/kotlinc" -nowarn -jvm-target 17 -Xallow-kotlin-package -cp "$CP" \
   "${SOURCES[@]}" "$OUT/Test.kt" "$OUT/Runner.kt" "$OUT/Clock.kt" "$OUT/Reminders.kt" \
   "$ROOT"/core/store/src/commonMain/kotlin/com/ariadne/store/{Store,InMemoryStore,PhotoPaths}.kt \
-  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DemoRoll,AppReviewManager}.kt \
+  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DemoRoll,AppReviewManager,ViewportPolicy}.kt \
   "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/DesktopFiles.kt \
   "$ROOT"/tools/adversarial/*.kt "$ROOT"/tools/adversarial/stubs/*.kt \
   "$ROOT"/app/android/src/main/kotlin/com/ariadne/android/AndroidFiles.kt \

@@ -17,6 +17,85 @@ class PhotoLifecycleTest {
         it.createTrip(Trip("trip", "Offline", day, day, CurrencyCode.of("INR"), CurrencyCode.of("INR")))
     }
 
+    @Test fun restore_cancels_a_leftover_deletion_intent_before_republishing() = runBlocking {
+        val root = Files.createTempDirectory("ariadne-restore-marker-").toFile()
+        try {
+            val store = store(); val disk = DesktopFiles(root); val outbox = Outbox(store) { 0 }
+            val original = Capture("one", "trip", day, disk.write("trip", day, "one", byteArrayOf(9)),
+                1, CaptureState.ARCHIVED, note = "Retain metadata")
+            store.insert(original)
+            var failCleanup = true
+            val files = object : PhotoFiles by disk {
+                override suspend fun finishDeletion(path: String) {
+                    if (failCleanup) error("cleanup denied")
+                    disk.finishDeletion(path)
+                }
+            }
+            val lifecycle = PhotoLifecycle(store, files, outbox)
+            val deleted = lifecycle.deleteForRestore("one")
+            assertNull(store.findById("one"))
+            assertTrue(File(original.photoPath + ".delete").isFile)
+            assertTrue(runCatching { lifecycle.restore(deleted) }.isFailure)
+            failCleanup = false
+            assertEquals(original, lifecycle.restore(deleted))
+            assertEquals(0, lifecycle.recover())
+            assertEquals(original, store.findById("one"))
+            assertContentEquals(byteArrayOf(9), disk.read(original.photoPath))
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun restore_can_retry_a_row_failure_without_overwriting_or_losing_bytes() = runBlocking {
+        val root = Files.createTempDirectory("ariadne-restore-retry-").toFile()
+        try {
+            val actual = store(); val files = DesktopFiles(root)
+            val original = Capture("one", "trip", day, files.write("trip", day, "one", byteArrayOf(7)),
+                1, CaptureState.CONFIRMED, amountMinor = 700, currency = CurrencyCode.of("INR"),
+                note = "original", rateScaled = 1_000_000, rateDate = day)
+            actual.insert(original)
+            var failInsert = false
+            val store = object : Store by actual {
+                override suspend fun insert(capture: Capture) {
+                    if (failInsert) error("storage busy")
+                    actual.insert(capture)
+                }
+            }
+            val lifecycle = PhotoLifecycle(store, files, Outbox(store) { 0 })
+            val deleted = lifecycle.deleteForRestore("one")
+            failInsert = true
+            assertTrue(runCatching { lifecycle.restore(deleted) }.isFailure)
+            assertNull(store.findById("one"))
+            assertContentEquals(byteArrayOf(7), files.read(original.photoPath))
+            failInsert = false
+            assertEquals(original, lifecycle.restore(deleted))
+            assertEquals(original, store.findById("one"))
+            assertTrue(runCatching { lifecycle.restore(deleted) }.isFailure)
+            assertEquals(1, store.capturesForTrip("trip").size)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun undo_never_reinstates_an_old_ocr_claim_or_a_deleted_trip() = runBlocking {
+        val store = store(); val outbox = Outbox(store) { 0 }
+        val lifecycle = PhotoLifecycle(store, null, outbox)
+        store.insert(Capture("one", "trip", day, "demo:one", 1, CaptureState.EXTRACTING))
+        val deleted = lifecycle.deleteForRestore("one")
+        assertEquals(CaptureState.NEEDS_AMOUNT, lifecycle.restore(deleted).state)
+        assertFalse(outbox.completeExtraction("one", com.ariadne.queue.QueueEvent.ExtractionFoundAmount(true)) {
+            fail("stale OCR must not write")
+        })
+        val again = lifecycle.deleteForRestore("one")
+        lifecycle.deleteTrip("trip")
+        assertTrue(runCatching { lifecycle.restore(again) }.isFailure)
+        assertNull(store.findById("one"))
+    }
+
+    @Test fun deletion_without_a_readable_restore_copy_is_refused() = runBlocking {
+        val store = store()
+        val row = Capture("one", "trip", day, "/missing.jpg", 1, CaptureState.CONFIRMED)
+        store.insert(row)
+        assertTrue(runCatching { PhotoLifecycle(store, null, Outbox(store) { 0 }).deleteForRestore("one") }.isFailure)
+        assertEquals(row, store.findById("one"))
+    }
+
     @Test fun orphan_is_recovered_once_and_partial_writes_are_not_photos() = runBlocking {
         val root = Files.createTempDirectory("ariadne-recovery-").toFile()
         try {

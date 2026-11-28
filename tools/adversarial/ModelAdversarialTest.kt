@@ -97,4 +97,107 @@ class ModelAdversarialTest {
             assertNotNull(actual.dayCards("current").single().closedAt)
         } finally { restarted.close() }
     }
+    @Test fun detail_close_and_unconfirmed_delete_leave_the_record_untouched() = runBlocking {
+        val store = store()
+        val row = Capture("saved", "current", day, "demo:saved", 1, CaptureState.ARCHIVED,
+            amountMinor = 12345, currency = currency, note = "Remember this")
+        store.insert(row)
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.closeReminderSheet()
+            rig.model.openRecord(day); rig.model.openDetail(row.id)
+            rig.model.deleteEntryNow() // no confirmation
+            assertEquals(row, store.findById(row.id))
+            rig.model.closeDetail()
+            assertEquals(row, store.findById(row.id))
+            assertTrue(rig.model.state.value.route is Route.Record, "close returned to ${rig.model.state.value.route}")
+            rig.model.openDetail(row.id); rig.model.armEntryDeletion(); rig.model.armEntryDeletion()
+            rig.model.deleteEntryNow() // cancelling the dialog is not confirmation
+            assertEquals(row, store.findById(row.id))
+        } finally { rig.close() }
+    }
+
+    @Test fun confirmed_delete_and_restore_return_exact_photo_figures_and_totals() = runBlocking {
+        val root = Files.createTempDirectory("ariadne-restore-model-").toFile()
+        val files = DesktopFiles(root)
+        val store = store()
+        val bytes = byteArrayOf(3, 1, 4, 1, 5)
+        val path = files.write("current", day, "saved", bytes)
+        val row = Capture("saved", "current", day, path, 1, CaptureState.ARCHIVED,
+            amountMinor = 12345, currency = currency, merchant = "Cafe", confirmedAt = 2,
+            category = Category.Food, note = "Keep the original", rateScaled = 1_000_000,
+            rateDate = day, failedAttempts = 2, retryNotBefore = 42)
+        store.insert(row)
+        val rig = Rig(store, files)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.openRecord(day); rig.model.openDetail(row.id)
+            rig.model.search("Cafe")
+            assertEquals(listOf(row.id), rig.model.state.value.searchResults.map { it.id })
+            rig.model.armEntryDeletion(); rig.model.deleteEntryNow(); rig.model.deleteEntryNow()
+            withTimeout(3000) { while (rig.model.state.value.notice?.kind != NoticeKind.RESTORE) delay(10) }
+            assertNull(store.findById(row.id)); assertNull(files.read(path))
+            assertEquals(0L, rig.model.state.value.dayTotalMinor)
+            assertTrue(rig.model.state.value.searchResults.isEmpty())
+            assertEquals("Restore", rig.model.state.value.notice?.actionLabel)
+            rig.model.noticeAction(); rig.model.noticeAction()
+            withTimeout(3000) { while (rig.model.state.value.busy) delay(10) }
+            assertEquals(row, store.findById(row.id))
+            assertContentEquals(bytes, files.read(path))
+            assertEquals(12345L, rig.model.state.value.dayTotalMinor)
+            assertEquals(listOf(row.id), rig.model.state.value.searchResults.map { it.id })
+            assertEquals(1, store.capturesForTrip("current").size)
+        } finally { rig.close(); root.deleteRecursively() }
+    }
+
+    @Test fun dismissing_restore_releases_the_offer_and_closed_trip_cannot_be_deleted() = runBlocking {
+        val store = store()
+        store.insert(Capture("saved", "current", day, "demo:saved", 1, CaptureState.CONFIRMED))
+        val rig = Rig(store)
+        try {
+            rig.model.start(); rig.model.openDetail("saved")
+            rig.model.armEntryDeletion(); rig.model.deleteEntryNow()
+            assertNull(store.findById("saved"))
+            rig.model.dismissNotice(); rig.model.noticeAction()
+            assertNull(store.findById("saved"))
+            store.insert(Capture("another", "current", day, "demo:another", 1, CaptureState.ARCHIVED))
+            store.closeTrip("current", 10)
+            rig.model.openDetail("another"); rig.model.armEntryDeletion(); rig.model.deleteEntryNow()
+            // Even a stale UI copy of the trip cannot override the lifecycle guard.
+            assertNotNull(store.findById("another"))
+        } finally { rig.close() }
+    }
+
+    @Test fun failed_restore_keeps_a_working_retry_offer() = runBlocking {
+        val actual = store()
+        val original = Capture("saved", "current", day, "demo:saved", 1, CaptureState.ARCHIVED,
+            amountMinor = 900, currency = currency, markedNoAmount = false, note = "Original")
+        actual.insert(original)
+        var refuseInsert = false
+        val broken = object : Store by actual {
+            override suspend fun insert(capture: Capture) {
+                if (refuseInsert) error("disk temporarily unavailable")
+                actual.insert(capture)
+            }
+        }
+        val rig = Rig(broken)
+        try {
+            rig.model.start(); rig.model.openDetail(original.id)
+            rig.model.armEntryDeletion(); rig.model.deleteEntryNow()
+            assertNull(actual.findById(original.id))
+            refuseInsert = true
+            rig.model.noticeAction()
+            assertEquals(NoticeKind.RESTORE, rig.model.state.value.notice?.kind)
+            assertFalse(rig.model.state.value.busy)
+            assertNull(actual.findById(original.id))
+            refuseInsert = false
+            rig.model.noticeAction()
+            assertEquals(original, actual.findById(original.id))
+            assertNull(rig.model.state.value.notice?.actionLabel)
+        } finally { rig.close() }
+    }
+
 }

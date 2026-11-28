@@ -130,6 +130,12 @@ fun main(args: Array<String>) {
         Shot("06-record", 440, 900, route = { it.openRecord(null) }, settle = 1),
         Shot("06b-detail", 440, 900, route = { it.openDetailFirst() }, settle = 1),
         Shot("06b-detail-desktop", 1200, 800, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06-record-laptop", 1366, 768, route = { it.openRecord(null) }, settle = 1),
+        Shot("06-record-ultrawide", 2560, 1080, route = { it.openRecord(null) }, settle = 1),
+        Shot("06-record-night-wide", 1440, 900, theme = Settings.Theme.DARK, route = { it.openRecord(null) }, settle = 1),
+        Shot("06b-detail-small", 320, 568, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06b-detail-short-window", 1024, 500, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06b-detail-narrow-window", 800, 600, route = { it.openDetailFirst() }, settle = 1),
         Shot("07-trip-card", 440, 1000, route = { it.go(Route.TripCard("0")) }),
         Shot("08-search", 440, 900, route = { it.go(Route.Search) }),
         // Night paper, now reachable from Preferences instead of only from a still.

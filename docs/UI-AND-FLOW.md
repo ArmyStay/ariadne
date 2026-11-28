@@ -72,7 +72,15 @@ design system change how they appear on screen and are worth stating once:
 
 ## 1. The shell
 
-`AriadneApp(model, wide)` composes one `Box`, in this order:
+`AriadneApp(model, wide)` measures the available Compose window, then composes the shell.
+Desktop and browser omit `wide`: they reflow at widths above 900 dp, including live
+window resizing (no one-time DOM width and no permanently-wide desktop). Explicit
+mobile/preview overrides remain available; Android retains its approved compact layout
+on phones, foldables and tablets. Wide reading spreads are bounded and centred while
+paper/artwork fills the viewport. This is window responsiveness, not hinge-aware
+multi-pane positioning.
+
+Inside the shell, in this order:
 
 1. the current route's page (`Destination(route, …)`);
 2. the **notice bar** (undo), if `state.notice != null`;
@@ -651,22 +659,21 @@ file."* and **BACK TO THE DAY** alone.
 
 ### 5.7 Detail — `DetailPage.kt`, no bar
 
-**Header.** `Masthead("", eyebrow = the capture's ISO date \| "Photograph", title = "The photograph", trailing = the delete mark)`.
+**Header.** The original masthead and date remain. The × is always **Close photograph**
+(`closeDetail()`), never Delete. A separate 44 dp trash target, **Delete photograph**,
+opens a modal warning with **KEEP PHOTOGRAPH** and **DELETE PHOTOGRAPH**. Back/outside
+cancels the warning. Delete is absent on closed trips and also guarded in the model.
 
-The mark is a drawn × in a hairline ring, 30 dp inside a 44 dp target, described to a
-screen reader as `Delete this photograph` (`armEntryDeletion()`) and carrying the press
-label `Delete this photograph` — or `Delete it now` once armed, so the second tap
-announces what it is about to do. Tapped once it fills
-`paper.blue`, grows to 38 dp, and the page prints *"Tap the mark once more to delete this
-photograph and its figures. This cannot be undone, and there is no copy anywhere else."*
-with **KEEP IT** (`armEntryDeletion()`); a second tap on the mark is `deleteEntryNow()`.
-Two taps, the same rule as deleting a trip, and for the same reason: the bytes go with
-the row. It is not drawn on a closed trip, and travel disarms it — leaving the page by any
-route puts the mark back to waiting, so an armed delete can never be inherited by the next
-photograph.
+After confirmation, the photo and its row leave the record and the notice offers
+**RESTORE** for 15 seconds. Restore returns the same ID, photograph, figures, note,
+category and pinned rate; totals and search are refreshed. The most recent deletion is
+held only in memory while its notice is current. Dismissal, expiry, a replacement notice,
+or app/process closure ends the offer; this is not a persistent trash folder. The warning
+states that limit. An in-flight OCR claim is restored as an editable NEEDS_AMOUNT row,
+not as a stale EXTRACTING job. A transient restore failure retains the offer for retry.
 
 1. the photograph, large;
-2. `Amount` + the figure (or `0`) and the keypad, or, when the row has an unconfirmed
+2. `Amount` + the figure (or `0`), with an opt-in keypad, or, when the row has an unconfirmed
    amount, *"Is it ₹1,240.00?"* + **YES, SAVE IT** (`saveDetail()`) / **NO, LET ME ENTER
    IT** (`rejectDetailExtractedAmount()`);
 3. currency chips — the shortlist, each with `contentDescription` "Currency SGD", "the
@@ -683,7 +690,16 @@ photograph.
    closed. The photograph and its figures stay exactly as they were; nothing new can be
    filed against a finished journey."*
 
-**Typing.** On a phone the photograph and the fields share a scrolling column with the
+**Typing.** Opening a receipt is a reading view: the app's numeric keypad starts closed.
+Tap the amount or **EDIT AMOUNT** to reveal it; **DONE ENTERING AMOUNT** closes it again.
+Opening a receipt also clears inherited focus and hides the IME; it never requests
+text-field focus. Field composition is keyed by capture ID, not edited text, so entering
+characters does not recreate the editor. Focused fields request visibility after layout;
+IME Done clears focus and dismisses the keyboard. Under 560 dp of available height the
+whole compact detail page scrolls instead of reserving a fixed keypad area. Currency
+and category chips can wrap in a narrow column or at larger text scales.
+
+On a phone the photograph and the fields share a scrolling column with the
 ruled keypad pinned under it. When the keyboard rises (`LocalKeyboardUp`, read by the shell
 above its own `imePadding()` — the modifier consumes the insets, so a page asking for them
 would always be told zero) the page becomes a page about typing: the photograph becomes a
@@ -1192,7 +1208,7 @@ trip and ledger codes are copied with.
 **Not implemented anywhere in the UI:** editing an entry's date; SMS import; bill
 splitting; accounts, sync, analytics; more than one photograph per entry; crop or rotate;
 importing an archive back into Ariadne. Local ZIP export, Trip Card PNG/text sharing, and
-deleting one photograph (two taps, §5.7) are implemented.
+deleting one photograph (confirmation and temporary Restore, §5.7) are implemented.
 
 Voice *is* implemented — `SpokenExpense` in `core/model` with its tests, a microphone on
 Home and a `Say the amount` row on the kept photograph (§5.3, §5.7) — and it needs a

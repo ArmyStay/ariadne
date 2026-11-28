@@ -212,3 +212,44 @@ Human/device verification still required:
 | iOS untested | `app/ios` | Written, not linked. No Mac here. |
 
 The design decisions behind all of this are in `docs/DESIGN.md`.
+
+
+## Responsive windows and receipt detail regression pass
+
+The standalone `tools/adversarial-check.sh` now also covers window breakpoint policy,
+Close/cancel without deletion, explicit deletion confirmation, repeated delete/restore
+requests, exact photo/figure/rate/note/category restoration, restore-write retry, missing
+photo refusal, a deleted parent trip, and stale OCR after restoration. The SQL probe
+checks the rate/retry queries used by the restored-row insert transaction. These are
+model/file/SQL tests, **not** rendered UI or keyboard tests. This pass measured
+**83 passing tests** in that gate; the new restore cases also cover leftover deletion
+intent cleanup before republishing a photo, and displayed search-result refresh.
+
+`preview/src/main/kotlin/com/ariadne/preview/Shots.kt` adds small/narrow/short-window detail frames and laptop/ultrawide/night
+record frames alongside all existing shots. No phone golden has been replaced. Run:
+
+```bash
+./tools/run-preview.sh --shots build/responsive-shots
+./tools/verify-hero-shots.sh
+./gradlew :app:desktop:compileKotlinJvm :app:android:assembleDebug :app:wasm:compileKotlinWasmJs
+```
+
+Manual acceptance (still required on devices/a dependency-complete build):
+
+- Preserve the existing Android phone/fold/tablet layouts; compare unchanged screens to
+  their approved images. The requested detail interactions and record wash are intentional changes.
+- Resize desktop/browser repeatedly through 800, 900, 1024, 1366 and 2560 dp, and down to
+  500 dp high. Content reflows; the paper remains full-window; actions stay reachable by scrolling.
+- Open an old record from both Record and Search. Neither numeric pad nor IME opens just
+  to view it. Edit Amount reveals the pad; Done closes it. Tap Where/Remember it by,
+  type several characters, and verify cursor stability and visibility above the IME.
+- At 200% font size, check detail chip wrapping, the confirmation dialog, and Save.
+- X closes without deletion. Trash opens a warning; Cancel/Back leaves the record intact.
+  Confirm removes it and updates totals; Restore returns the original data. Dismiss/expiry
+  ends the offer. Only the latest deletion notice is restorable, for 15 seconds in-process.
+- Repeat in night mode, with a hardware keyboard, and with TalkBack/VoiceOver.
+
+Sandbox validation limits for this change: the preview cannot compile without its cached
+Compose/compiler dependencies; entry-check lacks SQLDelight runtime jars; Gradle wrapper
+fetch fails TLS; the hero verifier consequently cannot render. Do not call these green
+or replace the phone goldens to hide that missing visual verification.
