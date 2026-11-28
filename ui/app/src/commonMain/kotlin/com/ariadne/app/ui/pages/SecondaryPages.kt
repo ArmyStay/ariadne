@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
@@ -314,9 +317,17 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
         wide = wide,
         railDocked = state.railDocked,
         onToggleRail = { model.toggleRail() },
+        backdrop = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                FlightSky(
+                    paper,
+                    Modifier.widthIn(max = 1080.dp).fillMaxWidth().fillMaxHeight().alpha(0.48f),
+                )
+            }
+        },
     ) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
                 .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
         ) {
             Masthead(
@@ -354,11 +365,13 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
             if (wide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(0.85f)) {
+                        SectionMark("amount", paper)
+                        Spacer(Modifier.height(10.dp))
                         LineField("amount paid", amount, "0.00", paper, { amount = it }, serif = true)
                         CurrencyField("currency", currency, paper, onChoose = { currency = it })
                     }
                     Column(Modifier.weight(1.15f)) {
-                        Label("entry details", paper, color = paper.inkSoft, size = 10.sp, tracking = 1.2.sp)
+                        SectionMark("details", paper)
                         Spacer(Modifier.height(10.dp))
                         ManualDetails(date, state.today?.iso ?: "YYYY-MM-DD", merchant, note, category, paper,
                             onDate = { date = it }, onMerchant = { merchant = it }, onNote = { note = it },
@@ -367,11 +380,13 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     }
                 }
             } else {
+                SectionMark("amount", paper)
+                Spacer(Modifier.height(10.dp))
                 LineField("amount paid", amount, "0.00", paper, { amount = it }, serif = true)
                 CurrencyField("currency", currency, paper, onChoose = { currency = it })
-                Spacer(Modifier.height(18.dp))
-                Label("entry details", paper, color = paper.inkSoft, size = 10.sp, tracking = 1.2.sp)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(16.dp))
+                SectionMark("details", paper)
+                Spacer(Modifier.height(10.dp))
                 ManualDetails(date, state.today?.iso ?: "YYYY-MM-DD", merchant, note, category, paper,
                     onDate = { date = it }, onMerchant = { merchant = it }, onNote = { note = it },
                     onCategory = { category = if (category == it) null else it })
