@@ -97,30 +97,36 @@ public fun ReminderOverlay(
             )
 
             Spacer(Modifier.height(20.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            Column(
+                Modifier.fillMaxWidth().background(paper.blueWash).padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
-                QuietAction(
-                    "earlier",
-                    paper,
-                    { model.setReminderHour(state.reminder.hour - 1) },
-                    color = paper.inkSoft,
-                )
-                Title(
-                    state.reminder.clock,
-                    paper,
-                    size = if (wide) 40.sp else 34.sp,
-                )
-                QuietAction(
-                    "later",
-                    paper,
-                    { model.setReminderHour(state.reminder.hour + 1) },
-                    color = paper.inkSoft,
-                )
+                Label("REMINDER TIME", paper, color = paper.blue, size = 9.sp, tracking = 1.4.sp)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    QuietAction(
+                        "earlier",
+                        paper,
+                        { model.setReminderHour(state.reminder.hour - 1) },
+                        color = paper.inkSoft,
+                    )
+                    Title(
+                        state.reminder.clock,
+                        paper,
+                        size = if (wide) 40.sp else 34.sp,
+                    )
+                    QuietAction(
+                        "later",
+                        paper,
+                        { model.setReminderHour(state.reminder.hour + 1) },
+                        color = paper.inkSoft,
+                    )
+                }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Label(
                 "every day ${state.reminder.spoken}",
                 paper,

@@ -196,10 +196,8 @@ public enum class DetailOrigin { Record, Search }
 /**
  * A line at the foot of the page that says what just happened.
  *
- * It exists for the one thing a ledger of photographs cannot do silently: taking a
- * correction back. An edit overwrites a figure the person may have read a hundred
- * times; without a way to undo it, the only safe edit is no edit. [actionLabel] is
- * null for notices that are statements rather than offers.
+ * It exists for changes that need a clear way back. [actionLabel] is null for
+ * notices that are statements rather than offers.
  *
  * [id] changes on every notice so the UI can key on it and a screen reader
  * announces a new line rather than a changed one.
@@ -219,6 +217,16 @@ public data class Notice(
 )
 
 public enum class NoticeKind { UNDO, CLOSE_DAY, RESTORE }
+
+/** One finished expense used by the all-trip Stats dashboard. */
+public data class SpendingRecord(
+    public val date: LocalDay,
+    public val category: Category?,
+    /** Converted to the app's home currency, or null when no saved rate can convert it. */
+    public val homeMinor: Long?,
+    public val sourceMinor: Long,
+    public val sourceCurrency: CurrencyCode,
+)
 
 public data class AppUiState(
     public val route: Route = Route.Onboarding,
@@ -278,6 +286,10 @@ public data class AppUiState(
     public val detailCategory: Category? = null,
     /** The trip's spending by what it was, in base-currency minor units. */
     public val categoryTotals: List<CategoryTotal> = emptyList(),
+    /** Finished expenses across every trip for the Stats date-range dashboard. */
+    public val spendingRecords: List<SpendingRecord> = emptyList(),
+    public val spendingHomeCurrency: CurrencyCode = CurrencyCode.of("INR"),
+    public val spendingLoaded: Boolean = false,
     /**
      * Every day of the trip with what was kept on it, and what it came to in base
      * currency. Loaded in one pass so the timeline can show the shape of the whole
@@ -298,14 +310,7 @@ public data class AppUiState(
      */
     public val deleteArmed: Boolean = false,
 
-    /**
-     * True once the person has tapped "delete this photograph" once.
-     *
-     * The same rule as a trip, for the same reason: there is no copy of this record
-     * anywhere else, so one tap is not enough consent. Kept separate from
-     * [deleteArmed] because arming one must not arm the other — a page with both
-     * offers would otherwise delete a trip on the second tap of a photograph.
-     */
+    /** True while the photograph deletion confirmation is open. */
     public val entryDeleteArmed: Boolean = false,
 
     /** True for a moment after the card was copied, so the label can say so. */
