@@ -22,10 +22,12 @@ into and offers a day sheet that stops at today, the browser gained a real file 
 and the record's Capture action carries the day being read — §5.9, §5.17 and §8 were
 updated.
 
-**What it is not.** Not a roadmap, not a changelog, and not a claim that any of this has
-been looked at on a screen. The screenshots that do exist are under
-`docs/shots/current/` (two stills from a phone) and `docs/shots/demo-stills.gif` (those
-two stills looping); `docs/shots/archive-2026-11-26-pre-third-review/` is superseded.
+**What it is not.** Not a roadmap or a changelog. The screenshots offer a limited look
+at the seeded browser demo on a phone; they do not verify every surface described here.
+The screenshots that do exist are under
+`docs/shots/current/` (Home and Record phone screenshots), `docs/shots/loop/` (six
+source frames), and `docs/shots/demo-loop.gif` (the seeded browser demo sequence);
+`docs/shots/archive-2026-11-26-pre-third-review/` is superseded.
 
 **How strings are quoted here.** Exactly as they appear in the source. Two rules of the
 design system change how they appear on screen and are worth stating once:
@@ -594,6 +596,9 @@ rule fill whatever height the date block takes.
 The capture is carried into the shutter: opened from Tuesday's record, it files into
 Tuesday.
 
+**Backdrop.** A quiet viewport-sized wash and postmark-style lines stay fixed behind
+the scrolling record. The decoration never intercepts taps or changes the receipt list.
+
 1. the day being read as a serif `Title` at 24sp: `2026-11-27` or **No day yet**;
 2. a horizontally scrolling strip of day tabs (day number + month; closed days on
    `paper.sunk`, selected tab with an ink border) — each tab opens `Record(day)`;
@@ -860,53 +865,33 @@ No trip: *"No trip is open. A photograph needs a journey to belong to."* + **THE
 REGISTER**. Closed: *"This trip is closed. Its photographs are still here, and its card is
 still yours."* + **SEE THE CARD** + **THE REGISTER**.
 
-### 5.11 Stats — `StatsPage.kt`, Stats tab
+### 5.11 Stats ? `StatsPage.kt`, Stats tab
 
-**Header.** `Masthead(03, eyebrow = "Stats", title = "Your travel stats", italic, lede =
-"A quick look at this trip's spending, and what it went on.")`.
-**Rail:** `the trip` (its figure), `entries` (count), `finished only`.
+**Header.** An editorial `Spending` title and `Across all trips ? CODE` in the active
+trip's home currency (or the saved home currency when no trip is active). Confirmed
+expenses across trips are included; amounts without a saved conversion rate are omitted
+from converted totals and counted. **Rail:** all-time converted total, entry count, and
+home currency.
 
-The trip total anchors the page. On wide layouts, the daily chart and currency breakdown
-share the left column while category totals sit in the right; phones retain a single
-reading column. Each detail uses the same `Leaf` the More page uses:
-`paper.raised`, a `Bone.Hairline`, 20dp corners and a 6dp lift in daylight, no lift at
-night. Every head is one `CardHead` — the blue-wash disc, then a tracked label; on the
-three sections below the first the roman numeral lives *inside* that label
-(`II · daily spending`), because a head above a head is two titles for one card. The
-disc glyphs are `Trip`, `Stats`, `Record`, `Budget`.
+The phone layout is a single reading column. The plain text range selector offers `All
+time`, `7 days`, and `30 days`, with the selected dates directly below it.
 
-1. **The trip so far.** Disc (`Glyph.Trip`) + `the trip so far`, then the figure
-   (36sp phone / 46sp wide, medium weight) with the currency symbol before it
-   (19sp / 24sp), both on one baseline, animated to its value.
-   Right column: `finished entries only`, and when a budget exists `against a budget of`
-   + `₹1,00,000.00 left` (or `over`) + the difference in `paper.blue`. No budget says
-   `no budget set`. Under the rule, the note *"Only entries that were finished. Anything
-   still waiting across this trip is not in this figure, and is not counted as zero."*
-2. **`II · daily spending`.** Disc (`Glyph.Stats`), and a pill at the right that reads
-   `this trip` or `last 7 days` and swaps the range on a tap
-   (`"Draw the chart from the last seven days"` / `"… the whole trip"`). The pill's
-   `Chevron` is rotated 90°, because a range hands you the rest of the range. One bar per
-   day of the range, `paper.navy`, half the day's slot wide (6dp–22dp), in a 134dp plot
-   (118dp above fourteen days): a rule at every interval including the foot, the money
-   on the left in brief shorthand (`0`, `250`, `25k`, `1L`), each label level with its
-   own rule, and the largest day's figure in a small bubble above its bar, clamped
-   inside the plot. Days with nothing finished have no bar. The note says so: *"One bar
-   per day of the trip, in the base currency. A day with nothing finished is a day with
-   no bar, not a day with a zero."*
-3. **`III · what it was`.** Disc (`Glyph.Record`). A row per category — the label, `N entries`, the figure; the
-   unclaimed column is `Uncategorised`, set in italic serif; an `of` row for the trip
-   total; then *"Nothing here is sorted for you. A category is a claim you make on an
-   entry, and most entries never need one."* Under the card, `PatternLine` prints its
-   one sentence when a category holds at least 30% of the categorised money.
-4. **`IV · by currency`.** Disc (`Glyph.Budget`). A row per currency: a 32dp symbol
-   badge (`₹`, `€`), the code, the amount as paid, then *"These are the amounts as they
-   were paid, not converted."*
-5. If nothing is tallied: *"Nothing has been tallied yet. The figures appear here the
-   first time you confirm an entry."*
-6. **CLOSE TODAY** (`openCloseDay(today)`, accent, 12dp corners; enabled only when the
-   stack is non-empty, today is open and the trip is open), then `Privacy policy` ·
-   `Terms of use` as two `LinkAction`s around a hairline, going to `PrivacyPolicy` and
-   `Terms`.
+1. **Summary:** spend in the selected period and average per day. Limited ranges also
+   show the all-time total across trips. All-time average uses calendar days from the
+   first expense through today; fixed ranges use seven or thirty days.
+2. **Trip budget:** when the active trip has a budget, a ruled progress line shows the
+   current trip's full spend against its budget, with the remaining or over-budget amount
+   in the trip's base currency.
+3. **Where your money went:** a segmented donut totals converted period spend, followed
+   by ranked rows with category, amount, entry count, and percentage. Only categories
+   with actual spending appear; `Uncategorised` appears only when uncategorised entries
+   have spending. The section remains visible with an explanation when rates are missing
+   or there is no spend in the range.
+4. **By currency:** the original amounts and expense counts, grouped by the currency in
+   which they were entered. Different currencies are never added together.
+5. **Spending over time:** monthly totals (up to the most recent twelve months) for
+   `All time`, or daily totals for shorter ranges. Empty days remain in the daily plot so
+   gaps are legible.
 
 ### 5.12 Trip — legacy route
 
