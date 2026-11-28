@@ -253,3 +253,25 @@ Sandbox validation limits for this change: the preview cannot compile without it
 Compose/compiler dependencies; entry-check lacks SQLDelight runtime jars; Gradle wrapper
 fetch fails TLS; the hero verifier consequently cannot render. Do not call these green
 or replace the phone goldens to hide that missing visual verification.
+
+
+### More: Trips and manual-entry layout checks
+
+The screenshot-driven refresh removes the manual form's duplicate horizontal inset,
+uses wrapping full-text category buttons, and makes the whole Trips page scroll with
+one header rule and a compact count summary. The phone navigation and unrelated screens
+are unchanged. `LineField` has opt-in keyboard/type-size parameters; its defaults remain
+the same for receipt detail and other callers.
+
+New preview shots cover manual entry at 320/440/1200 widths, 200% text (including the
+category area), and night mode; Trips also has small-phone and night cases. Existing shots
+and goldens are retained. Inspect the full category names, form alignment with Back to
+More, long trip names/budgets, one/no/many trips, cross-year dates, and Save above the IME.
+Rotation should retain a draft for the same trip; changing trips must not reuse it.
+These render/device checks still require the unavailable Compose/platform dependencies.
+
+The no-Gradle adversarial gate also checks manual-entry field preservation, confirmed
+photo-free saving, and validation without partial writes. Currency-code validation in
+that test uses malformed `12`: the production `CurrencyCode.parseOrNull` deliberately
+accepts arbitrary three-letter codes, so an unknown three-letter code is not an invalid
+syntax fixture. No existing tests or expected results were changed.

@@ -66,6 +66,15 @@ fun main(args: Array<String>) {
         // The register: every trip on this device, one of them active.
         Shot("02a-trips", 440, 900, route = { it.go(Route.Trips) }),
         Shot("02a-trips-desktop", 1200, 800, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-small", 360, 640, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.Trips) }),
+        Shot("02e-manual", 440, 900, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-small", 320, 640, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-desktop", 1200, 800, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-200", 440, 900, fontScale = 2f, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-categories-200", 440, 900, fontScale = 2f,
+            route = { it.go(Route.ManualEntry) }, scrollTo = 0.65f),
+        Shot("02e-manual-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.ManualEntry) }),
         Shot("02c-stats", 440, 900, route = { it.go(Route.Stats) }),
         Shot("02c-stats-desktop", 1200, 800, route = { it.go(Route.Stats) }),
         // Finished through the real ritual, so the breakdown below is the one the

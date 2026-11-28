@@ -200,4 +200,41 @@ class ModelAdversarialTest {
         } finally { rig.close() }
     }
 
+    @Test fun manual_form_preserves_amount_currency_date_and_optional_details() = runBlocking {
+        val store = store(); val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.go(Route.ManualEntry)
+            assertNull(rig.model.saveManualEntry("1234.56", "INR", day.iso,
+                "Corner cafe", Category.Food, "Lunch with a friend"))
+            val saved = store.capturesForTrip("current").single()
+            assertEquals(123456L, saved.amountMinor)
+            assertEquals(currency, saved.currency)
+            assertEquals(day, saved.localDate)
+            assertEquals("Corner cafe", saved.merchant)
+            assertEquals(Category.Food, saved.category)
+            assertEquals("Lunch with a friend", saved.note)
+            assertEquals(CaptureState.CONFIRMED, saved.state)
+            assertEquals("", saved.photoPath)
+            assertEquals(0, rig.requests)
+        } finally { rig.close() }
+    }
+
+    @Test fun manual_form_validation_never_creates_a_partial_expense() = runBlocking {
+        val store = store(); val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            // CurrencyCode deliberately accepts any three letters, even outside the catalogue.
+            // Use a malformed code, not an unknown-but-syntactically-valid one.
+            for ((amount, code, date) in listOf(Triple("", "INR", day.iso),
+                Triple("ten", "INR", day.iso), Triple("10", "12", day.iso),
+                Triple("10", "INR", "bad-date"), Triple("10", "INR", "2026-11-29"))) {
+                assertNotNull(rig.model.saveManualEntry(amount, code, date, "", null, ""))
+                assertTrue(store.capturesForTrip("current").isEmpty())
+            }
+        } finally { rig.close() }
+    }
+
 }
