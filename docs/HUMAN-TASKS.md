@@ -71,13 +71,12 @@ stills prove the layout; only a recording proves the loop.
 
 ## 4. Two stills, navy dock (10 minutes)
 
-`docs/shots/current/01-home-phone.png` and `02-record-phone.png` were taken before the
-dock's shutter changed to `paper.navy` (`#1C3155`). The README caption now admits it ("the
-dock's shutter has since gone navy"), which is honest but weaker than a still that is
-right.
+The README stills and six-frame loop were refreshed on 29 November 2026 from the
+seeded browser demo on a phone. They show the current browser UI; they are not proof of
+the native Android build's appearance.
 
-**Done when:** both stills are re-shot on a current build and the caption's admission is
-deleted rather than repeated.
+**Done when:** replace these with native Android captures if native-build screenshots
+are needed for the README.
 
 ---
 
