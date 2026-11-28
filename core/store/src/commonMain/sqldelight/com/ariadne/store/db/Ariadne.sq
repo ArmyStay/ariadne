@@ -31,6 +31,19 @@ WHERE id = ?;
 closeTrip:
 UPDATE trip SET closedAt = ? WHERE id = ?;
 
+-- Explicit child cleanup makes deletion independent of a driver's foreign_keys default.
+deleteTravellerEntriesForTrip:
+DELETE FROM travellerEntry WHERE travellerId IN (SELECT id FROM traveller WHERE tripId = ?);
+
+deleteTravellersForTrip:
+DELETE FROM traveller WHERE tripId = ?;
+
+deleteCapturesForTrip:
+DELETE FROM capture WHERE tripId = ?;
+
+deleteDayCardsForTrip:
+DELETE FROM dayCard WHERE tripId = ?;
+
 deleteTrip:
 DELETE FROM trip WHERE id = ?;
 
@@ -53,6 +66,18 @@ selectOpenCapturesReady:
 SELECT * FROM capture
 WHERE state = 'QUEUED' AND (retryNotBefore IS NULL OR retryNotBefore <= ?)
 ORDER BY createdAt ASC;
+
+-- FAILED with no deadline is exhausted/human-only. Do not silently retry it on launch.
+selectNextExtraction:
+SELECT * FROM capture
+WHERE (state = 'QUEUED' OR (state = 'FAILED' AND failedAttempts < 5 AND retryNotBefore IS NOT NULL))
+  AND (retryNotBefore IS NULL OR retryNotBefore <= ?)
+ORDER BY createdAt ASC LIMIT 1;
+
+selectNextRetryAt:
+SELECT * FROM capture
+WHERE retryNotBefore IS NOT NULL AND (state = 'QUEUED' OR (state = 'FAILED' AND failedAttempts < 5))
+ORDER BY retryNotBefore ASC LIMIT 1;
 
 selectExtracting:
 SELECT * FROM capture WHERE state = 'EXTRACTING' ORDER BY createdAt ASC;

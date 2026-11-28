@@ -72,6 +72,7 @@ public class AppGraph(
             baseCurrency = { baseCurrency },
             extractionDispatcher = Dispatchers.Default,
             onSettled = { model.refreshAfterExtraction() },
+            parentScope = scope,
         )
         model = AppModel(
             store = store,
@@ -110,6 +111,7 @@ public class AppGraph(
     public fun photos(): PlatformPhotos? = platform as? PlatformPhotos
 
     public fun close() {
+        extraction.close()
         scope.cancel()
         platform.close()
     }

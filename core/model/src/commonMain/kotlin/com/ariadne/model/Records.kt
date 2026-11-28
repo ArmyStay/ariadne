@@ -138,6 +138,9 @@ public data class Capture(
     public val rateScaled: Long? = null,
     /** The day [rateScaled] was true, for "≈ at 20 Nov" on screen. */
     public val rateDate: LocalDay? = null,
+    /** Durable extraction retry state; already represented by columns in schema v1. */
+    public val failedAttempts: Int = 0,
+    public val retryNotBefore: Long? = null,
 ) {
     public val hasAmount: Boolean get() = amountMinor != null && currency != null
 
