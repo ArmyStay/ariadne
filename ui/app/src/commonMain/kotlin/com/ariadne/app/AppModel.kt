@@ -1179,6 +1179,7 @@ public class AppModel(
             settings = settings.copy(homeCurrency = currency)
             store.saveSettings(settings)
             _state.value = _state.value.copy(trip = updated)
+            loadSpendingRecords()
         }
     }
 
@@ -1932,6 +1933,10 @@ public class AppModel(
                     .takeLast(MAX_HISTORY)
             },
         )
+        if (route == Route.Stats) {
+            _state.value = _state.value.copy(spendingLoaded = false)
+            scope.launch { runCatching { loadSpendingRecords() }.onFailure(::report) }
+        }
     }
 
     /**
@@ -1967,7 +1972,10 @@ public class AppModel(
         // The place being returned to owns its own figures; re-read them rather
         // than showing what it looked like before the page that was open on top.
         val trip = state.trip
-        if (trip != null) scope.launch { runCatching { loadTripDays(trip) } }
+        if (trip != null) scope.launch {
+            runCatching { loadTripDays(trip) }
+            if (target == Route.Stats) runCatching { loadSpendingRecords() }.onFailure(::report)
+        }
         return true
     }
 
@@ -2655,6 +2663,55 @@ public class AppModel(
         )
     }
 
+    /** Loads finished amounts across trips for the date-filtered Stats report. */
+    private suspend fun loadSpendingRecords() {
+        val trips = store.trips()
+        val home = _state.value.trip?.homeCurrency ?: settings.homeCurrency
+        val records = trips.flatMap { trip ->
+            store.confirmedForTrip(trip.id).mapNotNull { capture ->
+                val raw = capture.amountMinor ?: return@mapNotNull null
+                val currency = capture.currency ?: return@mapNotNull null
+                SpendingRecord(
+                    date = capture.localDate,
+                    category = capture.category,
+                    homeMinor = spendingAmountInHome(capture, trip, home),
+                    sourceMinor = raw,
+                    sourceCurrency = currency,
+                )
+            }
+        }.sortedBy { LocalDay.toEpochDay(it.date) }
+        _state.value = _state.value.copy(
+            spendingRecords = records,
+            spendingHomeCurrency = home,
+            spendingLoaded = true,
+        )
+    }
+
+    /** Converts first at the receipt's saved trip rate, then to the home currency. */
+    private fun spendingAmountInHome(capture: Capture, trip: Trip, home: CurrencyCode): Long? {
+        val raw = capture.amountMinor ?: return null
+        val source = capture.currency ?: return null
+        val date = capture.rateDate ?: capture.localDate
+        if (source == home) return raw
+
+        val sourceMoney = Money.ofMinor(raw)
+        val tripBase = if (source == trip.baseCurrency) {
+            sourceMoney
+        } else {
+            val intoTrip = capture.rateScaled?.let {
+                fx.convertAt(sourceMoney, source, trip.baseCurrency, it)
+            } ?: fx.convert(sourceMoney, source, trip.baseCurrency, date)
+            if (!intoTrip.applied) return fx.convert(sourceMoney, source, home, date)
+                .takeIf { it.applied }?.amount?.minorUnits
+            intoTrip.amount
+        }
+        if (trip.baseCurrency == home) return tripBase.minorUnits
+        return fx.convert(tripBase, trip.baseCurrency, home, date)
+            .takeIf { it.applied }?.amount?.minorUnits
+            ?: fx.convert(sourceMoney, source, home, date)
+                .takeIf { it.applied }?.amount?.minorUnits
+    }
+
     private suspend fun refreshDay(day: LocalDay) {
         val trip = _state.value.trip ?: return
         // Nightfall is trip-and-day scoped; the global open-capture queue is only for background work.
@@ -2700,6 +2757,7 @@ public class AppModel(
                 ?.let { c -> c.amountMinor?.let { Money.ofMinor(it).format(c.currency ?: trip.baseCurrency, false) } }
                 ?: _state.value.amountInput,
         )
+        if (_state.value.route == Route.Stats) loadSpendingRecords()
     }
 
     private fun LocalDay.coerceInto(trip: Trip): LocalDay = when {

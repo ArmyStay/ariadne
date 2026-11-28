@@ -17,7 +17,7 @@ Companion documents that survive, because they are not history:
 | [`SDK-SETUP.md`](SDK-SETUP.md) | the versions, the SDK path, and what each target needs |
 | [`RUN.md`](../RUN.md), [`TESTING.md`](../TESTING.md) | how to run it, and what has been verified |
 | [`RECOGNISER-TESTING.md`](RECOGNISER-TESTING.md) | exercising the receipt fixtures |
-| `shots/` | stills from a phone, and the two-still loop the README uses |
+| `shots/` | Home and Record phone screenshots, six source frames, and the seeded browser-demo GIF in the README |
 
 ---
 
@@ -249,11 +249,12 @@ and — on Android — the glasses path over Meta's Wearables Device Access Tool
 push; and on a phone, the capture → day → record loop, the date chips, and settings that
 survive a restart.
 
-**Not proven, and written down as such**: a screen recording (the README's loop is two
-stills); the glasses against real hardware (the code compiles, a build pairs only with
-your own app id, and the mock device is how the path is exercised); the Pages deployment
-until the repository's Pages source is switched to *GitHub Actions*; and speech, which
-needs a device with a recogniser app.
+**Not proven, and written down as such**: a continuous screen recording (the README's
+GIF sequences six phone screenshots from the seeded browser demo); the glasses against
+real hardware (the code compiles, a build pairs only with your own app id, and the mock
+device is how the path is exercised); the Pages deployment until the repository's Pages
+source is switched to *GitHub Actions*; and speech, which needs a device with a
+recogniser app.
 
 ## Decisions that outlived their phase
 
