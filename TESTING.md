@@ -106,6 +106,31 @@ parsing, and the queue state machine. Pure Kotlin, no Gradle, no device.
 compiler harness when Gradle dependencies are unreachable. Full platform builds and
 on-device speech/Bluetooth behavior still need Gradle/CI and a phone respectively.
 
+### Independent adversarial pass — no Gradle or device
+
+```bash
+./tools/bootstrap-toolchain.sh  # first setup needs npm/PyPI access
+./tools/adversarial-check.sh    # thereafter: Bash, GNU timeout, Python 3, JDK/Kotlin only
+```
+
+This runs real production parsers, outbox/extraction, AppModel state logic and file
+lifecycle code with kotlin.test assertions and a hard runtime deadline. It includes
+existing receipt traps, ShareCode fuzz tests, the original state-machine tests and the
+desktop process suite; new cases cover hostile receipt text, racing claims, cancellation,
+retry persistence, 5,000 captures/300 days, deletion during OCR, and real child-process
+kills at file/SQLite boundaries. Android file I/O uses a host Context stub: this does **not**
+prove Android permissions, rendered Compose screens, or generated SQLDelight driver code.
+Full evidence and limitations are in [AUDIT](docs/AUDIT.md) and [HYGIENE](docs/HYGIENE.md).
+
+The CI privacy gate inspects the built artifact rather than trusting source XML:
+
+```bash
+./tools/permission-check.sh path/to/application.apk  # requires Android SDK apkanalyzer
+```
+
+Neither this gate nor the adversarial runner replaces the six existing cleanup gates.
+Do not delete assets or regenerate goldens merely to get a green result.
+
 ---
 
 ## 4. Check the store against real SQLite (30 seconds)
