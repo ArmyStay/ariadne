@@ -1,0 +1,95 @@
+"""Real SQLite/schema/kill probe invoked by kotlin.test; not a SQLDelight-driver substitute."""
+import pathlib
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+
+root = pathlib.Path(__file__).resolve().parents[2]
+sqlroot = root / 'core/store/src/commonMain/sqldelight/com/ariadne/store/db'
+queries = (sqlroot / 'Ariadne.sq').read_text()
+
+def query(name):
+    return re.search(r'^' + name + r':\s*(.*?);', queries, re.M | re.S).group(1)
+
+def connect(path):
+    db = sqlite3.connect(path)
+    db.execute('PRAGMA foreign_keys=ON')
+    return db
+
+if len(sys.argv) > 1:
+    dbpath, ready, phase = sys.argv[1:]
+    db = connect(dbpath)
+    db.execute('BEGIN IMMEDIATE')
+    db.execute(query('updateCaptureRetry'), (3, 123456, 'c0'))
+    db.execute(query('updateCaptureState'), ('FAILED', 'c0'))
+    if phase == 'committed': db.commit()
+    pathlib.Path(ready).write_text('ready')
+    time.sleep(60)
+    sys.exit(1)
+
+with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
+    path = pathlib.Path(directory) / 'ledger.db'
+    db = connect(path)
+    for migration in sorted(sqlroot.glob('*.sqm'), key=lambda p: int(p.stem)):
+        db.executescript(migration.read_text())
+    for trip in ('current', 'previous'):
+        db.execute(query('insertTrip'), (trip, trip, '2026-01-01', '2026-11-28', 'INR', 'INR', None, '', None))
+    for i in range(5000):
+        # Dates are deliberately valid; the first 28 days recur across 11 months.
+        day = f'2026-{1 + (i % 300) // 28:02}-{1 + (i % 300) % 28:02}'
+        db.execute(query('insertCapture'), (f'c{i}', 'current', day, f'c{i}.jpg', i, 'QUEUED', None, None, None, None, None, 0, None, None))
+    db.execute(query('insertCapture'), ('old', 'previous', '2026-01-01', 'old.jpg', -1, 'QUEUED', None, None, None, None, None, 0, None, None))
+    db.commit()
+    assert len(db.execute(query('selectOpenCaptures')).fetchall()) == 5001
+    assert all(row[1] == 'current' for row in db.execute(query('selectCapturesForDay'), ('current', '2026-01-01')))
+    assert db.execute(query('selectNextExtraction'), (0,)).fetchone()[0] == 'old'
+    db.execute(query('updateCaptureState'), ('ARCHIVED', 'old'))
+    db.commit()
+    db.close()
+    for phase in ('uncommitted', 'committed'):
+        ready = pathlib.Path(directory) / phase
+        child = subprocess.Popen([sys.executable, __file__, str(path), str(ready), phase])
+        try:
+            deadline = time.monotonic() + 5
+            while not ready.exists():
+                assert child.poll() is None and time.monotonic() < deadline, 'child failed to reach kill point'
+                time.sleep(.01)
+            child.kill()
+            child.wait(timeout=5)
+        finally:
+            if child.poll() is None: child.kill(); child.wait()
+        db = connect(path)
+        row = db.execute('SELECT state, failedAttempts, retryNotBefore FROM capture WHERE id=?', ('c0',)).fetchone()
+        assert row == (('FAILED', 3, 123456) if phase == 'committed' else ('QUEUED', 0, None)), row
+        assert db.execute('SELECT COUNT(*) FROM capture').fetchone()[0] == 5001
+        db.close()
+    db = connect(path)
+    assert db.execute(query('selectNextExtraction'), (123455,)).fetchone()[0] == 'c1'
+    assert db.execute(query('selectNextRetryAt')).fetchone()[0] == 'c0'
+    assert db.execute(query('selectNextExtraction'), (123456,)).fetchone()[0] == 'c0'
+    db.execute(query('deleteTrip'), ('previous',))
+    db.commit()
+    assert db.execute('SELECT COUNT(*) FROM capture').fetchone()[0] == 5000
+    # Restored records retain rate pins and retry fields, with all writes in one transaction.
+    with db:
+        db.execute(query('insertCapture'), ('restored', 'current', '2026-01-01', 'restored.jpg', 10,
+            'ARCHIVED', 12345, 'INR', 'Cafe', .9, 11, 0, 'Food', 'Original note'))
+        db.execute(query('recordCaptureRate'), (1234567, '2026-01-01', 'restored'))
+        db.execute(query('updateCaptureRetry'), (2, 42000, 'restored'))
+    assert db.execute("SELECT amountMinor, category, note, rateScaled, rateDate, failedAttempts, retryNotBefore FROM capture WHERE id='restored'").fetchone() == (12345, 'Food', 'Original note', 1234567, '2026-01-01', 2, 42000)
+    # Also prove child cleanup with FK enforcement disabled (driver defaults vary).
+    db.execute('PRAGMA foreign_keys=OFF')
+    db.execute("INSERT INTO traveller(id, tripId, name, addedAt, codeFingerprint) VALUES ('person', 'current', 'Friend', 1, 'code')")
+    db.execute("INSERT INTO travellerEntry(id, travellerId, localDate, amountMinor, currency, digest) VALUES ('entry', 'person', '2026-01-01', 100, 'INR', 1)")
+    db.execute(query('upsertDayCard'), ('day', 'current', '2026-01-01'))
+    db.commit()
+    with db:
+        for name in ('deleteTravellerEntriesForTrip', 'deleteTravellersForTrip', 'deleteCapturesForTrip', 'deleteDayCardsForTrip', 'deleteTrip'):
+            db.execute(query(name), ('current',))
+    for table in ('capture', 'dayCard', 'traveller', 'travellerEntry', 'trip'):
+        assert db.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0] == 0, table
+    db.close()
+print('SQLite: 5,000 rows, trip scope, due times, cascade and rollback/commit after hard kill passed')
