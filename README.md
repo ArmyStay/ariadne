@@ -13,11 +13,10 @@ Android, iOS and desktop — built by [`pages.yml`](.github/workflows/pages.yml)
 published as an artifact.
 
 <p align="center">
-  <img src="docs/shots/demo-stills.gif" width="300" alt="The home screen, then one day's record: date chips and receipt rows with amounts">
+  <img src="docs/shots/demo-loop.gif" width="300" alt="A six-frame phone screenshot loop: trip home, receipt, amount entry, close-day total, record, and trip card">
 </p>
 
-<p align="center"><em>Two stills from a phone, 27 November 2026 — the home screen and one day's record.
-A screen recording replaces this as soon as the next build is on the device.</em></p>
+<p align="center"><em>Six phone screenshots from the seeded browser demo, in order: home, a receipt, an amount entered, the running close-day total, the record, and the trip card. This is a sequenced GIF, not a continuous screen recording.</em></p>
 
 **Four targets, one codebase, compiled on every push — and one of them is honest about
 what it does not have:**
@@ -129,13 +128,13 @@ Five things the app will not do, because a record that bends is not a record:
 ## The screens
 
 <p align="center">
-  <img src="docs/shots/current/01-home-phone.png" width="240" alt="Home: trip name in serif italic, today's spend panel, the trip rows, the dock" />
-  <img src="docs/shots/current/02-record-phone.png" width="240" alt="The record: a day's date chips and the receipt rows with amounts" />
+  <img src="docs/shots/current/01-home-phone.png" width="240" alt="Seeded trip Home on a phone: globe artwork, today's spend, trip links, and bottom navigation" />
+  <img src="docs/shots/current/02-record-phone.png" width="240" alt="The phone record for 29 November: date chips and kept receipt rows with amounts" />
 </p>
 
-Stills from a phone running a 27 November build; the dock's shutter has since gone navy
-(`#1C3155`) and every filled action has followed it there, so the two stills predate
-both. The design language is one file —
+Current phone captures from the seeded browser build, 29 November 2026. The six source
+frames are in [`docs/shots/loop/`](docs/shots/loop/); rebuild the looping GIF with
+`py tools/build-readme-gif.py`. The design language is one file —
 [`docs/DESIGN.md`](docs/DESIGN.md) — and every screen is described, screen by screen,
 with the words it actually prints, in [`docs/UI-AND-FLOW.md`](docs/UI-AND-FLOW.md).
 
@@ -209,11 +208,13 @@ runs the same check on every pull request. A green deploy means the link opens; 
 not mean an upload finished.
 
 **Proven on a phone** — capture on the device, the day's stack, the record, the date
-chips, and settings that survive a restart. The stills above are from that build.
+chips, and settings that survive a restart. The stills above show the seeded browser
+build running on a phone; they are not screenshots of the native Android build.
 
 **Not proven yet, and stated as such:**
 
-- **A screen recording.** The GIF above is two stills, not a recording.
+- **A continuous screen recording.** The GIF above sequences six phone screenshots from
+  the seeded browser demo; it does not record the transitions between them.
 - **Meta AI glasses against real hardware.** The DAT code compiles
   (`com.meta.wearable:mwdat-core` / `:mwdat-camera` / `:mwdat-mockdevice`, 1.1.0) and
   follows the documented flow — `Wearables.initialize` at launch,
