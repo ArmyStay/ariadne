@@ -916,17 +916,20 @@ Timeline (§5.4).
 
 ### 5.13 The register — `TripsPage.kt`, stacked
 
-**Header.** `Masthead("", eyebrow = "The register", title = "Trips", lede = "Every journey this device holds. One of them is open.", trailing = PageAction("Home"))`.
+**Header.** A compact serif **Trips** under **Your journeys**, with the line
+*"Every journey, kept on this device."* and one divider. The whole page scrolls;
+there is no fixed masthead trapping a short list below it, nor a full-height rail on phones.
+Wide layouts retain a quiet draggable gutter.
 
-- three shelf figures: `journeys`, `open`, `closed`;
-- the line *"One at a time. A new entry belongs to the open journey."*;
-- numbered rows: month blocks, the name, `no place` when unset, `15 Oct — 22 Oct`,
-  the budget or `—`, and a state word — `closed`, `open`, or `open, the one photographs
-  go into` (the active trip is the page's one blue element). The row's
-  `contentDescription` is `"name, dates, state"`;
-- empty state: **No trips yet.** — *"A trip is the container the whole record hangs from:
-  its dates, its money, and every entry you add during it."*;
-- **BEGIN A NEW TRIP** (`startNewTrip()`). There is no demo-roll entry point.
+- a small summary line: journey, open and closed counts; no oversized shelf counters;
+- each row leads with the trip name and an open chevron. A distinct place appears beneath
+  it, followed by dates (including the year), and **Current trip**, **Open**, or **Closed**;
+- a set budget is a separate, secondary block labelled with its currency, never squeezed
+  against the trip name. Missing budgets are omitted rather than printed as a dash;
+- rows remain full-width, accessible actions calling `switchTrip()`;
+- empty state: **Your first journey starts here.**;
+- **BEGIN A NEW TRIP** (`startNewTrip()`) after the list, then a short explanation of
+  which trip receives new photos. No additional heavy rules or decorative statistics.
 
 ### 5.14 The card — `TripCardPage.kt`, no bar
 
@@ -1044,7 +1047,16 @@ control of any kind. The canvas is anchored to a centred 1080dp band rather than
 window: on a wide screen a full-bleed arc opens from the monitor's corner and sweeps
 through the headline, which is a different drawing.
 
-**Manual entry.** A form for amount, currency, date within the open trip **and on or
+**Manual entry.** A compact **Add an expense** heading and a single page inset, aligned
+with More rather than nested inside a second set of margins. The amount uses a decimal
+keyboard and larger type; date, merchant, category and note have explicit spacing.
+Categories use natural-width, wrapping, 48dp-minimum buttons with full names and announced
+selection; they do not use the ellipsizing label style or a fixed three-column grid.
+Draft strings/category survive activity recreation through `rememberSaveable`, keyed to
+the trip. Save and Cancel dismiss the keyboard; the form remains scrollable above it.
+The shared bottom navigation is unchanged.
+
+A form for amount, currency, date within the open trip **and on or
 before today**, optional merchant/place, category, and note. A date later than today is
 refused inline — *"That day hasn't happened yet. Add it on the day, or choose today or
 an earlier day."* — before the out-of-trip message can apply. Saving creates a `CONFIRMED` entry with no photo

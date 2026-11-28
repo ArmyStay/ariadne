@@ -558,6 +558,8 @@ internal fun LineField(
     onChange: (String) -> Unit,
     serif: Boolean,
     enabled: Boolean = true,
+    keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+    textSize: androidx.compose.ui.unit.TextUnit = if (serif) 22.sp else 18.sp,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -575,7 +577,7 @@ internal fun LineField(
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth()) {
             if (value.isEmpty()) {
-                Title(placeholder, paper, size = if (serif) 22.sp else 18.sp, color = paper.inkFaint)
+                Title(placeholder, paper, size = textSize, color = paper.inkFaint)
             }
             // A closed trip's fields are printed, not typed: the same type in the
             // same place, without a cursor, because a cursor promises a change.
@@ -584,7 +586,7 @@ internal fun LineField(
                     Title(
                         value,
                         paper,
-                        size = if (serif) 22.sp else 18.sp,
+                        size = textSize,
                         color = paper.inkMid,
                     )
                 }
@@ -594,11 +596,11 @@ internal fun LineField(
                 singleLine = true,
                 textStyle = TextStyle(
                     fontFamily = if (serif) Bone.Serif else Bone.Sans,
-                    fontSize = if (serif) 22.sp else 18.sp,
+                    fontSize = textSize,
                     color = paper.ink,
                 ),
                 cursorBrush = SolidColor(paper.blue),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = {
                     focusManager.clearFocus()
                     keyboard?.hide()
