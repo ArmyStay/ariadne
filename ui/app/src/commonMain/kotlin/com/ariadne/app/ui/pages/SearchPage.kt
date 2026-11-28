@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -61,6 +62,7 @@ import com.ariadne.design.tap
 @Composable
 public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
     val focus = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
     // The query is pinned at the top and the results take everything below it.
@@ -155,6 +157,7 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                         SearchRow(capture, model, paper) {
                             // Opened from search, so Back returns to the results
                             // with the query still in the field.
+                            keyboardController?.hide()
                             model.openDetail(capture.id, from = DetailOrigin.Search)
                         }
                     }

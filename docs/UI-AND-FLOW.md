@@ -586,6 +586,10 @@ rule fill whatever height the date block takes.
 The capture is carried into the shutter: opened from Tuesday's record, it files into
 Tuesday.
 
+**Backdrop.** A faint `FlightSky` (arcs and a paper plane) remains fixed behind the
+scrolling day record, using the same corner geometry as More without competing with
+the date or receipt lines.
+
 1. the day being read as a serif `Title` at 24sp: `2026-11-27` or **No day yet**;
 2. a horizontally scrolling strip of day tabs (day number + month; closed days on
    `paper.sunk`, selected tab with an ink border) — each tab opens `Record(day)`;
@@ -649,47 +653,42 @@ the day's figure + `on 15 Nov`; the conversion note; four summary rows —
 or, when the trip is closed, the line *"This trip is closed, so there is no day left to
 file."* and **BACK TO THE DAY** alone.
 
-### 5.7 Detail — `DetailPage.kt`, no bar
+### 5.7 Detail ? `DetailPage.kt`, no bar
 
-**Header.** `Masthead("", eyebrow = the capture's ISO date \| "Photograph", title = "The photograph", trailing = the delete mark)`.
-
-The mark is a drawn × in a hairline ring, 30 dp inside a 44 dp target, described to a
-screen reader as `Delete this photograph` (`armEntryDeletion()`) and carrying the press
-label `Delete this photograph` — or `Delete it now` once armed, so the second tap
-announces what it is about to do. Tapped once it fills
-`paper.blue`, grows to 38 dp, and the page prints *"Tap the mark once more to delete this
-photograph and its figures. This cannot be undone, and there is no copy anywhere else."*
-with **KEEP IT** (`armEntryDeletion()`); a second tap on the mark is `deleteEntryNow()`.
-Two taps, the same rule as deleting a trip, and for the same reason: the bytes go with
-the row. It is not drawn on a closed trip, and travel disarms it — leaving the page by any
-route puts the mark back to waiting, so an armed delete can never be inherited by the next
-photograph.
+**Header.** `Masthead("", eyebrow = the capture's ISO date | "Photograph", title = "The photograph")`.
+The corner has two separate 48 dp actions: an X closes the page and returns to its origin;
+a trash icon opens a confirmation dialog. The warning explains that the expense details
+go with the photo and that a short-lived **RESTORE** action will appear after deletion.
+Closed trips show only the close action.
 
 1. the photograph, large;
 2. `Amount` + the figure (or `0`) and the keypad, or, when the row has an unconfirmed
-   amount, *"Is it ₹1,240.00?"* + **YES, SAVE IT** (`saveDetail()`) / **NO, LET ME ENTER
+   amount, *"Is it ?1,240.00?"* + **YES, SAVE IT** (`saveDetail()`) / **NO, LET ME ENTER
    IT** (`rejectDetailExtractedAmount()`);
-3. currency chips — the shortlist, each with `contentDescription` "Currency SGD", "the
+3. currency chips ? the shortlist, each with `contentDescription` "Currency SGD", "the
    one on this photograph", or "not changeable on a closed trip";
-4. `Where` — placeholder *"the shop, if you want it named"*;
-5. `What it was` with the note *"optional · nothing is sorted for you"*, then the six
+4. `Where` ? placeholder *"the shop, if you want it named"*;
+5. `What it was` with the note *"optional ? nothing is sorted for you"*, then the six
    category chips in two rows (`FOOD`, `TRANSPORT`, `LODGING`, `SHOPPING`,
    `ENTERTAINMENT`, `OTHER`; a chosen chip is filled ink, an unchosen one is a bordered
    tag on raised paper);
-6. `Remember it by` — placeholder *"a line for later"*, serif;
+6. `Remember it by` ? placeholder *"a line for later"*, serif;
 7. actions: **SAVE** (`saveDetail()`, accent), **KEEP IT WITHOUT AN AMOUNT**
    (`saveDetail(keepWithoutAmount = true)`), **LEAVE IT OPEN** (`openRecord(day)`);
 8. on a closed trip the fields print instead of typing, with the paragraph *"This trip is
    closed. The photograph and its figures stay exactly as they were; nothing new can be
    filed against a finished journey."*
 
-**Typing.** On a phone the photograph and the fields share a scrolling column with the
-ruled keypad pinned under it. When the keyboard rises (`LocalKeyboardUp`, read by the shell
-above its own `imePadding()` — the modifier consumes the insets, so a page asking for them
-would always be told zero) the page becomes a page about typing: the photograph becomes a
-44 dp line with the same name the record uses (`PhotoLine`, *"typing · the photograph is
-safe"*), and the pinned keypad is not drawn, so two keyboards are never on screen at once.
-The focused field scrolls itself into view; the save buttons sit directly under it.
+**Typing.** On a phone the photograph and fields share a scroll area, with the numeric
+keypad below it. When the system keyboard rises, the masthead and photograph compact, the
+amount and currency controls step aside, and the numeric keypad is hidden. The active text
+field is brought into view above the keyboard. The field group keeps its composition while
+text changes, preserving focus. Selecting a Search result dismisses Search's keyboard.
+
+**Delete and restore.** The confirmation removes the capture row immediately and offers
+**RESTORE** in the bottom notice for nine seconds. Restore re-inserts the original capture
+and its pinned rate, then refreshes the day and search index. Dismissing or letting the
+notice expire permanently removes the photo bytes.
 
 **Missing capture.** *"That photograph is not in the record any more."* + **BACK TO THE
 RECORD** (`closeDetail()`).
@@ -844,53 +843,33 @@ No trip: *"No trip is open. A photograph needs a journey to belong to."* + **THE
 REGISTER**. Closed: *"This trip is closed. Its photographs are still here, and its card is
 still yours."* + **SEE THE CARD** + **THE REGISTER**.
 
-### 5.11 Stats — `StatsPage.kt`, Stats tab
+### 5.11 Stats ? `StatsPage.kt`, Stats tab
 
-**Header.** `Masthead(03, eyebrow = "Stats", title = "Your travel stats", italic, lede =
-"A quick look at this trip's spending, and what it went on.")`.
-**Rail:** `the trip` (its figure), `entries` (count), `finished only`.
+**Header.** An editorial `Spending` title and `Across all trips ? CODE` in the active
+trip's home currency (or the saved home currency when no trip is active). Confirmed
+expenses across trips are included; amounts without a saved conversion rate are omitted
+from converted totals and counted. **Rail:** all-time converted total, entry count, and
+home currency.
 
-The trip total anchors the page. On wide layouts, the daily chart and currency breakdown
-share the left column while category totals sit in the right; phones retain a single
-reading column. Each detail uses the same `Leaf` the More page uses:
-`paper.raised`, a `Bone.Hairline`, 20dp corners and a 6dp lift in daylight, no lift at
-night. Every head is one `CardHead` — the blue-wash disc, then a tracked label; on the
-three sections below the first the roman numeral lives *inside* that label
-(`II · daily spending`), because a head above a head is two titles for one card. The
-disc glyphs are `Trip`, `Stats`, `Record`, `Budget`.
+The phone layout is a single reading column. The plain text range selector offers `All
+time`, `7 days`, and `30 days`, with the selected dates directly below it.
 
-1. **The trip so far.** Disc (`Glyph.Trip`) + `the trip so far`, then the figure
-   (36sp phone / 46sp wide, medium weight) with the currency symbol before it
-   (19sp / 24sp), both on one baseline, animated to its value.
-   Right column: `finished entries only`, and when a budget exists `against a budget of`
-   + `₹1,00,000.00 left` (or `over`) + the difference in `paper.blue`. No budget says
-   `no budget set`. Under the rule, the note *"Only entries that were finished. Anything
-   still waiting across this trip is not in this figure, and is not counted as zero."*
-2. **`II · daily spending`.** Disc (`Glyph.Stats`), and a pill at the right that reads
-   `this trip` or `last 7 days` and swaps the range on a tap
-   (`"Draw the chart from the last seven days"` / `"… the whole trip"`). The pill's
-   `Chevron` is rotated 90°, because a range hands you the rest of the range. One bar per
-   day of the range, `paper.navy`, half the day's slot wide (6dp–22dp), in a 134dp plot
-   (118dp above fourteen days): a rule at every interval including the foot, the money
-   on the left in brief shorthand (`0`, `250`, `25k`, `1L`), each label level with its
-   own rule, and the largest day's figure in a small bubble above its bar, clamped
-   inside the plot. Days with nothing finished have no bar. The note says so: *"One bar
-   per day of the trip, in the base currency. A day with nothing finished is a day with
-   no bar, not a day with a zero."*
-3. **`III · what it was`.** Disc (`Glyph.Record`). A row per category — the label, `N entries`, the figure; the
-   unclaimed column is `Uncategorised`, set in italic serif; an `of` row for the trip
-   total; then *"Nothing here is sorted for you. A category is a claim you make on an
-   entry, and most entries never need one."* Under the card, `PatternLine` prints its
-   one sentence when a category holds at least 30% of the categorised money.
-4. **`IV · by currency`.** Disc (`Glyph.Budget`). A row per currency: a 32dp symbol
-   badge (`₹`, `€`), the code, the amount as paid, then *"These are the amounts as they
-   were paid, not converted."*
-5. If nothing is tallied: *"Nothing has been tallied yet. The figures appear here the
-   first time you confirm an entry."*
-6. **CLOSE TODAY** (`openCloseDay(today)`, accent, 12dp corners; enabled only when the
-   stack is non-empty, today is open and the trip is open), then `Privacy policy` ·
-   `Terms of use` as two `LinkAction`s around a hairline, going to `PrivacyPolicy` and
-   `Terms`.
+1. **Summary:** spend in the selected period and average per day. Limited ranges also
+   show the all-time total across trips. All-time average uses calendar days from the
+   first expense through today; fixed ranges use seven or thirty days.
+2. **Trip budget:** when the active trip has a budget, a ruled progress line shows the
+   current trip's full spend against its budget, with the remaining or over-budget amount
+   in the trip's base currency.
+3. **Where your money went:** a segmented donut totals converted period spend, followed
+   by ranked rows with category, amount, entry count, and percentage. Only categories
+   with actual spending appear; `Uncategorised` appears only when uncategorised entries
+   have spending. The section remains visible with an explanation when rates are missing
+   or there is no spend in the range.
+4. **By currency:** the original amounts and expense counts, grouped by the currency in
+   which they were entered. Different currencies are never added together.
+5. **Spending over time:** monthly totals (up to the most recent twelve months) for
+   `All time`, or daily totals for shorter ranges. Empty days remain in the daily plot so
+   gaps are legible.
 
 ### 5.12 Trip — legacy route
 
