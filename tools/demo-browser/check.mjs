@@ -5,7 +5,7 @@ import path from 'node:path';
 const base = process.env.DEMO_URL || 'http://127.0.0.1:8123/ariadne/';
 const output = process.env.DEMO_SHOTS || 'build/demo-browser';
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({headless: true, args: ['--enable-features=Vulkan', '--use-angle=swiftshader']});
+const browser = await chromium.launch({headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const routes = ['onboarding','home','timeline','stats','more','trips','manual','settings','privacy','terms','export','record','search','new-trip','join-trip','capture','trip-card','detail','close-day'];
 const failures = [];
 try {
@@ -27,7 +27,10 @@ try {
         if (errors.length) throw Error(errors.join('\n'));
         await page.screenshot({path:path.join(output,`${label}-${route}.png`)});
         console.log(`PASS ${label} ${route}`);
-      } catch (error) { failures.push(`${label} ${route}: ${error.message}`); console.error(failures.at(-1)); }
+      } catch (error) {
+        failures.push(`${label} ${route}: ${error.message}`); console.error(failures.at(-1));
+        if (route === 'onboarding') throw Error(`Shared app failed to boot: ${error.message}; ${errors.join('; ')}`);
+      }
     }
     // Resize without recreating the app: catches fixed phone/desktop overrides.
     await page.setViewportSize({width:600,height:800});

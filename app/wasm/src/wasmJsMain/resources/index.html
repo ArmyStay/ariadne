@@ -61,6 +61,7 @@
   }, { once: true });
   window.addEventListener('error', function (event) {
     if (event.target && event.target.tagName === 'SCRIPT') fail('The current app bundle could not be downloaded.');
+    else if (event.message) fail('The app could not finish starting.');
   }, true);
   window.addEventListener('unhandledrejection', function () { fail('The app could not finish starting.'); });
 })();
