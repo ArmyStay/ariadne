@@ -15,6 +15,13 @@ import com.ariadne.core.time.SystemClock
 import com.ariadne.extract.OcrResult
 import com.ariadne.extract.TextRecognizer
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.ariadne.app.Route
 import kotlinx.browser.document
 import kotlinx.browser.window
 
@@ -38,9 +45,26 @@ fun main() {
             graph.model.startTripDemo()
         }
     }
-    val body = document.body ?: error("Ariadne needs a <body> to mount into")
+    val root = document.getElementById("ariadne-root") ?: error("Ariadne needs its viewport container")
     val reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ComposeViewport(body) {
+    ComposeViewport(root) {
+        val state by graph.model.state.collectAsState()
+        var opened by remember { mutableStateOf(false) }
+        val page = requestedPage()
+        LaunchedEffect(state.isStartingUp, state.busy, state.trip, state.dayCaptures, opened) {
+            if (!state.isStartingUp && !state.busy && !opened && (!wantsDemoSeed() || state.trip != null)) {
+                opened = true
+                when (page) {
+                    "new-trip" -> graph.model.startNewTrip()
+                    "detail" -> state.dayCaptures.firstOrNull()?.let { graph.model.openDetail(it.id) }
+                    "close-day" -> graph.model.openCloseDay(state.today)
+                    else -> demoRoute(page, state.trip?.id, state.today)?.let(graph.model::go)
+                }
+            }
+        }
+        LaunchedEffect(state.route, state.isStartingUp, opened) {
+            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route))
+        }
         CompositionLocalProvider(
             LocalTripCardImageExporter provides WasmTripCardImageExporter,
             LocalDataArchiveExporter provides WasmDataArchiveExporter,
@@ -59,9 +83,61 @@ fun main() {
     }
 }
 
-/** True when the page was opened with `?seed=demo`. */
-private fun wantsDemoSeed(): Boolean =
-    window.location.search.contains("seed=demo")
+/** Only an explicit sample request creates demo data. Deep links never add production-only UI. */
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun wantsDemoSeed(): Boolean = js("new URLSearchParams(window.location.search).get('seed') === 'demo'")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun requestedPage(): String = js("new URLSearchParams(window.location.search).get('page') || ''")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun browserReady(route: String): Unit = js("""(() => {
+    document.documentElement.dataset.ariadneRoute = route;
+    requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event('ariadne-ready'))));
+})()""")
+
+private fun demoRoute(page: String, tripId: String?, today: com.ariadne.model.LocalDay?): Route? = when (page) {
+    "home" -> Route.Home
+    "timeline" -> Route.Days
+    "stats" -> Route.Stats
+    "more" -> Route.More
+    "trips" -> Route.Trips
+    "manual" -> Route.ManualEntry
+    "settings" -> Route.Preferences
+    "privacy" -> Route.PrivacyPolicy
+    "terms" -> Route.Terms
+    "export" -> Route.DataExport
+    "record" -> Route.Record(today)
+    "search" -> Route.Search
+    "capture" -> Route.Capture
+    "join-trip" -> Route.JoinTrip
+    "trip-card" -> tripId?.let { Route.TripCard(it) }
+    "onboarding" -> Route.Onboarding
+    else -> null
+}
+
+private fun routeSlug(route: Route): String = when (route) {
+    Route.Home -> "home"
+    Route.Days, Route.Trip -> "timeline"
+    Route.Stats -> "stats"
+    Route.More -> "more"
+    Route.Trips -> "trips"
+    Route.ManualEntry -> "manual"
+    Route.Preferences, Route.Settings -> "settings"
+    Route.PrivacyPolicy -> "privacy"
+    Route.Terms -> "terms"
+    Route.DataExport -> "export"
+    is Route.Record -> "record"
+    Route.Search -> "search"
+    Route.Capture, is Route.Frame -> "capture"
+    Route.NewTrip -> "new-trip"
+    Route.JoinTrip -> "join-trip"
+    is Route.TripCard -> "trip-card"
+    is Route.Detail -> "detail"
+    is Route.CloseDay -> "close-day"
+    Route.Handoff -> "handoff"
+    Route.Onboarding -> "onboarding"
+}
 
 private class WasmServices : PlatformServices {
 
