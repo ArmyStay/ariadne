@@ -2,6 +2,17 @@ package com.ariadne.app.ui.pages
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -300,15 +311,17 @@ private fun FeedbackWords(detail: String, paper: Paper) {
 
 @Composable
 public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
-    var amount by remember { mutableStateOf("") }
-    var currency by remember(state.trip?.id) {
-        mutableStateOf(state.trip?.baseCurrency?.code ?: "INR")
-    }
-    var date by remember(state.today) { mutableStateOf(state.today?.iso.orEmpty()) }
-    var merchant by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf<Category?>(null) }
+    val tripId = state.trip?.id
+    var amount by rememberSaveable(tripId) { mutableStateOf("") }
+    var currency by rememberSaveable(tripId) { mutableStateOf(state.trip?.baseCurrency?.code ?: "INR") }
+    var date by rememberSaveable(tripId) { mutableStateOf(state.today?.iso.orEmpty()) }
+    var merchant by rememberSaveable(tripId) { mutableStateOf("") }
+    var note by rememberSaveable(tripId) { mutableStateOf("") }
+    var categoryName by rememberSaveable(tripId) { mutableStateOf<String?>(null) }
+    val category = Category.ofOrNull(categoryName)
     var error by remember { mutableStateOf<String?>(null) }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
 
     Page(
         paper = paper,
@@ -317,8 +330,9 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
         onToggleRail = { model.toggleRail() },
     ) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
+            // Page already owns the horizontal inset. Applying it twice halved
+            // the useful phone width and clipped category labels.
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 44.dp),
         ) {
             Masthead(
                 number = "",
@@ -326,7 +340,9 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 title = "Add an expense",
                 paper = paper,
                 wide = wide,
-                lede = "No photograph needed. This is saved as a confirmed entry.",
+                compact = true,
+                titleSize = if (wide) 46.sp else 34.sp,
+                lede = "Keep an expense without a photograph.",
             )
             Spacer(Modifier.height(22.dp))
             if (state.trip == null) {
@@ -347,46 +363,47 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 value = amount,
                 placeholder = "0.00",
                 paper = paper,
-                onChange = { amount = it },
+                onChange = { amount = it; error = null },
                 serif = true,
+                keyboardType = KeyboardType.Decimal,
+                textSize = 32.sp,
             )
+            Spacer(Modifier.height(8.dp))
             CurrencyField(
-                label = "currency",
+                label = "Currency",
                 code = currency,
                 paper = paper,
-                onChoose = { currency = it },
+                onChoose = { currency = it; error = null },
             )
+            Spacer(Modifier.height(28.dp))
             LineField(
-                label = "date · YYYY-MM-DD",
+                label = "Date · YYYY-MM-DD",
                 value = date,
                 placeholder = state.today?.iso ?: "YYYY-MM-DD",
                 paper = paper,
-                onChange = { date = it },
+                onChange = { date = it; error = null },
                 serif = false,
             )
+            Spacer(Modifier.height(24.dp))
             LineField(
-                label = "merchant or place · optional",
+                label = "Where · optional",
                 value = merchant,
-                placeholder = "Where it was",
+                placeholder = "Merchant or place",
                 paper = paper,
-                onChange = { merchant = it },
+                onChange = { merchant = it.take(60) },
                 serif = false,
             )
-            Spacer(Modifier.height(16.dp))
-            Label("category · optional", paper, color = paper.inkSoft)
-            Spacer(Modifier.height(8.dp))
-            CategoryChips(
-                selected = category,
-                paper = paper,
-                onSelect = { category = if (category == it) null else it },
-            )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
+            Label("Category · optional", paper, color = paper.inkSoft)
+            Spacer(Modifier.height(12.dp))
+            ManualCategories(category, paper) { categoryName = if (category == it) null else it.name }
+            Spacer(Modifier.height(24.dp))
             LineField(
                 label = "note · optional",
                 value = note,
                 placeholder = "Anything to remember",
                 paper = paper,
-                onChange = { note = it },
+                onChange = { note = it.take(140) },
                 serif = false,
             )
             error?.let {
@@ -406,13 +423,45 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                         category = category,
                         note = note,
                     )
+                    if (error == null) {
+                        focus.clearFocus()
+                        keyboard?.hide()
+                    }
                 },
                 accent = true,
                 enabled = !state.busy,
             )
             Spacer(Modifier.height(12.dp))
-            QuietAction("Cancel", paper, { model.back() }, color = paper.inkSoft)
-            Spacer(Modifier.height(38.dp))
+            QuietAction("Cancel", paper, {
+                focus.clearFocus()
+                keyboard?.hide()
+                model.back()
+            }, color = paper.inkSoft)
+            Spacer(Modifier.height(12.dp))
+            Body("Saved to this trip as a confirmed expense.", paper,
+                color = paper.inkFaint, size = 12.sp, lineHeight = 18.sp)
+        }
+    }
+}
+
+/** Natural-width labels wrap to new rows; none are shortened to fit a three-column grid. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ManualCategories(selected: Category?, paper: Paper, onSelect: (Category) -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Category.entries.forEach { category ->
+            val chosen = category == selected
+            Box(Modifier.heightIn(min = 48.dp)
+                .background(if (chosen) paper.ink else paper.raised)
+                .border(Bone.Hairline, if (chosen) paper.ink else paper.edgeStrong)
+                .tap("Choose ${category.label}", role = Role.Checkbox) { onSelect(category) }
+                .semantics { toggleableState = if (chosen) ToggleableState.On else ToggleableState.Off }
+                .padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                // Body allows wrapping at large text sizes, unlike the one-line Label component.
+                Body(category.label, paper, color = if (chosen) paper.onBlue else paper.inkMid,
+                    size = 13.sp, lineHeight = 19.sp)
+            }
         }
     }
 }
