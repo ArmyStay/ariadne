@@ -14,6 +14,7 @@ kotlin { iosArm64(); iosSimulatorArm64()
             implementation(project(":ui:app"))
             implementation(project(":core:store"))
             implementation(libs.sqldelight.native)
+            implementation(libs.kotlinx.coroutines.core)
         }
     }
 }

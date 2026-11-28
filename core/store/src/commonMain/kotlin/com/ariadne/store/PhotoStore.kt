@@ -5,6 +5,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 /**
+ * Legacy photo-store contract. The live app uses PhotoFiles/PhotoLifecycle in :ui:app.
+ * This adapter does not by itself implement restart recovery.
+ *
  * Photographs, written before anything else.
  *
  * Ordering matters and is enforced here: [writeCapturePhoto] returns a path that
@@ -23,7 +26,7 @@ public interface PhotoStore {
     /** Total bytes of stored photos, for the settings footprint line. */
     public suspend fun footprintBytes(): Long
 
-    /** Removes photos with no capture row. Called on launch, idempotent. */
+    /** Legacy cleanup hook; not called by the live app. Recovery now preserves completed orphan photos. */
     public suspend fun collectOrphans(knownPaths: Set<String>): Int
 }
 
