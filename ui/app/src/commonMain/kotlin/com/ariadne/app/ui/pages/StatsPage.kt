@@ -264,8 +264,7 @@ private fun chartBuckets(
     val converted = records.filter { it.homeMinor != null }
     if (window == StatsWindow.ALL) {
         return converted.groupBy { it.date.iso.substring(0, 7) }
-            .toSortedMap()
-            .entries.toList()
+            .entries.sortedBy { it.key }
             .takeLast(12)
             .map { (key, rows) ->
                 val month = key.substringAfter('-').toIntOrNull() ?: 1
