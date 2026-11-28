@@ -41,7 +41,7 @@ fun main() {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalDataArchiveExporter provides DesktopDataArchiveExporter,
                 ) {
-                    AriadneApp(model = graph.model, wide = true)
+                    AriadneApp(model = graph.model)
                 }
             }
         }
@@ -59,6 +59,7 @@ private class DesktopServices : PlatformServices {
         "This build does not fetch rates online. Rates you enter are kept locally, and the date shown is the saved rate's effective date."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
+        io = kotlinx.coroutines.Dispatchers.IO,
         driver = run {
             dbFile.parentFile?.mkdirs()
             val driver = JdbcSqliteDriver("jdbc:sqlite:${dbFile.absolutePath}")

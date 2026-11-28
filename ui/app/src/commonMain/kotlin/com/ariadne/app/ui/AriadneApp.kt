@@ -10,6 +10,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -113,7 +114,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 @Composable
 public fun AriadneApp(
     model: AppModel,
-    wide: Boolean,
+    wide: Boolean? = null,
     /**
      * Force a stock, for previews and stills. Null — the normal case — means
      * "ask the preference, and if it says system, ask the device".
@@ -136,6 +137,23 @@ public fun AriadneApp(
      * return to instead of the launcher.
      */
     onBack: (@Composable (enabled: Boolean, onBack: () -> Unit) -> Unit)? = null,
+) {
+    // Width comes from Compose constraints, not a one-time browser/window reading.
+    // Explicit platform/preview overrides preserve the approved mobile layouts.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        AriadneContent(model, wide ?: com.ariadne.app.ViewportPolicy.useWide(maxWidth.value),
+            dark, reducedMotion, onShutter, onBack)
+    }
+}
+
+@Composable
+private fun AriadneContent(
+    model: AppModel,
+    wide: Boolean,
+    dark: Boolean?,
+    reducedMotion: Boolean,
+    onShutter: () -> Unit,
+    onBack: (@Composable (enabled: Boolean, onBack: () -> Unit) -> Unit)?,
 ) {
     LaunchedEffect(Unit) { model.start() }
     val state by model.state.collectAsState()

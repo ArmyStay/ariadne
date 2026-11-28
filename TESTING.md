@@ -106,6 +106,31 @@ parsing, and the queue state machine. Pure Kotlin, no Gradle, no device.
 compiler harness when Gradle dependencies are unreachable. Full platform builds and
 on-device speech/Bluetooth behavior still need Gradle/CI and a phone respectively.
 
+### Independent adversarial pass — no Gradle or device
+
+```bash
+./tools/bootstrap-toolchain.sh  # first setup needs npm/PyPI access
+./tools/adversarial-check.sh    # thereafter: Bash, GNU timeout, Python 3, JDK/Kotlin only
+```
+
+This runs real production parsers, outbox/extraction, AppModel state logic and file
+lifecycle code with kotlin.test assertions and a hard runtime deadline. It includes
+existing receipt traps, ShareCode fuzz tests, the original state-machine tests and the
+desktop process suite; new cases cover hostile receipt text, racing claims, cancellation,
+retry persistence, 5,000 captures/300 days, deletion during OCR, and real child-process
+kills at file/SQLite boundaries. Android file I/O uses a host Context stub: this does **not**
+prove Android permissions, rendered Compose screens, or generated SQLDelight driver code.
+Full evidence and limitations are in [AUDIT](docs/AUDIT.md) and [HYGIENE](docs/HYGIENE.md).
+
+The CI privacy gate inspects the built artifact rather than trusting source XML:
+
+```bash
+./tools/permission-check.sh path/to/application.apk  # requires Android SDK apkanalyzer
+```
+
+Neither this gate nor the adversarial runner replaces the six existing cleanup gates.
+Do not delete assets or regenerate goldens merely to get a green result.
+
 ---
 
 ## 4. Check the store against real SQLite (30 seconds)
@@ -187,3 +212,66 @@ Human/device verification still required:
 | iOS untested | `app/ios` | Written, not linked. No Mac here. |
 
 The design decisions behind all of this are in `docs/DESIGN.md`.
+
+
+## Responsive windows and receipt detail regression pass
+
+The standalone `tools/adversarial-check.sh` now also covers window breakpoint policy,
+Close/cancel without deletion, explicit deletion confirmation, repeated delete/restore
+requests, exact photo/figure/rate/note/category restoration, restore-write retry, missing
+photo refusal, a deleted parent trip, and stale OCR after restoration. The SQL probe
+checks the rate/retry queries used by the restored-row insert transaction. These are
+model/file/SQL tests, **not** rendered UI or keyboard tests. This pass measured
+**83 passing tests** in that gate; the new restore cases also cover leftover deletion
+intent cleanup before republishing a photo, and displayed search-result refresh.
+
+`preview/src/main/kotlin/com/ariadne/preview/Shots.kt` adds small/narrow/short-window detail frames and laptop/ultrawide/night
+record frames alongside all existing shots. No phone golden has been replaced. Run:
+
+```bash
+./tools/run-preview.sh --shots build/responsive-shots
+./tools/verify-hero-shots.sh
+./gradlew :app:desktop:compileKotlinJvm :app:android:assembleDebug :app:wasm:compileKotlinWasmJs
+```
+
+Manual acceptance (still required on devices/a dependency-complete build):
+
+- Preserve the existing Android phone/fold/tablet layouts; compare unchanged screens to
+  their approved images. The requested detail interactions and record wash are intentional changes.
+- Resize desktop/browser repeatedly through 800, 900, 1024, 1366 and 2560 dp, and down to
+  500 dp high. Content reflows; the paper remains full-window; actions stay reachable by scrolling.
+- Open an old record from both Record and Search. Neither numeric pad nor IME opens just
+  to view it. Edit Amount reveals the pad; Done closes it. Tap Where/Remember it by,
+  type several characters, and verify cursor stability and visibility above the IME.
+- At 200% font size, check detail chip wrapping, the confirmation dialog, and Save.
+- X closes without deletion. Trash opens a warning; Cancel/Back leaves the record intact.
+  Confirm removes it and updates totals; Restore returns the original data. Dismiss/expiry
+  ends the offer. Only the latest deletion notice is restorable, for 15 seconds in-process.
+- Repeat in night mode, with a hardware keyboard, and with TalkBack/VoiceOver.
+
+Sandbox validation limits for this change: the preview cannot compile without its cached
+Compose/compiler dependencies; entry-check lacks SQLDelight runtime jars; Gradle wrapper
+fetch fails TLS; the hero verifier consequently cannot render. Do not call these green
+or replace the phone goldens to hide that missing visual verification.
+
+
+### More: Trips and manual-entry layout checks
+
+The screenshot-driven refresh removes the manual form's duplicate horizontal inset,
+uses wrapping full-text category buttons, and makes the whole Trips page scroll with
+one header rule and a compact count summary. The phone navigation and unrelated screens
+are unchanged. `LineField` has opt-in keyboard/type-size parameters; its defaults remain
+the same for receipt detail and other callers.
+
+New preview shots cover manual entry at 320/440/1200 widths, 200% text (including the
+category area), and night mode; Trips also has small-phone and night cases. Existing shots
+and goldens are retained. Inspect the full category names, form alignment with Back to
+More, long trip names/budgets, one/no/many trips, cross-year dates, and Save above the IME.
+Rotation should retain a draft for the same trip; changing trips must not reuse it.
+These render/device checks still require the unavailable Compose/platform dependencies.
+
+The no-Gradle adversarial gate also checks manual-entry field preservation, confirmed
+photo-free saving, and validation without partial writes. Currency-code validation in
+that test uses malformed `12`: the production `CurrencyCode.parseOrNull` deliberately
+accepts arbitrary three-letter codes, so an unknown three-letter code is not an invalid
+syntax fixture. No existing tests or expected results were changed.

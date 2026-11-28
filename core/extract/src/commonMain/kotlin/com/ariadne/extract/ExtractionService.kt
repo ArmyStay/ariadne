@@ -8,7 +8,16 @@ import com.ariadne.queue.QueueEvent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import com.ariadne.model.CaptureState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -17,9 +26,9 @@ import kotlinx.coroutines.withContext
 /**
  * Best-effort extraction, off the capture path.
  *
- * The contract that matters: this class can fail in every possible way and the
- * capture still exists, still has its photo, and still reaches Nightfall. It
- * never throws to its caller and never blocks a shutter.
+ * OCR failure does not delete a capture or its photo: it leaves a human-editable
+ * row for Nightfall. drain() schedules work without blocking the shutter;
+ * suspend entry points propagate cancellation and may report storage failures.
  */
 public class ExtractionService(
     private val recognizer: TextRecognizer,
@@ -30,110 +39,100 @@ public class ExtractionService(
     private val extractionDispatcher: CoroutineDispatcher,
     private val retryDelayMillis: (attempt: Int) -> Long = { com.ariadne.queue.Backoff.delayMillis(it) },
     private val onSettled: suspend () -> Unit = {},
+    parentScope: CoroutineScope? = null,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + extractionDispatcher)
+    private val scope = CoroutineScope(
+        (parentScope?.coroutineContext ?: extractionDispatcher) +
+            SupervisorJob(parentScope?.coroutineContext?.get(Job)) + extractionDispatcher,
+    )
     private val _lastOutcome = MutableStateFlow<ExtractionOutcome?>(null)
     public val lastOutcome: StateFlow<ExtractionOutcome?> = _lastOutcome
 
-    /** Walks the queue once, oldest first. Safe to call on every app start. */
-    /**
-     * One drain at a time.
-     *
-     * Every capture used to start its own loop, so five photographs meant five
-     * loops pulling from the same queue, racing on the same rows and each
-     * re-triggering a refresh. On a device with no recogniser bound every one of
-     * them also retried with backoff, which is how a shutter tap turned into a
-     * stutter across the whole app. The flag makes drain idempotent: asking twice
-     * costs nothing.
-     */
-    @kotlin.concurrent.Volatile
-    private var draining = false
-
-    public fun drain() {
-        // Checked and set on the caller's thread. A lost race costs one extra loop
-        // that finds an empty queue and exits; a mutex here would suspend the
-        // shutter handler, which is the thing this is trying to avoid.
-        if (draining) return
-        draining = true
-        scope.launch {
-            try {
-                while (true) {
-                    val next = outbox.nextForExtraction() ?: break
-                    extractOne(next.id, next.photoPath)
+    private val requests = Channel<Unit>(Channel.CONFLATED)
+    // One owner, not a volatile check-then-set. A request arriving during an empty
+    // scan remains in the channel; there is no lost-wakeup window at loop exit.
+    private val worker = scope.launch(start = CoroutineStart.LAZY) {
+        for (request in requests) {
+            while (isActive) {
+                try {
+                    val next = outbox.nextForExtraction()
+                    if (next != null) {
+                        if (next.state == CaptureState.FAILED) outbox.apply(next.id, QueueEvent.Retried)
+                        extractOne(next.id, next.photoPath)
+                    } else {
+                        val wait = outbox.nextRetryDelay() ?: break
+                        // Backoff only waits when no ready capture exists. New arrivals wake it.
+                        withTimeoutOrNull(wait) { requests.receive() }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    _lastOutcome.value = ExtractionOutcome.Failed(failure.message ?: "Extraction storage failed")
+                    // Do not spin on a broken store. The next explicit drain request retries.
+                    break
                 }
-            } finally {
-                draining = false
             }
         }
     }
 
-    /** Extracts a single capture by id. Never throws. */
+    public fun drain() {
+        if (requests.trySend(Unit).isSuccess) worker.start()
+    }
+
+    public fun close() {
+        requests.close()
+        scope.cancel()
+    }
+
+    /** Manual reread must explicitly requeue an editable row, never bypass the claim. */
+    public suspend fun reread(id: String, photoPath: String): Boolean {
+        if (!outbox.requestRetry(id)) return false
+        extractOne(id, photoPath)
+        return true
+    }
+
+    /** An atomic state claim prevents two callers from recognizing the same row. */
     public suspend fun extractOne(id: String, photoPath: String) {
-        outbox.apply(id, QueueEvent.ExtractionStarted)
+        if (outbox.apply(id, QueueEvent.ExtractionStarted) != CaptureState.EXTRACTING) return
         try {
-            val outcome = runCatching { extract(photoPath) }
-                .getOrElse { ExtractionOutcome.Failed(it.message ?: "recognizer threw") }
+            val outcome = try {
+                extract(photoPath)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                ExtractionOutcome.Failed(failure.message ?: "recognizer threw")
+            }
+            currentCoroutineContext().ensureActive()
             _lastOutcome.value = outcome
-
             when (outcome) {
-                is ExtractionOutcome.Failed -> {
-                    outbox.apply(id, QueueEvent.ExtractionFailed(outcome.reason))
-                    val failures = outbox.failuresFor(id)
-                    if (!outbox.exhaustedRetries(id)) {
-                        delay(retryDelayMillis(failures))
-                        outbox.apply(id, QueueEvent.Retried)
+                is ExtractionOutcome.Failed -> outbox.completeExtraction(
+                    id, QueueEvent.ExtractionFailed(outcome.reason),
+                    retryDelay = retryDelayMillis(outbox.failuresFor(id) + 1),
+                )
+                is ExtractionOutcome.Nothing -> outbox.completeExtraction(
+                    id, QueueEvent.ExtractionFoundAmount(confident = false),
+                )
+                is ExtractionOutcome.AmountOnly, is ExtractionOutcome.AmountAndMerchant -> {
+                    val merchant = outcome.merchantOrNull
+                    outbox.completeExtraction(id, QueueEvent.ExtractionFoundAmount(
+                        confident = merchant != null || outcome.confidence >= ReceiptParser.MERCHANT_MIN_CONFIDENCE,
+                    )) { current ->
+                        repository.updateDetails(id, outcome.amountMinorOrNull, outcome.currencyOrNull?.code,
+                            merchant, markedNoAmount = false, confirmedAt = null)
+                        val suggested = merchant?.let(MerchantRules::suggestCategory)
+                        if (current.category == null && suggested != null) {
+                            repository.updateDetail(id, outcome.amountMinorOrNull, outcome.currencyOrNull?.code,
+                                merchant, suggested.name, current.note)
+                        }
                     }
-                }
-
-                is ExtractionOutcome.Nothing -> {
-                    // Text read fine, nothing usable: this is a human problem, not a
-                    // retry problem. Go straight to the stack with a blank field.
-                    outbox.apply(id, QueueEvent.ExtractionFoundAmount(confident = false))
-                }
-
-                is ExtractionOutcome.AmountOnly -> {
-                    repository.updateDetails(
-                        id = id,
-                        amountMinor = outcome.amountMinor,
-                        currencyCode = outcome.currency.code,
-                        merchant = null,
-                        markedNoAmount = false,
-                        confirmedAt = null,
-                    )
-                    outbox.apply(
-                        id,
-                        QueueEvent.ExtractionFoundAmount(
-                            confident = outcome.confidence >= ReceiptParser.MERCHANT_MIN_CONFIDENCE,
-                        ),
-                    )
-                }
-
-                is ExtractionOutcome.AmountAndMerchant -> {
-                    repository.updateDetails(
-                        id = id,
-                        amountMinor = outcome.amountMinor,
-                        currencyCode = outcome.currency.code,
-                        merchant = outcome.merchant,
-                        markedNoAmount = false,
-                        confirmedAt = null,
-                    )
-                    val current = repository.findById(id)
-                    val suggested = MerchantRules.suggestCategory(outcome.merchant)
-                    if (current != null && current.category == null && suggested != null) {
-                        repository.updateDetail(
-                            id = id,
-                            amountMinor = outcome.amountMinor,
-                            currencyCode = outcome.currency.code,
-                            merchant = outcome.merchant,
-                            category = suggested.name,
-                            note = current.note,
-                        )
-                    }
-                    outbox.apply(id, QueueEvent.ExtractionFoundAmount(confident = true))
                 }
             }
         } finally {
-            runCatching { onSettled() }
+            // Cancellation is lifecycle control, never an OCR failure or a disposed-UI refresh.
+            if (currentCoroutineContext().isActive) {
+                try { onSettled() } catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { /* the committed capture must survive a UI refresh failure */ }
+            }
         }
     }
 

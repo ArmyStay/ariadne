@@ -1,5 +1,10 @@
 package com.ariadne.app.ui.pages
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -18,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
@@ -28,7 +32,6 @@ import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.FigureRow
-import com.ariadne.design.FlightSky
 import com.ariadne.design.Label
 import com.ariadne.design.Numeral
 import com.ariadne.design.Masthead
@@ -72,16 +75,8 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
     // something the ritual can be opened for any more.
     val tripClosed = state.trip?.isClosed == true
 
-    ScrollingMargin(
-        paper,
-        wide,
-        margin = if (wide) 56.dp else Bone.Margin,
-        backdrop = {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                FlightSky(paper, Modifier.fillMaxSize().alpha(0.48f))
-            }
-        },
-    ) { _ ->
+    ScrollingMargin(paper, wide, margin = if (wide) 56.dp else Bone.Margin,
+        backdrop = { RecordBackdrop(paper) }) { _ ->
         Masthead(
             number = "",
             eyebrow = state.trip?.name ?: "Record",
@@ -359,4 +354,24 @@ private fun ReceiptLine(
 private fun monthAbbrev(day: LocalDay): String = when (day.month) {
     1 -> "Jan"; 2 -> "Feb"; 3 -> "Mar"; 4 -> "Apr"; 5 -> "May"; 6 -> "Jun"
     7 -> "Jul"; 8 -> "Aug"; 9 -> "Sep"; 10 -> "Oct"; 11 -> "Nov"; else -> "Dec"
+}
+
+/** Quiet stationery, sized from the viewport; decoration never catches a tap. */
+@Composable
+private fun RecordBackdrop(paper: Paper) {
+    Canvas(Modifier.fillMaxSize()) {
+        val unit = size.width.coerceAtMost(960.dp.toPx())
+        val center = Offset(size.width * .96f, size.height * .2f)
+        drawRect(Brush.radialGradient(listOf(paper.blue.copy(alpha = .045f), Color.Transparent),
+            center = center, radius = (unit * .7f).coerceAtLeast(1f)))
+        // A partial postmark in the outer margin, not another card behind the text.
+        val radius = unit * .21f
+        val ink = paper.edgeStrong.copy(alpha = .30f)
+        drawCircle(ink, radius, center, style = Stroke(1.dp.toPx()))
+        drawCircle(ink, radius * .86f, center, style = Stroke(.5.dp.toPx()))
+        repeat(4) { index ->
+            val y = size.height * .72f + index * 9.dp.toPx()
+            drawLine(ink, Offset(size.width * .84f, y), Offset(size.width, y), .5.dp.toPx())
+        }
+    }
 }
