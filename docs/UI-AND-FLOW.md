@@ -22,10 +22,12 @@ into and offers a day sheet that stops at today, the browser gained a real file 
 and the record's Capture action carries the day being read — §5.9, §5.17 and §8 were
 updated.
 
-**What it is not.** Not a roadmap, not a changelog, and not a claim that any of this has
-been looked at on a screen. The screenshots that do exist are under
-`docs/shots/current/` (two stills from a phone) and `docs/shots/demo-stills.gif` (those
-two stills looping); `docs/shots/archive-2026-11-26-pre-third-review/` is superseded.
+**What it is not.** Not a roadmap or a changelog. The screenshots offer a limited look
+at the seeded browser demo on a phone; they do not verify every surface described here.
+The screenshots that do exist are under
+`docs/shots/current/` (Home and Record phone screenshots), `docs/shots/loop/` (six
+source frames), and `docs/shots/demo-loop.gif` (the seeded browser demo sequence);
+`docs/shots/archive-2026-11-26-pre-third-review/` is superseded.
 
 **How strings are quoted here.** Exactly as they appear in the source. Two rules of the
 design system change how they appear on screen and are worth stating once:
