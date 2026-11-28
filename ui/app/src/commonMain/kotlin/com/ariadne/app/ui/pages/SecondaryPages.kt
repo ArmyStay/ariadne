@@ -46,7 +46,6 @@ import com.ariadne.design.Paper
 import com.ariadne.design.PillButton
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
-import com.ariadne.design.SectionHead
 import com.ariadne.design.SectionMark
 import com.ariadne.design.Title
 import com.ariadne.design.tap
@@ -342,79 +341,73 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 return@Column
             }
 
-            LineField(
-                label = "amount",
-                value = amount,
-                placeholder = "0.00",
-                paper = paper,
-                onChange = { amount = it },
-                serif = true,
-            )
-            CurrencyField(
-                label = "currency",
-                code = currency,
-                paper = paper,
-                onChoose = { currency = it },
-            )
-            LineField(
-                label = "date · YYYY-MM-DD",
-                value = date,
-                placeholder = state.today?.iso ?: "YYYY-MM-DD",
-                paper = paper,
-                onChange = { date = it },
-                serif = false,
-            )
-            LineField(
-                label = "merchant or place · optional",
-                value = merchant,
-                placeholder = "Where it was",
-                paper = paper,
-                onChange = { merchant = it },
-                serif = false,
-            )
-            Spacer(Modifier.height(16.dp))
-            Label("category · optional", paper, color = paper.inkSoft)
-            Spacer(Modifier.height(8.dp))
-            CategoryChips(
-                selected = category,
-                paper = paper,
-                onSelect = { category = if (category == it) null else it },
-            )
-            Spacer(Modifier.height(16.dp))
-            LineField(
-                label = "note · optional",
-                value = note,
-                placeholder = "Anything to remember",
-                paper = paper,
-                onChange = { note = it },
-                serif = false,
-            )
-            error?.let {
-                Spacer(Modifier.height(10.dp))
-                Body(it, paper, color = paper.blue, size = 12.sp, lineHeight = 18.sp)
+            val save = {
+                error = model.saveManualEntry(
+                    amountText = amount,
+                    currencyCode = currency,
+                    dateText = date,
+                    merchant = merchant,
+                    category = category,
+                    note = note,
+                )
             }
-            Spacer(Modifier.height(22.dp))
-            Action(
-                if (state.busy) "Saving…" else "Save expense",
-                paper,
-                {
-                    error = model.saveManualEntry(
-                        amountText = amount,
-                        currencyCode = currency,
-                        dateText = date,
-                        merchant = merchant,
-                        category = category,
-                        note = note,
-                    )
-                },
-                accent = true,
-                enabled = !state.busy,
-            )
-            Spacer(Modifier.height(12.dp))
-            QuietAction("Cancel", paper, { model.back() }, color = paper.inkSoft)
+            if (wide) {
+                Row(horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(0.85f)) {
+                        LineField("amount paid", amount, "0.00", paper, { amount = it }, serif = true)
+                        CurrencyField("currency", currency, paper, onChoose = { currency = it })
+                    }
+                    Column(Modifier.weight(1.15f)) {
+                        Label("entry details", paper, color = paper.inkSoft, size = 10.sp, tracking = 1.2.sp)
+                        Spacer(Modifier.height(10.dp))
+                        ManualDetails(date, state.today?.iso ?: "YYYY-MM-DD", merchant, note, category, paper,
+                            onDate = { date = it }, onMerchant = { merchant = it }, onNote = { note = it },
+                            onCategory = { category = if (category == it) null else it })
+                        ManualSave(state.busy, error, paper, save, { model.back() })
+                    }
+                }
+            } else {
+                LineField("amount paid", amount, "0.00", paper, { amount = it }, serif = true)
+                CurrencyField("currency", currency, paper, onChoose = { currency = it })
+                Spacer(Modifier.height(18.dp))
+                Label("entry details", paper, color = paper.inkSoft, size = 10.sp, tracking = 1.2.sp)
+                Spacer(Modifier.height(8.dp))
+                ManualDetails(date, state.today?.iso ?: "YYYY-MM-DD", merchant, note, category, paper,
+                    onDate = { date = it }, onMerchant = { merchant = it }, onNote = { note = it },
+                    onCategory = { category = if (category == it) null else it })
+                ManualSave(state.busy, error, paper, save, { model.back() })
+            }
             Spacer(Modifier.height(38.dp))
         }
     }
+}
+
+@Composable
+private fun ManualDetails(
+    date: String, datePlaceholder: String, merchant: String, note: String, category: Category?, paper: Paper,
+    onDate: (String) -> Unit, onMerchant: (String) -> Unit, onNote: (String) -> Unit,
+    onCategory: (Category) -> Unit,
+) {
+    LineField("date · YYYY-MM-DD", date, datePlaceholder, paper, onDate, serif = false)
+    LineField("merchant or place · optional", merchant, "Where it was", paper, onMerchant, serif = false)
+    Spacer(Modifier.height(8.dp))
+    Label("category · optional", paper, color = paper.inkSoft)
+    Spacer(Modifier.height(5.dp))
+    CategoryChips(selected = category, paper = paper, onSelect = onCategory)
+    Spacer(Modifier.height(8.dp))
+    LineField("note · optional", note, "Anything to remember", paper, onNote, serif = false)
+}
+
+@Composable
+private fun ManualSave(busy: Boolean, error: String?, paper: Paper, save: () -> Unit, cancel: () -> Unit) {
+    error?.let {
+        Spacer(Modifier.height(10.dp))
+        Body(it, paper, color = paper.blue, size = 12.sp, lineHeight = 18.sp)
+    }
+    Spacer(Modifier.height(18.dp))
+    Action(if (busy) "Saving…" else "Save expense", paper, save, accent = true, enabled = !busy)
+    Spacer(Modifier.height(8.dp))
+    QuietAction("Cancel", paper, cancel, color = paper.inkSoft)
 }
 
 @Composable
@@ -436,39 +429,54 @@ public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide
                 title = "Export data",
                 paper = paper,
                 wide = wide,
-                lede = "One local ZIP with your trips, entries, rates, and receipt photos where this build stores them.",
+                lede = "A local copy of the record on this device.",
             )
-            Spacer(Modifier.height(18.dp))
-            Body(
-                "This ZIP is not encrypted and contains sensitive records and photos. A cloud-backed save location may upload it. Store and share it carefully. This build cannot restore an archive.",
-                paper,
-                color = paper.inkSoft,
-                size = 14.sp,
-                lineHeight = 21.sp,
-            )
-            Spacer(Modifier.height(18.dp))
-            if (dataExporter == null) {
-                Body(
-                    "This build does not provide a file-save surface, so it cannot create an archive here.",
-                    paper,
-                    color = paper.inkFaint,
-                    size = 12.sp,
-                    lineHeight = 18.sp,
-                )
+            Spacer(Modifier.height(24.dp))
+            if (wide) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f)) { ExportContents(paper) }
+                    Column(Modifier.weight(1f)) { ExportSafety(paper, dataExporter == null, state.busy) {
+                        dataExporter?.let { model.exportData(it) }
+                    } }
+                }
             } else {
-                Action(
-                    if (state.busy) "Preparing archive…" else "Create ZIP archive",
-                    paper,
-                    { model.exportData(dataExporter) },
-                    accent = true,
-                    enabled = !state.busy,
-                )
+                ExportContents(paper)
+                Spacer(Modifier.height(24.dp))
+                ExportSafety(paper, dataExporter == null, state.busy) {
+                    dataExporter?.let { model.exportData(it) }
+                }
             }
             Spacer(Modifier.height(14.dp))
-            state.notice?.let {
-                Body(it.text, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
-            }
+            state.notice?.let { Body(it.text, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp) }
         }
+    }
+}
+
+@Composable
+private fun ExportContents(paper: Paper) {
+    Label("INSIDE THE ARCHIVE", paper, color = paper.blue, size = 9.sp, tracking = 1.5.sp)
+    Spacer(Modifier.height(10.dp))
+    Title("Your record, together.", paper, size = 24.sp, lineHeight = 29.sp)
+    Spacer(Modifier.height(9.dp))
+    Body("One local ZIP with your trips, entries, exchange rates, and receipt photos where this build stores them.",
+        paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
+}
+
+@Composable
+private fun ExportSafety(paper: Paper, unavailable: Boolean, busy: Boolean, onExport: () -> Unit) {
+    Rule(paper, color = paper.edgeStrong)
+    Spacer(Modifier.height(13.dp))
+    Label("BEFORE YOU SAVE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+    Spacer(Modifier.height(8.dp))
+    Body("The ZIP is not encrypted and contains sensitive records and photos. A cloud-backed save location may upload it. Store and share it carefully; this build cannot restore an archive.",
+        paper, color = paper.inkMid, size = 13.sp, lineHeight = 20.sp)
+    Spacer(Modifier.height(18.dp))
+    if (unavailable) {
+        Body("This build does not provide a file-save surface, so it cannot create an archive here.",
+            paper, color = paper.inkFaint, size = 12.sp, lineHeight = 18.sp)
+    } else {
+        Action(if (busy) "Preparing archive…" else "Create ZIP archive", paper, onExport,
+            accent = true, enabled = !busy)
     }
 }
 
@@ -483,48 +491,51 @@ public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Bool
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Masthead(
-                number = "",
-                eyebrow = if (terms) "Draft for review" else "Privacy",
-                title = if (terms) "Terms of use" else "Privacy policy",
-                paper = paper,
-                wide = wide,
-                lede = "In-app draft · not a substitute for reviewed legal terms.",
-            )
-            Spacer(Modifier.height(22.dp))
-            if (terms) {
-                LegalSection(
-                    "Using Ariadne",
-                    "Ariadne stores the trips and expenses you choose to enter. You decide what to record, confirm, edit, export, or delete.",
-                    paper,
+            Column(Modifier.widthIn(max = if (wide) 760.dp else 560.dp).fillMaxWidth()) {
+                Masthead(
+                    number = "",
+                    eyebrow = if (terms) "Draft for review" else "Privacy",
+                    title = if (terms) "Terms of use" else "Privacy policy",
+                    paper = paper,
+                    wide = wide,
+                    lede = "In-app draft · not a substitute for reviewed legal terms.",
                 )
-                LegalSection(
-                    "Figures and exchange rates",
-                    "Text recognition is a suggestion, not a verified amount. Check each amount before relying on it. Exchange rates may be unavailable or out of date; the app shows the rate date where one is used.",
-                    paper,
-                )
-                LegalSection(
-                    "Your copy",
-                    "This build keeps its records on the device and does not provide account sync. Export an archive if you want a separate copy. Deleting a trip removes its local entries and available photographs.",
-                    paper,
-                )
-                LegalSection(
-                    "Review required",
-                    "These draft terms do not identify a legal operator, jurisdiction, support contact, warranty, or dispute process. They must be reviewed and completed before publication.",
-                    paper,
-                )
-            } else {
-                LegalSection("What stays here", state.storageDisclosure, paper)
-                LegalSection("Network requests", state.rateDisclosure, paper)
-                LegalSection("Voice input", "On Android, voice input opens another app's speech recognizer. It may send audio to its provider for processing. You can type instead.", paper)
-                LegalSection(
-                    "Notifications",
-                    "The evening reminder is set, computed and delivered on this device. Turning it on asks your system for permission to post notifications; no account, device token or server is involved, and turning it off cancels the alarm.",
-                    paper,
-                )
-                LegalSection("No account or sync", "Ariadne does not ask you to create an account or sync trips to an Ariadne server in this build. If you export or share an archive, that copy goes wherever you choose.", paper)
-                LegalSection("Review required", "This is a factual in-app draft, not a complete legal policy. Add the responsible organization, contact details, and jurisdiction before publication.", paper)
+                Spacer(Modifier.height(22.dp))
+                if (terms) {
+                    LegalSection(
+                        "Using Ariadne",
+                        "Ariadne stores the trips and expenses you choose to enter. You decide what to record, confirm, edit, export, or delete.",
+                        paper,
+                    )
+                    LegalSection(
+                        "Figures and exchange rates",
+                        "Text recognition is a suggestion, not a verified amount. Check each amount before relying on it. Exchange rates may be unavailable or out of date; the app shows the rate date where one is used.",
+                        paper,
+                    )
+                    LegalSection(
+                        "Your copy",
+                        "This build keeps its records on the device and does not provide account sync. Export an archive if you want a separate copy. Deleting a trip removes its local entries and available photographs.",
+                        paper,
+                    )
+                    LegalSection(
+                        "Review required",
+                        "These draft terms do not identify a legal operator, jurisdiction, support contact, warranty, or dispute process. They must be reviewed and completed before publication.",
+                        paper,
+                    )
+                } else {
+                    LegalSection("What stays here", state.storageDisclosure, paper)
+                    LegalSection("Network requests", state.rateDisclosure, paper)
+                    LegalSection("Voice input", "On Android, voice input opens another app's speech recognizer. It may send audio to its provider for processing. You can type instead.", paper)
+                    LegalSection(
+                        "Notifications",
+                        "The evening reminder is set, computed and delivered on this device. Turning it on asks your system for permission to post notifications; no account, device token or server is involved, and turning it off cancels the alarm.",
+                        paper,
+                    )
+                    LegalSection("No account or sync", "Ariadne does not ask you to create an account or sync trips to an Ariadne server in this build. If you export or share an archive, that copy goes wherever you choose.", paper)
+                    LegalSection("Review required", "This is a factual in-app draft, not a complete legal policy. Add the responsible organization, contact details, and jurisdiction before publication.", paper)
+                }
             }
         }
     }
@@ -532,7 +543,11 @@ public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Bool
 
 @Composable
 private fun LegalSection(title: String, text: String, paper: Paper) {
-    SectionHead("", title.lowercase(), paper)
-    Body(text, paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
-    Spacer(Modifier.height(20.dp))
+    Spacer(Modifier.height(18.dp))
+    Rule(paper, color = paper.edge)
+    Spacer(Modifier.height(13.dp))
+    Title(title, paper, size = 20.sp, lineHeight = 25.sp)
+    Spacer(Modifier.height(6.dp))
+    Body(text, paper, color = paper.inkSoft, size = 14.sp, lineHeight = 23.sp)
+    Spacer(Modifier.height(7.dp))
 }
