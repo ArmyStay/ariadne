@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- The glasses talk to the phone over Bluetooth; the DAT needs both halves. -->
@@ -18,13 +20,7 @@
          exactly the same with it refused (the reminder then appears inside the app). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- The amount, said out loud: the recogniser lives in another app, and Android 11+
-         only lets us see it if we ask. -->
-    <queries>
-        <intent>
-            <action android:name="android.speech.RecognitionService" />
-        </intent>
-    </queries>
+    <!-- Speech is bundled and on-device; no external recognition-service visibility. -->
 
 <application
         android:label="Ariadne"

@@ -35,10 +35,10 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
 "$T/kotlinc/bin/kotlinc" -nowarn -jvm-target 17 -Xallow-kotlin-package -cp "$CP" \
   "${SOURCES[@]}" "$OUT/Test.kt" "$OUT/Runner.kt" "$OUT/Clock.kt" "$OUT/Reminders.kt" \
   "$ROOT"/core/store/src/commonMain/kotlin/com/ariadne/store/{Store,InMemoryStore,PhotoPaths}.kt \
-  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DemoRoll,AppReviewManager,ViewportPolicy}.kt \
+  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft}.kt \
   "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/DesktopFiles.kt \
   "$ROOT"/tools/adversarial/*.kt "$ROOT"/tools/adversarial/stubs/*.kt \
-  "$ROOT"/app/android/src/main/kotlin/com/ariadne/android/AndroidFiles.kt \
+  "$ROOT"/app/android/src/main/kotlin/com/ariadne/android/{AndroidFiles,OfflineVoiceModel}.kt \
   "$ROOT"/core/extract/src/commonTest/kotlin/com/ariadne/extract/ReceiptParser{Fixture,Trap}Test.kt \
   "$ROOT"/core/extract/src/commonTest/kotlin/com/ariadne/extract/ReceiptFixtures.kt \
   "$ROOT"/core/model/src/commonTest/kotlin/com/ariadne/model/ShareCode{,Fuzz}Test.kt \
@@ -48,7 +48,7 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
   -d "$OUT/classes"
 # A hard process deadline catches even a non-cooperative parser/worker hang.
 timeout 120 "$JAVA_HOME/bin/java" -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
-  com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
+  com.ariadne.audit.OfflineVoiceTest com.ariadne.audit.PresentationAdversarialTest com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
   com.ariadne.audit.ReceiptAdversarialTest com.ariadne.audit.QueueAdversarialTest \
   com.ariadne.audit.PhotoLifecycleTest com.ariadne.audit.ExtractionAdversarialTest com.ariadne.audit.ModelAdversarialTest \
   com.ariadne.extract.ReceiptParserFixtureTest com.ariadne.extract.ReceiptParserTrapTest \

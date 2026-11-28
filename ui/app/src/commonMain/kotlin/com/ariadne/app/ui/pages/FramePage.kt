@@ -122,6 +122,9 @@ public fun FramePage(
     // the entry is still open, and never guessed: a sentence that is not a figure is
     // simply not a figure.
     val voice = LocalVoiceEntry.current
+    androidx.compose.runtime.DisposableEffect(voice, capture.id) {
+        onDispose { voice?.cancel() }
+    }
     var listening by remember { mutableStateOf(false) }
     val say: () -> Unit = {
         val entry = voice
