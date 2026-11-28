@@ -82,4 +82,15 @@ class ArtifactAdversarialTest {
         }
     }
 
+    @Test fun shared_ui_imports_are_unique_and_stats_avoids_jvm_sorted_map() {
+        for (root in listOf("ui/app/src/commonMain", "core/design/src/commonMain")) {
+            File(root).walkTopDown().filter { it.extension == "kt" }.forEach { file ->
+                val imports = file.readLines().filter { it.startsWith("import ") }
+                assertEquals(imports.distinct().size, imports.size, "Duplicate import in ${file.path}")
+            }
+        }
+        assertFalse(File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/StatsPage.kt")
+            .readText().contains(".toSortedMap("), "Stats must compile on Wasm, not only JVM")
+    }
+
 }
