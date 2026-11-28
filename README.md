@@ -39,7 +39,7 @@ key — [on the human list](docs/HUMAN-TASKS.md).
 | Claim | Where it lives |
 |---|---|
 | Money is never a float | `Money` over `Long` minor units — `core/model` |
-| A capture cannot be lost | photo → row → shutter returns — `CaptureCommitter`, `Outbox` |
+| Completed photos have restart recovery | `PhotoLifecycle`: photo → row → shutter returns; Android/desktop startup recovers completed files and replays deletion intents. A stop before photo publication can lose an unacknowledged frame; hardware/storage loss is not covered |
 | Extraction failure is editable, not fatal | `ExtractionOutcome.Failed`/blank results leave the capture queued for Close Day |
 | Every state transition is legal or refused | `QueueState.next`, a total function |
 | No red, ever | `AriadneColors` has no red; Material's `error` is mapped to indigo |
@@ -72,8 +72,9 @@ figures back — quoted beside your total, never merged into it. Nothing syncs. 
 
 The record is per trip and per day. Home shows today's spend and what is waiting;
 Timeline shows the trip and its days; Stats breaks it down; the record lists what you
-kept. Everything is local — no account, no sync, nothing leaves the device except a rate
-lookup that the app works without.
+kept. Records are local, with no account or sync. Optional rate requests disclose currency
+pairs and IP address; external voice recognition may upload audio even with the offline
+hint; user-chosen exports can leave the device. The ledger works without these features.
 
 One thing reaches out of the app, and only as far as your own phone: the **evening
 reminder**. Turn it on once (a single popup after the first trip, or Settings → *the
@@ -191,6 +192,10 @@ build is the shipping path** and is what CI runs.
 ./tools/store-check.sh      # the store on real SQLite, including the migration
 ./tools/entry-check.sh      # all four entry points, signature-checked
 ```
+
+Audit/recovery evidence and remaining gaps: [Adversarial audit](docs/AUDIT.md).
+Cleanup decisions and reference evidence: [Hygiene inventory](docs/HYGIENE.md).
+Reproduction commands: [Testing](TESTING.md).
 
 ## What is proven where
 

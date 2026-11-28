@@ -136,6 +136,7 @@ private class AndroidServices(
         "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
+        io = kotlinx.coroutines.Dispatchers.IO,
         driver = openAndroidDatabase(activity, "ariadne.db"),
     )
 

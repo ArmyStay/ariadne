@@ -216,7 +216,7 @@ public data class Notice(
     public val kind: NoticeKind = NoticeKind.UNDO,
 )
 
-public enum class NoticeKind { UNDO, CLOSE_DAY, RESTORE_ENTRY }
+public enum class NoticeKind { UNDO, CLOSE_DAY, RESTORE }
 
 /** One finished expense used by the all-trip Stats dashboard. */
 public data class SpendingRecord(

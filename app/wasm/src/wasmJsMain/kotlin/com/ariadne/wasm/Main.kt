@@ -53,7 +53,6 @@ fun main() {
         ) {
             AriadneApp(
                 model = graph.model,
-                wide = window.innerWidth > 900,
                 reducedMotion = reduced,
             )
         }

@@ -74,7 +74,15 @@ design system change how they appear on screen and are worth stating once:
 
 ## 1. The shell
 
-`AriadneApp(model, wide)` composes one `Box`, in this order:
+`AriadneApp(model, wide)` measures the available Compose window, then composes the shell.
+Desktop and browser omit `wide`: they reflow at widths above 900 dp, including live
+window resizing (no one-time DOM width and no permanently-wide desktop). Explicit
+mobile/preview overrides remain available; Android retains its approved compact layout
+on phones, foldables and tablets. Wide reading spreads are bounded and centred while
+paper/artwork fills the viewport. This is window responsiveness, not hinge-aware
+multi-pane positioning.
+
+Inside the shell, in this order:
 
 1. the current route's page (`Destination(route, …)`);
 2. the **notice bar** (undo), if `state.notice != null`;
@@ -588,9 +596,8 @@ rule fill whatever height the date block takes.
 The capture is carried into the shutter: opened from Tuesday's record, it files into
 Tuesday.
 
-**Backdrop.** A faint `FlightSky` (arcs and a paper plane) remains fixed behind the
-scrolling day record, using the same corner geometry as More without competing with
-the date or receipt lines.
+**Backdrop.** A quiet viewport-sized wash and postmark-style lines stay fixed behind
+the scrolling record. The decoration never intercepts taps or changes the receipt list.
 
 1. the day being read as a serif `Title` at 24sp: `2026-11-27` or **No day yet**;
 2. a horizontally scrolling strip of day tabs (day number + month; closed days on
@@ -655,42 +662,55 @@ the day's figure + `on 15 Nov`; the conversion note; four summary rows —
 or, when the trip is closed, the line *"This trip is closed, so there is no day left to
 file."* and **BACK TO THE DAY** alone.
 
-### 5.7 Detail ? `DetailPage.kt`, no bar
+### 5.7 Detail — `DetailPage.kt`, no bar
 
-**Header.** `Masthead("", eyebrow = the capture's ISO date | "Photograph", title = "The photograph")`.
-The corner has two separate 48 dp actions: an X closes the page and returns to its origin;
-a trash icon opens a confirmation dialog. The warning explains that the expense details
-go with the photo and that a short-lived **RESTORE** action will appear after deletion.
-Closed trips show only the close action.
+**Header.** The original masthead and date remain. The × is always **Close photograph**
+(`closeDetail()`), never Delete. A separate 44 dp trash target, **Delete photograph**,
+opens a modal warning with **KEEP PHOTOGRAPH** and **DELETE PHOTOGRAPH**. Back/outside
+cancels the warning. Delete is absent on closed trips and also guarded in the model.
+
+After confirmation, the photo and its row leave the record and the notice offers
+**RESTORE** for 15 seconds. Restore returns the same ID, photograph, figures, note,
+category and pinned rate; totals and search are refreshed. The most recent deletion is
+held only in memory while its notice is current. Dismissal, expiry, a replacement notice,
+or app/process closure ends the offer; this is not a persistent trash folder. The warning
+states that limit. An in-flight OCR claim is restored as an editable NEEDS_AMOUNT row,
+not as a stale EXTRACTING job. A transient restore failure retains the offer for retry.
 
 1. the photograph, large;
-2. `Amount` + the figure (or `0`) and the keypad, or, when the row has an unconfirmed
-   amount, *"Is it ?1,240.00?"* + **YES, SAVE IT** (`saveDetail()`) / **NO, LET ME ENTER
+2. `Amount` + the figure (or `0`), with an opt-in keypad, or, when the row has an unconfirmed
+   amount, *"Is it ₹1,240.00?"* + **YES, SAVE IT** (`saveDetail()`) / **NO, LET ME ENTER
    IT** (`rejectDetailExtractedAmount()`);
-3. currency chips ? the shortlist, each with `contentDescription` "Currency SGD", "the
+3. currency chips — the shortlist, each with `contentDescription` "Currency SGD", "the
    one on this photograph", or "not changeable on a closed trip";
-4. `Where` ? placeholder *"the shop, if you want it named"*;
-5. `What it was` with the note *"optional ? nothing is sorted for you"*, then the six
+4. `Where` — placeholder *"the shop, if you want it named"*;
+5. `What it was` with the note *"optional · nothing is sorted for you"*, then the six
    category chips in two rows (`FOOD`, `TRANSPORT`, `LODGING`, `SHOPPING`,
    `ENTERTAINMENT`, `OTHER`; a chosen chip is filled ink, an unchosen one is a bordered
    tag on raised paper);
-6. `Remember it by` ? placeholder *"a line for later"*, serif;
+6. `Remember it by` — placeholder *"a line for later"*, serif;
 7. actions: **SAVE** (`saveDetail()`, accent), **KEEP IT WITHOUT AN AMOUNT**
    (`saveDetail(keepWithoutAmount = true)`), **LEAVE IT OPEN** (`openRecord(day)`);
 8. on a closed trip the fields print instead of typing, with the paragraph *"This trip is
    closed. The photograph and its figures stay exactly as they were; nothing new can be
    filed against a finished journey."*
 
-**Typing.** On a phone the photograph and fields share a scroll area, with the numeric
-keypad below it. When the system keyboard rises, the masthead and photograph compact, the
-amount and currency controls step aside, and the numeric keypad is hidden. The active text
-field is brought into view above the keyboard. The field group keeps its composition while
-text changes, preserving focus. Selecting a Search result dismisses Search's keyboard.
+**Typing.** Opening a receipt is a reading view: the app's numeric keypad starts closed.
+Tap the amount or **EDIT AMOUNT** to reveal it; **DONE ENTERING AMOUNT** closes it again.
+Opening a receipt also clears inherited focus and hides the IME; it never requests
+text-field focus. Field composition is keyed by capture ID, not edited text, so entering
+characters does not recreate the editor. Focused fields request visibility after layout;
+IME Done clears focus and dismisses the keyboard. Under 560 dp of available height the
+whole compact detail page scrolls instead of reserving a fixed keypad area. Currency
+and category chips can wrap in a narrow column or at larger text scales.
 
-**Delete and restore.** The confirmation removes the capture row immediately and offers
-**RESTORE** in the bottom notice for nine seconds. Restore re-inserts the original capture
-and its pinned rate, then refreshes the day and search index. Dismissing or letting the
-notice expire permanently removes the photo bytes.
+On a phone the photograph and the fields share a scrolling column with the
+ruled keypad pinned under it. When the keyboard rises (`LocalKeyboardUp`, read by the shell
+above its own `imePadding()` — the modifier consumes the insets, so a page asking for them
+would always be told zero) the page becomes a page about typing: the photograph becomes a
+44 dp line with the same name the record uses (`PhotoLine`, *"typing · the photograph is
+safe"*), and the pinned keypad is not drawn, so two keyboards are never on screen at once.
+The focused field scrolls itself into view; the save buttons sit directly under it.
 
 **Missing capture.** *"That photograph is not in the record any more."* + **BACK TO THE
 RECORD** (`closeDetail()`).
@@ -881,17 +901,20 @@ Timeline (§5.4).
 
 ### 5.13 The register — `TripsPage.kt`, stacked
 
-**Header.** `Masthead("", eyebrow = "The register", title = "Trips", lede = "Every journey this device holds. One of them is open.", trailing = PageAction("Home"))`.
+**Header.** A compact serif **Trips** under **Your journeys**, with the line
+*"Every journey, kept on this device."* and one divider. The whole page scrolls;
+there is no fixed masthead trapping a short list below it, nor a full-height rail on phones.
+Wide layouts retain a quiet draggable gutter.
 
-- three shelf figures: `journeys`, `open`, `closed`;
-- the line *"One at a time. A new entry belongs to the open journey."*;
-- numbered rows: month blocks, the name, `no place` when unset, `15 Oct — 22 Oct`,
-  the budget or `—`, and a state word — `closed`, `open`, or `open, the one photographs
-  go into` (the active trip is the page's one blue element). The row's
-  `contentDescription` is `"name, dates, state"`;
-- empty state: **No trips yet.** — *"A trip is the container the whole record hangs from:
-  its dates, its money, and every entry you add during it."*;
-- **BEGIN A NEW TRIP** (`startNewTrip()`). There is no demo-roll entry point.
+- a small summary line: journey, open and closed counts; no oversized shelf counters;
+- each row leads with the trip name and an open chevron. A distinct place appears beneath
+  it, followed by dates (including the year), and **Current trip**, **Open**, or **Closed**;
+- a set budget is a separate, secondary block labelled with its currency, never squeezed
+  against the trip name. Missing budgets are omitted rather than printed as a dash;
+- rows remain full-width, accessible actions calling `switchTrip()`;
+- empty state: **Your first journey starts here.**;
+- **BEGIN A NEW TRIP** (`startNewTrip()`) after the list, then a short explanation of
+  which trip receives new photos. No additional heavy rules or decorative statistics.
 
 ### 5.14 The card — `TripCardPage.kt`, no bar
 
@@ -1009,7 +1032,16 @@ control of any kind. The canvas is anchored to a centred 1080dp band rather than
 window: on a wide screen a full-bleed arc opens from the monitor's corner and sweeps
 through the headline, which is a different drawing.
 
-**Manual entry.** A form for amount, currency, date within the open trip **and on or
+**Manual entry.** A compact **Add an expense** heading and a single page inset, aligned
+with More rather than nested inside a second set of margins. The amount uses a decimal
+keyboard and larger type; date, merchant, category and note have explicit spacing.
+Categories use natural-width, wrapping, 48dp-minimum buttons with full names and announced
+selection; they do not use the ellipsizing label style or a fixed three-column grid.
+Draft strings/category survive activity recreation through `rememberSaveable`, keyed to
+the trip. Save and Cancel dismiss the keyboard; the form remains scrollable above it.
+The shared bottom navigation is unchanged.
+
+A form for amount, currency, date within the open trip **and on or
 before today**, optional merchant/place, category, and note. A date later than today is
 refused inline — *"That day hasn't happened yet. Add it on the day, or choose today or
 an earlier day."* — before the out-of-trip message can apply. Saving creates a `CONFIRMED` entry with no photo
@@ -1173,7 +1205,7 @@ trip and ledger codes are copied with.
 **Not implemented anywhere in the UI:** editing an entry's date; SMS import; bill
 splitting; accounts, sync, analytics; more than one photograph per entry; crop or rotate;
 importing an archive back into Ariadne. Local ZIP export, Trip Card PNG/text sharing, and
-deleting one photograph (two taps, §5.7) are implemented.
+deleting one photograph (confirmation and temporary Restore, §5.7) are implemented.
 
 Voice *is* implemented — `SpokenExpense` in `core/model` with its tests, a microphone on
 Home and a `Say the amount` row on the kept photograph (§5.3, §5.7) — and it needs a
