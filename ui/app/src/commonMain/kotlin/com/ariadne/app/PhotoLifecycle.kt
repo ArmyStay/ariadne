@@ -38,6 +38,53 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
         outbox.exclusive { deleteLocked(capture) }
     }
 
+    /** One short-lived undo slot; never persist a second copy of private photo bytes. */
+    public suspend fun deleteForRestore(id: String): DeletedPhoto = filesMutex.withLock {
+        outbox.exclusive {
+            val capture = checkNotNull(store.findById(id)) { "Photograph no longer exists" }
+            check(store.trip(capture.tripId)?.isClosed == false) { "This trip is closed or missing" }
+            val bytes = if (capture.photoPath.startsWith("demo:") || capture.photoPath.isBlank()) null
+                else checkNotNull(files?.read(capture.photoPath)) { "Cannot keep a restore copy of this photograph" }
+            try {
+                deleteLocked(capture)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                // If the row is gone, deletion committed and only final intent cleanup
+                // may remain. Do not lose the undo snapshot or report a false failure.
+                if (store.findById(id) != null) throw failure
+            }
+            DeletedPhoto(capture, bytes)
+        }
+    }
+
+    /** Restore the same identity and figures, not a new capture with an OCR guess. */
+    public suspend fun restore(deleted: DeletedPhoto): Capture = filesMutex.withLock {
+        outbox.exclusive {
+            val saved = deleted.capture
+            check(store.trip(saved.tripId) != null) { "The trip no longer exists" }
+            check(store.findById(saved.id) == null) { "This photograph is already in the record" }
+            val path = if (deleted.bytes == null) saved.photoPath else {
+                val disk = checkNotNull(files)
+                // A failed final cleanup can leave an intent after successful deletion.
+                // Cancel it before publishing restored bytes, or recovery could erase them.
+                disk.finishDeletion(saved.photoPath)
+                val existing = disk.read(saved.photoPath)
+                if (existing != null) {
+                    // A failed row insert can leave a completed photo for retry/recovery.
+                    check(existing.contentEquals(deleted.bytes)) { "A different photograph uses this id" }
+                    saved.photoPath
+                } else disk.write(saved.tripId, saved.localDate, saved.id, deleted.bytes)
+            }
+            // An old recognizer may still finish; never restore its EXTRACTING claim.
+            val restored = saved.copy(photoPath = path, state =
+                if (saved.state == com.ariadne.model.CaptureState.EXTRACTING)
+                    com.ariadne.model.CaptureState.NEEDS_AMOUNT else saved.state)
+            store.insert(restored)
+            restored
+        }
+    }
+
     public suspend fun deleteTrip(tripId: String): Unit = filesMutex.withLock {
         outbox.exclusive {
             // A partial trip deletion keeps the trip and remaining rows retryable.
@@ -85,3 +132,6 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
 }
 
 public class PendingPhotoException(cause: Exception) : Exception("Photo saved; record needs restart recovery", cause)
+
+/** Only retained while the deletion notice offers Restore; not a persistent trash bin. */
+public data class DeletedPhoto(val capture: Capture, val bytes: ByteArray?)

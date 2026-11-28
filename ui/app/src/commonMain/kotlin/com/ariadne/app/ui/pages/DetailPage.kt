@@ -3,6 +3,24 @@ package com.ariadne.app.ui.pages
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -106,8 +123,49 @@ public fun DetailPage(
     // behind it.
     val typing = LocalKeyboardUp.current && !wide
     val armed = state.entryDeleteArmed
+    // The app's numeric pad is a keyboard too: do not open it just to read a receipt.
+    var amountEditing by remember(capture?.id) { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val toggleAmount: () -> Unit = {
+        focusManager.clearFocus(force = true)
+        keyboard?.hide()
+        amountEditing = !amountEditing
+    }
+    val systemKeyboardUp = LocalKeyboardUp.current
+    LaunchedEffect(systemKeyboardUp) {
+        if (systemKeyboardUp) amountEditing = false
+    }
+    // Opening an old receipt is reading, not a request to type. Do this once per
+    // receipt, never on each keystroke or OCR update.
+    LaunchedEffect(capture?.id) {
+        focusManager.clearFocus(force = true)
+        keyboard?.hide()
+    }
+
+    if (capture != null && !readOnly && armed) {
+        Dialog(onDismissRequest = { if (!state.busy) model.armEntryDeletion() }) {
+            Column(Modifier.widthIn(max = 420.dp).fillMaxWidth()
+                .background(paper.bg).border(Bone.Hairline, paper.edgeStrong)
+                .verticalScroll(rememberScrollState()).padding(24.dp)) {
+                Title("Delete this photograph?", paper, size = 27.sp)
+                Spacer(Modifier.height(16.dp))
+                Body("Its photo and figures will leave the record. You can restore them from the " +
+                    "notification for 15 seconds, while this app stays open.", paper, size = 14.sp)
+                Spacer(Modifier.height(24.dp))
+                OutlineAction("Keep photograph", paper, { model.armEntryDeletion() }, enabled = !state.busy)
+                Spacer(Modifier.height(12.dp))
+                Action(if (state.busy) "Deleting…" else "Delete photograph", paper, { model.deleteEntryNow() }, enabled = !state.busy)
+            }
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
+        // In landscape or above an IME, let the entire compact page scroll rather
+        // than spending the available height on a pinned numeric pad.
+        val shortWindow = maxHeight < 560.dp
+        val scrollWholePage = wide || shortWindow
         // Wide: one centred, scrolling spread. Phone: a fixed frame whose middle
         // scrolls and whose keypad is pinned - so the page ends where a hand does.
         // The scroll is applied to different elements in the two layouts on
@@ -118,7 +176,7 @@ public fun DetailPage(
                 .widthIn(max = if (wide) Bone.Measure + 220.dp else Dp.Unspecified)
                 .fillMaxWidth()
                 .then(
-                    if (wide) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(),
+                    if (scrollWholePage) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(),
                 )
                 .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
         ) {
@@ -128,35 +186,23 @@ public fun DetailPage(
                 title = "The photograph",
                 paper = paper,
                 italic = true,
-                // Deleting lives where a hand looks for it — the corner of the page,
-                // not a quiet line scrolled past the save buttons.
-                trailing = if (capture != null && !readOnly) {
-                    {
-                        DeleteMark(paper, armed) {
-                            if (armed) model.deleteEntryNow() else model.armEntryDeletion()
+                trailing = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (capture != null && !readOnly) {
+                            DetailControl(paper, delete = true) {
+                                focusManager.clearFocus(force = true)
+                                keyboard?.hide()
+                                model.armEntryDeletion()
+                            }
+                        }
+                        DetailControl(paper, delete = false) {
+                            focusManager.clearFocus(force = true)
+                            keyboard?.hide()
+                            model.closeDetail()
                         }
                     }
-                } else {
-                    null
                 },
             )
-
-            if (capture != null && !readOnly && armed) {
-                // The first tap said nothing; this is the part of the two-tap rule
-                // that says what the second one will do.
-                Spacer(Modifier.height(16.dp))
-                Body(
-                    "Tap the mark once more to delete this photograph and its figures. " +
-                        "This cannot be undone, and there is no copy anywhere else.",
-                    paper,
-                    serif = true,
-                    color = paper.inkSoft,
-                    size = 14.sp,
-                    lineHeight = 21.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-                QuietAction("Keep it", paper, { model.armEntryDeletion() }, color = paper.inkSoft)
-            }
 
             Spacer(Modifier.height(24.dp))
 
@@ -184,7 +230,7 @@ public fun DetailPage(
                         }
                     }
                     Column(Modifier.weight(1f)) {
-                        key(typedAmount, merchant, category, typedNote) {
+                        key(capture.id) {
                             Fields(
                                 capture = capture,
                                 typedAmount = typedAmount,
@@ -195,7 +241,9 @@ public fun DetailPage(
                                 paper = paper,
                                 currency = currency,
                                 options = currencyOptions,
-                                keypad = true,
+                                keypad = amountEditing && !LocalKeyboardUp.current,
+                                amountEditing = amountEditing,
+                                onToggleAmount = toggleAmount,
                                 readOnly = readOnly,
                             )
                         }
@@ -206,10 +254,10 @@ public fun DetailPage(
                 // the bottom edge. The page used to be one column that ended
                 // wherever its content ended, which on a capture with two fields
                 // filled left a screen of white under the Save button.
-                Column(Modifier.fillMaxWidth().weight(1f)) {
+                Column(Modifier.fillMaxWidth().then(if (scrollWholePage) Modifier else Modifier.weight(1f))) {
                     Column(
-                        Modifier.fillMaxWidth().weight(1f)
-                            .verticalScroll(rememberScrollState()),
+                        Modifier.fillMaxWidth().then(if (scrollWholePage) Modifier else
+                            Modifier.weight(1f).verticalScroll(rememberScrollState())),
                     ) {
                         // A photograph is the thing you look at; a field is the thing
                         // you type in. While the keyboard is up the picture keeps its
@@ -228,7 +276,7 @@ public fun DetailPage(
                             }
                         }
                         Spacer(Modifier.height(20.dp))
-                        key(typedAmount, merchant, category, typedNote) {
+                        key(capture.id) {
                             Fields(
                                 capture = capture,
                                 typedAmount = typedAmount,
@@ -240,6 +288,8 @@ public fun DetailPage(
                                 currency = currency,
                                 options = currencyOptions,
                                 keypad = false,
+                                amountEditing = amountEditing,
+                                onToggleAmount = toggleAmount,
                                 readOnly = readOnly,
                             )
                         }
@@ -247,7 +297,7 @@ public fun DetailPage(
                     }
                     // Two keyboards at once is a screen with nowhere left to look:
                     // while the person is typing a name, the figure pad waits below.
-                    if (!typing && !capture.hasUnconfirmedAmount && !readOnly) {
+                    if (amountEditing && !typing && !capture.hasUnconfirmedAmount && !readOnly) {
                         RuledKeypad(
                             paper = paper,
                             onDigit = { model.editDetailAmount(it) },
@@ -264,47 +314,25 @@ public fun DetailPage(
     }
 }
 
-/**
- * The delete, marked rather than lettered, in the corner the eye checks first.
- *
- * It is still two taps, and it is still the same control for both: the first tap
- * fills the mark and the page prints what the second one will take away. Filling it
- * is not decoration — an armed mark that looks exactly like a waiting one is how a
- * deletion happens by accident.
- */
+/** Two separate, labelled controls: the X always closes; the bin opens a warning. */
 @Composable
-private fun DeleteMark(paper: Paper, armed: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            // The target is a finger's width even though the mark is not.
-            .size(44.dp)
-            .tap(if (armed) "Delete it now" else "Delete this photograph") { onClick() }
-            .semantics {
-                contentDescription = if (armed) {
-                    "Delete this photograph. Tap once more to confirm"
-                } else {
-                    "Delete this photograph"
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .size(if (armed) 38.dp else 30.dp)
-                .background(if (armed) paper.blue else paper.bg, CircleShape)
-                .border(
-                    Bone.Hairline,
-                    if (armed) paper.blue else paper.edgeStrong,
-                    CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(Modifier.size(12.dp)) {
-                val ink = if (armed) paper.onBlue else paper.inkMid
-                val w = size.width
-                val h = size.height
-                drawLine(ink, Offset(w * 0.1f, h * 0.1f), Offset(w * 0.9f, h * 0.9f), 1.7f)
-                drawLine(ink, Offset(w * 0.9f, h * 0.1f), Offset(w * 0.1f, h * 0.9f), 1.7f)
+private fun DetailControl(paper: Paper, delete: Boolean, onClick: () -> Unit) {
+    val description = if (delete) "Delete photograph" else "Close photograph"
+    Box(Modifier.size(44.dp).tap(description) { onClick() }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(18.dp)) {
+            val ink = paper.inkMid
+            val stroke = 1.6.dp.toPx()
+            val w = size.width; val h = size.height
+            if (delete) {
+                drawLine(ink, Offset(w * .15f, h * .25f), Offset(w * .85f, h * .25f), stroke)
+                drawLine(ink, Offset(w * .35f, h * .1f), Offset(w * .65f, h * .1f), stroke)
+                drawLine(ink, Offset(w * .25f, h * .35f), Offset(w * .3f, h * .9f), stroke)
+                drawLine(ink, Offset(w * .75f, h * .35f), Offset(w * .7f, h * .9f), stroke)
+                drawLine(ink, Offset(w * .3f, h * .9f), Offset(w * .7f, h * .9f), stroke)
+                drawLine(ink, Offset(w * .5f, h * .4f), Offset(w * .5f, h * .75f), stroke)
+            } else {
+                drawLine(ink, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), stroke)
+                drawLine(ink, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), stroke)
             }
         }
     }
@@ -366,6 +394,7 @@ private fun Photograph(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Fields(
     capture: com.ariadne.model.Capture,
@@ -378,6 +407,8 @@ private fun Fields(
     currency: CurrencyCode,
     options: List<String>,
     keypad: Boolean,
+    amountEditing: Boolean,
+    onToggleAmount: () -> Unit,
     readOnly: Boolean = false,
 ) {
     // Named `state` on purpose in this file, but it shadows the page's AppUiState, so
@@ -387,7 +418,9 @@ private fun Fields(
         // The figure, set as type rather than as a box: it is the page's subject.
         Label("Amount", paper, color = paper.inkSoft)
         Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.fillMaxWidth().tap("Edit amount", enabled = !readOnly && !capture.hasUnconfirmedAmount) {
+            onToggleAmount()
+        }, verticalAlignment = Alignment.Bottom) {
             Numeral(currency.symbol(), paper, color = paper.inkSoft, size = 20.sp)
             Spacer(Modifier.width(8.dp))
             Numeral(
@@ -396,6 +429,10 @@ private fun Fields(
                 size = 44.sp,
                 weight = FontWeight.Medium,
             )
+        }
+        if (!readOnly && !capture.hasUnconfirmedAmount) {
+            QuietAction(if (amountEditing) "Done entering amount" else "Edit amount", paper, onToggleAmount,
+                color = paper.inkSoft)
         }
         if (capture.hasUnconfirmedAmount && !readOnly) {
             val extractedAmount = capture.amountMinor?.let {
@@ -413,7 +450,10 @@ private fun Fields(
                 Spacer(Modifier.height(8.dp))
                 Action("Yes, save it", paper, { model.saveDetail() }, accent = true)
                 Spacer(Modifier.height(8.dp))
-                OutlineAction("No, let me enter it", paper, { model.rejectDetailExtractedAmount() })
+                OutlineAction("No, let me enter it", paper, {
+                    model.rejectDetailExtractedAmount()
+                    if (!amountEditing) onToggleAmount()
+                })
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -432,7 +472,7 @@ private fun Fields(
             Spacer(Modifier.height(10.dp))
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { code ->
                 CurrencyChip(
                     code,
@@ -508,6 +548,7 @@ private fun Fields(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun LineField(
     label: String,
@@ -518,6 +559,17 @@ internal fun LineField(
     serif: Boolean,
     enabled: Boolean = true,
 ) {
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val bringIntoView = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val keyboardUp = LocalKeyboardUp.current
+    LaunchedEffect(focused, keyboardUp) {
+        if (focused) {
+            androidx.compose.runtime.withFrameNanos { }
+            bringIntoView.bringIntoView()
+        }
+    }
     Column(Modifier.fillMaxWidth()) {
         Label(label, paper, color = paper.inkSoft)
         Spacer(Modifier.height(8.dp))
@@ -546,8 +598,15 @@ internal fun LineField(
                     color = paper.ink,
                 ),
                 cursorBrush = SolidColor(paper.blue),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = {
+                    focusManager.clearFocus()
+                    keyboard?.hide()
+                }),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .bringIntoViewRequester(bringIntoView)
+                    .onFocusChanged { focused = it.isFocused }
                     .semantics { contentDescription = label },
             )
         }
@@ -556,6 +615,7 @@ internal fun LineField(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CategoryChips(
     selected: Category?,
@@ -567,7 +627,7 @@ internal fun CategoryChips(
     val rows = Category.entries.chunked(3)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { category ->
                     val chosen = category == selected
                     // The chip stays a small printed tag; the tap target around it

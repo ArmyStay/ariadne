@@ -41,7 +41,7 @@ fun main() {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalDataArchiveExporter provides DesktopDataArchiveExporter,
                 ) {
-                    AriadneApp(model = graph.model, wide = true)
+                    AriadneApp(model = graph.model)
                 }
             }
         }

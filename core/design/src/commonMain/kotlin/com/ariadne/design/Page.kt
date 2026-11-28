@@ -54,8 +54,8 @@ import androidx.compose.ui.unit.sp
  *    section marks, and
  *  - a **text column** that never exceeds [Bone.Measure], so prose stays
  *    readable however wide the window gets,
- *  - with the whole thing hung from the *left* of the page rather than floated in
- *    the middle, which is what a printed book does.
+ *  - with the rail and text kept as one spread, centred only when a wide window
+ *    has space outside the reading measure. The background always fills it.
  *
  * On a phone the rail collapses to zero and the grid becomes one column again —
  * that is the honest mobile answer, not a compromise.
@@ -72,7 +72,7 @@ public object Grid {
 }
 
 /**
- * The page itself: paper, inset, and hung from the left on a wide screen.
+ * The page itself: full-bleed paper with a bounded reading spread on wide screens.
  *
  * `rail` is drawn only when there is room for it. The content column is what
  * scrolls, or the whole page does — pages choose, because a page with a pinned
@@ -91,7 +91,7 @@ public fun Page(
 ) {
     Box(
         modifier.fillMaxSize().background(paper.bg),
-        contentAlignment = Alignment.TopStart,
+        contentAlignment = if (wide) Alignment.TopCenter else Alignment.TopStart,
     ) {
         // The wash a page opens on, if it has one: drawn first, filling the page,
         // never inside the scroller. A backdrop that scrolls is a photograph of
@@ -101,8 +101,8 @@ public fun Page(
         }
         Row(
             Modifier
+                .widthIn(max = if (wide) Grid.Spread + Bone.MarginWide * 2 else Dp.Unspecified)
                 .fillMaxWidth()
-                .widthIn(max = Grid.Spread + Bone.MarginWide * 2)
                 .padding(
                     start = if (wide) Bone.MarginWide else Bone.Margin,
                     end = if (wide) Bone.MarginWide else Bone.Margin,
@@ -528,24 +528,28 @@ public fun ScrollingMargin(
     margin: Dp = if (wide) Bone.MarginWide else Bone.Margin,
     vertical: Dp = 22.dp,
     ground: Color? = null,
+    backdrop: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(ScrollState) -> Unit,
 ) {
     val scroll = rememberScrollState()
-    Row(Modifier.fillMaxSize().background(ground ?: paper.bg)) {
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxSize()
-                .verticalScroll(scroll)
-                .padding(horizontal = margin, vertical = vertical),
-        ) { content(scroll) }
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .padding(end = if (wide) (margin - 4.dp).coerceAtLeast(2.dp) else 0.dp)
-                .padding(top = vertical, bottom = vertical),
-        ) {
-            ScrollRail(scroll, paper, Modifier.fillMaxHeight())
+    Box(Modifier.fillMaxSize().background(ground ?: paper.bg).clipToBounds(), contentAlignment = Alignment.TopCenter) {
+        if (backdrop != null) Box(Modifier.fillMaxSize()) { backdrop() }
+        Row(Modifier.widthIn(max = if (wide) Grid.Spread + Bone.MarginWide * 2 else Dp.Unspecified).fillMaxSize()) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = margin, vertical = vertical),
+            ) { content(scroll) }
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .padding(end = if (wide) (margin - 4.dp).coerceAtLeast(2.dp) else 0.dp)
+                    .padding(top = vertical, bottom = vertical),
+            ) {
+                ScrollRail(scroll, paper, Modifier.fillMaxHeight())
+            }
         }
     }
 }
