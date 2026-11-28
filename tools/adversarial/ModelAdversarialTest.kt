@@ -237,4 +237,27 @@ class ModelAdversarialTest {
         } finally { rig.close() }
     }
 
+    @Test fun merged_all_trip_stats_refresh_after_delete_and_restore() = runBlocking {
+        val store = store(); val rig = Rig(store)
+        store.insert(Capture("current-row", "current", day, "demo:current-row", 1,
+            CaptureState.CONFIRMED, amountMinor = 100, currency = currency))
+        store.insert(Capture("old-row", "old", day, "demo:old-row", 1,
+            CaptureState.ARCHIVED, amountMinor = 200, currency = currency))
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.closeReminderSheet()
+            rig.model.go(Route.Stats)
+            assertTrue(rig.model.state.value.spendingLoaded)
+            assertEquals(300L, rig.model.state.value.spendingRecords.sumOf { it.homeMinor ?: 0 })
+            rig.model.openDetail("current-row")
+            rig.model.armEntryDeletion(); rig.model.deleteEntryNow()
+            assertEquals(Route.Stats, rig.model.state.value.route)
+            assertEquals(200L, rig.model.state.value.spendingRecords.sumOf { it.homeMinor ?: 0 })
+            rig.model.noticeAction()
+            assertEquals(300L, rig.model.state.value.spendingRecords.sumOf { it.homeMinor ?: 0 })
+            assertNotNull(store.findById("old-row"))
+        } finally { rig.close() }
+    }
+
 }
