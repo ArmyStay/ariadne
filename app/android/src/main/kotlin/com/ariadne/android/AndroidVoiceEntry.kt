@@ -1,63 +1,141 @@
 package com.ariadne.android
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.Intent
-import android.speech.RecognizerIntent
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
+import androidx.core.content.ContextCompat
 import com.ariadne.app.ui.pages.VoiceEntry
+import org.json.JSONObject
+import org.vosk.Model
+import org.vosk.Recognizer
+import org.vosk.android.RecognitionListener
+import org.vosk.android.SpeechService
+import java.util.concurrent.Executors
 
-/**
- * The amount, said out loud.
- *
- * Android's speech input is another app's dialog: it is opened with an intent and
- * answers through an activity result. So this holds no microphone of its own — it
- * hands the intent to a launcher the Compose root owns, and the root hands the
- * transcript back to [deliver].
- *
- * `available` is false until that launcher exists, which is why the interface can
- * offer the voice control only on a screen where it can actually work.
- */
+/** English dictation with a bundled model. Audio stays in memory and never leaves this process. */
 public class AndroidVoiceEntry(private val activity: Activity) : VoiceEntry {
-
-    /** Bound by the Compose root; null before the first frame and on any other target. */
-    public var launch: ((Intent) -> Unit)? = null
-
+    public var requestPermission: (() -> Unit)? = null
+    private val worker = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private var generation = 0
+    private var destroyed = false
     private var pending: ((String?) -> Unit)? = null
-
-    override val available: Boolean get() = launch != null
+    private var dialog: AlertDialog? = null
+    private var service: SpeechService? = null
+    private var recognizer: Recognizer? = null
+    private var model: Model? = null
+    private val words = mutableListOf<String>()
+    override val available: Boolean get() = !destroyed && requestPermission != null
 
     override fun listen(onHeard: (String?) -> Unit) {
-        val opener = launch
-        if (opener == null) {
-            onHeard(null)
-            return
-        }
-        AlertDialog.Builder(activity)
-            .setTitle("Voice input")
-            .setMessage("Your device's speech recognizer is another app and may send audio to its provider. You can type instead.")
-            .setNegativeButton("Type instead") { _, _ -> onHeard(null) }
-            .setOnCancelListener { onHeard(null) }
-            .setPositiveButton("Continue") { _, _ ->
-                pending = onHeard
-                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Say the amount")
-                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                    // A preference, not a guarantee: providers may ignore this. Keep the warning.
-                    putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                }
-                if (runCatching { opener(intent) }.isFailure) {
-                    pending = null
-                    onHeard(null)
-                }
-            }
-            .show()
+        if (!available) { onHeard(null); return }
+        cancel()
+        pending = onHeard
+        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermission?.invoke()
+        } else prepare()
     }
 
-    /** The recogniser's answer: the first transcript, or null when nothing was heard. */
-    public fun deliver(text: String?) {
-        val answer = pending ?: return
-        pending = null
-        answer(text)
+    public fun onPermissionResult(granted: Boolean) {
+        if (pending == null || destroyed) return
+        if (granted) prepare() else fail("Microphone permission was denied. You can still type your note.")
+    }
+
+    private fun prepare() {
+        val token = ++generation
+        words.clear()
+        dialog = AlertDialog.Builder(activity)
+            .setTitle("Offline voice note · English")
+            .setMessage("Preparing the bundled model on this device… No audio is uploaded.")
+            .setNegativeButton("Cancel") { _, _ -> cancel() }
+            .setPositiveButton("Use note", null)
+            .setOnCancelListener { cancel() }
+            .create().also { alert ->
+                alert.show()
+                alert.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                alert.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    alert.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                    val active = service
+                    if (active != null) worker.execute { active.stop() }
+                }
+            }
+        worker.execute {
+            var loaded: Model? = null
+            try {
+                val folder = OfflineVoiceModel.install(activity.noBackupFilesDir) { activity.assets.open(OfflineVoiceModel.Asset) }
+                val ready = Model(folder.absolutePath)
+                loaded = ready
+                main.post {
+                    if (token != generation || destroyed) ready.close()
+                    else begin(token, ready)
+                }
+            } catch (_: Throwable) {
+                runCatching { loaded?.close() }
+                main.post { if (token == generation && !destroyed) fail("Offline voice could not start. Check free storage and microphone access, or type your note. No online service was used.") }
+            }
+        }
+    }
+
+    private fun begin(token: Int, ready: Model) {
+        model = ready
+        try {
+            val recognizer = Recognizer(ready, 16000f).also { this.recognizer = it }
+            val speech = SpeechService(recognizer, 16000f).also { service = it }
+            dialog?.setMessage("Listening locally. Speak in English, then tap Use note. Stops after 60 seconds. Review the text before saving.")
+            dialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = true
+            check(speech.startListening(object : RecognitionListener {
+                override fun onPartialResult(hypothesis: String) {
+                    if (token == generation) {
+                        val partial = text(hypothesis, "partial")
+                        dialog?.setMessage((words + partial).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening locally…" })
+                    }
+                }
+                override fun onResult(hypothesis: String) { if (token == generation) append(hypothesis) }
+                override fun onFinalResult(hypothesis: String) {
+                    if (token == generation) { append(hypothesis); finish(words.joinToString(" ").ifBlank { null }) }
+                }
+                override fun onError(exception: Exception) {
+                    if (token == generation) fail("The microphone could not be read. Try again or type your note. No online service was used.")
+                }
+                override fun onTimeout() {
+                    if (token == generation) {
+                        append(recognizer.finalResult)
+                        finish(words.joinToString(" ").ifBlank { null })
+                    }
+                }
+            }, 60_000))
+        } catch (_: Throwable) { fail("Offline voice is unavailable on this device. You can type instead; there is no cloud fallback.") }
+    }
+
+    private fun text(json: String, key: String): String = runCatching { JSONObject(json).optString(key).trim() }.getOrDefault("")
+    private fun append(json: String) { text(json, "text").takeIf { it.isNotBlank() }?.let(words::add) }
+    private fun fail(message: String) {
+        finish(null)
+        if (!activity.isFinishing && !destroyed) AlertDialog.Builder(activity).setTitle("Voice note unavailable")
+            .setMessage(message).setPositiveButton("OK", null).show()
+    }
+    private fun finish(text: String?) {
+        ++generation
+        val callback = pending; pending = null
+        dialog?.dismiss(); dialog = null
+        val oldService = service; service = null
+        val oldRecognizer = recognizer; recognizer = null
+        val oldModel = model; model = null
+        worker.execute {
+            runCatching { oldService?.cancel() }
+            runCatching { oldService?.shutdown() }
+            runCatching { oldRecognizer?.close() }
+            runCatching { oldModel?.close() }
+        }
+        words.clear()
+        callback?.invoke(text)
+    }
+    override fun cancel() { if (!destroyed) finish(null) }
+    public fun close() {
+        cancel(); destroyed = true; requestPermission = null
+        worker.shutdown() // queued cleanup runs; any in-flight load closes at its main-thread handoff.
     }
 }

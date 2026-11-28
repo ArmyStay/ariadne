@@ -10,6 +10,10 @@ import time
 root = pathlib.Path(__file__).resolve().parents[2]
 sqlroot = root / 'core/store/src/commonMain/sqldelight/com/ariadne/store/db'
 queries = (sqlroot / 'Ariadne.sq').read_text()
+# SQLite accepts each statement separately, but SQLDelight cannot generate two
+# methods with the same query name. Check this before selecting any statement.
+labels = re.findall(r'^([A-Za-z][A-Za-z0-9_]*):\s*$', queries, re.M)
+assert len(labels) == len(set(labels)), 'duplicate SQLDelight query names: ' + str([x for x in set(labels) if labels.count(x) > 1])
 
 def query(name):
     return re.search(r'^' + name + r':\s*(.*?);', queries, re.M | re.S).group(1)

@@ -20,18 +20,19 @@ class ModelAdversarialTest {
         it.createTrip(Trip("current", "Current", day, day, currency, currency))
         it.createTrip(Trip("old", "Old", day, day, currency, currency, closedAt = 1))
     }
-    private inner class Rig(val store: Store, files: PhotoFiles? = null) {
+    private inner class Rig(val store: Store, files: PhotoFiles? = null, clipboard: Clipboard? = null) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val outbox = Outbox(store) { 1000 }
         val extraction = ExtractionService(object : TextRecognizer {
             override suspend fun recognize(imagePath: String): OcrResult = awaitCancellation()
         }, store, outbox, { ReceiptParser(it) }, { currency }, Dispatchers.Unconfined, parentScope = scope)
         var requests = 0
+        var deviceDay = day
         private var sequence = 0
-        val model = AppModel(store, outbox, extraction, SearchIndex(), files = files,
+        val model = AppModel(store, outbox, extraction, SearchIndex(), files = files, clipboard = clipboard,
             clock = object : Clock {
                 override fun nowMillis() = 1000L
-                override fun today() = day
+                override fun today() = deviceDay
                 override fun hourOf(millis: Long) = 12
                 override fun minuteOf(millis: Long) = 0
             }, scope = scope, newId = { "c${sequence++}" },
@@ -257,6 +258,103 @@ class ModelAdversarialTest {
             rig.model.noticeAction()
             assertEquals(300L, rig.model.state.value.spendingRecords.sumOf { it.homeMinor ?: 0 })
             assertNotNull(store.findById("old-row"))
+        } finally { rig.close() }
+    }
+
+    @Test fun calendar_rollover_does_not_settle_expenses_or_follow_the_browsed_record() = runBlocking {
+        val store = store(); val rig = Rig(store)
+        store.insert(Capture("pending", "current", day, "demo:pending", 1, CaptureState.NEEDS_AMOUNT))
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.openRecord(day.plusDays(-3))
+            assertEquals(day.plusDays(-3), rig.model.state.value.today)
+            assertEquals(day, rig.model.state.value.calendarToday)
+            rig.deviceDay = day.plusDays(1)
+            rig.model.refreshCalendar()
+            assertEquals(day.plusDays(1), rig.model.state.value.calendarToday)
+            assertEquals(CaptureState.NEEDS_AMOUNT, store.findById("pending")?.state)
+            assertNull(store.dayCards("current").single().closedAt)
+            rig.model.go(Route.Stats)
+            assertEquals(day.plusDays(1), rig.model.state.value.calendarToday)
+        } finally { rig.close() }
+    }
+
+    @Test fun feedback_copies_only_the_provided_topic_and_message() = runBlocking {
+        var copied = ""
+        val rig = Rig(store(), clipboard = object : Clipboard {
+            override fun copy(text: String): Boolean { copied = text; return true }
+        })
+        try {
+            rig.model.start()
+            rig.model.copyFeedbackNote("The category button wraps oddly.", "Problem")
+            assertEquals("Ariadne — Problem feedback\n\nThe category button wraps oddly.\n", copied)
+            assertFalse(copied.contains("Current")); assertFalse(copied.contains("INR"))
+            assertTrue(rig.model.state.value.feedbackCopied)
+            assertNull(rig.model.state.value.feedbackCopyError)
+            assertEquals(0, rig.requests)
+            rig.model.clearFeedbackCopy()
+            assertFalse(rig.model.state.value.feedbackCopied)
+        } finally { rig.close() }
+    }
+
+    @Test fun feedback_clipboard_failure_is_not_reported_as_sent_or_copied() = runBlocking {
+        for (clipboard in listOf(null, object : Clipboard {
+            override fun copy(text: String): Boolean = error("unavailable")
+        })) {
+            val rig = Rig(store(), clipboard = clipboard)
+            try {
+                rig.model.copyFeedbackNote("My suggestion", "Suggestion")
+                assertFalse(rig.model.state.value.feedbackCopied)
+                assertNotNull(rig.model.state.value.feedbackCopyError)
+            } finally { rig.close() }
+        }
+    }
+
+    @Test fun trips_register_loads_per_trip_open_day_counts_and_preserves_switching() = runBlocking {
+        val store = store()
+        store.createTrip(Trip("week", "A week", day, day.plusDays(6), currency, currency))
+        store.closeDay("week", day, 1000)
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.go(Route.Trips)
+            withTimeout(3000) { while (rig.model.state.value.tripRegisterMetrics.size != 3) delay(10) }
+            assertEquals(TripRegisterMetrics(7, 6), rig.model.state.value.tripRegisterMetrics["week"])
+            assertEquals(TripRegisterMetrics(1, 1), rig.model.state.value.tripRegisterMetrics["current"])
+            assertEquals(TripRegisterMetrics(1, 1), rig.model.state.value.tripRegisterMetrics["old"])
+            store.closeDay("week", day.plusDays(1), 1001)
+            rig.model.refreshTrips()
+            assertEquals(TripRegisterMetrics(7, 5), rig.model.state.value.tripRegisterMetrics["week"])
+            rig.model.switchTrip("week")
+            assertEquals("week", rig.model.state.value.activeTripId)
+            assertEquals(0, rig.requests)
+        } finally { rig.close() }
+    }
+
+    @Test fun manual_voice_request_is_only_a_draft_until_explicit_save() = runBlocking {
+        val store = store(); val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.openManualEntryWithVoice()
+            assertEquals(Route.ManualEntry, rig.model.state.value.route)
+            assertTrue(rig.model.state.value.manualVoiceRequested)
+            rig.model.consumeManualVoiceRequest()
+            assertFalse(rig.model.state.value.manualVoiceRequested)
+            val draft = ManualExpenseDraft("current", "45", "INR", day.iso, "", "tea with friends", null)
+            rig.model.keepManualDraft(draft)
+            rig.model.go(Route.Record(day)); rig.model.back()
+            assertEquals(draft, rig.model.state.value.manualDraft)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+            assertNotNull(rig.model.saveManualEntry("45", "INR", day.iso, "", null, "x".repeat(2001)))
+            assertTrue(store.capturesForTrip("current").isEmpty())
+            val note = "A useful spoken note. ".repeat(30)
+            assertNull(rig.model.saveManualEntry("45", "INR", day.iso, "", null, note))
+            assertEquals(note.trim(), store.capturesForTrip("current").single().note)
+            assertNull(rig.model.state.value.manualDraft)
+            assertEquals(0, rig.requests)
         } finally { rig.close() }
     }
 

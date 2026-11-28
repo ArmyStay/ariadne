@@ -49,9 +49,8 @@ fi
 # The page is not generated: it is committed at
 # app/wasm/src/wasmJsMain/resources/index.html and copied beside the bundle. Production
 # first, because a developer's tree can also hold a development build.
-index=$(find "$dist" -path '*productionExecutable*' -name index.html -print -quit 2>/dev/null)
-[ -n "$index" ] || index=$(find "$dist" -name index.html -print -quit 2>/dev/null)
-[ -n "$index" ] || index=$(find "$ROOT/app/wasm/build" -name index.html -print -quit 2>/dev/null)
+index="$dist/productionExecutable/index.html"
+[ -f "$index" ] || index=""
 if [ -z "$index" ]; then
   # Name what *is* there, so the next reader does not have to guess.
   built=$(find "$ROOT/app/wasm/build" -maxdepth 4 \( -name '*.html' -o -name '*.wasm' -o -name 'ariadne.js' \) -printf '%P ' 2>/dev/null | head -c 1200)
@@ -60,9 +59,20 @@ if [ -z "$index" ]; then
 fi
 
 site="${stage:-$(mktemp -d)}"
+# Never let a mistyped stage directory remove the checkout or a source directory.
+python3 - "$site" "$ROOT" <<'SAFE'
+from pathlib import Path
+import sys
+site, root = (Path(x).resolve() for x in sys.argv[1:])
+if site == root or site in root.parents or (site.is_relative_to(root) and not site.is_relative_to(root / "build")):
+    raise SystemExit("demo-check: stage must be outside the checkout or inside build/")
+SAFE
+[ $? -eq 0 ] || exit 1
 rm -rf "$site"
 mkdir -p "$site"
 cp -a "$(dirname "$index")"/. "$site"/
+
+python3 tools/demo_site.py stamp "$site" || exit 1
 
 echo "demo-check: page found at ${index#"$ROOT"/}"
 if ! compgen -G "$site/*.wasm" > /dev/null; then
@@ -89,7 +99,7 @@ import urllib.request
 
 site = sys.argv[1]
 prefix = "/ariadne/"
-port = 8123
+port = 0
 
 # A project page is served from a subdirectory, so the stage is mounted one level down:
 # /ariadne/… is the page under test, and anything above it is not our business.
@@ -107,7 +117,7 @@ handler = functools.partial(Quiet, directory=web)
 server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 
-base = "http://127.0.0.1:%d%s" % (port, prefix)
+base = "http://127.0.0.1:%d%s" % (server.server_port, prefix)
 try:
     html = urllib.request.urlopen(base, timeout=10).read().decode("utf-8", "replace")
 except Exception as failure:  # noqa: BLE001 - the message is the report
@@ -123,7 +133,7 @@ refs = [r for r in re.findall(r'(?:src|href)="([^"]+)"', html) if r]
 for ref in refs:
     if re.match(r"^(?:[a-z]+:|//|#)", ref):
         continue
-    required = ref.endswith((".js", ".wasm", ".css", ".mjs")) or ref in (".", "./")
+    required = urllib.parse.urlsplit(ref).path.endswith((".js", ".wasm", ".css", ".mjs")) or ref in (".", "./")
     bucket = fatal if required else minor
     if ref.startswith("/"):
         bucket.append("%r is an absolute path, so it cannot resolve under %s" % (ref, prefix))
