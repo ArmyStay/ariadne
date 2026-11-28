@@ -6,6 +6,15 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.*
 
 class ArtifactAdversarialTest {
+    @Test fun responsive_policy_follows_window_width_not_device_name() {
+        for (width in listOf(320f, 390f, 600f, 820f, 900f)) {
+            assertFalse(com.ariadne.app.ViewportPolicy.useWide(width))
+        }
+        for (width in listOf(901f, 1024f, 1366f, 1920f, 2560f)) {
+            assertTrue(com.ariadne.app.ViewportPolicy.useWide(width))
+        }
+    }
+
     @Test fun real_sqlite_queries_survive_kill_boundaries() {
         val log = Files.createTempFile("ariadne-sqlite-probe-", ".log").toFile()
         val child = ProcessBuilder("python3", "tools/adversarial/sqlite_probe.py")

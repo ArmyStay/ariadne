@@ -73,6 +73,13 @@ with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
     db.execute(query('deleteTrip'), ('previous',))
     db.commit()
     assert db.execute('SELECT COUNT(*) FROM capture').fetchone()[0] == 5000
+    # Restored records retain rate pins and retry fields, with all writes in one transaction.
+    with db:
+        db.execute(query('insertCapture'), ('restored', 'current', '2026-01-01', 'restored.jpg', 10,
+            'ARCHIVED', 12345, 'INR', 'Cafe', .9, 11, 0, 'Food', 'Original note'))
+        db.execute(query('recordCaptureRate'), (1234567, '2026-01-01', 'restored'))
+        db.execute(query('updateCaptureRetry'), (2, 42000, 'restored'))
+    assert db.execute("SELECT amountMinor, category, note, rateScaled, rateDate, failedAttempts, retryNotBefore FROM capture WHERE id='restored'").fetchone() == (12345, 'Food', 'Original note', 1234567, '2026-01-01', 2, 42000)
     # Also prove child cleanup with FK enforcement disabled (driver defaults vary).
     db.execute('PRAGMA foreign_keys=OFF')
     db.execute("INSERT INTO traveller(id, tripId, name, addedAt, codeFingerprint) VALUES ('person', 'current', 'Friend', 1, 'code')")

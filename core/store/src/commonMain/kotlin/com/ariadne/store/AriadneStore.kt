@@ -113,22 +113,26 @@ public class AriadneStore(
     // -- capture: CaptureRepository ---------------------------------------
 
     override suspend fun insert(capture: Capture): Unit = withContext(io) {
-        q.insertCapture(
-            id = capture.id,
-            tripId = capture.tripId,
-            localDate = capture.localDate.iso,
-            photoPath = capture.photoPath,
-            createdAt = capture.createdAt,
-            state = capture.state.name,
-            amountMinor = capture.amountMinor,
-            currency = capture.currency?.code,
-            merchant = capture.merchant,
-            extractionConfidence = capture.extractionConfidence,
-            confirmedAt = capture.confirmedAt,
-            markedNoAmount = if (capture.markedNoAmount) 1L else 0L,
-            category = capture.category?.name,
-            note = capture.note,
-        )
+        q.transaction {
+            q.insertCapture(
+                id = capture.id,
+                tripId = capture.tripId,
+                localDate = capture.localDate.iso,
+                photoPath = capture.photoPath,
+                createdAt = capture.createdAt,
+                state = capture.state.name,
+                amountMinor = capture.amountMinor,
+                currency = capture.currency?.code,
+                merchant = capture.merchant,
+                extractionConfidence = capture.extractionConfidence,
+                confirmedAt = capture.confirmedAt,
+                markedNoAmount = if (capture.markedNoAmount) 1L else 0L,
+                category = capture.category?.name,
+                note = capture.note,
+            )
+            q.recordCaptureRate(capture.rateScaled, capture.rateDate?.iso, capture.id)
+            q.updateCaptureRetry(capture.failedAttempts.toLong(), capture.retryNotBefore, capture.id)
+        }
         bump()
     }
 
