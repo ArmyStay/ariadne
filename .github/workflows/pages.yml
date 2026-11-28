@@ -165,7 +165,7 @@ jobs:
             exit 1
           fi
           python3 - <<'PYVERIFY'
-          import json, os, time, urllib.request
+          import hashlib, json, os, time, urllib.parse, urllib.request
           url = os.environ.get('URL') or 'https://armystay.github.io/ariadne/'
           expected = os.environ['EXPECTED_SHA']
           for attempt in range(18):
@@ -175,7 +175,15 @@ jobs:
                       info = json.load(response)
                   assert info['commit'] == expected, 'The live site is still serving an old build'
                   assert info['renderer'] == 'shared-compose' and not info['dirty'], 'Unexpected demo source'
-                  print('Live site matches deployed commit:', info['commit'])
+                  # Check bytes too: a fresh manifest beside stale HTML/JS/Wasm is not a current app.
+                  for name, digest in info['assets'].items():
+                      if name not in ('index.html', 'ariadne.js') and not name.endswith('.wasm'):
+                          continue
+                      asset = urllib.parse.urljoin(url, name) + '?commit=' + expected + '&attempt=' + str(attempt)
+                      with urllib.request.urlopen(urllib.request.Request(asset, headers={'Cache-Control':'no-cache'}), timeout=30) as response:
+                          actual = hashlib.sha256(response.read()).hexdigest()
+                      assert actual == digest, 'Stale deployed artifact: ' + name
+                  print('Live site matches deployed commit and entry bundle:', info['commit'])
                   break
               except Exception as error:
                   if attempt == 17: raise

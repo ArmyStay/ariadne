@@ -32,9 +32,12 @@ is retained; PR/branch checks build and review artifacts but cannot publish prod
 - Clean production Wasm distribution; no fallback to an old development output.
 - Stage only the canonical current `index.html`; verify every dynamic shared artwork
   file against source (including the ten stock photos and manual-entry skyline).
+- A build-time `demo-source.sha256` marker prevents an old output directory being
+  restamped as if it had been compiled from the newest shared UI source.
 - `build-info.json` records commit, dirty status, source hashes, artifact hashes and build
   time. `ariadne.js?v=<source hash>` changes when shared UI source changes.
-- After deployment, verify the public build's commit equals the workflow's commit;
+- After deployment, verify the public build's commit equals the workflow's commit
+  and the public HTML/JS/Wasm checksums match that manifest, with CDN propagation retries;
   an HTTP 200 from an old site is not success.
 - Compiler diagnostics are surfaced as Checks annotations, not only inaccessible logs.
 - `python3 tools/demo_site_test.py` covers stale shell/photos, missing bundles, artifact
