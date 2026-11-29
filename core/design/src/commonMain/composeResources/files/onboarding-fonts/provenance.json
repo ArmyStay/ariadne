@@ -4,47 +4,47 @@
     "source": "https://github.com/google/fonts/tree/main/ofl/notosanstamil",
     "upstreamSha256": "aa3a9b321f4b0bb2c40203ffbde9af89713227866e0e13f76e5b9eeea727cf88",
     "asset": "onboarding_tamil.ttf",
-    "sha256": "d9f8424e7be9fecff1a00f5b7c75bca673ac4f5e24f653439932cb21c7eb4745",
-    "bytes": 31132
+    "sha256": "77de1e0b960f045a7db3f44271e3a65fd48eaaa2d27b23b4c6aba77c0915a871",
+    "bytes": 31772
   },
   {
     "family": "notosansdevanagari",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosansdevanagari",
     "upstreamSha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
     "asset": "onboarding_devanagari.ttf",
-    "sha256": "d42bc98cd3583afd2e469a15999506c23688d4f65219247143697cb99deaefe0",
-    "bytes": 105676
+    "sha256": "8220b834f97ae19b3dee477a37677ba438a2217f5f92d5951fb89dc99eed5d6a",
+    "bytes": 105752
   },
   {
     "family": "notosansarabic",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosansarabic",
     "upstreamSha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
     "asset": "onboarding_arabic.ttf",
-    "sha256": "abf6de7a0a297024e94d23280463fa500cefc361d4ae4c6e489a7096dd0fd80c",
-    "bytes": 31936
+    "sha256": "a98d5e8b09fa23b1f004968f365cf1981dc0b5f2f8b50886e43b78bf309b6ea4",
+    "bytes": 32180
   },
   {
     "family": "notosansjp",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosansjp",
     "upstreamSha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
     "asset": "onboarding_japanese.ttf",
-    "sha256": "2061553b68502194d904fc4deba7b87b8ba2d753a7c52a83598e07228ca707a8",
-    "bytes": 147116
+    "sha256": "d6138d80a6689ce56d4e27b1c4bfd137d66fcca1c1660a5d83e7328fdde1cb6f",
+    "bytes": 152692
   },
   {
     "family": "notosanskr",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosanskr",
     "upstreamSha256": "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252",
     "asset": "onboarding_korean.ttf",
-    "sha256": "2c2ed644baa10590f5ca5940e69644d79b6f3e7bbfb785e409765644cb61cdc7",
-    "bytes": 164680
+    "sha256": "83ad2dc31765dc6b9edc8a18686adf364053314a1d2a57c732e872cffad2a936",
+    "bytes": 170184
   },
   {
     "family": "notosanssc",
     "source": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
     "upstreamSha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
     "asset": "onboarding_chinese.ttf",
-    "sha256": "062bbda07b50c5195ad7e7841f094efb54de02ae07f66f914e0e6cb7c6c1c7b3",
-    "bytes": 154252
+    "sha256": "771ed3a9a15e85a5de494fddb9bce508dc8da111552c21446fdb652c04ccdf2d",
+    "bytes": 163628
   }
 ]

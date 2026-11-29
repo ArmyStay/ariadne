@@ -17,6 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -32,7 +35,7 @@ import com.ariadne.app.*
 import com.ariadne.design.*
 import com.ariadne.model.*
 
-/** Preferences first; two optional, swipeable pages; then the existing trip form. */
+/** Reference flow: welcome → expenses → preferences; no trip is created by the introduction. */
 @Composable
 public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
     val state by model.state.collectAsState()
@@ -43,79 +46,101 @@ public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
     val step = state.onboardingStep
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     val direction = if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
-    CompositionLocalProvider(LocalLayoutDirection provides direction, LocalReadingTypeface provides OnboardingTypeface(language)) {
-        Box(Modifier.fillMaxSize().background(paper.bg).windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), contentAlignment = Alignment.TopCenter) {
-            Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 24.dp)) {
-                Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Glyph.Shutter, paper, size = 20.dp)
-                    Spacer(Modifier.width(9.dp))
-                    Text("Ariadne", color = paper.ink, fontFamily = LocalReadingTypeface.current ?: Bone.Sans, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.weight(1f))
-                    if (step > 0) SetupLink(copy(SetupText.Skip), paper, !state.busy, model::finishIntro)
-                }
-                // Only this area scrolls. The primary action doesn't vanish below a long paragraph.
-                val scroll = rememberScrollState()
-                LaunchedEffect(step) { scroll.scrollTo(0) }
-                val threshold = with(LocalDensity.current) { 64.dp.toPx() }
-                var distance by remember { mutableStateOf(0f) }
-                val swipe = if (step == 0) Modifier else Modifier.draggable(
-                    state = rememberDraggableState { distance += it },
-                    orientation = Orientation.Horizontal,
-                    enabled = !state.busy,
-                    onDragStarted = { distance = 0f },
-                    onDragStopped = {
-                        val forward = if (direction == LayoutDirection.Rtl) distance else -distance
-                        if (forward > threshold && step == 1) model.onboardingPage(2)
-                        if (forward < -threshold && step == 2) model.onboardingPage(1)
-                    },
-                )
-                Column(Modifier.weight(1f).fillMaxWidth().then(swipe).verticalScroll(scroll).padding(bottom = 16.dp)) {
-                    // A restrained crop of bundled stock, not a claimed destination or a remote image.
-                    TripStockPhoto(if (step == 2) 5 else 2,
-                        Modifier.fillMaxWidth().height(if (wide) 130.dp else 96.dp).clip(RoundedCornerShape(12.dp)))
-                    Spacer(Modifier.height(22.dp))
-                    val title = when (step) { 0 -> SetupText.Title; 1 -> SetupText.ExpenseTitle; else -> SetupText.TotalTitle }
-                    Text(copy(title), color = paper.ink, fontFamily = LocalReadingTypeface.current ?: Bone.Sans, fontWeight = FontWeight.SemiBold,
-                        fontSize = 28.sp, lineHeight = 34.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Body(copy(when (step) { 0 -> SetupText.Intro; 1 -> SetupText.ExpenseBody; else -> SetupText.TotalBody }),
-                        paper, size = 15.sp, lineHeight = 23.sp)
-                    Spacer(Modifier.height(22.dp))
-                    if (step == 0) {
-                        SetupPreferenceFields(language, currency, paper,
-                            suggested = !state.preferencesConfirmed && currency == state.suggestedCurrency,
-                            enabled = !state.busy, onLanguage = { language = it }, onCurrency = { currency = it })
-                        Spacer(Modifier.height(12.dp))
-                        Body(copy(SetupText.ChangedLater), paper, size = 12.sp)
-                    } else {
-                        IntroPreview(step, state.homeCurrency, language, paper, wide)
-                    }
-                    if (state.onboardingError) {
-                        Spacer(Modifier.height(12.dp))
-                        Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 14.sp)
-                    }
-                }
-                Column(Modifier.fillMaxWidth().background(paper.bg).padding(top = 10.dp, bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (step > 0) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        SetupLink(copy(SetupText.Back), paper, !state.busy) { model.onboardingPage(step - 1) }
-                        Spacer(Modifier.weight(1f))
-                        for (page in 1..2) Box(Modifier.size(44.dp)
-                            .tap("${copy(SetupText.Replay)} $page / 2", enabled = !state.busy) { model.onboardingPage(page) }
-                            .semantics {
-                                selected = step == page
-                                contentDescription = "${copy(SetupText.Replay)} $page / 2"
-                            }, contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(if (step == page) 9.dp else 6.dp).background(if (step == page) paper.ink else paper.edgeStrong, CircleShape))
+    val stock = paper.copy(ground = if (paper.isNight) paper.bg else if (step == 0) Color(0xFFF2F2F2) else Color(0xFFF7F7FA))
+    val typeface = if (language in listOf("ta", "hi", "ar", "ja", "ko", "zh-Hans")) OnboardingTypeface(language) else null
+    CompositionLocalProvider(LocalLayoutDirection provides direction, LocalReadingTypeface provides typeface) {
+        Box(Modifier.fillMaxSize().background(stock.bg).windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), contentAlignment = Alignment.TopCenter) {
+            BoxWithConstraints(Modifier.widthIn(max = 520.dp).fillMaxSize()) {
+                val pageWidth = maxWidth
+                OnboardingLandmarks(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(145.dp).alpha(if (paper.isNight) .18f else 1f))
+                if (step != 0) TravelWaves(stock, Modifier.fillMaxSize())
+                Column(Modifier.fillMaxSize()) {
+                    val scroll = rememberScrollState()
+                    LaunchedEffect(step) { scroll.scrollTo(0) }
+                    var distance by remember { mutableStateOf(0f) }
+                    val threshold = with(LocalDensity.current) { 64.dp.toPx() }
+                    val swipe = Modifier.draggable(rememberDraggableState { distance += it }, Orientation.Horizontal,
+                        enabled = !state.busy, onDragStarted = { distance = 0f }, onDragStopped = {
+                            val delta = if (direction == LayoutDirection.Rtl) distance else -distance
+                            if (delta > threshold && step < 2) model.onboardingPage(step + 1)
+                            if (delta < -threshold && step > 0) model.onboardingPage(step - 1)
+                        })
+                    Box(Modifier.weight(1f).fillMaxWidth().then(swipe).verticalScroll(scroll)) {
+                        if (step == 0) OnboardingWing(Modifier.fillMaxWidth().height(pageWidth * .90f).alpha(if (paper.isNight) .4f else 1f))
+                        if (step > 0) TravelFlight(stock, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 20.dp).width(190.dp).height(74.dp))
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+                            Spacer(Modifier.height(16.dp))
+                            TravelBrand(stock, step + 1)
+                            if (step == 0) {
+                                Spacer(Modifier.height((pageWidth * .90f - 64.dp).coerceAtLeast(130.dp)))
+                                TravelHeading(copy(SetupText.WelcomeTitle), stock, size = 40.sp)
+                                Spacer(Modifier.height(20.dp))
+                                Body(copy(SetupText.WelcomeBody), stock, serif = true, size = 19.sp, lineHeight = 24.sp)
+                                Spacer(Modifier.height(23.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    for (index in 0..2) Box(Modifier.width(if (index == 0) 42.dp else 37.dp).height(44.dp)
+                                        .tap("${copy(SetupText.Replay)} ${index + 1} / 3") { model.onboardingPage(index) }
+                                        .semantics { selected = index == step; contentDescription = "${index + 1} / 3" },
+                                        contentAlignment = Alignment.CenterStart) {
+                                        Box(Modifier.width(34.dp).height(5.dp).background(if (index == step) stock.blue else stock.edge, CircleShape))
+                                    }
+                                }
+                            } else if (step == 1) {
+                                Spacer(Modifier.height(32.dp))
+                                TravelHeading(copy(SetupText.ExpenseTitle), stock, size = 35.sp)
+                                Spacer(Modifier.height(18.dp))
+                                Body(copy(SetupText.ExpenseBody), stock, size = 16.sp, lineHeight = 22.sp)
+                                Spacer(Modifier.height(30.dp))
+                                ReferenceExpenseIllustration(language, stock)
+                                Spacer(Modifier.height(28.dp))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    listOf(Triple(Glyph.Ledger, SetupText.TrackSpending, true),
+                                        Triple(Glyph.Budget, SetupText.SetBudget, true), Triple(Glyph.Stats, SetupText.ViewInsights, false)).forEach { (glyph, key, divider) ->
+                                        Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Icon(glyph, stock, size = 24.dp, color = stock.blue)
+                                            Spacer(Modifier.height(10.dp))
+                                            Text(copy(key), color = stock.inkSoft, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
+                                                fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
+                                        }
+                                        if (divider) Box(Modifier.width(1.dp).height(58.dp).background(stock.edge))
+                                    }
+                                }
+                                Spacer(Modifier.height(16.dp))
+                            } else {
+                                Spacer(Modifier.height(40.dp))
+                                TravelHeading(copy(SetupText.Preferences), stock)
+                                Spacer(Modifier.height(14.dp))
+                                Body(copy(SetupText.Intro), stock, serif = true, size = 18.sp)
+                                Spacer(Modifier.height(26.dp))
+                                SetupPreferenceFields(language, currency, stock,
+                                    suggested = !state.preferencesConfirmed && currency == state.suggestedCurrency,
+                                    enabled = !state.busy, onLanguage = { language = it }, onCurrency = { currency = it })
+                                Spacer(Modifier.height(12.dp))
+                                Body(copy(SetupText.ChangedLater), stock, size = 12.sp)
+                            }
+                            if (state.onboardingError) Body(copy(SetupText.SaveError), stock, color = stock.blue, size = 14.sp)
+                            Spacer(Modifier.height(10.dp))
                         }
-                        Body("$step / 2", paper, size = 12.sp)
                     }
-                    SetupButton(copy(if (step == 0) SetupText.Continue else if (step == 1) SetupText.Next else if (state.onboardingReturnToSettings) SetupText.Done else SetupText.CreateTrip),
-                        paper, !state.busy && (step != 0 || CurrencyCatalog.of(currency) != null)) {
-                        when (step) {
-                            0 -> model.confirmSetup(language, currency)
-                            1 -> model.onboardingPage(2)
-                            else -> model.finishIntro()
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+                        Spacer(Modifier.height(16.dp))
+                        TravelButton(copy(when(step) { 0 -> SetupText.GetStarted; 1 -> SetupText.Next
+                            else -> if(state.onboardingReturnToSettings) SetupText.Done else SetupText.Continue }), stock,
+                            enabled = !state.busy && (step != 2 || CurrencyCatalog.of(currency) != null), observe = true) {
+                            if (step < 2) model.onboardingPage(step + 1)
+                            else model.confirmSetup(language, currency, completeOnboarding = true)
+                        }
+                        Spacer(Modifier.height(13.dp))
+                        if (step == 0) {
+                            Body(copy(SetupText.Tagline), stock, serif = true, size = 15.sp, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                            Spacer(Modifier.height(105.dp))
+                        } else {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                TravelLink(copy(if (step == 1) SetupText.Skip else SetupText.Back), stock, !state.busy, underline = step == 1) {
+                                    model.onboardingPage(if (step == 1) 2 else 1)
+                                }
+                            }
+                            Spacer(Modifier.height(34.dp))
                         }
                     }
                 }
@@ -182,7 +207,7 @@ internal fun SetupPreferenceFields(
 
 @Composable
 private fun SetupField(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(10.dp))
+    Column(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(20.dp)).background(paper.raised, RoundedCornerShape(20.dp))
         .tap(label, enabled = enabled, onClick = onClick).padding(14.dp)) {
         Body(label, paper, size = 12.sp)
         Spacer(Modifier.height(5.dp))
@@ -206,31 +231,6 @@ internal fun SetupButton(text: String, paper: Paper, enabled: Boolean = true, on
 internal fun SetupLink(text: String, paper: Paper, enabled: Boolean = true, onClick: () -> Unit) {
     Box(Modifier.heightIn(min = 44.dp).tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center) { Body(text, paper, size = 13.sp) }
-}
-
-@Composable
-private fun IntroPreview(step: Int, code: String, language: String, paper: Paper, wide: Boolean) {
-    val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
-    val currency = CurrencyCode.of(code)
-    val unit = when (currency.scale) { 0 -> 1L; 3 -> 1000L; else -> 100L }
-    Column(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(12.dp)).padding(16.dp)) {
-        Body(copy(SetupText.Sample), paper, size = 11.sp, color = paper.inkFaint)
-        Spacer(Modifier.height(8.dp))
-        // Shared Record/Stats components, not screenshots or a second rendering of those pages.
-        if (step == 1) listOf(SetupText.Coffee to 4L, SetupText.Train to 12L, SetupText.Dinner to 24L).forEachIndexed { index, (label, amount) ->
-            ReceiptLine(Capture("intro-$index", "intro", LocalDay.of(2026, 1, 1), "demo:coffee", index.toLong(),
-                CaptureState.CONFIRMED, amountMinor = amount * unit, currency = currency), copy(label), index, paper, null)
-        } else {
-            SpendingAmount(copy(SetupText.Total), 40L * unit, currency, paper, wide)
-            Spacer(Modifier.height(20.dp))
-            listOf(SetupText.Coffee to 0.1f, SetupText.Train to 0.3f, SetupText.Dinner to 0.6f).forEach { (label, share) ->
-                Body(copy(label), paper, size = 13.sp)
-                Box(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 14.dp).height(6.dp).background(paper.sunk, CircleShape)) {
-                    Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(paper.blue, CircleShape))
-                }
-            }
-        }
-    }
 }
 
 /** Save explicitly; language changes do not rewrite an existing trip's currencies. */

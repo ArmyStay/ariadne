@@ -360,7 +360,7 @@ class ModelAdversarialTest {
         } finally { rig.close() }
     }
 
-    @Test fun first_run_requires_confirmed_preferences_before_tour_and_trip() = runBlocking {
+    @Test fun first_run_allows_reference_tour_but_requires_confirmed_preferences_before_trip() = runBlocking {
         val store = InMemoryStore()
         val rig = Rig(store, locales = listOf("pl-PL"))
         try {
@@ -374,15 +374,15 @@ class ModelAdversarialTest {
             rig.model.go(Route.NewTrip)
             rig.model.editDraft(name = "Must not be saved")
             rig.model.commitDraft()
-            assertEquals(0, rig.model.state.value.onboardingStep)
+            assertEquals(2, rig.model.state.value.onboardingStep)
             assertEquals(Route.Onboarding, rig.model.state.value.route)
             assertTrue(store.trips().isEmpty())
             rig.model.confirmSetup("pl", "USD")
-            assertEquals(1, rig.model.state.value.onboardingStep)
+            assertEquals(2, rig.model.state.value.onboardingStep)
             assertEquals("USD", store.settings().homeCurrency.code)
             assertFalse(store.settings().introCompleted)
             assertTrue(store.trips().isEmpty())
-            rig.model.finishIntro() // Skip and the last page use the same completion path.
+            rig.model.finishIntro() // Completion still requires saved preferences.
             assertTrue(store.settings().introCompleted)
             assertEquals(Route.NewTrip, rig.model.state.value.route)
             assertEquals("USD", rig.model.state.value.draft.currency)
@@ -404,7 +404,7 @@ class ModelAdversarialTest {
             resumed.model.start()
             assertEquals("ja", resumed.model.state.value.appLanguage)
             assertEquals("JPY", resumed.model.state.value.homeCurrency)
-            assertEquals(1, resumed.model.state.value.onboardingStep)
+            assertEquals(2, resumed.model.state.value.onboardingStep)
             resumed.model.finishIntro()
         } finally { resumed.close() }
         val done = Rig(store)
@@ -432,7 +432,7 @@ class ModelAdversarialTest {
             assertEquals(0, rig.model.state.value.onboardingStep)
             reject = false
             rig.model.confirmSetup("fr", "EUR")
-            assertEquals(1, rig.model.state.value.onboardingStep)
+            assertEquals(2, rig.model.state.value.onboardingStep)
             reject = true
             rig.model.finishIntro()
             assertTrue(rig.model.state.value.onboardingError)
@@ -451,7 +451,7 @@ class ModelAdversarialTest {
             rig.model.confirmSetup("ar", "AED", fromSettings = true)
             assertEquals(trip, store.trips().first())
             rig.model.replayIntro()
-            assertEquals(1, rig.model.state.value.onboardingStep)
+            assertEquals(0, rig.model.state.value.onboardingStep)
             rig.model.onboardingPage(2)
             assertTrue(rig.model.back())
             assertEquals(1, rig.model.state.value.onboardingStep)
@@ -469,6 +469,41 @@ class ModelAdversarialTest {
             rig.model.confirmSetup("en", "ABC")
             assertEquals(0, rig.model.state.value.onboardingStep)
             assertFalse(rig.model.state.value.preferencesConfirmed)
+        } finally { rig.close() }
+    }
+
+    @Test fun reference_skip_goes_to_preferences_and_final_confirmation_is_atomic() = runBlocking {
+        val store = InMemoryStore()
+        var fail = true
+        val rig = Rig(object : Store by store {
+            override suspend fun saveSettings(settings: Settings) {
+                if (fail) error("disk full")
+                store.saveSettings(settings)
+            }
+        })
+        try {
+            rig.model.start()
+            assertEquals(0, rig.model.state.value.onboardingStep)
+            rig.model.onboardingPage(1)
+            assertTrue(rig.model.state.value.canGoBack)
+            assertTrue(rig.model.back())
+            assertEquals(0, rig.model.state.value.onboardingStep)
+            rig.model.onboardingPage(2) // Skip for now skips explanation, not preference confirmation.
+            rig.model.finishIntro()
+            assertEquals(Route.Onboarding, rig.model.state.value.route)
+            assertFalse(store.settings().preferencesConfirmed)
+            assertTrue(store.trips().isEmpty())
+            rig.model.confirmSetup("pl", "PLN", completeOnboarding = true)
+            assertEquals(Route.Onboarding, rig.model.state.value.route)
+            assertTrue(rig.model.state.value.onboardingError)
+            assertFalse(store.settings().preferencesConfirmed)
+            assertFalse(store.settings().introCompleted)
+            fail = false
+            rig.model.confirmSetup("pl", "PLN", completeOnboarding = true)
+            assertEquals(Route.NewTrip, rig.model.state.value.route)
+            assertTrue(store.settings().preferencesConfirmed)
+            assertTrue(store.settings().introCompleted)
+            assertTrue(store.trips().isEmpty())
         } finally { rig.close() }
     }
 
