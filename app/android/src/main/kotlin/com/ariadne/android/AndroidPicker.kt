@@ -54,7 +54,7 @@ internal fun rememberAndroidPhotoPicker(context: Context): PhotoPicker {
         // thread, exactly as the single picker does it.
         Thread {
             try {
-                waiting.complete(uris.mapNotNull { readPhoto(context, it) })
+                waiting.complete(uris.map { readPhoto(context, it) ?: error("Selected photograph could not be decoded") })
             } catch (failure: Exception) {
                 waiting.completeExceptionally(failure)
             }
@@ -75,7 +75,7 @@ internal fun rememberAndroidPhotoPicker(context: Context): PhotoPicker {
             // enough to drop frames, and this is a page someone is looking at.
             Thread {
                 try {
-                    waiting.complete(readPhoto(context, uri))
+                    waiting.complete(readPhoto(context, uri) ?: error("Selected photograph could not be decoded"))
                 } catch (failure: Exception) {
                     waiting.completeExceptionally(failure)
                 }
@@ -91,13 +91,16 @@ internal fun rememberAndroidPhotoPicker(context: Context): PhotoPicker {
             override suspend fun pick(): ByteArray? {
                 // One dialog at a time: a second tap while the picker is open is
                 // the same request, not a queue of them.
-                if (pending.value != null) return null
+                if (pending.value != null || pendingMany.value != null) return null
                 val answer = CompletableDeferred<ByteArray?>()
                 pending.value = answer
-                launch.value?.invoke()
-                // Ten minutes is not a timeout anyone will hit; it exists so a
-                // picker killed by the system cannot strand a coroutine forever.
-                return withTimeoutOrNull(10L * 60L * 1000L) { answer.await() }
+                try {
+                    launch.value?.invoke()
+                    return withTimeoutOrNull(10L * 60L * 1000L) { answer.await() }
+                } finally {
+                    if (pending.value === answer) pending.value = null
+                    answer.cancel()
+                }
             }
 
             override suspend fun pickMany(limit: Int): List<ByteArray> {
@@ -106,10 +109,14 @@ internal fun rememberAndroidPhotoPicker(context: Context): PhotoPicker {
                 if (pending.value != null || pendingMany.value != null) return emptyList()
                 val answer = CompletableDeferred<List<ByteArray>>()
                 pendingMany.value = answer
-                launchMany.value?.invoke()
-                // Cancelling the dialog arrives as an empty list, so the page keeps
-                // whatever it had without a special case.
-                return withTimeoutOrNull(10L * 60L * 1000L) { answer.await() }.orEmpty()
+                try {
+                    launchMany.value?.invoke()
+                    // Cancelling the dialog is empty; unreadable selections fail explicitly.
+                    return withTimeoutOrNull(10L * 60L * 1000L) { answer.await() }.orEmpty()
+                } finally {
+                    if (pendingMany.value === answer) pendingMany.value = null
+                    answer.cancel()
+                }
             }
         }
     }
