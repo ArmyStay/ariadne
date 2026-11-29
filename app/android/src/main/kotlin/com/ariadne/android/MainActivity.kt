@@ -54,7 +54,9 @@ class MainActivity : ComponentActivity() {
         AppLogger.initialize(BuildConfig.DEBUG)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val startMock = intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+        val startMock = (intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+                || intent.getBooleanExtra("mwdat_ui_testing", false) || intent.hasExtra("mwdat_ui_testing"))
+                && BuildConfig.DEBUG
         // DAT initialization is deferred to Connect, after Bluetooth permission.
         wearable = AndroidWearableCapture(this, startMockServer = startMock)
         wearable.attach(this)
@@ -121,7 +123,9 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val startMock = intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+        val startMock = (intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+                || intent.getBooleanExtra("mwdat_ui_testing", false) || intent.hasExtra("mwdat_ui_testing"))
+                && BuildConfig.DEBUG
         if (startMock && ::wearable.isInitialized) {
             wearable.enableMockServer()
         }
