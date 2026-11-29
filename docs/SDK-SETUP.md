@@ -203,9 +203,11 @@ checks `os.name`), so Linux and Windows CI legs never see it.
 ./gradlew :app:ios:compileKotlinIosSimulatorArm64 :app:ios:compileKotlinIosArm64
 ```
 
-The second pair of tasks is what CI runs — the only place iOS compiler errors can be
-read without a Mac in front of you. Compiling is not running: this target has no camera
-and no photo picker.
+CI also generates and builds the native Swift host in `app/iosHost` with XcodeGen,
+including simulator test compilation and an unsigned device build. Run
+`bash tools/ios-build.sh simulator` on macOS. See `docs/IPHONE.md` for provisioning,
+simulator installation, signing and the camera/PhotosUI/Meta test checklist. Compiling
+is not running, but the native integrations are now implemented rather than omitted.
 
 ---
 
