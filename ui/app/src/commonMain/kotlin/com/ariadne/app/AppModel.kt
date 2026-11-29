@@ -1065,7 +1065,7 @@ public class AppModel(
      */
     public fun commitDraft(withDemoRoll: Boolean = false) {
         if (_state.value.busy) return
-        if (_state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
+        if (!withDemoRoll && _state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
             _state.value = _state.value.copy(route = Route.Onboarding)
             return
         }

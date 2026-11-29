@@ -47,3 +47,16 @@ pixel match. OS status/navigation bars in references are not fabricated by the a
 
 Full-app translations remain unfinished; the existing translated disclosure is retained.
 Reference intro copy has eleven bundled translations; script subsets were regenerated.
+
+
+## Browser integration found by the real gate
+
+Runs 46262265817 and 46262833108 compiled the production Wasm UI. The second run
+passed both 320px and 393px onboarding flows but failed strict runtime checks with
+`Cache.put() encountered a network error` during resource loading/navigation. The
+upstream Compose reader uses CacheStorage in that load path. `BrowserResources` now
+uses a same-origin HTTP reader with build-versioned URLs and an in-page byte cache;
+it does not patch browser APIs, suppress rejection events or ignore missing assets.
+The browser test remains strict. This is not a claim of an offline-capable website.
+The explicit sample-review link also has a regression test: it must work without
+silently marking a fresh user's preference setup complete.

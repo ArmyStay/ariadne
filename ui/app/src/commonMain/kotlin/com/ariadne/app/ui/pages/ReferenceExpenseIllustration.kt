@@ -31,6 +31,12 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 13.dp)
         .clearAndSetSemantics { contentDescription = copy(SetupText.Sample) + ". " + copy(SetupText.TripExpenses) }) {
+        Canvas(Modifier.align(Alignment.TopStart).offset(x = (-14).dp, y = 3.dp).size(24.dp)) {
+            val ink = paper.blue; val weight = 2.5.dp.toPx()
+            drawLine(ink, Offset(size.width*.1f,size.height*.8f),Offset(size.width*.37f,size.height*.77f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(ink, Offset(size.width*.2f,size.height*.3f),Offset(size.width*.49f,size.height*.48f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(ink, Offset(size.width*.65f,size.height*.02f),Offset(size.width*.77f,size.height*.3f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+        }
         Column(Modifier.fillMaxWidth().rotate(7f).shadow(18.dp, RoundedCornerShape(23.dp),
             ambientColor = paper.blue.copy(alpha = .18f), spotColor = paper.blue.copy(alpha = .18f))
             .background(paper.raised, RoundedCornerShape(23.dp)).padding(17.dp)) {

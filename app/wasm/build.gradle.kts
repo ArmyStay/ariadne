@@ -27,6 +27,7 @@ kotlin {
             implementation(libs.sqldelight.web)
             implementation(libs.kotlinx.browser)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(compose.components.resources)
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.ui)

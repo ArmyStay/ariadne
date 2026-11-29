@@ -507,4 +507,18 @@ class ModelAdversarialTest {
         } finally { rig.close() }
     }
 
+    @Test fun explicit_sample_trip_can_boot_a_fresh_reviewer_session_without_marking_setup_done() = runBlocking {
+        val store = InMemoryStore()
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            rig.model.startTripDemo()
+            assertEquals(Route.Home, rig.model.state.value.route)
+            assertEquals(1, store.trips().size)
+            assertTrue(rig.model.state.value.dayCaptures.isNotEmpty())
+            assertFalse(store.settings().preferencesConfirmed)
+            assertFalse(store.settings().introCompleted)
+        } finally { rig.close() }
+    }
+
 }
