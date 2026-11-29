@@ -13,6 +13,9 @@ import ariadne.core.design.generated.resources.onboarding_icon_pin
 import ariadne.core.design.generated.resources.onboarding_icon_calendar
 import ariadne.core.design.generated.resources.onboarding_icon_currency
 import ariadne.core.design.generated.resources.onboarding_icon_coins
+import ariadne.core.design.generated.resources.onboarding_feature_spending
+import ariadne.core.design.generated.resources.onboarding_feature_wallet
+import ariadne.core.design.generated.resources.onboarding_feature_insights
 import org.jetbrains.compose.resources.painterResource
 
 /** Decorative crops of the user's design references. No controls or OS chrome are baked in. */
@@ -40,4 +43,11 @@ public fun OnboardingFormIcon(glyph: Glyph, coins: Boolean = false, modifier: Mo
         else -> Res.drawable.onboarding_icon_currency
     }
     Image(painterResource(asset), null, modifier, contentScale = ContentScale.Fit)
+}
+
+@Composable
+public fun OnboardingBenefitIcon(index: Int, paper: Paper, modifier: Modifier = Modifier) {
+    val asset = when(index) { 0 -> Res.drawable.onboarding_feature_spending
+        1 -> Res.drawable.onboarding_feature_wallet; else -> Res.drawable.onboarding_feature_insights }
+    Image(painterResource(asset), null, modifier, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(paper.blue), contentScale = ContentScale.Fit)
 }
