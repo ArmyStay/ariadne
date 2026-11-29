@@ -85,7 +85,9 @@ class CaptureIntegrityIntegrationTest {
             files.delete(first.photoPath)
             lifecycle.recover()
             assertFalse(store.findById("a")!!.photoPresent)
-            assertNull(store.findById("a")!!.photoHash)
+            assertEquals(first.photoHash, store.findById("a")!!.photoHash)
+            assertTrue(store.findById("b")!!.integrityIssues.any { it is IntegrityIssue.Duplicate },
+                "A missing earlier file must not silently release a known duplicate")
         } finally { root.deleteRecursively() }
     }
 

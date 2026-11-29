@@ -1384,14 +1384,25 @@ public class AppModel(
         openDetail(captureId)
     }
 
+    /** Refresh saved metadata without replacing an unsaved OCR-candidate currency/amount draft. */
+    private suspend fun refreshDetailMetadata() {
+        val draft = _state.value.detail ?: return
+        val fresh = store.findById(draft.id) ?: return
+        _state.value = _state.value.copy(detail = draft.copy(
+            paymentMethod = fresh.paymentMethod, photoPath = fresh.photoPath,
+            photoPresent = fresh.photoPresent, photoHash = fresh.photoHash,
+            integrityIssues = fresh.integrityIssues, integrityReview = fresh.integrityReview,
+        ))
+    }
+
     /** Explicit choices are stored immediately; old entries remain unspecified. */
     public fun choosePayment(method: com.ariadne.model.PaymentMethod, captureId: String? = null) {
         val trip = _state.value.trip ?: return
         if (trip.isClosed) return
         scope.launch {
             store.setPayment(trip.id, captureId, method)
-            _state.value = _state.value.copy(trip = store.trip(trip.id),
-                detail = _state.value.detail?.let { store.findById(it.id) })
+            _state.value = _state.value.copy(trip = store.trip(trip.id))
+            refreshDetailMetadata()
             _state.value.today?.let { refreshDay(it) }
         }
     }
@@ -1419,7 +1430,7 @@ public class AppModel(
                 store.reviewIntegrity(id, com.ariadne.model.CaptureIntegrity.reviewKey(capture))
             }
             val capture = store.findById(id) ?: return@launch
-            _state.value = _state.value.copy(detail = _state.value.detail?.let { store.findById(it.id) })
+            refreshDetailMetadata()
             refreshDay(capture.localDate)
             say("Review saved. Confirm the amount when ready; a required photo is still needed.")
         }
@@ -1431,7 +1442,7 @@ public class AppModel(
         scope.launch {
             try {
                 photoLifecycle.attach(capture.id, bytes)
-                _state.value = _state.value.copy(detail = store.findById(capture.id))
+                refreshDetailMetadata()
                 refreshDay(capture.localDate)
             } catch (failure: CancellationException) { throw failure }
             catch (failure: Exception) { report(failure); say("The photograph could not be attached. Your expense is kept.") }

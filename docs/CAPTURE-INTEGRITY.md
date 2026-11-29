@@ -66,7 +66,9 @@ receipt images/payment metadata.
 recovery, including legacy paths and missing files. `demo:` paths/empty bytes are
 not proof of a receipt. Android/Desktop use bounded thumbnail decoders; iPhone
 and browser inspect decoded pixels from their already size-normalized imports.
-Missing/corrupt/unsupported images yield no evidence. Failed row insertion keeps
+Missing/corrupt/unsupported images yield no new evidence. Recovery retains a
+previously decoded fingerprint when bytes go missing, so losing a file cannot
+silently release a known duplicate; that retained hash never satisfies photo presence. Failed row insertion keeps
 the completed photo for recovery. Attaching a manual receipt preserves identity
 and amount, and recovery can finish a file-before-metadata interruption.
 
