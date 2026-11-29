@@ -123,6 +123,8 @@ private val CurrentTables: List<String> = listOf(
     )""",
     "CREATE INDEX IF NOT EXISTS traveller_trip ON traveller(tripId)",
     "CREATE INDEX IF NOT EXISTS traveller_entry_trip ON travellerEntry(travellerId)",
+    "CREATE INDEX IF NOT EXISTS capture_state_created ON capture(state, createdAt)",
+    "CREATE INDEX IF NOT EXISTS traveller_trip_fingerprint ON traveller(tripId, codeFingerprint)",
 )
 
 /** Creates whichever of [CurrentTables] the file is missing. Safe to run twice. */

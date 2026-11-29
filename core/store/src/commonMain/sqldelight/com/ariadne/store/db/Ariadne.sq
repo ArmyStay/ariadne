@@ -198,6 +198,13 @@ SELECT * FROM traveller WHERE tripId = ? AND codeFingerprint = ? LIMIT 1;
 selectTravellerEntries:
 SELECT * FROM travellerEntry WHERE travellerId = ? ORDER BY localDate ASC, id ASC;
 
+-- Load all entries for a trip in one indexed query; the store groups by travellerId.
+selectTravellerEntriesForTrip:
+SELECT travellerEntry.* FROM travellerEntry
+INNER JOIN traveller ON traveller.id = travellerEntry.travellerId
+WHERE traveller.tripId = ?
+ORDER BY travellerEntry.localDate ASC, travellerEntry.id ASC;
+
 insertTraveller:
 INSERT INTO traveller(id, tripId, name, addedAt, codeFingerprint) VALUES (?, ?, ?, ?, ?);
 
