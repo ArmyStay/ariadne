@@ -101,6 +101,8 @@ public class AppModel(
     }
 
     private var fx = FxTable(emptyList())
+    /** A rate refresh is a user-triggered network request; ignore rapid repeat taps. */
+    private var fetchingRates: Boolean = false
 
     /**
      * Rates, in the currency the traveller actually types.
@@ -138,6 +140,7 @@ public class AppModel(
     /** Fetch rates only after an explicit action in Preferences. */
     public fun refreshRates() {
         val source = rateSource ?: return
+        if (fetchingRates) return
         val trip = _state.value.trip
         if (trip == null) {
             _state.value = _state.value.copy(rateError = "Open a trip before fetching rates.")
@@ -150,27 +153,34 @@ public class AppModel(
             _state.value = _state.value.copy(rateError = "There are no foreign currencies to fetch rates for.")
             return
         }
+        // Set this before launching: two taps in the same frame must not enqueue
+        // two identical outbound requests.
+        fetchingRates = true
         _state.value = _state.value.copy(rateError = "Fetching rates…")
         scope.launch {
-            val body = runCatching { source.get(url) }.getOrNull()
-            val parsed = com.ariadne.fx.Frankfurter.parse(body, base)
-            if (parsed == null) {
-                _state.value = _state.value.copy(rateError = "Rates could not be fetched; saved rates are unchanged.")
-                return@launch
+            try {
+                val body = runCatching { source.get(url) }.getOrNull()
+                val parsed = com.ariadne.fx.Frankfurter.parse(body, base)
+                if (parsed == null) {
+                    _state.value = _state.value.copy(rateError = "Rates could not be fetched; saved rates are unchanged.")
+                    return@launch
+                }
+                val saved = runCatching {
+                    parsed.rates.forEach { store.upsertRate(it) }
+                    fxRates = store.allRates()
+                    fx = FxTable(fxRates)
+                }
+                if (saved.isFailure) {
+                    saved.exceptionOrNull()?.let(::report)
+                    _state.value = _state.value.copy(rateError = "Rates could not be saved.")
+                    return@launch
+                }
+                _state.value = _state.value.copy(rateError = "Rates updated.")
+                _state.value.today?.let { refreshDay(it) }
+                loadTripDays(trip)
+            } finally {
+                fetchingRates = false
             }
-            val saved = runCatching {
-                parsed.rates.forEach { store.upsertRate(it) }
-                fxRates = store.allRates()
-                fx = FxTable(fxRates)
-            }
-            if (saved.isFailure) {
-                saved.exceptionOrNull()?.let(::report)
-                _state.value = _state.value.copy(rateError = "Rates could not be saved.")
-                return@launch
-            }
-            _state.value = _state.value.copy(rateError = "Rates updated.")
-            _state.value.today?.let { refreshDay(it) }
-            loadTripDays(trip)
         }
     }
 

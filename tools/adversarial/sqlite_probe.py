@@ -50,8 +50,30 @@ with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
     db = connect(path)
     for migration in sorted(sqlroot.glob('*.sqm'), key=lambda p: int(p.stem)):
         db.executescript(migration.read_text())
+    indexes = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+    assert 'capture_state_created' in indexes, indexes
+    assert 'traveller_trip_fingerprint' in indexes, indexes
+    traveller_plan = ' '.join(str(column) for row in db.execute(
+        'EXPLAIN QUERY PLAN ' + query('selectTravellerByFingerprint'), ('current', 'code')
+    ) for column in row)
+    assert 'traveller_trip_fingerprint' in traveller_plan, traveller_plan
+    extraction_plan = ' '.join(str(column) for row in db.execute(
+        'EXPLAIN QUERY PLAN ' + query('selectExtracting')
+    ) for column in row)
+    assert 'capture_state_created' in extraction_plan, extraction_plan
     for trip in ('current', 'previous'):
         db.execute(query('insertTrip'), (trip, trip, '2026-01-01', '2026-11-28', 'INR', 'INR', None, '', None))
+    db.execute("INSERT INTO traveller(id,tripId,name,addedAt,codeFingerprint) VALUES ('friend-a','current','A',1,'fingerprint-a')")
+    db.execute("INSERT INTO traveller(id,tripId,name,addedAt,codeFingerprint) VALUES ('friend-b','current','B',2,'fingerprint-b')")
+    db.execute("INSERT INTO travellerEntry(id,travellerId,localDate,amountMinor,currency,digest) VALUES ('entry-a','friend-a','2026-01-01',125,'INR',1)")
+    db.execute("INSERT INTO travellerEntry(id,travellerId,localDate,amountMinor,currency,digest) VALUES ('entry-b','friend-b','2026-01-01',250,'INR',2)")
+    db.execute("INSERT INTO travellerEntry(id,travellerId,localDate,amountMinor,currency,digest) VALUES ('entry-c','friend-b','2026-01-02',375,'INR',3)")
+    batched_entries = db.execute(query('selectTravellerEntriesForTrip'), ('current',)).fetchall()
+    grouped_entries = {}
+    for entry in batched_entries:
+        grouped_entries.setdefault(entry[1], []).append(entry)
+    assert {traveller: len(entries) for traveller, entries in grouped_entries.items()} == {'friend-a': 1, 'friend-b': 2}
+    assert db.execute(query('selectTravellerEntriesForTrip'), ('previous',)).fetchall() == []
     for i in range(5000):
         # Dates are deliberately valid; the first 28 days recur across 11 months.
         day = f'2026-{1 + (i % 300) // 28:02}-{1 + (i % 300) % 28:02}'
