@@ -299,6 +299,16 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Spacer(Modifier.height(10.dp))
         QuietAction("the codes", paper, { model.openHandoff() }, color = paper.inkFaint)
 
+        Spacer(Modifier.height(20.dp))
+        Label("Receipt policy", paper)
+        Body("Required photos keep an expense out of totals until attached. Changing this also applies to existing entries on this trip.", paper, color = paper.inkSoft)
+        listOf(com.ariadne.model.Category.Lodging, com.ariadne.model.Category.Tickets).forEach { category ->
+            val required = category in trip.receiptRequiredCategories
+            if (!trip.isClosed) QuietAction("${category.label}: photo ${if (required) "required" else "optional"} · tap to change", paper,
+                { model.setReceiptRequired(category, !required) })
+            else Label("${category.label}: photo ${if (required) "required" else "optional"}", paper)
+        }
+
         // ── other trips, only when there are some ───────────────────────────
         val others = state.trips.filter { it.id != trip.id }
         if (others.isNotEmpty()) {

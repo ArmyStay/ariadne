@@ -418,6 +418,7 @@ private fun Fields(
     // anything from the page is passed in rather than read here.
     val state = capture
     Column(Modifier.fillMaxWidth()) {
+        CaptureIntegrityControls(capture, model, paper, readOnly, attach = true)
         // The figure, set as type rather than as a box: it is the page's subject.
         Label("Amount", paper, color = paper.inkSoft)
         Spacer(Modifier.height(6.dp))

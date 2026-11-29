@@ -254,6 +254,7 @@ public class AppModel(
                         val today = clock.today()
                         val newTripId = newId()
                         val defaultTrip = Trip(
+                            receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
                             id = newTripId,
                             name = "Journey",
                             startDate = today,
@@ -461,6 +462,7 @@ public class AppModel(
                     merchant = merchant.trim().take(60).ifBlank { null },
                     confirmedAt = createdAt,
                     category = category,
+                    paymentMethod = store.trip(trip.id)?.lastPaymentMethod,
                     note = note.trim().ifBlank { null },
                 )
                 store.insert(capture)
@@ -471,7 +473,9 @@ public class AppModel(
                 _state.value = _state.value.copy(busy = false)
                 go(Route.Home)
                 _state.value = _state.value.copy(manualDraft = null)
-                say("Manual expense saved.")
+                val held = store.findById(capture.id)?.integrityIssues?.isNotEmpty() == true
+                say(if (held) "Saved for review; not included in totals. Open the expense to resolve it." else "Manual expense saved.")
+                if (held) openDetail(capture.id)
             } catch (failure: CancellationException) {
                 throw failure
             } catch (failure: Exception) {
@@ -663,6 +667,7 @@ public class AppModel(
         scope.launch {
             _state.value = _state.value.copy(busy = true)
             val trip = Trip(
+                receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
                 id = newId(),
                 name = name.ifBlank { "Untitled trip" },
                 startDate = start,
@@ -893,6 +898,10 @@ public class AppModel(
     public fun closeTripIntoCard() {
         val trip = _state.value.trip ?: return
         scope.launch {
+            if (store.capturesForTrip(trip.id).any { it.integrityIssues.isNotEmpty() }) {
+                say("Review the flagged expenses before closing this trip.")
+                return@launch
+            }
             store.closeTrip(trip.id, clock.nowMillis())
             val closed = store.trip(trip.id) ?: trip
             // Closing ends the trip as a *capture target*: nothing is active any
@@ -1133,6 +1142,7 @@ public class AppModel(
         val currency = CurrencyCode.parseOrNull(d.currency.trim().uppercase()) ?: settings.baseCurrency
         val budgetMinor = parseBudgetMinor(d.budget, currency)
         val trip = Trip(
+            receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
             id = newId(),
             name = d.name.trim(),
             place = d.place.trim().ifBlank { null },
@@ -1374,6 +1384,60 @@ public class AppModel(
         openDetail(captureId)
     }
 
+    /** Explicit choices are stored immediately; old entries remain unspecified. */
+    public fun choosePayment(method: com.ariadne.model.PaymentMethod, captureId: String? = null) {
+        val trip = _state.value.trip ?: return
+        if (trip.isClosed) return
+        scope.launch {
+            store.setPayment(trip.id, captureId, method)
+            _state.value = _state.value.copy(trip = store.trip(trip.id),
+                detail = _state.value.detail?.let { store.findById(it.id) })
+            _state.value.today?.let { refreshDay(it) }
+        }
+    }
+
+    public fun setReceiptRequired(category: Category, required: Boolean) {
+        val trip = _state.value.trip ?: return
+        if (trip.isClosed) return
+        scope.launch {
+            val fresh = store.trip(trip.id) ?: return@launch
+            store.updateTrip(fresh.copy(receiptRequiredCategories = if (required)
+                fresh.receiptRequiredCategories + category else fresh.receiptRequiredCategories - category))
+            _state.value = _state.value.copy(trip = store.trip(trip.id))
+            _state.value.today?.let { refreshDay(it) }
+            say("Receipt policy updated. Expenses without required photos stay out of totals.")
+        }
+    }
+
+    /** Accept only saved facts; editing amount/merchant/photo invalidates this durable decision. */
+    public fun acceptIntegrity(id: String) {
+        if (_state.value.trip?.isClosed == true) return
+        scope.launch {
+            outbox.exclusive {
+                val capture = store.findById(id) ?: return@exclusive
+                if (capture.tripId != _state.value.trip?.id) return@exclusive
+                store.reviewIntegrity(id, com.ariadne.model.CaptureIntegrity.reviewKey(capture))
+            }
+            val capture = store.findById(id) ?: return@launch
+            _state.value = _state.value.copy(detail = _state.value.detail?.let { store.findById(it.id) })
+            refreshDay(capture.localDate)
+            say("Review saved. Confirm the amount when ready; a required photo is still needed.")
+        }
+    }
+
+    public fun attachDetailReceipt(bytes: ByteArray) {
+        val capture = _state.value.detail ?: return
+        if (_state.value.trip?.isClosed == true) return
+        scope.launch {
+            try {
+                photoLifecycle.attach(capture.id, bytes)
+                _state.value = _state.value.copy(detail = store.findById(capture.id))
+                refreshDay(capture.localDate)
+            } catch (failure: CancellationException) { throw failure }
+            catch (failure: Exception) { report(failure); say("The photograph could not be attached. Your expense is kept.") }
+        }
+    }
+
     // -- nightfall ---------------------------------------------------------
 
     public fun openCloseDay(day: LocalDay? = null) {
@@ -1480,6 +1544,10 @@ public class AppModel(
             }) return@launch
             val day = capture.localDate
             refreshDay(day)
+            if (store.findById(capture.id)?.integrityIssues?.isNotEmpty() == true) {
+                say("Saved for review, not counted. Check the flag on this expense.")
+                return@launch
+            }
             val remaining = _state.value.stack.filter { it.id != capture.id }
             _state.value = _state.value.copy(stack = remaining)
             if (remaining.isEmpty()) {
@@ -1535,7 +1603,7 @@ public class AppModel(
 
     /** True when a card can be confirmed without typing or reviewing an extracted amount. */
     public fun isReadyToConfirm(capture: Capture): Boolean =
-        !capture.markedNoAmount &&
+        !capture.markedNoAmount && capture.integrityIssues.isEmpty() &&
             capture.amountMinor != null &&
             !capture.hasUnconfirmedAmount &&
             capture.state != CaptureState.QUEUED &&
@@ -1581,6 +1649,10 @@ public class AppModel(
         }
         scope.launch {
             val target = asked
+            if (store.capturesForDay(trip.id, target).any { it.integrityIssues.isNotEmpty() }) {
+                say("Review the flagged expenses before closing this day.")
+                return@launch
+            }
             store.capturesForDay(trip.id, target).forEach { capture ->
                 if (capture.state.isOpen) {
                     // An untouched capture is not silently dropped: it becomes a
@@ -2063,6 +2135,11 @@ public class AppModel(
             val saved = store.findById(capture.id)
             index.rebuild(store.confirmedForTrip(capture.tripId))
             refreshDay(capture.localDate)
+            if (saved?.integrityIssues?.isNotEmpty() == true) {
+                _state.value = _state.value.copy(detail = saved, detailCategory = saved.category)
+                say("Saved for review, not counted. Check the flag on this expense.")
+                return@launch
+            }
             val fromSheet = _state.value.sheetCaptureId != null
             _state.value = if (fromSheet) {
                 // Filed from the sheet: the sheet closes, the page underneath is the
@@ -2658,7 +2735,7 @@ public class AppModel(
     public fun ledgerCodeFor(day: LocalDay): String? {
         val trip = _state.value.trip ?: return null
         val captures = _state.value.dayCapturesAll[day.iso].orEmpty()
-            .filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED }
+            .filter { it.countsTowardTotal }
             .filter { it.amountMinor != null && it.currency != null }
         if (captures.isEmpty()) return null
         val name = settings.displayName.trim().ifEmpty { "me" }
@@ -2724,6 +2801,7 @@ public class AppModel(
         val name = _state.value.joinName.trim().ifEmpty { "the shared trip" }
         scope.launch {
             val trip = Trip(
+                receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
                 id = newId(),
                 name = name,
                 startDate = plan.start,
@@ -2876,10 +2954,10 @@ public class AppModel(
                 // No date argument: each capture converts at its own pinned rate,
                 // or at the rate table for its own day. Passing the first capture's
                 // day here is what made the timeline disagree with the day page.
-                .total(captures.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED })
+                .total(captures.filter { it.countsTowardTotal })
                 .baseTotal.minorUnits
         }
-        val confirmed = all.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED }
+        val confirmed = all.filter { it.countsTowardTotal }
         val tripTally = Tally(fx, trip.baseCurrency).total(confirmed)
         val homeAmounts = confirmed.mapNotNull { spendingAmountInHome(it, trip, settings.homeCurrency) }
         val closedDayTotals = store.dayCards(trip.id).filter { it.isClosed }.associate { day ->
@@ -2903,7 +2981,7 @@ public class AppModel(
         val trips = store.trips()
         val home = settings.homeCurrency
         val records = trips.flatMap { trip ->
-            store.confirmedForTrip(trip.id).mapNotNull { capture ->
+            store.confirmedForTrip(trip.id).filter { it.countsTowardTotal }.mapNotNull { capture ->
                 val raw = capture.amountMinor ?: return@mapNotNull null
                 val currency = capture.currency ?: return@mapNotNull null
                 SpendingRecord(
@@ -2924,6 +3002,7 @@ public class AppModel(
 
     /** Converts first at the receipt's saved trip rate, then to the home currency. */
     private fun spendingAmountInHome(capture: Capture, trip: Trip, home: CurrencyCode): Long? {
+        if (!capture.countsTowardTotal) return null
         val raw = capture.amountMinor ?: return null
         val source = capture.currency ?: return null
         val date = capture.rateDate ?: capture.localDate
@@ -2959,9 +3038,9 @@ public class AppModel(
                 it.state == CaptureState.EXTRACTING ||
                 it.state == CaptureState.NEEDS_AMOUNT ||
                 it.state == CaptureState.NEEDS_CONFIRMATION ||
-                it.state == CaptureState.FAILED
+                it.state == CaptureState.FAILED || it.integrityIssues.isNotEmpty()
         }
-        val confirmed = captures.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED }
+        val confirmed = captures.filter { it.countsTowardTotal }
         val tally = Tally(fx, trip.baseCurrency).total(confirmed)
         val homeAmounts = confirmed.mapNotNull { spendingAmountInHome(it, trip, settings.homeCurrency) }
         val indexNow = _state.value.stackIndex.coerceIn(0, (stack.size - 1).coerceAtLeast(0))

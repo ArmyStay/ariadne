@@ -9,7 +9,7 @@ public object MerchantMemory {
         val merchantKey = key(merchant) ?: return null
         // Include a null category: clearing the latest receipt must not resurrect an older label.
         return history.asSequence()
-            .filter { it.state.isFinished && key(it.merchant) == merchantKey }
+            .filter { it.countsTowardTotal && key(it.merchant) == merchantKey }
             .maxWithOrNull(compareBy<Capture> { it.confirmedAt ?: it.createdAt }
                 .thenBy { it.createdAt }.thenBy { it.id })?.category
     }

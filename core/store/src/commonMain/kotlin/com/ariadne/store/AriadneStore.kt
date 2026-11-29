@@ -43,6 +43,29 @@ public class AriadneStore(
     private val q = db.ariadneQueries
     private val revision = MutableStateFlow(0L)
 
+    private fun evaluated(tripId: String): List<Capture> {
+        val trip = q.selectTripById(tripId).executeAsOneOrNull()?.let(::toTrip) ?: return emptyList()
+        return com.ariadne.model.CaptureIntegrity.evaluate(trip, q.selectCapturesForTrip(tripId).executeAsList().map(::toCapture))
+    }
+
+    override suspend fun savePhotoEvidence(id: String, path: String, evidence: com.ariadne.model.PhotoEvidence): Unit = withContext(io) {
+        q.recordCaptureEvidence(path, if (evidence.present) 1L else 0L, evidence.hash, id)
+        bump()
+    }
+
+    override suspend fun reviewIntegrity(id: String, reviewKey: String?): Unit = withContext(io) {
+        q.recordCaptureReview(reviewKey, id)
+        bump()
+    }
+
+    override suspend fun setPayment(tripId: String, captureId: String?, method: com.ariadne.model.PaymentMethod): Unit = withContext(io) {
+        q.transaction {
+            q.recordTripPayment(method.name, tripId)
+            if (captureId != null) q.recordCapturePayment(method.name, captureId, tripId)
+        }
+        bump()
+    }
+
     // -- trips -------------------------------------------------------------
 
     public suspend override fun trips(): List<Trip> = withContext(io) {
@@ -73,6 +96,9 @@ public class AriadneStore(
                 place = trip.place,
                 budgetMinor = trip.budgetMinor,
                 closedAt = trip.closedAt,
+                receiptRequiredCategories = trip.receiptRequiredCategories.joinToString(",") { it.name },
+                lastPaymentMethod = trip.lastPaymentMethod?.name,
+                duplicateWindowMillis = trip.duplicateWindowMillis,
             )
             dayRange(trip.startDate, trip.endDate).forEach { day ->
                 q.upsertDayCard(id = "${trip.id}:$day", tripId = trip.id, localDate = day.iso)
@@ -90,8 +116,11 @@ public class AriadneStore(
             baseCurrency = trip.baseCurrency.code,
             homeCurrency = trip.homeCurrency.code,
             budgetMinor = trip.budgetMinor,
+            receiptRequiredCategories = trip.receiptRequiredCategories.joinToString(",") { it.name },
+            duplicateWindowMillis = trip.duplicateWindowMillis,
             id = trip.id,
         )
+        bump()
     }
 
     public suspend override fun closeTrip(id: String, at: Long): Unit = withContext(io) {
@@ -130,6 +159,9 @@ public class AriadneStore(
                 category = capture.category?.name,
                 note = capture.note,
             )
+            q.recordCaptureEvidence(capture.photoPath, if (capture.photoPresent) 1L else 0L, capture.photoHash, capture.id)
+            q.recordCaptureReview(capture.integrityReview, capture.id)
+            q.recordCapturePayment(capture.paymentMethod?.name, capture.id, capture.tripId)
             q.recordCaptureRate(capture.rateScaled, capture.rateDate?.iso, capture.id)
             q.updateCaptureRetry(capture.failedAttempts.toLong(), capture.retryNotBefore, capture.id)
         }
@@ -166,15 +198,15 @@ public class AriadneStore(
     }
 
     override suspend fun findById(id: String): Capture? = withContext(io) {
-        q.selectCaptureById(id).executeAsOneOrNull()?.let(::toCapture)
+        q.selectCaptureById(id).executeAsOneOrNull()?.let { row -> evaluated(row.tripId).firstOrNull { it.id == id } }
     }
 
     override suspend fun openCaptures(): List<Capture> = withContext(io) {
-        q.selectOpenCaptures().executeAsList().map(::toCapture)
+        q.selectTrips().executeAsList().flatMap { evaluated(it.id) }.filter { it.state.isOpen }
     }
 
     override suspend fun capturesForDay(tripId: String, day: LocalDay): List<Capture> = withContext(io) {
-        q.selectCapturesForDay(tripId, day.iso).executeAsList().map(::toCapture)
+        evaluated(tripId).filter { it.localDate == day }
     }
 
     override suspend fun delete(id: String): Unit = withContext(io) {
@@ -214,7 +246,7 @@ public class AriadneStore(
     }
 
     public suspend override fun confirmedForTrip(tripId: String): List<Capture> = withContext(io) {
-        q.selectConfirmedForTrip(tripId).executeAsList().map(::toCapture)
+        evaluated(tripId).filter { it.state.isFinished }
     }
 
     // -- days --------------------------------------------------------------
@@ -398,7 +430,7 @@ public class AriadneStore(
     // -- mapping -----------------------------------------------------------
 
     override suspend fun capturesForTrip(tripId: String): List<Capture> = withContext(io) {
-        q.selectCapturesForTrip(tripId).executeAsList().map(::toCapture)
+        evaluated(tripId)
     }
 
     private fun toTrip(row: com.ariadne.store.db.Trip) = Trip(
@@ -411,6 +443,9 @@ public class AriadneStore(
         closedAt = row.closedAt,
         place = row.place,
         budgetMinor = row.budgetMinor,
+        receiptRequiredCategories = row.receiptRequiredCategories.split(',').mapNotNull(Category::ofOrNull).toSet(),
+        lastPaymentMethod = com.ariadne.model.PaymentMethod.entries.firstOrNull { it.name == row.lastPaymentMethod },
+        duplicateWindowMillis = row.duplicateWindowMillis,
     )
 
     private fun toCapture(row: com.ariadne.store.db.Capture) = Capture(
@@ -432,6 +467,10 @@ public class AriadneStore(
         rateDate = LocalDay.parseOrNull(row.rateDate),
         failedAttempts = row.failedAttempts.toInt(),
         retryNotBefore = row.retryNotBefore,
+        photoHash = row.photoHash,
+        photoPresent = row.photoPresent != 0L,
+        integrityReview = row.integrityReview,
+        paymentMethod = com.ariadne.model.PaymentMethod.entries.firstOrNull { it.name == row.paymentMethod },
     )
 
     override suspend fun updateDetail(
@@ -468,7 +507,7 @@ public class AriadneStore(
      */
     override suspend fun categoryTotals(tripId: String): List<CategoryTotal> = withContext(io) {
         val trip = trip(tripId) ?: return@withContext emptyList()
-        val finished = q.selectConfirmedForTrip(tripId).executeAsList().map(::toCapture)
+        val finished = evaluated(tripId).filter { it.state.isFinished }
         CategoryTotals.of(finished, FxTable(allRates()), trip.baseCurrency)
     }
 

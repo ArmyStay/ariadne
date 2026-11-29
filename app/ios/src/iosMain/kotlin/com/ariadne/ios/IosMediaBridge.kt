@@ -2,6 +2,10 @@
 
 package com.ariadne.ios
 
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.decodeToImageBitmap
+
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
@@ -171,6 +175,17 @@ internal class IosPhotoFiles(private val media: IosMediaBridge) : PhotoFiles {
         path
     }
     override suspend fun read(path: String): ByteArray? = withContext(Dispatchers.IO) { media.readFile?.invoke(path)?.toBytes() }
+    override suspend fun evidence(path: String): com.ariadne.model.PhotoEvidence {
+        val bytes = read(path) ?: return com.ariadne.model.PhotoEvidence(false)
+        if (bytes.size > 20 * 1024 * 1024) return com.ariadne.model.PhotoEvidence(false)
+        return runCatching {
+            val bitmap = bytes.decodeToImageBitmap()
+            if (bitmap.width.toLong() * bitmap.height > 4_000_000) return@runCatching com.ariadne.model.PhotoEvidence(false)
+            val pixels = bitmap.toPixelMap()
+            com.ariadne.model.ReceiptFingerprint.fromArgb(bitmap.width, bitmap.height) { x, y -> pixels[x, y].toArgb() }
+        }.getOrDefault(com.ariadne.model.PhotoEvidence(false))
+    }
+
     override suspend fun delete(path: String) = withContext(Dispatchers.IO) {
         check(media.removeFile?.invoke(path) == "") { "The photograph could not be deleted" }
     }
