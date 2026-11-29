@@ -105,7 +105,7 @@ def assert_app_alive(commands, pid):
     # RunningBoard-managed UIKit process need not be listed there on newer iOS.
     # simctl returns the host PID: inspect that exact process and executable,
     # rejecting zombies/stopped processes and PID reuse by another application.
-    process = commands.run(["/bin/ps", "-p", pid, "-o", "pid=,stat=,command="], check=False)
+    process = commands.run(["/bin/ps", "-ww", "-p", pid, "-o", "pid=,stat=,command="], check=False)
     match = re.match(r"^\s*" + re.escape(pid) + r"\s+(\S+)\s+(.+)$", process.stdout.strip())
     if (process.returncode != 0 or not match or any(state in match.group(1) for state in "ZXT")
             or not re.search(r"(?:^|/)Ariadne\.app/Ariadne(?:\s|$)", match.group(2))):
