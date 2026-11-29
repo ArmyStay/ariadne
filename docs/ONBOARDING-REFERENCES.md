@@ -24,7 +24,7 @@ language/currency confirmation or creates a trip.
 User attachment `file_00000000c858821193e51cd74afcc1a1.png` supplies the original wing/cloud
 photograph and footer. `file_0000000081f08211ba754ce8b836b6b5.png` supplies the airplane-window
 crop. Decorative crops are `onboarding_wing.jpg`, `onboarding_landmarks.png` and
-`onboarding_window.png` in the existing design drawable directory. The status bar,
+the `onboarding_window` PNG in the existing design drawable directory. Five isolated circular field glyphs are also cropped from the form reference. The status bar,
 buttons and form labels were not retained in the assets; UI text is real Compose text.
 The wing crop replaces the header/status area with a neutral sky band sampled from the
 image. Footer/window alpha fades avoid rectangular seams. No runtime image requests.

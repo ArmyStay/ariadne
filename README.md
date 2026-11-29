@@ -145,8 +145,8 @@ with the words it actually prints, in [`docs/UI-AND-FLOW.md`](docs/UI-AND-FLOW.m
 ## Run it, install it, build it
 
 **In a browser, one click:** [armystay.github.io/ariadne](https://armystay.github.io/ariadne/).
-The updated source opens with language and home currency, two short skippable intro pages,
-then the first-trip form (see [onboarding](docs/ONBOARDING.md)). Publishing this flow requires
+The updated source opens with a reference-led welcome, an expense introduction, then
+language/home currency before the first-trip form (see [onboarding references](docs/ONBOARDING-REFERENCES.md)). Publishing this flow requires
 a successful deployment; a working-branch change does not update the live site. Add
 [`?seed=demo`](https://armystay.github.io/ariadne/?seed=demo) to land on a trip that has
 already been kept instead. No install, no account; the browser build keeps its data in

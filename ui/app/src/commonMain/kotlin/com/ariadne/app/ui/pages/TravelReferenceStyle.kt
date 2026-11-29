@@ -76,10 +76,8 @@ internal fun TravelPanel(paper: Paper, modifier: Modifier = Modifier, content: @
 }
 
 @Composable
-internal fun TravelIcon(glyph: Glyph, paper: Paper) {
-    Box(Modifier.size(40.dp).background(paper.blue.copy(alpha = .055f), CircleShape), contentAlignment = Alignment.Center) {
-        Icon(glyph, paper, size = 22.dp, color = paper.blue)
-    }
+internal fun TravelIcon(glyph: Glyph, paper: Paper, coins: Boolean = false) {
+    OnboardingFormIcon(glyph, coins, Modifier.size(40.dp))
 }
 
 @Composable
