@@ -69,6 +69,7 @@ dependencies {
     implementation(libs.sqldelight.android)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core)
+    implementation(libs.androidx.glance.appwidget)
     // System splash until the app is up (Theme.App.Starting).
     implementation(libs.androidx.core.splashscreen)
     // Trusted in-app review (Play Core Review).
