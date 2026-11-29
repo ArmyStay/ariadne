@@ -101,7 +101,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 Spacer(Modifier.width(14.dp))
             }
             Label(
-                "${trip.startDate.iso} — ${trip.endDate.iso} · $days days",
+                "${trip.startDate.iso} — ${trip.endDate.iso} — $days days",
                 paper,
                 color = paper.inkFaint,
                 size = 10.sp,
@@ -152,11 +152,25 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             }
         }
 
+        state.tripProjection?.let { projection ->
+            Spacer(Modifier.height(16.dp))
+            Label("At this pace — estimate", paper, color = paper.inkSoft)
+            Title(Money.ofMinor(projection.estimatedMinor).formatWithSymbol(currency), paper, size = 26.sp)
+            Body("By the end of the trip, based on ${projection.sampledDays} closed " +
+                "${if (projection.sampledDays == 1) "day" else "days"}. Not a recorded total.",
+                paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
+            projection.remainingAgainstBudget?.let { left ->
+                Body(if (left >= 0) "About ${Money.ofMinor(left).formatWithSymbol(currency)} within your budget."
+                    else "About ${Money.ofMinor(-left).formatWithSymbol(currency)} above your budget.",
+                    paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+            }
+        }
+
         if (plan.hasBudget) {
             val left = plan.leftMinor ?: 0L
             Spacer(Modifier.height(10.dp))
             Label(
-                "of ${Money.ofMinor(plan.budgetMinor ?: 0L).formatWithSymbol(currency)} · " +
+                "of ${Money.ofMinor(plan.budgetMinor ?: 0L).formatWithSymbol(currency)} — " +
                     if (left >= 0) {
                         "${Money.ofMinor(left).formatWithSymbol(currency)} left"
                     } else {
@@ -253,7 +267,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Label("currency", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(8.dp))
         Body(
-            "Base ${currency.code} · home ${state.homeCurrency}. The original amount is never " +
+            "Base ${currency.code} — home ${state.homeCurrency}. The original amount is never " +
                 "converted away — it stays under the figure it became.",
             paper,
             color = paper.inkSoft,
@@ -285,6 +299,16 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Spacer(Modifier.height(10.dp))
         QuietAction("the codes", paper, { model.openHandoff() }, color = paper.inkFaint)
 
+        Spacer(Modifier.height(20.dp))
+        Label("Receipt policy", paper)
+        Body("Required photos keep an expense out of totals until attached. Changing this also applies to existing entries on this trip.", paper, color = paper.inkSoft)
+        listOf(com.ariadne.model.Category.Lodging, com.ariadne.model.Category.Tickets).forEach { category ->
+            val required = category in trip.receiptRequiredCategories
+            if (!trip.isClosed) QuietAction("${category.label}: photo ${if (required) "required" else "optional"} — tap to change", paper,
+                { model.setReceiptRequired(category, !required) })
+            else Label("${category.label}: photo ${if (required) "required" else "optional"}", paper)
+        }
+
         // ── other trips, only when there are some ───────────────────────────
         val others = state.trips.filter { it.id != trip.id }
         if (others.isNotEmpty()) {
@@ -305,7 +329,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         if (trip.isClosed) {
             Action("The card", paper, { model.go(Route.TripCard(trip.id)) }, accent = true)
         } else {
-            Action("Close the trip into a card", paper, { model.closeTripIntoCard() }, accent = true)
+            Action(if (trip.phase == com.ariadne.model.TripPhase.CLOSING) "Continue closing" else "Close the trip", paper, { if (trip.phase == com.ariadne.model.TripPhase.CLOSING) model.go(Route.TripCard(trip.id)) else model.closeTripIntoCard() }, accent = true)
         }
         Spacer(Modifier.height(12.dp))
         if (others.isNotEmpty()) {

@@ -27,6 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.style.TextAlign
+import com.ariadne.design.TravelGlobeArtwork
+import com.ariadne.design.TripStockPhoto
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -144,10 +149,15 @@ public fun CaptureOverlay(
     BoxWithConstraints(Modifier.fillMaxSize().background(paper.bg)) {
         val across = wide || maxWidth > maxHeight
         ScannerBackdrop(paper, Modifier.fillMaxSize())
+        TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).width(300.dp).height(230.dp),
+            opacity = if (paper.isNight) 0.08f else 0.22f)
+        // A bounded frame plus scrolling controls keeps small screens and large type usable.
+        val portraitFrameHeight = (maxHeight - 470.dp).coerceIn(180.dp, 560.dp)
 
         Column(
             Modifier
                 .fillMaxSize()
+                .then(if (!across) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(horizontal = if (wide) 56.dp else 22.dp, vertical = 16.dp),
         ) {
             OverlayHead(
@@ -166,7 +176,7 @@ public fun CaptureOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     FrameBox(paper, Modifier.weight(1.25f).fillMaxHeight(), fire, onFrame)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
                         HintLine(hint, paper)
                         Spacer(Modifier.height(12.dp))
                         DayLine(state.shutterDay, state.calendarToday ?: state.today, paper) {
@@ -182,13 +192,14 @@ public fun CaptureOverlay(
                             onWaiting = onWaiting,
                         )
                         Spacer(Modifier.height(18.dp))
-                        QuietAction("Skip photo · enter manually", paper, model::skipPhotoAndEnterManually)
-                        Spacer(Modifier.height(12.dp))
+                        ImportPhotoCard(paper, import)
+                        Spacer(Modifier.height(16.dp))
+                        SkipPhotoAction(paper, model::skipPhotoAndEnterManually)
                         FigureNote(paper, state.captureError)
                     }
                 }
             } else {
-                FrameBox(paper, Modifier.fillMaxWidth().weight(1f), fire, onFrame)
+                FrameBox(paper, Modifier.fillMaxWidth().height(portraitFrameHeight), fire, onFrame)
                 Spacer(Modifier.height(14.dp))
                 HintLine(hint, paper)
                 Spacer(Modifier.height(8.dp))
@@ -205,8 +216,9 @@ public fun CaptureOverlay(
                     onWaiting = onWaiting,
                 )
                 Spacer(Modifier.height(14.dp))
-                QuietAction("Skip photo · enter manually", paper, model::skipPhotoAndEnterManually)
-                Spacer(Modifier.height(12.dp))
+                ImportPhotoCard(paper, import)
+                Spacer(Modifier.height(18.dp))
+                SkipPhotoAction(paper, model::skipPhotoAndEnterManually)
                 FigureNote(paper, state.captureError)
                 Spacer(Modifier.height(6.dp))
             }
@@ -247,23 +259,24 @@ private fun OverlayHead(
     onOpenGlasses: () -> Unit,
     onClose: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         QuietAction("Close", paper, onClose, color = paper.ink)
-        Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End) {
-            Label(tripName, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
-            Spacer(Modifier.height(5.dp))
-            Box(Modifier.width(44.dp).height(1.dp).background(paper.blueEdge))
+        Spacer(Modifier.weight(0.15f))
+        // A label, not a pretend journey picker: changing trips is still done outside the overlay.
+        Box(Modifier.weight(1f).clip(CircleShape).background(paper.raised.copy(alpha = 0.8f))
+            .border(Bone.Hairline, paper.edge, CircleShape).padding(horizontal = 16.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center) {
+            Body(tripName, paper, color = paper.ink, size = 14.sp, lineHeight = 19.sp)
         }
         if (glasses?.available == true) {
-            Spacer(Modifier.width(10.dp))
             GlassesButton(glasses, paper, onOpenGlasses)
         }
     }
 }
 
 /**
- * The glasses, as one mark: a pair of rims on a 38dp target, blue once they are
+ * The glasses, as one mark: a pair of rims on a 44dp target, blue once they are
  * paired, in the corner where a status belongs. The word for a screen reader is the
  * pairing state itself, so the mark never has to be described twice.
  */
@@ -271,7 +284,7 @@ private fun OverlayHead(
 private fun GlassesButton(wearable: WearableCapture, paper: Paper, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(38.dp)
+            .size(44.dp)
             .clip(CircleShape)
             .background(if (wearable.connected) paper.blueWash else Color.Transparent)
             .semantics { contentDescription = "Meta AI glasses: ${wearable.status}" }
@@ -374,30 +387,27 @@ private fun FrameBox(
 ) {
     Box(
         modifier
+            .shadow(3.dp, RoundedCornerShape(22.dp))
             .clip(RoundedCornerShape(22.dp))
             .background(paper.ink)
             .semantics { contentDescription = "Viewfinder. Tap to keep the photograph." }
             .tap("Keep the photograph") { onFire() },
     ) {
         CameraPlate(paper, Modifier.fillMaxSize(), live = true, onFrame = onFrame)
-        PlateMarks(paper.raised, Modifier.fillMaxSize())
+        PlateMarks(Color.White, Modifier.fillMaxSize(), inset = 13.dp, arm = 21.dp, thickness = 2.5.dp)
     }
 }
 
 /** The hint, between two hairlines that fade out at the margins. */
 @Composable
 private fun HintLine(text: String, paper: Paper) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Hairline(paper, Modifier.weight(0.32f))
-        Label(
-            text,
-            paper,
-            color = paper.inkSoft,
-            size = 9.sp,
-            tracking = 1.4.sp,
-            modifier = Modifier.padding(horizontal = 10.dp),
-        )
-        Hairline(paper, Modifier.weight(0.32f))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Hairline(paper, Modifier.weight(0.15f))
+        Icon(Glyph.Camera, paper, size = 17.dp, color = paper.inkSoft)
+        Body(text, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp,
+            modifier = Modifier.weight(1f), align = TextAlign.Center)
+        Hairline(paper, Modifier.weight(0.15f))
     }
 }
 
@@ -543,13 +553,7 @@ private fun DayPip(
     }
 }
 
-/**
- * The library, the shutter, and the day's open figure — the shutter in the middle,
- * where a thumb already is, and the two others as quiet capitals beside it.
- *
- * The two side labels are one word and a count on purpose: the reference truncates
- * both, and a bar that ends in an ellipsis reads as a bug rather than as a bar.
- */
+/** The existing library and waiting-day actions, dressed as the reference's side pills. */
 @Composable
 private fun ShutterRow(
     paper: Paper,
@@ -559,52 +563,75 @@ private fun ShutterRow(
     waitingQuiet: Boolean,
     onWaiting: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        // Offered only where a picker exists: the shutter is one way in, the library
-        // is the other, and a control that cannot work is not offered.
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (pickerAvailable()) {
-                QuietAction("Library", paper, onImport, color = paper.ink)
-            }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(Modifier.weight(1f)) {
+            if (pickerAvailable()) CaptureSidePill("Library", Glyph.Photograph, paper, onImport)
         }
         Shutter(paper, fire)
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-            QuietAction(
-                waiting,
-                paper,
-                onWaiting,
-                color = if (waitingQuiet) paper.inkFaint else paper.inkMid,
-            )
+        Box(Modifier.weight(1f)) {
+            CaptureSidePill(waiting, Glyph.Waiting, paper, onWaiting, quiet = waitingQuiet)
         }
     }
 }
 
-/** *"no figure here · the amount comes after"*, in the reference's pale capsule. */
+@Composable
+private fun CaptureSidePill(text: String, glyph: Glyph, paper: Paper, onClick: () -> Unit, quiet: Boolean = false) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp))
+        .background(paper.raised.copy(alpha = 0.65f))
+        .border(1.dp, paper.edgeStrong, RoundedCornerShape(32.dp))
+        .tap(text, onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(glyph, paper, size = 20.dp, color = paper.blue)
+        Spacer(Modifier.height(4.dp))
+        Body(text, paper, color = if (quiet) paper.inkSoft else paper.ink, size = 12.sp,
+            lineHeight = 16.sp, align = TextAlign.Center)
+    }
+}
+
+/** A second visual entry to the same receipt picker, not a new memories/gallery feature. */
+@Composable
+private fun ImportPhotoCard(paper: Paper, onImport: () -> Unit) {
+    if (!pickerAvailable()) return
+    val shape = RoundedCornerShape(20.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(paper.blueWash)
+        .border(Bone.Hairline, paper.edge, shape).tap("Import receipt photos", onClick = onImport)
+        .padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(Modifier.size(48.dp).shadow(3.dp, RoundedCornerShape(5.dp)).background(paper.raised)
+            .padding(3.dp), contentAlignment = Alignment.Center) {
+            TripStockPhoto(7, Modifier.fillMaxSize().alpha(if (paper.isNight) 0.65f else 1f))
+        }
+        Column(Modifier.weight(1f)) {
+            Body("Keep the little details", paper, size = 15.sp, lineHeight = 21.sp)
+            Spacer(Modifier.height(3.dp))
+            Body("Add receipt photos to your journey", paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+        }
+        Icon(Glyph.Chevron, paper, size = 16.dp, color = paper.blue)
+    }
+}
+
+@Composable
+private fun SkipPhotoAction(paper: Paper, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
+        .border(1.dp, paper.inkSoft, CircleShape).tap("Skip photo — enter manually", onClick = onClick)
+        .padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+        Icon(Glyph.Edit, paper, size = 18.dp, color = paper.inkSoft)
+        Body("Skip photo — Enter manually", paper, color = paper.ink, size = 13.sp, lineHeight = 19.sp,
+            modifier = Modifier.weight(1f, fill = false), align = TextAlign.Center)
+    }
+}
+
 @Composable
 private fun FigureNote(paper: Paper, error: String?) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         error?.let {
-            Body(it, paper, color = paper.inkMid, size = 12.sp)
-            Spacer(Modifier.height(10.dp))
+            Body(it, paper, color = paper.inkMid, size = 13.sp, lineHeight = 19.sp)
+            Spacer(Modifier.height(8.dp))
         }
-        Row(
-            Modifier
-                .clip(CircleShape)
-                .background(paper.blueWash)
-                .border(Bone.Hairline, paper.blueEdge, CircleShape)
-                .padding(horizontal = 16.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Glyph.Budget, paper, size = 12.dp, color = paper.inkSoft)
-            Spacer(Modifier.width(8.dp))
-            Label(
-                "no figure here · the amount comes after",
-                paper,
-                color = paper.inkSoft,
-                size = 9.sp,
-                tracking = 1.3.sp,
-            )
-        }
+        Body("The amount comes after the photograph.", paper, serif = true, italic = true,
+            color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp, align = TextAlign.Center)
     }
 }
 

@@ -268,6 +268,7 @@ public data class AppUiState(
     public val stack: List<Capture> = emptyList(),
     public val stackIndex: Int = 0,
     public val amountInput: String = "",
+    public val amountInputCurrency: CurrencyCode? = null,
     public val dayTotalMinor: Long = 0,
     public val dayCurrency: String = "INR",
     /** Day spend converted to the shared home currency where a saved rate exists. */
@@ -278,6 +279,9 @@ public data class AppUiState(
     public val tripPerCurrency: Map<String, Long> = emptyMap(),
     /** Confirmed trip total after conversion to the trip's base currency. */
     public val tripTotalMinor: Long = 0,
+    public val tripProjection: com.ariadne.model.TripProjection? = null,
+    /** Session-only ranked alternatives from successful OCR; a reread regenerates them. */
+    public val ocrCandidates: Map<String, List<com.ariadne.model.AmountCandidate>> = emptyMap(),
     /** The same confirmed spend converted to the selected home currency when rates exist. */
     public val tripHomeTotalMinor: Long = 0,
     /** Confirmed amounts excluded from the home estimate because no rate is saved. */
@@ -299,9 +303,13 @@ public data class AppUiState(
     /** Where the detail page was opened from, so Back can return there. */
     public val detailOrigin: DetailOrigin = DetailOrigin.Record,
     public val detailAmount: String = "",
+    public val detailAmountEdited: Boolean = false,
     public val detailMerchant: String = "",
     public val detailNote: String = "",
     public val detailCategory: Category? = null,
+    public val reconcilePreview: List<Capture>? = null,
+    public val tripSummary: com.ariadne.fx.TripSummary? = null,
+    public val recordLines: List<com.ariadne.model.RecordLine> = emptyList(),
     /** The trip's spending by what it was, in base-currency minor units. */
     public val categoryTotals: List<CategoryTotal> = emptyList(),
     /** Finished expenses across every trip for the Stats date-range dashboard. */

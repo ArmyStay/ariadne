@@ -16,9 +16,9 @@ import kotlin.test.*
 class ModelAdversarialTest {
     private val day = LocalDay.of(2026, 11, 28)
     private val currency = CurrencyCode.of("INR")
-    private suspend fun store(): InMemoryStore = InMemoryStore().also {
+    private suspend fun store(openOld: Boolean = false): InMemoryStore = InMemoryStore().also {
         it.createTrip(Trip("current", "Current", day, day, currency, currency))
-        it.createTrip(Trip("old", "Old", day, day, currency, currency, closedAt = 1))
+        it.createTrip(Trip("old", "Old", day, day, currency, currency, closedAt = if (openOld) null else 1))
     }
     private inner class Rig(val store: Store, files: PhotoFiles? = null, clipboard: Clipboard? = null,
         locales: List<String> = emptyList(), rateSource: RateSource? = null) {
@@ -223,10 +223,13 @@ class ModelAdversarialTest {
     }
 
     @Test fun nightfall_is_trip_scoped_in_the_actual_model() = runBlocking {
-        val store = store()
+        // Seed while active, then close explicitly: closed stores now reject inserts.
+        val store = store(openOld = true)
         for (trip in listOf("current", "old")) {
             store.insert(Capture(trip, trip, day, "demo:$trip", 1, CaptureState.NEEDS_AMOUNT))
         }
+        store.transitionTrip("old", com.ariadne.model.TripEvent.BEGIN_CLOSE, 2)
+        store.transitionTrip("old", com.ariadne.model.TripEvent.FINISH_UNSETTLED, 3)
         val rig = Rig(store)
         try {
             rig.model.start(); rig.model.openCloseDay(day)
@@ -419,11 +422,12 @@ class ModelAdversarialTest {
     }
 
     @Test fun merged_all_trip_stats_refresh_after_delete_and_restore() = runBlocking {
-        val store = store(); val rig = Rig(store)
+        val store = store(openOld = true); val rig = Rig(store)
         store.insert(Capture("current-row", "current", day, "demo:current-row", 1,
             CaptureState.CONFIRMED, amountMinor = 100, currency = currency))
         store.insert(Capture("old-row", "old", day, "demo:old-row", 1,
             CaptureState.ARCHIVED, amountMinor = 200, currency = currency))
+        store.closeTrip("old", 2)
         try {
             rig.model.start()
             withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
@@ -630,7 +634,9 @@ class ModelAdversarialTest {
             val updatedTrip = store.trips().first()
             assertEquals(trip.baseCurrency, updatedTrip.baseCurrency)
             assertEquals(CurrencyCode.of("AED"), updatedTrip.homeCurrency)
-            assertTrue(store.trips().all { it.homeCurrency == CurrencyCode.of("AED") })
+            // A global display preference no longer rewrites a closed record.
+            assertTrue(store.trips().filterNot { it.isClosed }.all { it.homeCurrency == CurrencyCode.of("AED") })
+            assertEquals(currency, store.trip("old")?.homeCurrency)
             assertEquals(2, store.trips().size)
             rig.model.replayIntro()
             assertEquals(0, rig.model.state.value.onboardingStep)

@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,6 +46,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.Brush
+import com.ariadne.design.TravelGlobeArtwork
+import com.ariadne.design.TripStockPhoto
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
@@ -78,47 +82,56 @@ import com.ariadne.model.Category
 
 public val LocalDataArchiveExporter = staticCompositionLocalOf<DataArchiveExporter?> { null }
 
+/** These cards only restyle the existing More destinations; no new navigation state. */
 @Composable
 private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: Paper, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).tap("Open $title", onClick = onClick)
-        .padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+    Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).tap("Open $title", onClick = onClick)
+        .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Icon(glyph, paper, size = 20.dp, color = paper.inkSoft)
+        Icon(glyph, paper, size = 22.dp, color = paper.blue)
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = 21.sp, lineHeight = 26.sp)
+            Title(title, paper, size = 19.sp, lineHeight = 24.sp)
             Spacer(Modifier.height(3.dp))
-            Body(detail, paper, color = paper.inkFaint, size = 12.sp, lineHeight = 18.sp)
+            Body(detail, paper, serif = true, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
-        Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
     }
-    Rule(paper)
+}
+
+@Composable
+private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
+    Column {
+        Title(title, paper, size = 20.sp, lineHeight = 26.sp)
+        if (subtitle != null) {
+            Spacer(Modifier.height(4.dp))
+            Body(subtitle, paper, color = paper.inkSoft, size = 14.sp)
+        }
+    }
 }
 
 @Composable
 public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
-    Page(paper, wide) {
+    Page(paper, wide, backdrop = {
+        Box(Modifier.fillMaxSize()) {
+            TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).offset(x = 80.dp, y = (-80).dp)
+                .width(if (wide) 480.dp else 300.dp).height(350.dp), opacity = if (paper.isNight) 0.12f else 0.48f)
+        }
+    }) {
         Column(
             Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
                 .padding(bottom = 40.dp),
         ) {
-            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Label("ARIADNE  /  YOUR BOOK", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Title("More", paper, size = if (wide) 48.sp else 40.sp, lineHeight = if (wide) 54.sp else 46.sp)
-                    Spacer(Modifier.height(5.dp))
-                    Body("Your journeys, preferences, and copy.", paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp)
-                }
-                Box(
-                    Modifier.size(if (wide) 58.dp else 48.dp)
-                        .border(Bone.Hairline, paper.edgeStrong, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Glyph.Shutter, paper, size = 22.dp, color = paper.blue)
+                Title("More", paper, size = 40.sp, lineHeight = 46.sp, modifier = Modifier.weight(1f))
+                Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
+                    .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
+                    .tap("Open settings and profile") { model.go(Route.Preferences) }, contentAlignment = Alignment.Center) {
+                    Icon(Glyph.Gear, paper, size = 22.dp, color = paper.blue)
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(8.dp))
+            Body("Your journey, preferences, and more.", paper, serif = true,
+                color = paper.inkSoft, size = 15.sp, lineHeight = 22.sp)
+            Spacer(Modifier.height(32.dp))
             MoreContextStrip(state, paper) {
                 val trip = state.trip
                 when {
@@ -127,34 +140,27 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                     else -> model.go(Route.Trip)
                 }
             }
-            Spacer(Modifier.height(24.dp))
-            SectionMark("Quick access", paper)
-            Spacer(Modifier.height(8.dp))
-            val stacked = !wide && LocalDensity.current.fontScale > 1.3f
-            if (stacked) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
-                    MoreShortcut(Glyph.Budget, "Add an expense", "Enter an amount without a photo", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.weight(1f)) { model.go(Route.Trips) }
-                    MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.weight(1f)) { model.go(Route.ManualEntry) }
-                }
+            Spacer(Modifier.height(28.dp))
+            MoreSection("Shortcuts", paper)
+            Spacer(Modifier.height(14.dp))
+            Column {
+                MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
+                Rule(paper)
+                MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
             }
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(30.dp))
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) { MoreTools(state, model, paper) }
-                    Column(Modifier.weight(1f)) { MoreAbout(model, paper) }
+                    Column(Modifier.weight(1f)) { MoreTools(state, model, paper); Spacer(Modifier.height(18.dp)); MoreAbout(model, paper) }
+                    Column(Modifier.weight(1f)) { FeedbackCard(state, model, paper) }
                 }
             } else {
                 MoreTools(state, model, paper)
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(18.dp))
                 MoreAbout(model, paper)
+                Spacer(Modifier.height(24.dp))
+                FeedbackCard(state, model, paper)
             }
-            Spacer(Modifier.height(26.dp))
-            FeedbackCard(state, model, paper)
             Spacer(Modifier.height(18.dp))
             Body("No Ariadne account or account-based sync. Optional services and exports have their own privacy boundaries.",
                 paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
@@ -166,71 +172,86 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Unit) {
     val trip = state.trip
     val title = trip?.name ?: "No open trip"
-    val detail = trip?.let { "${it.place ?: "Your journey"} · ${it.baseCurrency.code} trip currency" }
+    val detail = trip?.let { "${it.place ?: "Your journey"} — ${it.baseCurrency.code} trip currency" }
         ?: "Your trip register is ready when you are"
-    Row(
-        Modifier.fillMaxWidth().border(Bone.Hairline, paper.edgeStrong)
-            .tap(if (trip == null) "Open trips" else "Open current trip", onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.width(3.dp).height(38.dp).background(paper.blue, RoundedCornerShape(2.dp)))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Label(
-                when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" },
-                paper,
-                color = paper.inkFaint, size = 8.5.sp, tracking = 1.3.sp)
-            Spacer(Modifier.height(3.dp))
-            Title(title, paper, size = 17.sp, lineHeight = 21.sp)
-            Body(detail, paper, color = paper.inkSoft, size = 10.5.sp, lineHeight = 15.sp)
+    val shape = RoundedCornerShape(22.dp)
+    val largeType = LocalDensity.current.fontScale > 1.3f
+    Box(Modifier.fillMaxWidth().shadow(5.dp, shape).clip(shape).background(paper.raised)
+        .border(Bone.Hairline, paper.edge, shape)
+        .tap(if (trip == null) "Open trips" else "Open current trip", onClick = onClick)) {
+        // Bundled, decorative stock — never a claim about this journey's destination.
+        TripStockPhoto(8, Modifier.matchParentSize().alpha(if (paper.isNight) 0.18f else 0.5f))
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
+            paper.raised, paper.raised.copy(alpha = 0.94f), paper.raised.copy(alpha = 0.2f)))))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Label(when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" },
+                    paper, color = paper.inkSoft, size = 8.5.sp, tracking = 1.sp)
+                Spacer(Modifier.height(6.dp))
+                Title(title, paper, size = 22.sp, lineHeight = 26.sp)
+                Spacer(Modifier.height(4.dp))
+                Body(detail, paper, serif = true, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+                if (largeType) {
+                    Spacer(Modifier.height(8.dp))
+                    Body("View details", paper, serif = true, color = paper.blue, size = 12.sp)
+                }
+            }
+            if (!largeType) {
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.width(1.dp).height(42.dp).background(paper.blueEdge))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.width(52.dp)) {
+                    Label("VIEW", paper, color = paper.inkSoft, size = 8.sp, tracking = 1.sp)
+                    Spacer(Modifier.height(5.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Body("Details", paper, serif = true, color = paper.blue, size = 12.sp)
+                        Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
+                    }
+                }
+            }
         }
-        Spacer(Modifier.width(10.dp))
-        Column(horizontalAlignment = Alignment.End) {
-            Label("HOME", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.1.sp)
-            Spacer(Modifier.height(2.dp))
-            Title(state.homeCurrency, paper, size = 15.sp)
-        }
-        Spacer(Modifier.width(4.dp))
-        Icon(Glyph.Chevron, paper, size = 13.dp, color = paper.inkFaint)
     }
 }
 
 @Composable
 private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Paper, modifier: Modifier, onClick: () -> Unit) {
-    Row(
-        modifier.heightIn(min = 96.dp).background(paper.raised).border(Bone.Hairline, paper.edgeStrong)
-            .tap("Open $title", onClick = onClick).padding(horizontal = 13.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(Modifier.size(34.dp).border(Bone.Hairline, paper.edge, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(glyph, paper, size = 16.dp, color = paper.blue)
-        }
+    Row(modifier.heightIn(min = 68.dp).tap("Open $title", onClick = onClick)
+        .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(glyph, paper, size = 22.dp, color = paper.blue)
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = 19.sp, lineHeight = 23.sp)
+            Title(title, paper, size = 18.sp, lineHeight = 24.sp)
             Spacer(Modifier.height(3.dp))
-            Body(detail, paper, color = paper.inkSoft, size = 10.5.sp, lineHeight = 15.sp)
+            Body(detail, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
-        Icon(Glyph.Chevron, paper, size = 12.dp, color = paper.inkFaint)
     }
 }
 
 @Composable
 private fun MoreTools(state: AppUiState, model: AppModel, paper: Paper) {
-    SectionMark("On this device", paper)
-    Spacer(Modifier.height(8.dp))
-    MoreDestination(Glyph.Edit, "Settings & profile", "Currencies, appearance and your name", paper) { model.go(Route.Preferences) }
-    MoreDestination(Glyph.Date, "Reminders", if (state.reminder.enabled) "Evening reminder · ${state.reminder.clock}" else "Evening reminder is off", paper) { model.openReminderSheet() }
-    MoreDestination(Glyph.Record, "Export your record", "Save a separate ZIP copy", paper) { model.go(Route.DataExport) }
+    MoreSection("On this device", paper)
+    Spacer(Modifier.height(14.dp))
+    Column(Modifier.fillMaxWidth()) {
+        MoreDestination(Glyph.Edit, "Settings & profile", "Currencies, appearance and your name", paper) { model.go(Route.Preferences) }
+        Rule(paper)
+        MoreDestination(Glyph.Date, "Reminders", if (state.reminder.enabled) "Evening reminder — ${state.reminder.clock}" else "Evening reminder is off", paper) { model.openReminderSheet() }
+        Rule(paper)
+        MoreDestination(Glyph.Share, "Export your record", "Save a separate ZIP copy", paper) { model.go(Route.DataExport) }
+    }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MoreAbout(model: AppModel, paper: Paper) {
-    SectionMark("About Ariadne", paper)
-    Spacer(Modifier.height(8.dp))
-    MoreDestination(Glyph.Shield, "Privacy policy", "Storage, permissions and sharing", paper) { model.go(Route.PrivacyPolicy) }
-    MoreDestination(Glyph.Record, "Terms of use", "What to expect from this build", paper) { model.go(Route.Terms) }
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        QuietAction("Privacy Policy", paper, { model.go(Route.PrivacyPolicy) }, color = paper.inkSoft)
+        Box(Modifier.height(44.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+            Body("|", paper, color = paper.inkFaint, size = 12.sp)
+        }
+        QuietAction("Terms of Use", paper, { model.go(Route.Terms) }, color = paper.inkSoft)
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -351,8 +372,8 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
             Spacer(Modifier.height(16.dp))
             Body("Keep track of your travel spending", paper, color = paper.inkSoft, size = 13.sp, lineHeight = 20.sp)
             Spacer(Modifier.height(30.dp))
-            if (state.trip == null || state.trip.isClosed) {
-                Body(if (state.trip == null) "Create or open a trip before adding an expense." else "This trip is closed. Open another trip to add an expense.", paper)
+            if (state.trip == null || !state.trip.acceptsCaptures) {
+                Body(if (state.trip == null) "Create or open a trip before adding an expense." else "This trip is closing or closed. Reopen it or cancel closing before adding an expense.", paper)
                 Spacer(Modifier.height(20.dp))
                 OutlineAction("Open trips", paper, { model.go(Route.Trips) })
                 return@Column
@@ -445,11 +466,15 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
             ManualChoiceCard("DATE", com.ariadne.model.LocalDay.parseOrNull(date)?.iso ?: "Select date", Glyph.Date, paper) { dateOpen = !dateOpen }
             if (dateOpen) {
                 Spacer(Modifier.height(12.dp))
-                LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
+                LineField("Date — YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
                 Spacer(Modifier.height(8.dp))
                 QuietAction("Use today", paper, { date = (state.calendarToday ?: state.today)?.iso.orEmpty(); error = null })
             }
             Spacer(Modifier.height(12.dp))
+            PaymentChoices(state.trip?.lastPaymentMethod, paper) { model.choosePayment(it) }
+            if (category in state.trip?.receiptRequiredCategories.orEmpty()) {
+                Body("${category?.label} needs a receipt photo. Save keeps this expense for review, outside totals; attach the photo in its details.", paper)
+            }
             ManualChoiceCard("CATEGORY", category?.label ?: "Choose a category", Glyph.Trip, paper) { categoryOpen = !categoryOpen }
             if (categoryOpen) {
                 Spacer(Modifier.height(12.dp))
@@ -478,12 +503,12 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     LineField("Your note", note, "Add a note…", paper, onChange = { note = it; error = null },
                         serif = false, textSize = 14.sp, singleLine = false)
                     Spacer(Modifier.height(8.dp))
-                    Body("English voice · on-device on Android · detected prices always need your confirmation", paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
+                    Body("English voice — on-device on Android — detected prices always need your confirmation", paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
                     if (note.length > 1800) Body("${note.length} / 2,000 characters", paper, size = 11.sp)
                 }
             }
             QuietAction(if (detailsOpen) "Hide optional details" else "More details", paper, { detailsOpen = !detailsOpen })
-            if (detailsOpen) LineField("Merchant or place · optional", merchant, "Where was it?", paper,
+            if (detailsOpen) LineField("Merchant or place — optional", merchant, "Where was it?", paper,
                 onChange = { merchant = it.take(60) }, serif = false)
             error?.let { Body(it, paper, color = paper.ink, size = 12.sp, lineHeight = 18.sp); Spacer(Modifier.height(10.dp)) }
             Spacer(Modifier.height(18.dp))
@@ -623,7 +648,7 @@ public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Bool
             Title(if (terms) "Terms of use" else "Privacy policy", paper,
                 size = if (wide) 44.sp else 34.sp, lineHeight = if (wide) 49.sp else 39.sp)
             Spacer(Modifier.height(12.dp))
-            Body("Updated ${LegalContent.Revision} · Product disclosure draft", paper,
+            Body("Updated ${LegalContent.Revision} — Product disclosure draft", paper,
                 color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(24.dp))
             Column(Modifier.fillMaxWidth().background(paper.sunk).padding(18.dp)) {
@@ -635,7 +660,7 @@ public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Bool
             }
             Spacer(Modifier.height(12.dp))
             sections.forEachIndexed { index, section ->
-                LegalSection("${(index + 1).toString().padStart(2, '0')}  ${section.title}", section.text, paper)
+                LegalSection(section.title, section.text, paper)
             }
             Spacer(Modifier.height(20.dp))
             Body("Operator and contact details are still required before public release. These pages do not claim that legal review is complete.",

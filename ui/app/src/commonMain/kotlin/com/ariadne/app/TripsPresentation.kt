@@ -12,6 +12,8 @@ public data class TripRegisterMetrics(public val days: Int, public val openDays:
 public fun Trip.isPast(today: LocalDay): Boolean = isClosed || endDate < today
 
 public fun Trip.registerStatus(today: LocalDay): String = when {
+    isClosed -> "Closed"
+    phase == com.ariadne.model.TripPhase.CLOSING -> "Closing"
     isPast(today) -> "Past"
     startDate > today -> "Upcoming"
     else -> "Ongoing"

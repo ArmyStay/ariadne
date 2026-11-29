@@ -438,131 +438,13 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 
 @Composable
 private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolean) {
-    val heroHeight = when {
-        compact && wide -> 218.dp
-        compact -> 190.dp
-        wide -> 218.dp
-        else -> 190.dp
-    }
-    val titleSize = when {
-        title.length > 18 -> if (wide) 48.sp else 38.sp
-        title.length > 12 -> if (wide) 56.sp else 46.sp
-        else -> if (wide) 72.sp else 62.sp
-    }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .layout { measurable, constraints ->
-                val bleed = 12.dp.roundToPx()
-                val expandedWidth = constraints.maxWidth + bleed
-                val placeable = measurable.measure(
-                    constraints.copy(minWidth = expandedWidth, maxWidth = expandedWidth),
-                )
-                layout(constraints.maxWidth, placeable.height) {
-                    placeable.place(0, 0)
-                }
-            }
-            .height(heroHeight)
-            .drawWithContent {
-                val bleed = 12.dp.toPx()
-                clipRect(left = 0f, top = 0f, right = size.width + bleed, bottom = size.height) {
-                    this@drawWithContent.drawContent()
-                }
-            },
-    ) {
-        Box(Modifier.fillMaxSize()) {
-            TravelGlobeArtwork(
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.TopEnd,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    // Keep the full artwork ratio behind the hero. The
-                    // required-size child is centred by Compose, so this offset
-                    // places its plane and globe limb in the visible band.
-                    .offset(y = 72.dp)
-                    .requiredSize(
-                        width = if (wide) 350.dp else 310.dp,
-                        height = if (wide) 657.dp else 581.dp,
-                    ),
-                opacity = if (paper.isNight) 0.3f else 0.92f,
-            )
-        }
-        Box(Modifier.fillMaxSize()) {
-            // Protect the trip name without veiling the plane.
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        0f to paper.bg.copy(alpha = 0.99f),
-                        0.45f to paper.bg.copy(alpha = 0.94f),
-                        0.66f to paper.bg.copy(alpha = 0.28f),
-                        0.84f to Color.Transparent,
-                        1f to Color.Transparent,
-                    ),
-                ),
-            )
-            // Let the globe dissolve into the page at the bottom of the hero.
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to paper.bg.copy(alpha = 0.94f),
-                            0.08f to paper.bg.copy(alpha = 0.62f),
-                            0.20f to paper.bg.copy(alpha = 0.14f),
-                            0.30f to Color.Transparent,
-                            0.48f to Color.Transparent,
-                            0.66f to paper.bg.copy(alpha = 0.08f),
-                            0.80f to paper.bg.copy(alpha = 0.30f),
-                            0.92f to paper.bg.copy(alpha = 0.68f),
-                            1f to paper.bg,
-                        ),
-                    ),
-                ),
-            )
-            // The art washes past the scroll rail, then into the page stock.
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        colorStops = arrayOf(
-                            0f to Color.Transparent,
-                            0.72f to Color.Transparent,
-                            0.84f to paper.bg.copy(alpha = 0.10f),
-                            0.93f to paper.bg.copy(alpha = 0.42f),
-                            1f to paper.bg.copy(alpha = 0.88f),
-                        ),
-                    ),
-                ),
-            )
-        }
-        Column(Modifier.fillMaxSize().padding(top = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("01", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
-                Spacer(Modifier.width(10.dp))
-                Box(
-                    Modifier
-                        .width(18.dp)
-                        .height(Bone.Hairline)
-                        .background(paper.edgeStrong),
-                )
-                Spacer(Modifier.width(10.dp))
-                Label("Ariadne", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
-            }
-            Spacer(Modifier.height(if (wide) 22.dp else 18.dp))
-            Title(
-                title,
-                paper,
-                size = titleSize,
-                italic = true,
-                lineHeight = titleSize * 0.98f,
-                modifier = Modifier.offset(y = 2.dp),
-            )
-            Spacer(Modifier.height(1.dp))
-            Label(
-                "Plan · Track · Spend",
-                paper,
-                color = paper.inkFaint,
-                size = 10.sp,
-                tracking = 1.5.sp,
-            )
+    Box(Modifier.fillMaxWidth()) {
+        TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).width(160.dp).height(120.dp),
+            opacity = if (paper.isNight) 0.12f else 0.25f)
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp)) {
+            Title(title, paper, size = if (wide) 48.sp else 40.sp, lineHeight = if (wide) 56.sp else 48.sp)
+            Spacer(Modifier.height(8.dp))
+            Body("Track your spending throughout the trip.", paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
         }
     }
 }
@@ -701,8 +583,6 @@ private fun HomeTripHeading(start: LocalDay, end: LocalDay, paper: Paper) {
                 Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Label("II", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
-                Spacer(Modifier.width(10.dp))
                 Title("The Trip", paper, size = 19.sp)
             }
             Spacer(Modifier.width(10.dp))
@@ -711,7 +591,6 @@ private fun HomeTripHeading(start: LocalDay, end: LocalDay, paper: Paper) {
         Spacer(Modifier.height(6.dp))
         Box(
             Modifier
-                .padding(start = 22.dp)
                 .width(68.dp)
                 .height(Bone.Hairline)
                 .background(paper.edgeStrong),
@@ -893,7 +772,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             listOfNotNull(
                 trip.place ?: trip.name,
                 "${trip.startDate.iso} — ${trip.endDate.iso}",
-            ).joinToString(" · "),
+            ).joinToString(" — "),
             paper,
             color = paper.inkFaint,
             size = 9.sp,
@@ -1020,8 +899,8 @@ private fun TimelineDayRow(
     val word = when {
         phase == TimelinePhase.UPCOMING -> "Upcoming"
         phase == TimelinePhase.TODAY -> when {
-            closed -> "Today · in the record"
-            pending > 0 -> "Today · $pending to settle"
+            closed -> "Today — in the record"
+            pending > 0 -> "Today — $pending to settle"
             else -> "Today"
         }
         closed -> "In the record"
@@ -1033,7 +912,7 @@ private fun TimelineDayRow(
         phase == TimelinePhase.UPCOMING -> "Still to come"
         phase == TimelinePhase.TODAY && kept == 0 -> "Ready for your first entry"
         kept == 0 -> "Nothing kept"
-        figure != null -> "$kept kept · $figure"
+        figure != null -> "$kept kept — $figure"
         else -> "$kept kept"
     }
     val spoken = "${day.iso}, ${word.lowercase()}, ${line.lowercase()}"
@@ -1133,7 +1012,8 @@ private fun PreferencesGroup(
         mutableStateOf(title == "Currencies & dates")
     }
     val rotation by animateFloatAsState(if (expanded) 90f else 0f, label = "settings-chevron")
-    Leaf(paper = paper, inset = 12.dp, radius = 12.dp, tint = paper.raised, edge = paper.edge) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Rule(paper)
         Row(
             Modifier.fillMaxWidth()
                 .heightIn(min = 58.dp)
@@ -1143,11 +1023,9 @@ private fun PreferencesGroup(
                     role = Role.Button
                     stateDescription = if (expanded) "Expanded" else "Collapsed"
                 }
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.width(3.dp).height(30.dp).background(paper.blue, RoundedCornerShape(2.dp)))
-            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Title(title, paper, size = 18.sp, lineHeight = 22.sp)
                 Spacer(Modifier.height(2.dp))
@@ -1182,7 +1060,7 @@ public fun PreferencesPage(
         rail = {
             Label("on device only", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
             Spacer(Modifier.height(10.dp))
-            Label("no account · no sync", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            Label("no account — no sync", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
         Masthead(
@@ -1371,7 +1249,9 @@ public fun PreferencesPage(
                 model.go(Route.TripCard(state.trip.id))
             }
         } else {
-            IconAction(Glyph.Done, "Close the trip into a card", paper) { model.closeTripIntoCard() }
+            IconAction(Glyph.Done, if (state.trip?.phase == com.ariadne.model.TripPhase.CLOSING) "Continue closing" else "Close the trip", paper) {
+                if (state.trip?.phase == com.ariadne.model.TripPhase.CLOSING) model.go(Route.TripCard(state.trip.id)) else model.closeTripIntoCard()
+            }
         }
 
         Spacer(Modifier.height(22.dp))

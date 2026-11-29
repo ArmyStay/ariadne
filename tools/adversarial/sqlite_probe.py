@@ -43,6 +43,20 @@ upgrade.executescript((sqlroot / '8.sqm').read_text())
 assert upgrade.execute('SELECT baseCurrency,homeCurrency,theme,displayName,reminderHour,appLanguage,preferencesConfirmed,introCompleted FROM settings').fetchone() == ('PLN','INR','DARK','Traveller',19,'',0,0)
 upgrade.execute(query('upsertSettings'), ('PLN','JPY','DARK','NONE','Traveller',1,19,30,1,'ja',1,1))
 assert upgrade.execute('SELECT homeCurrency,appLanguage,preferencesConfirmed,introCompleted FROM settings').fetchone() == ('JPY','ja',1,1)
+# Version ten adds metadata only: legacy policy/payments and amounts remain unchanged.
+upgrade.execute("INSERT INTO trip(id,name,startDate,endDate,baseCurrency,homeCurrency) VALUES('legacy','Legacy','2026-01-01','2026-11-28','USD','USD')")
+upgrade.execute("INSERT INTO capture(id,tripId,localDate,photoPath,createdAt,state,amountMinor,currency,category) VALUES('legacy-receipt','legacy','2026-01-01','',1,'CONFIRMED',4500,'USD','Lodging')")
+upgrade.executescript((sqlroot / '9.sqm').read_text())
+upgrade.executescript((sqlroot / '10.sqm').read_text())
+assert upgrade.execute('SELECT receiptRequiredCategories,lastPaymentMethod,duplicateWindowMillis FROM trip').fetchone() == ('',None,600000)
+assert upgrade.execute('SELECT amountMinor,photoHash,photoPresent,integrityReview,paymentMethod FROM capture').fetchone() == (4500,None,0,None,None)
+upgrade.execute("UPDATE trip SET closedAt=123 WHERE id='legacy'")
+upgrade.executescript((sqlroot / '11.sqm').read_text())
+assert upgrade.execute("SELECT phase,closedAt FROM trip WHERE id='legacy'").fetchone() == ('CLOSED',123)
+assert upgrade.execute("SELECT reimbursable,unsettled,batchEligible,rateFrozen FROM capture").fetchone() == (None,0,0,0)
+# SQL-level guards are necessary even if a caller passed a stale editable UI snapshot.
+upgrade.execute(query('updateCaptureDetails'), (999,'USD','Changed',0,99,'legacy-receipt'))
+assert upgrade.execute("SELECT amountMinor FROM capture WHERE id='legacy-receipt'").fetchone() == (4500,)
 upgrade.close()
 
 with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
@@ -62,7 +76,7 @@ with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
     ) for column in row)
     assert 'capture_state_created' in extraction_plan, extraction_plan
     for trip in ('current', 'previous'):
-        db.execute(query('insertTrip'), (trip, trip, '2026-01-01', '2026-11-28', 'INR', 'INR', None, '', None))
+        db.execute(query('insertTrip'), (trip, trip, '2026-01-01', '2026-11-28', 'INR', 'INR', None, '', None, '', None, 600000))
     db.execute("INSERT INTO traveller(id,tripId,name,addedAt,codeFingerprint) VALUES ('friend-a','current','A',1,'fingerprint-a')")
     db.execute("INSERT INTO traveller(id,tripId,name,addedAt,codeFingerprint) VALUES ('friend-b','current','B',2,'fingerprint-b')")
     db.execute("INSERT INTO travellerEntry(id,travellerId,localDate,amountMinor,currency,digest) VALUES ('entry-a','friend-a','2026-01-01',125,'INR',1)")
@@ -79,7 +93,16 @@ with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
         day = f'2026-{1 + (i % 300) // 28:02}-{1 + (i % 300) % 28:02}'
         db.execute(query('insertCapture'), (f'c{i}', 'current', day, f'c{i}.jpg', i, 'QUEUED', None, None, None, None, None, 0, None, None))
     db.execute(query('insertCapture'), ('old', 'previous', '2026-01-01', 'old.jpg', -1, 'QUEUED', None, None, None, None, None, 0, None, None))
+    db.execute(query('recordCaptureEvidence'), ('c0.jpg', 1, -9223372036854775808, 'c0'))
+    db.execute(query('recordCaptureReview'), ('v1|saved-facts', 'c0'))
+    db.execute(query('recordCapturePayment'), ('CASH', 'c0', 'current'))
+    db.execute(query('recordTripPayment'), ('CASH', 'current'))
     db.commit()
+    db.close()
+    db = connect(path)
+    assert db.execute("SELECT photoHash,photoPresent,integrityReview,paymentMethod FROM capture WHERE id='c0'").fetchone() == (-9223372036854775808,1,'v1|saved-facts','CASH')
+    assert db.execute("SELECT lastPaymentMethod FROM trip WHERE id='current'").fetchone() == ('CASH',)
+    assert db.execute("SELECT lastPaymentMethod FROM trip WHERE id='previous'").fetchone() == (None,)
     assert len(db.execute(query('selectOpenCaptures')).fetchall()) == 5001
     assert all(row[1] == 'current' for row in db.execute(query('selectCapturesForDay'), ('current', '2026-01-01')))
     assert db.execute(query('selectNextExtraction'), (0,)).fetchone()[0] == 'old'

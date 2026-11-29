@@ -21,12 +21,12 @@ selectTripById:
 SELECT * FROM trip WHERE id = ?;
 
 insertTrip:
-INSERT INTO trip(id, name, startDate, endDate, baseCurrency, homeCurrency, closedAt, place, budgetMinor)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO trip(id, name, startDate, endDate, baseCurrency, homeCurrency, closedAt, place, budgetMinor, receiptRequiredCategories, lastPaymentMethod, duplicateWindowMillis)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateTrip:
-UPDATE trip SET name = ?, place = ?, startDate = ?, endDate = ?, baseCurrency = ?, homeCurrency = ?, budgetMinor = ?
-WHERE id = ?;
+UPDATE trip SET name = ?, place = ?, startDate = ?, endDate = ?, baseCurrency = ?, homeCurrency = ?, budgetMinor = ?, receiptRequiredCategories = ?, duplicateWindowMillis = ?
+WHERE id = ? AND phase != 'CLOSED';
 
 closeTrip:
 UPDATE trip SET closedAt = ? WHERE id = ?;
@@ -67,13 +67,14 @@ ORDER BY createdAt ASC;
 -- FAILED with no deadline is exhausted/human-only. Do not silently retry it on launch.
 selectNextExtraction:
 SELECT * FROM capture
-WHERE (state = 'QUEUED' OR (state = 'FAILED' AND failedAttempts < 5 AND retryNotBefore IS NOT NULL))
+WHERE tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED')
+  AND (state = 'QUEUED' OR (state = 'FAILED' AND failedAttempts < 5 AND retryNotBefore IS NOT NULL))
   AND (retryNotBefore IS NULL OR retryNotBefore <= ?)
 ORDER BY createdAt ASC LIMIT 1;
 
 selectNextRetryAt:
 SELECT * FROM capture
-WHERE retryNotBefore IS NOT NULL AND (state = 'QUEUED' OR (state = 'FAILED' AND failedAttempts < 5))
+WHERE tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED') AND retryNotBefore IS NOT NULL AND (state = 'QUEUED' OR (state = 'FAILED' AND failedAttempts < 5))
 ORDER BY retryNotBefore ASC LIMIT 1;
 
 selectExtracting:
@@ -95,21 +96,21 @@ INSERT INTO capture(
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL);
 
 updateCaptureState:
-UPDATE capture SET state = ? WHERE id = ?;
+UPDATE capture SET state = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 updateCaptureDetail:
-UPDATE capture SET amountMinor = ?, currency = ?, merchant = ?, category = ?, note = ? WHERE id = ?;
+UPDATE capture SET amountMinor = ?, currency = ?, merchant = ?, category = ?, note = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 updateCaptureCategory:
-UPDATE capture SET category = ? WHERE id = ?;
+UPDATE capture SET category = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 updateCaptureNote:
-UPDATE capture SET note = ? WHERE id = ?;
+UPDATE capture SET note = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 updateCaptureDetails:
 UPDATE capture
 SET amountMinor = ?, currency = ?, merchant = ?, markedNoAmount = ?, confirmedAt = ?
-WHERE id = ?;
+WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 recordCaptureRate:
 -- The rate a confirmed amount was converted at, pinned to the row.
@@ -119,19 +120,21 @@ recordCaptureRate:
 -- read, a person confirms it, and only then is there anything to convert. Writing
 -- it here also means a capture confirmed years ago keeps the rate it was
 -- confirmed at, whatever the table says today.
-UPDATE capture SET rateScaled = ?, rateDate = ? WHERE id = ?;
+UPDATE capture SET rateScaled = ?, rateDate = ?, rateFrozen = 0 WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 updateCaptureRetry:
-UPDATE capture SET failedAttempts = ?, retryNotBefore = ? WHERE id = ?;
+UPDATE capture SET failedAttempts = ?, retryNotBefore = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 deleteCapture:
-DELETE FROM capture WHERE id = ?;
+DELETE FROM capture WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 countCapturesForTrip:
 SELECT COUNT(*) FROM capture WHERE tripId = ?;
 
 -- Grouped per category *and* currency: summing rupees with dollars in one column
 -- would be the single worst bug this app could ship.
+-- Legacy/raw diagnostics only. App totals use CaptureIntegrity.evaluate + CategoryTotals;
+-- SQL state alone cannot determine perceptual duplicates or merchant-history outliers.
 selectCategoryTotals:
 -- Grouped per category AND currency, in minor units. No SUM across currencies
 -- happens here: two different minor units cannot be added, and the store does
@@ -149,6 +152,7 @@ WHERE tripId = ? AND amountMinor IS NOT NULL AND category IS NOT NULL
 GROUP BY category, currency
 ORDER BY minor DESC;
 
+-- Legacy/raw diagnostic; never a financial UI total (see shared evaluator above).
 selectUncategorisedTotal:
 SELECT
     currency AS currency,
@@ -166,10 +170,10 @@ upsertDayCard:
 INSERT OR IGNORE INTO dayCard(id, tripId, localDate, closedAt) VALUES (?, ?, ?, NULL);
 
 closeDay:
-UPDATE dayCard SET closedAt = ? WHERE tripId = ? AND localDate = ?;
+UPDATE dayCard SET closedAt = ? WHERE tripId = ? AND localDate = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 reopenDay:
-UPDATE dayCard SET closedAt = NULL WHERE tripId = ? AND localDate = ?;
+UPDATE dayCard SET closedAt = NULL WHERE tripId = ? AND localDate = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
 
 selectRate:
 SELECT rateScaled FROM rate
@@ -231,3 +235,43 @@ INSERT OR REPLACE INTO settings(
     reminderEnabled, reminderHour, reminderMinute, reminderAsked,
     appLanguage, preferencesConfirmed, introCompleted
 ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Local integrity/payment metadata, independent of OCR field writes.
+recordCaptureEvidence:
+UPDATE capture SET photoPath = ?, photoPresent = ?, photoHash = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
+
+recordCaptureReview:
+UPDATE capture SET integrityReview = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
+
+recordCapturePayment:
+UPDATE capture SET paymentMethod = ? WHERE id = ? AND tripId = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
+
+recordTripPayment:
+UPDATE trip SET lastPaymentMethod = ? WHERE id = ? AND phase != 'CLOSED';
+
+recordTripPhase:
+UPDATE trip SET phase = ?, closedAt = ? WHERE id = ?;
+
+selectRecordLines:
+SELECT * FROM recordLine WHERE tripId = ? ORDER BY at, id;
+
+insertRecordLine:
+INSERT INTO recordLine(id, tripId, at, kind, reason, captureId) VALUES (?, ?, ?, ?, ?, ?);
+
+deleteRecordLines:
+DELETE FROM recordLine WHERE tripId = ?;
+
+recordReimbursable:
+UPDATE capture SET reimbursable = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
+
+recordOcrQuality:
+UPDATE capture SET extractionConfidence = ?, batchEligible = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
+
+recordSettlement:
+UPDATE capture SET unsettled = ?, rateFrozen = ?, rateScaled = ?, rateDate = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
+
+recordUnsettled:
+UPDATE capture SET unsettled = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
+
+selectTravellerById:
+SELECT * FROM traveller WHERE id = ?;

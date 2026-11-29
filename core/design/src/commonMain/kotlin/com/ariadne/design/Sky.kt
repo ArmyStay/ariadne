@@ -39,16 +39,7 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 public fun GlobeSky(paper: Paper, modifier: Modifier = Modifier, opacity: Float = 1f) {
-    Image(
-        painter = painterResource(Res.drawable.globe_hero),
-        contentDescription = null,
-        modifier = modifier,
-        contentScale = ContentScale.FillBounds,
-        // Night has nothing for a white wash to sit on: the same drawing at a
-        // fifth of the ink reads as a ghost of the same page rather than as a
-        // light rectangle in a dark room.
-        alpha = (if (paper.isNight) 0.18f else 0.92f) * opacity,
-    )
+    TravelGlobeArtwork(modifier, opacity = (if (paper.isNight) 0.18f else 0.65f) * opacity)
 }
 
 /**
@@ -87,8 +78,6 @@ public fun FlightSky(paper: Paper, modifier: Modifier = Modifier) {
         )
         // The margin spark, level with the first line of the headline; and a smaller
         // one out at the arcs, so the two corners answer each other.
-        spark(Offset(17.dp.toPx(), 27.dp.toPx()), 8.dp.toPx(), ink.copy(alpha = 0.95f * weight))
-        spark(Offset(w - 118.dp.toPx(), 132.dp.toPx()), 4.dp.toPx(), ink.copy(alpha = 0.30f * weight))
     }
 }
 

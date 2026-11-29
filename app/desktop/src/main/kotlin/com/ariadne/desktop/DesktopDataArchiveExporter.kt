@@ -10,14 +10,16 @@ import javax.swing.SwingUtilities
 import javax.swing.filechooser.FileNameExtensionFilter
 
 internal object DesktopDataArchiveExporter : DataArchiveExporter {
+    override suspend fun saveText(fileName: String, text: String, mime: String): Boolean = saveZip(fileName, text.encodeToByteArray())
     override suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean {
+        val extension = fileName.substringAfterLast('.', "zip")
         val selected = AtomicReference<File?>()
         withContext(Dispatchers.IO) {
             SwingUtilities.invokeAndWait {
                 val chooser = JFileChooser().apply {
-                    dialogTitle = "Save Ariadne data archive"
+                    dialogTitle = "Save Ariadne export"
                     selectedFile = File(fileName)
-                    fileFilter = FileNameExtensionFilter("ZIP archive", "zip")
+                    fileFilter = FileNameExtensionFilter("Ariadne $extension", extension)
                 }
                 if (chooser.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {
                     selected.set(chooser.selectedFile)
@@ -26,7 +28,7 @@ internal object DesktopDataArchiveExporter : DataArchiveExporter {
         }
         val picked = selected.get() ?: return false
         val target = picked.let {
-            if (it.extension.equals("zip", ignoreCase = true)) it else File(it.parentFile, "${it.name}.zip")
+            if (it.extension.equals(extension, ignoreCase = true)) it else File(it.parentFile, "${it.name}.$extension")
         }
         withContext(Dispatchers.IO) { target.writeBytes(bytes) }
         return true

@@ -11,6 +11,7 @@ import com.ariadne.model.Traveller
 public interface DataArchiveExporter {
     /** False means the person cancelled the platform's save/share surface. */
     public suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean
+    public suspend fun saveText(fileName: String, text: String, mime: String): Boolean = false
 }
 
 internal data class ArchiveFile(val name: String, val bytes: ByteArray)
@@ -89,6 +90,7 @@ internal object DataArchiveZip {
         rates: List<Rate>,
         photoEntries: Map<String, String>,
         travellers: List<Traveller> = emptyList(),
+        records: List<com.ariadne.model.RecordLine> = emptyList(),
     ): String = buildString {
         append("{\"format\":\"ariadne-export-v1\",\"settings\":{")
         append("\"baseCurrency\":").append(json(settings.baseCurrency.code)).append(',')
@@ -117,6 +119,10 @@ internal object DataArchiveZip {
             append(",\"baseCurrency\":").append(json(trip.baseCurrency.code))
             append(",\"homeCurrency\":").append(json(trip.homeCurrency.code))
             append(",\"budgetMinor\":").append(trip.budgetMinor ?: "null")
+            append(",\"receiptRequiredCategories\":[").append(trip.receiptRequiredCategories.joinToString(",") { json(it.name) }).append(']')
+            append(",\"lastPaymentMethod\":").append(json(trip.lastPaymentMethod?.name))
+            append(",\"phase\":").append(json(trip.phase.name))
+            append(",\"duplicateWindowMillis\":").append(trip.duplicateWindowMillis)
             append(",\"closedAt\":").append(trip.closedAt ?: "null").append('}')
         }
         append("],\"days\":[")
@@ -146,6 +152,13 @@ internal object DataArchiveZip {
             append(",\"rateScaled\":").append(capture.rateScaled ?: "null")
             append(",\"rateDate\":").append(json(capture.rateDate?.iso))
             append(",\"photo\":").append(json(photoEntries[capture.id]))
+            append(",\"photoPresent\":").append(capture.photoPresent)
+            append(",\"photoHash\":").append(json(capture.photoHash?.toString()))
+            append(",\"integrityReview\":").append(json(capture.integrityReview))
+            append(",\"paymentMethod\":").append(json(capture.paymentMethod?.name))
+            append(",\"reimbursable\":").append(capture.reimbursable ?: "null")
+            append(",\"unsettled\":").append(capture.unsettled)
+            append(",\"rateFrozen\":").append(capture.rateFrozen)
             append('}')
         }
         append("],\"rates\":[")
@@ -175,6 +188,16 @@ internal object DataArchiveZip {
                 append(",\"digest\":").append(entry.digest).append('}')
             }
             append("]}")
+        }
+        append("],\"recordLines\":[")
+        records.forEachIndexed { index, line ->
+            if (index > 0) append(',')
+            append("{\"id\":").append(json(line.id))
+            append(",\"tripId\":").append(json(line.tripId))
+            append(",\"at\":").append(line.at)
+            append(",\"kind\":").append(json(line.kind))
+            append(",\"reason\":").append(json(line.reason))
+            append(",\"captureId\":").append(json(line.captureId)).append('}')
         }
         append("]}")
     }

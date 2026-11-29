@@ -5,8 +5,8 @@ import kotlin.jvm.JvmInline
 /**
  * An amount of currency held as an integer count of minor units.
  *
- * Money is never a [Double] in this codebase: every arithmetic step happens on
- * [Long]s and the only rounding site is the FX boundary ([com.ariadne.fx]).
+ * Money is never a [Double] in this codebase: monetary arithmetic uses [Long]s.
+ * FX conversion and trip projections define their rounding explicitly at the boundary.
  */
 @JvmInline
 public value class Money private constructor(public val minorUnits: Long) {

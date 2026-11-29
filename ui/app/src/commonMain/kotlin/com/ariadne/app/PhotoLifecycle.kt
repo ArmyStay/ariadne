@@ -13,17 +13,19 @@ import kotlinx.coroutines.sync.withLock
  * A complete photo is a recovery record; a .delete marker is a deletion intent.
  * Both are idempotent across process stops. Never collect an orphan by deleting it.
  */
-public class PhotoLifecycle(private val store: Store, private val files: PhotoFiles?, private val outbox: Outbox) {
+public class PhotoLifecycle(private val store: Store, private val files: PhotoFiles?, private val outbox: Outbox, private val now: () -> Long = { 0L }) {
     // Also spans graph recreation in the same process, so recovery cannot collect a live .part write.
     private companion object { val filesMutex = Mutex() }
 
     public suspend fun persist(tripId: String, day: LocalDay, id: String, at: Long, bytes: ByteArray): Capture =
         filesMutex.withLock {
             outbox.exclusive {
-                check(store.trip(tripId) != null) { "The trip no longer exists" }
+                check(store.trip(tripId)?.acceptsCaptures == true) { "The trip is closing or closed; no new frames can be filed." }
                 val path = if (bytes.isEmpty()) "demo:$id" else
                     checkNotNull(files) { "Photo storage is unavailable" }.write(tripId, day, id, bytes)
-                val row = Capture(id, tripId, day, path, at)
+                val evidence = inspect(path)
+                val row = Capture(id, tripId, day, path, at, photoPresent = evidence.present, photoHash = evidence.hash,
+                    paymentMethod = store.trip(tripId)?.lastPaymentMethod)
                 try { store.insert(row) }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (failure: Exception) {
@@ -33,6 +35,25 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
                 row
             }
         }
+
+    private suspend fun inspect(path: String): com.ariadne.model.PhotoEvidence {
+        if (path.isBlank() || path.startsWith("demo:")) return com.ariadne.model.PhotoEvidence(false)
+        return try { files?.evidence(path) ?: com.ariadne.model.PhotoEvidence(false) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { com.ariadne.model.PhotoEvidence(false) }
+    }
+
+    /** Attach without changing identity/amount or overwriting any existing photo. */
+    public suspend fun attach(id: String, bytes: ByteArray): Unit = filesMutex.withLock {
+        outbox.exclusive {
+            val capture = checkNotNull(store.findById(id))
+            check(store.trip(capture.tripId)?.isClosed == false)
+            check(capture.photoPath.isBlank()) { "This entry already has a photograph" }
+            check(bytes.isNotEmpty())
+            val path = checkNotNull(files).write(capture.tripId, capture.localDate, capture.id, bytes)
+            store.savePhotoEvidence(id, path, inspect(path))
+        }
+    }
 
     public suspend fun deleteCapture(capture: Capture): Unit = filesMutex.withLock {
         outbox.exclusive { deleteLocked(capture) }
@@ -62,7 +83,7 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
     public suspend fun restore(deleted: DeletedPhoto): Capture = filesMutex.withLock {
         outbox.exclusive {
             val saved = deleted.capture
-            check(store.trip(saved.tripId) != null) { "The trip no longer exists" }
+            check(store.trip(saved.tripId)?.acceptsCaptures == true) { "Reopen the trip or cancel closing before restoring a frame." }
             check(store.findById(saved.id) == null) { "This photograph is already in the record" }
             val path = if (deleted.bytes == null) saved.photoPath else {
                 val disk = checkNotNull(files)
@@ -77,7 +98,8 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
                 } else disk.write(saved.tripId, saved.localDate, saved.id, deleted.bytes)
             }
             // An old recognizer may still finish; never restore its EXTRACTING claim.
-            val restored = saved.copy(photoPath = path, state =
+            val evidence = inspect(path)
+            val restored = saved.copy(photoPath = path, photoPresent = evidence.present, photoHash = evidence.hash, state =
                 if (saved.state == com.ariadne.model.CaptureState.EXTRACTING)
                     com.ariadne.model.CaptureState.NEEDS_AMOUNT else saved.state)
             store.insert(restored)
@@ -102,7 +124,7 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
             disk.markForDeletion(capture.photoPath)
             disk.delete(capture.photoPath) // Failure leaves both intent and row for retry.
         }
-        store.delete(capture.id)
+        store.deleteRecorded(capture.id, now())
         if (hasPhoto) files?.finishDeletion(capture.photoPath)
     }
 
@@ -111,20 +133,34 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
         outbox.exclusive {
             var recovered = 0
             for (photo in files?.recoverablePhotos().orEmpty()) {
+                if (store.trip(photo.tripId)?.isClosed == true) continue
                 val existing = store.findById(photo.id)
                 // A colliding id or a tampered tree is not authority to delete another row.
-                check(existing == null || (existing.tripId == photo.tripId && existing.photoPath == photo.path)) {
+                check(existing == null || (existing.tripId == photo.tripId && (existing.photoPath == photo.path || existing.photoPath.isBlank()))) {
                     "Photo recovery found a conflicting capture id"
                 }
                 if (photo.deleting) {
                     files?.delete(photo.path)
-                    if (existing != null) store.delete(existing.id)
+                    if (existing != null) store.deleteRecorded(existing.id, now())
                     files?.finishDeletion(photo.path)
-                } else if (existing == null && store.trip(photo.tripId) != null) {
-                    store.insert(Capture(photo.id, photo.tripId, photo.day, photo.path, photo.createdAt))
+                } else if (existing == null && store.trip(photo.tripId)?.acceptsCaptures == true) {
+                    val evidence = inspect(photo.path)
+                    store.insert(Capture(photo.id, photo.tripId, photo.day, photo.path, photo.createdAt,
+                        photoPresent = evidence.present, photoHash = evidence.hash))
                     recovered++
                 }
+                if (!photo.deleting && existing != null && existing.photoPath.isBlank())
+                    store.savePhotoEvidence(existing.id, photo.path, inspect(photo.path))
                 // Unknown-trip files are preserved, not silently destroyed or attached to another trip.
+            }
+            // Revalidate legacy/missing files too; a path alone is never proof of a receipt.
+            if (files != null) for (trip in store.trips().filterNot { it.isClosed }) for (capture in store.capturesForTrip(trip.id)) {
+                val observed = inspect(capture.photoPath)
+                // Loss of bytes must not silently release a known duplicate. Keep the last
+                // decoded fingerprint, but never use it as proof that a photo is present now.
+                val evidence = if (observed.present) observed else observed.copy(hash = capture.photoHash)
+                if (capture.photoPresent != evidence.present || capture.photoHash != evidence.hash)
+                    store.savePhotoEvidence(capture.id, capture.photoPath, evidence)
             }
             recovered
         }
