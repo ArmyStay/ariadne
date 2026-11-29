@@ -26,6 +26,11 @@ class DemoSiteTest(unittest.TestCase):
         (self.site / 'app.wasm').write_bytes(b'\0asm')
         (self.site / 'composeResources').mkdir()
         (self.site / 'composeResources/trip_stock_00.jpg').write_text('photo bytes')
+        for name in ('manifest.webmanifest', 'service-worker.js', 'icons/icon-192.png', 'icons/icon-512.png'):
+            relative = Path('app/wasm/src/wasmJsMain/resources') / name
+            for target in (self.root / relative, self.site / name):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((demo_site.ROOT / relative).read_bytes())
         self.patcher = patch.object(demo_site, 'ROOT', self.root); self.patcher.start(); self.addCleanup(self.patcher.stop)
         self.git = patch.object(demo_site.subprocess, 'check_output', side_effect=lambda command, **_: 'a' * 40 + '\n' if 'rev-parse' in command else '')
         self.git.start(); self.addCleanup(self.git.stop)
@@ -38,6 +43,21 @@ class DemoSiteTest(unittest.TestCase):
         self.assertFalse(manifest['dirty'])
         self.assertIn('ariadne.js?v=', (self.site / 'index.html').read_text())
         self.assertIn('ui/app/src/commonMain/Screen.kt', manifest['sources'])
+
+    def test_offline_inventory_covers_wasm_dynamic_resources_and_versioned_shell(self):
+        demo_site.stamp(self.site)
+        offline = json.loads((self.site / 'offline-assets.json').read_text())
+        self.assertIn(offline['version'], (self.site / 'service-worker.js').read_text())
+        self.assertNotIn('__ARIADNE_OFFLINE_VERSION__', (self.site / 'service-worker.js').read_text())
+        for name in ('index.html', 'ariadne.js', 'app.wasm', 'composeResources/trip_stock_00.jpg', 'icons/icon-512.png'):
+            self.assertEqual(offline['assets'][name], demo_site.digest(self.site / name))
+        self.assertNotIn('build-info.json', offline['assets'])
+        self.assertNotIn('offline-assets.json', offline['assets'])
+        demo_site.verify(self.site)
+
+    def test_missing_pwa_icon_is_rejected_not_silently_published(self):
+        (self.site / 'icons/icon-192.png').unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing/stale PWA'): demo_site.stamp(self.site)
 
     def test_stale_shell_is_rejected(self):
         (self.site / 'index.html').write_text('old site')
