@@ -294,7 +294,7 @@ private fun DayTab(card: DayCard, selected: Boolean, paper: Paper, onClick: () -
 @Composable
 internal fun ReceiptLine(
     capture: Capture,
-    /** The card's name: a believable merchant, or "Receipt — 21:09". Never raw OCR. */
+    /** The card's name: a believable merchant, or "Receipt · 21:09". Never raw OCR. */
     title: String,
     index: Int,
     paper: Paper,
@@ -314,7 +314,7 @@ internal fun ReceiptLine(
             PhotoPreview(
                 photoPath = capture.photoPath,
                 // A screen reader hears the same words the title uses, so a
-                // photograph of a menu bar is described as "Receipt — 21:09"
+                // photograph of a menu bar is described as "Receipt · 21:09"
                 // rather than read out as a menu bar.
                 caption = title,
                 paper = paper,
@@ -363,6 +363,8 @@ private fun RecordBackdrop(paper: Paper) {
     Canvas(Modifier.fillMaxSize()) {
         val unit = size.width.coerceAtMost(960.dp.toPx())
         val center = Offset(size.width * .96f, size.height * .2f)
+        drawRect(Brush.radialGradient(listOf(paper.blue.copy(alpha = .045f), Color.Transparent),
+            center = center, radius = (unit * .7f).coerceAtLeast(1f)))
         // A partial postmark in the outer margin, not another card behind the text.
         val radius = unit * .21f
         val ink = paper.edgeStrong.copy(alpha = .30f)

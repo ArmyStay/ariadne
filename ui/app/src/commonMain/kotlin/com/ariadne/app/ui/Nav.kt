@@ -28,8 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.Route
-import com.ariadne.design.Icon
-import com.ariadne.design.Glyph
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
 import com.ariadne.design.Paper
@@ -123,8 +121,10 @@ public fun AriadneBar(
             contentColor = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
         ) {
-            Icon(Glyph.Camera, paper, size = 26.dp,
-                color = if (captureEnabled) Bone.PaperRaised else paper.inkFaint)
+            SparkGlyph(
+                ink = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
+                hole = if (captureEnabled) paper.navy else paper.edge,
+            )
         }
     }
 }
@@ -226,6 +226,48 @@ private fun TabGlyph(tab: Tab, color: Color) {
         }
     }
 }
+
+/** A camera aperture, drawn: circle, inner ring, six blades. */
+/**
+ * The shutter's mark: a four-point spark, drawn rather than lettered.
+ *
+ * Four points on the axes with concave sides, and the small hole the reference keeps at
+ * its centre — the hole is the circle's own colour, so the mark is a cut in the navy
+ * rather than a shape laid on top of it.
+ */
+@Composable
+private fun SparkGlyph(ink: Color, hole: Color) {
+    Canvas(Modifier.size(26.dp)) {
+        val w = size.width
+        val c = Offset(w / 2f, w / 2f)
+        // The canvas is 26dp inside a 56dp circle, so the tips reach 42 % of the
+        // circle's radius. `a` is what makes the arms needle-thin: both of each arm's
+        // control points sit at a tenth of the tip radius, so the sides bow almost to
+        // the centre and the four arms meet at a small waist — the supplied dock's
+        // shape, rather than the fat diamond a shallower curve gives.
+        val r = w * 0.45f
+        val a = r * 0.10f
+        val spark = Path().apply {
+            moveTo(c.x, c.y - r)
+            cubicTo(c.x + a, c.y - a, c.x + a, c.y - a, c.x + r, c.y)
+            cubicTo(c.x + a, c.y + a, c.x + a, c.y + a, c.x, c.y + r)
+            cubicTo(c.x - a, c.y + a, c.x - a, c.y + a, c.x - r, c.y)
+            cubicTo(c.x - a, c.y - a, c.x - a, c.y - a, c.x, c.y - r)
+            close()
+        }
+        drawPath(spark, ink)
+        val h = r * 0.17f
+        val cut = Path().apply {
+            moveTo(c.x, c.y - h)
+            lineTo(c.x + h, c.y)
+            lineTo(c.x, c.y + h)
+            lineTo(c.x - h, c.y)
+            close()
+        }
+        drawPath(cut, hole)
+    }
+}
+
 
 /** Which destination a route belongs to, or none for a page stacked over all. */
 public fun Route.tab(): Tab? = when (this) {

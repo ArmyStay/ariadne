@@ -19,11 +19,11 @@ import com.ariadne.model.Money
 internal fun OcrAmountChoices(candidates: List<AmountCandidate>, paper: Paper, onChoose: (AmountCandidate) -> Unit) {
     if (candidates.isEmpty()) return
     Column {
-        Label("Read from photo — strongest first", paper, color = paper.inkFaint)
+        Label("Read from photo · strongest first", paper, color = paper.inkFaint)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             candidates.forEachIndexed { index, candidate ->
                 val amount = Money.ofMinor(candidate.amountMinor).formatWithSymbol(candidate.currency)
-                QuietAction("${index + 1}. $amount ${candidate.currency.code} — ${candidate.confidenceLabel}", paper, { onChoose(candidate) })
+                QuietAction("${index + 1}. $amount ${candidate.currency.code} · ${candidate.confidenceLabel}", paper, { onChoose(candidate) })
             }
         }
     }

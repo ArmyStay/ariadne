@@ -614,11 +614,11 @@ private fun ImportPhotoCard(paper: Paper, onImport: () -> Unit) {
 @Composable
 private fun SkipPhotoAction(paper: Paper, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
-        .border(1.dp, paper.inkSoft, CircleShape).tap("Skip photo — enter manually", onClick = onClick)
+        .border(1.dp, paper.inkSoft, CircleShape).tap("Skip photo · enter manually", onClick = onClick)
         .padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
         Icon(Glyph.Edit, paper, size = 18.dp, color = paper.inkSoft)
-        Body("Skip photo — Enter manually", paper, color = paper.ink, size = 13.sp, lineHeight = 19.sp,
+        Body("Skip photo · Enter manually", paper, color = paper.ink, size = 13.sp, lineHeight = 19.sp,
             modifier = Modifier.weight(1f, fill = false), align = TextAlign.Center)
     }
 }

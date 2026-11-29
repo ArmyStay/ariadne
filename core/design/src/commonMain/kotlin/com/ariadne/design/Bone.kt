@@ -10,9 +10,12 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ariadne.core.design.generated.resources.Res
-import ariadne.core.design.generated.resources.newsreader_medium
-import ariadne.core.design.generated.resources.newsreader_regular
-import ariadne.core.design.generated.resources.newsreader_semibold
+import ariadne.core.design.generated.resources.instrument_serif_italic
+import ariadne.core.design.generated.resources.instrument_serif_regular
+import ariadne.core.design.generated.resources.inter_tight_light
+import ariadne.core.design.generated.resources.inter_tight_medium
+import ariadne.core.design.generated.resources.inter_tight_regular
+import ariadne.core.design.generated.resources.inter_tight_semibold
 import org.jetbrains.compose.resources.Font
 
 /**
@@ -28,7 +31,7 @@ import org.jetbrains.compose.resources.Font
  *
  *   1. Blue is the only chromatic value, and it means "this is the thing to do".
  *      It appears once per surface. Everything else is ink, paper or slate.
- *   2. Headings and body share Newsreader. Numbers are tabular.
+ *   2. Headlines are serif. Labels are tracked uppercase. Numbers are tabular.
  *   3. Corners are square on control surfaces; only the shutter is a circle.
  *   4. There is no red in the palette, so there is no red in the product.
  *   5. Whitespace is the layout. When in doubt, remove something.
@@ -49,8 +52,9 @@ public object Bone {
     public val Edge: Color = Color(0xFFE2E8F0)
     public val EdgeStrong: Color = Color(0xFFCBD5E1)
 
-    /** Trip summaries use the same neutral background as the rest of the app. */
-    public val TripGround: Color = Paper
+    /** The trip page's ground: the same paper, warmed a touch so the keepsake
+     *  page does not read as the rest of the book. */
+    public val TripGround: Color = Color(0xFFF5F2E7)
 
     // ── ink ──────────────────────────────────────────────────────────────────
     public val Ink: Color = Color(0xFF1F1F20)
@@ -148,22 +152,46 @@ public object Bone {
     public val RadiusLarge: Dp = 16.dp
 
     // ── type ─────────────────────────────────────────────────────────────────
-    /** Newsreader at its text optical size, bundled as three static weights. */
-    public val Reading: FontFamily
+    /**
+     * Headline serif: Instrument Serif. High contrast, tight, and set large
+     * enough that it carries the page on its own.
+     *
+     * It is used at *display* sizes only, and always with negative tracking (see
+     * [Optical]). Set at 40px with default spacing it reads like a default font;
+     * set at 44px and tracked to -0.9 it reads like a masthead, which is the
+     * whole difference between a template and a book.
+     */
+    public val Serif: FontFamily
         @Composable get() = FontFamily(
-            Font(Res.font.newsreader_regular, FontWeight.Normal),
-            Font(Res.font.newsreader_medium, FontWeight.Medium),
-            Font(Res.font.newsreader_semibold, FontWeight.SemiBold),
+            Font(Res.font.instrument_serif_regular, FontWeight.Normal, FontStyle.Normal),
+            Font(Res.font.instrument_serif_italic, FontWeight.Normal, FontStyle.Italic),
         )
 
-    // Compatibility names keep the UI call sites stable. They no longer select
-    // different typefaces; Settings, forms, headings and amounts use Newsreader.
-    public val Serif: FontFamily
-        @Composable get() = Reading
+    /**
+     * UI grotesque: Inter Tight.
+     *
+     * Bound at four real weights. Static instances are used rather than the
+     * variable font because Compose resolves a weight from the family, and a
+     * single-font family cannot.
+     */
     public val Sans: FontFamily
-        @Composable get() = Reading
+        @Composable get() = FontFamily(
+            Font(Res.font.inter_tight_light, FontWeight.Light),
+            Font(Res.font.inter_tight_regular, FontWeight.Normal),
+            Font(Res.font.inter_tight_medium, FontWeight.Medium),
+            Font(Res.font.inter_tight_semibold, FontWeight.SemiBold),
+        )
+
+    /**
+     * Numbers: Inter Tight with tabular figures on.
+     *
+     * Deliberately the same face as [Sans] and not an imported mono. A second
+     * typeface would be a third voice on the page; the figures already stand
+     * apart because they are set far larger than everything around them. What
+     * matters is that the digits are tabular, so a column of amounts aligns.
+     */
     public val Mono: FontFamily
-        @Composable get() = Reading
+        @Composable get() = Sans
 
     public val display: TextUnit = 44.sp
     public val title: TextUnit = 30.sp
@@ -174,7 +202,7 @@ public object Bone {
 
     /** The label: 10px, uppercase, tracked. Used on every field and tab. */
     public val label: TextUnit = 10.sp
-    public val labelTracking: TextUnit = 0.4.sp
+    public val labelTracking: TextUnit = 2.2.sp
     public val labelWeight: FontWeight = FontWeight.Medium
 }
 
@@ -188,8 +216,8 @@ public object Bone {
  */
 public object Optical {
     /** Display serif: tight, tight, tight. -0.02em at 44px. */
-    public val displayTracking: TextUnit = (-0.4).sp
-    public val titleTracking: TextUnit = (-0.15).sp
+    public val displayTracking: TextUnit = (-0.9).sp
+    public val titleTracking: TextUnit = (-0.5).sp
     public val headingTracking: TextUnit = (-0.15).sp
     /** Body copy wants a hair of positive tracking at small sizes. */
     public val bodyTracking: TextUnit = (0.05).sp

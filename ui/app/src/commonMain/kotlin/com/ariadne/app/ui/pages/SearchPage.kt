@@ -87,7 +87,7 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         // The query, set as type rather than as a form field.
         Box(Modifier.fillMaxWidth()) {
             if (state.searchQuery.isEmpty()) {
-                Title("shoes — 1200 — THB — 21 Nov", paper, size = 26.sp, color = paper.inkFaint)
+                Title("shoes · 1200 · THB · 21 Nov", paper, size = 26.sp, color = paper.inkFaint)
             }
             BasicTextField(
                 value = state.searchQuery,
