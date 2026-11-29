@@ -73,8 +73,8 @@ figures back — quoted beside your total, never merged into it. Nothing syncs. 
 The record is per trip and per day. Home shows today's spend and what is waiting;
 Timeline shows the trip and its days; Stats breaks it down; the record lists what you
 kept. Records are local, with no account or sync. Optional rate requests disclose currency
-pairs and IP address; external voice recognition may upload audio even with the offline
-hint; user-chosen exports can leave the device. The ledger works without these features.
+pairs and IP address; Android English voice notes run locally with a bundled model and
+no cloud fallback; user-chosen exports can leave the device. The ledger works without these features.
 
 One thing reaches out of the app, and only as far as your own phone: the **evening
 reminder**. Turn it on once (a single popup after the first trip, or Settings → *the
@@ -97,11 +97,14 @@ to rarest:
    in the browser demo, the page's own file chooser, which rescales to 1600px before the
    image is kept. It is the same record either way: an imported photograph meets the
    same two taps at Close Day as one taken at the counter.
-3. **Your voice** — a microphone on Home, next to **Add an expense manually**, and a
-   `Say the amount` row on the kept photograph. Say `twelve fifty`, `five euros fifty`,
-   `coffee twelve fifty`; the figure and the merchant are filed. A spoken amount is a
-   decision, so it lands confirmed. The parser is a pure function with tests
-   (`SpokenExpense` in `core/model`); a sentence it cannot read is simply not a figure.
+3. **Your voice** — Home's microphone opens the same manual-entry page as typing.
+   On Android, a bundled Vosk English model transcribes into editable Notes; it never
+   guesses the amount/category or saves a new expense automatically. Grant microphone
+   permission, dictate, review, then explicitly add the expense. No audio is uploaded
+   or retained as an audio file, and there is no cloud fallback. The model adds 41.2 MB
+   to app assets and extracts to 70.9 MB of private no-backup storage on first use.
+   The existing photograph's “Say the amount” action uses the same offline engine and
+   its existing deterministic parser; it is separate from manual note dictation.
 4. **Meta AI glasses** — optional, and **no hardware is needed to try this app**. If you
    own a pair, pair once (one panel, one trip to Meta AI), and the shutter takes the
    picture the glasses see instead of the phone's. The wiring is written against Meta's
@@ -120,7 +123,7 @@ Five things the app will not do, because a record that bends is not a record:
   next month has no shutter at all until it starts.
 - **No red.** Failure is a sentence in the same ink as everything else.
 - **Local records, no sync.** Android rate requests disclose currency pairs and IP address;
-  its external voice recognizer may send audio to its provider. Exports can leave the device.
+  English voice transcription runs inside the app using a bundled model. Exports can leave the device.
 - **A photograph needs a journey.** With no open trip the shutter explains itself
   instead of filing into nowhere.
 - **Money is never a float**, and an amount you cannot convert is named in its own
@@ -142,10 +145,13 @@ with the words it actually prints, in [`docs/UI-AND-FLOW.md`](docs/UI-AND-FLOW.m
 ## Run it, install it, build it
 
 **In a browser, one click:** [armystay.github.io/ariadne](https://armystay.github.io/ariadne/).
-It opens on the first instalment — what this is, in three beats, and one button. Add
+The updated source opens with language and home currency, two short skippable intro pages,
+then the first-trip form (see [onboarding](docs/ONBOARDING.md)). Publishing this flow requires
+a successful deployment; a working-branch change does not update the live site. Add
 [`?seed=demo`](https://armystay.github.io/ariadne/?seed=demo) to land on a trip that has
 already been kept instead. No install, no account; the browser build keeps its data in
-the tab, so a reload starts again.
+the tab, so reloading clears trips. Setup preferences are remembered in this browser when
+local storage is available; they contain no receipt or trip data.
 
 **On a phone:** the [releases](https://github.com/ArmyStay/ariadne/releases) carry
 `ariadne.apk`, a debug build signed with the debug key. It is large — around 120 MB —

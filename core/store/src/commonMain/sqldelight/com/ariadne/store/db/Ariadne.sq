@@ -35,9 +35,6 @@ UPDATE trip SET closedAt = ? WHERE id = ?;
 deleteTravellerEntriesForTrip:
 DELETE FROM travellerEntry WHERE travellerId IN (SELECT id FROM traveller WHERE tripId = ?);
 
-deleteTravellersForTrip:
-DELETE FROM traveller WHERE tripId = ?;
-
 deleteCapturesForTrip:
 DELETE FROM capture WHERE tripId = ?;
 
@@ -224,5 +221,6 @@ SELECT * FROM settings WHERE id = 1;
 upsertSettings:
 INSERT OR REPLACE INTO settings(
     id, baseCurrency, homeCurrency, theme, ocrProvider, displayName,
-    reminderEnabled, reminderHour, reminderMinute, reminderAsked
-) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    reminderEnabled, reminderHour, reminderMinute, reminderAsked,
+    appLanguage, preferencesConfirmed, introCompleted
+) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
