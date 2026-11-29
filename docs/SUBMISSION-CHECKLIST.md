@@ -41,27 +41,51 @@ https://docs.google.com/forms/d/e/1FAIpQLSdlNnfipzp6ShNhaUZfBpIzreylJCxIuor9wB24
   fields and any edit-after-submit behavior were **not inspected**. No terms were
   accepted, no personal information entered, and no submission made.
 
-## Essay findings — author action needed
+## Essay and history verification
 
-`ESSAY.md` is unchanged. Excluding its heading, it currently has **312 whitespace
-words** (308 if standalone em-dashes are excluded). Its heading saying “300 words”
-is not a passing word-count check.
+`ESSAY.md` now has **300 whitespace-delimited words**, excluding the heading. It
+opens on the no-server handoff, acknowledges receipt-app adjacency and AI assistance,
+and describes why shared Kotlin rules and native platform adapters fit this design.
+It does not claim Kotlin is the only technology capable of doing this.
 
 Reproduce from the repository root:
 
 ```bash
-python3 - <<'PY'
+python3 - <<'PY_COUNT'
 from pathlib import Path
 body = '\n'.join(Path('ESSAY.md').read_text().splitlines()[2:]).strip()
 print(len(body.split()))
-PY
+PY_COUNT
 ```
 
-Preserve the personal voice, but add truthful educational/professional/coding
-background and trim the total to 300. The author must provide these facts; do not
-invent a school, qualification, job or experience. Recheck both the final text and
-the form's count before submitting. Review the glasses and speed claims against
-real hardware/recording evidence rather than presenting an aspiration as a result.
+The author still needs to confirm the wording and add truthful educational/professional
+background requested by the rules, keeping the final total at 300. No school,
+qualification, employment or prior coding experience has been invented. Recheck the
+form's own count before the one submission. Do not submit this draft automatically.
+
+After unshallowing the Git checkout, the full history reachable from this branch has
+two root commits, both on **24 November 2026**, after the **16 September 2026** opening:
+
+- `81df38b9a123ce2de9790c9125d37033c66dfd8e`: 07:15:29 UTC, “Ink: the reference palette, and the reference's bones”.
+- `13cbe9d1ebfd411be29af42bca70ec5e28e713b1`: 13:06:05 +05:30, “Initial commit”.
+
+Both author and committer dates agree. Reproduce with `git rev-list --max-parents=0 HEAD`
+and `git show --no-patch --format=fuller` for each hash. Commit dates document the
+repository history; they do not prove there was no pre-contest work. The entrant must
+still confirm the original-work/created-for-this-contest requirement.
+
+Sources for the essay's brief comparison and official naming:
+- https://kotlinfoundation.org/news/kmp-contest-winners/ — PayFlo is among the three announced winners receiving a trip to KotlinConf 2025.
+- https://github.com/Valerii3/PayFlo — receipt images and bill splitting.
+- https://kotlinconf.com/contest/ — official public name: **Kotlin Multiplatform Contest**.
+
+### GitHub description — owner action required
+
+The requested metadata update was attempted but GitHub returned HTTP 403,
+“Resource not accessible by integration”. The description is **not updated**.
+Set the repository's About description to:
+
+> A photo-first trip record for Kotlin Multiplatform. Two phones, no server. Android, iOS, desktop and Wasm from one shared Compose UI.
 
 ## First-door evidence
 
@@ -72,9 +96,10 @@ browser contexts with empty cookies/storage, and checks both the sample Home rou
 and the ordinary unseeded onboarding route. Local-artifact checks additionally
 require sample captures and no reminder overlay over Home.
 
-The published-site audit runs independently on PRs so a failing live site is visible
-even when compilation fails. Deployment still depends on the tested new build, not
-on the stale public-site audit. The same private-browser check runs after deployment.
+The published-site audit now runs separately in the live-site health workflow,
+not as a correctness check of an unrelated PR artifact. The PR still requires the
+new build's private-browser checks, and the public check runs again after deployment.
+The failed historical live-site result below has not been rewritten as a pass.
 `doorway-results.json` and actual browser screenshots are artifacts; a text page fetch
 alone is **not** private-browser runtime proof.
 
