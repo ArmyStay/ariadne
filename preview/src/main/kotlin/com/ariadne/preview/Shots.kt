@@ -220,13 +220,21 @@ fun main(args: Array<String>) {
         Shot(
             "02e-home-closed", 440, 900, settle = 3,
             route = { m ->
-                if (m.state.value.trip?.isClosed == true) m.go(Route.Home) else m.closeTripIntoCard()
+                when {
+                    m.state.value.trip?.isClosed == true -> m.go(Route.Home)
+                    m.state.value.trip?.phase == com.ariadne.model.TripPhase.CLOSING -> m.finishTripClosing(markUnsettled = true)
+                    else -> m.closeTripIntoCard()
+                }
             },
         ),
         Shot(
             "04-capture-closed", 440, 900, settle = 3,
             route = { m ->
-                if (m.state.value.trip?.isClosed == true) m.go(Route.Capture) else m.closeTripIntoCard()
+                when {
+                    m.state.value.trip?.isClosed == true -> m.go(Route.Capture)
+                    m.state.value.trip?.phase == com.ariadne.model.TripPhase.CLOSING -> m.finishTripClosing(markUnsettled = true)
+                    else -> m.closeTripIntoCard()
+                }
             },
         ),
     )

@@ -50,7 +50,9 @@ Both stores use it on ledger reads; flags supplied by an old saved row are not
 trusted. `Capture.countsTowardTotal`, FX/category reducers, handoff generation,
 Stats and projection inputs exclude held amounts. Outbox confirmation checks the
 newly saved facts under its OCR/edit lock, including bulk and detail paths.
-Closing a day/trip with unresolved flags is refused rather than hiding the review.
+Closing a day with unresolved flags is refused. Trip closing requires settlement
+or an explicit unsettled decision; those flags remain visible and excluded. See
+[Settling](SETTLING.md).
 Legacy raw SQL diagnostic aggregations are not used for application totals.
 
 ## Files and persistence

@@ -57,7 +57,7 @@ every surface an `AccentBudget`, `Action(accent = true)` claims it, and the stil
 harness fails if any surface claimed twice. A disabled action draws on `PaperSunk`
 and claims nothing. Two `Action(accent = true)` calls in the alternative branches of
 one `if` are not a violation — only one of them composes (this is why `TripPage`'s
-"Close the trip into a card" / "See the card" pair is not on the violation list).
+"Close the trip" / "See the card" pair is not on the violation list).
 
 ### The ink ladder, and why there are five rungs
 

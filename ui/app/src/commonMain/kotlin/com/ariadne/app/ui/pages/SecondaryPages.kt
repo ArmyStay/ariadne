@@ -351,8 +351,8 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
             Spacer(Modifier.height(16.dp))
             Body("Keep track of your travel spending", paper, color = paper.inkSoft, size = 13.sp, lineHeight = 20.sp)
             Spacer(Modifier.height(30.dp))
-            if (state.trip == null || state.trip.isClosed) {
-                Body(if (state.trip == null) "Create or open a trip before adding an expense." else "This trip is closed. Open another trip to add an expense.", paper)
+            if (state.trip == null || !state.trip.acceptsCaptures) {
+                Body(if (state.trip == null) "Create or open a trip before adding an expense." else "This trip is closing or closed. Reopen it or cancel closing before adding an expense.", paper)
                 Spacer(Modifier.height(20.dp))
                 OutlineAction("Open trips", paper, { model.go(Route.Trips) })
                 return@Column

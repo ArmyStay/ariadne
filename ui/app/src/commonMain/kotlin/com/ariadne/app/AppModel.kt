@@ -135,7 +135,7 @@ public class AppModel(
             if (before != null) {
                 val fresh = store.findById(before.id)
                 if (fresh != null) {
-                    val untouched = _state.value.detailAmount.isEmpty() || _state.value.detailAmount == amountBuffer(before)
+                    val untouched = !_state.value.detailAmountEdited
                     val merchantUntouched = _state.value.detailMerchant == before.merchant.orEmpty()
                     _state.value = _state.value.copy(
                         detail = if (untouched) fresh else fresh.copy(currency = before.currency),
@@ -291,6 +291,7 @@ public class AppModel(
                         _state.value = _state.value.copy(
                             route = if (initialCaptureOpenSheet) Route.Frame(capture.id) else Route.Home,
                             sheetCaptureId = capture.id.takeIf { initialCaptureOpenSheet },
+                            detailAmountEdited = false,
                             detail = capture.takeIf { initialCaptureOpenSheet },
                             detailOrigin = DetailOrigin.Record,
                             isStartingUp = false,
@@ -760,6 +761,7 @@ public class AppModel(
                 _state.value.copy(
                     shutterOpen = false,
                     sheetCaptureId = capture.id,
+                    detailAmountEdited = false,
                     detail = capture,
                     detailOrigin = DetailOrigin.Record,
                     detailAmount = "",
@@ -1264,11 +1266,12 @@ public class AppModel(
      */
     public fun editTripBudget(text: String) {
         val trip = _state.value.trip ?: return
+        if (trip.isClosed) { say("Reopen the trip before changing its budget."); return }
         val minor = parseBudgetMinor(text, trip.baseCurrency)
         val updated = trip.copy(budgetMinor = minor)
         scope.launch {
             store.updateTrip(updated)
-            _state.value = _state.value.copy(trip = updated)
+            _state.value = _state.value.copy(trip = store.trip(trip.id) ?: trip)
         }
     }
 
@@ -1366,15 +1369,17 @@ public class AppModel(
 
     public fun editTripCurrency(code: String) {
         val trip = _state.value.trip ?: return
+        if (trip.isClosed) { say("Reopen the trip before changing its currency."); return }
         val currency = CurrencyCode.parseOrNull(code) ?: return
         val updated = trip.copy(baseCurrency = currency)
         scope.launch {
             store.updateTrip(updated)
             settings = settings.copy(baseCurrency = currency)
             store.saveSettings(settings)
-            _state.value = _state.value.copy(trip = updated)
+            val saved = store.trip(trip.id) ?: trip
+            _state.value = _state.value.copy(trip = saved)
             _state.value.today?.let { refreshDay(it) }
-            loadTripDays(updated)
+            loadTripDays(saved)
             loadSpendingRecords()
             // Rates for the new base can be fetched explicitly from Preferences.
         }
@@ -1734,6 +1739,7 @@ public class AppModel(
             go(Route.Detail(captureId))
             _state.value = _state.value.copy(
                 detailOrigin = from,
+                detailAmountEdited = false,
                 detail = capture,
                 ocrCandidates = _state.value.ocrCandidates + (capture.id to extraction.candidatesFor(capture.id)),
                 detailAmount = amountBuffer(capture),
@@ -1757,6 +1763,7 @@ public class AppModel(
         if (_state.value.trip?.isClosed == true || !capture.state.isOpen ||
             candidate !in extraction.candidatesFor(capture.id)) return
         _state.value = _state.value.copy(
+            detailAmountEdited = true,
             detail = capture.copy(currency = candidate.currency),
             detailAmount = Money.ofMinor(candidate.amountMinor).format(candidate.currency, false),
         )
@@ -1774,6 +1781,7 @@ public class AppModel(
     }
 
     public fun editDetailAmount(digit: Char) {
+        _state.value = _state.value.copy(detailAmountEdited = true)
         val current = _state.value.detailAmount
         if (digit == '.') {
             if (current.contains('.')) return
@@ -1786,7 +1794,7 @@ public class AppModel(
     }
 
     public fun clearDetailAmountDigit() {
-        _state.value = _state.value.copy(detailAmount = _state.value.detailAmount.dropLast(1))
+        _state.value = _state.value.copy(detailAmount = _state.value.detailAmount.dropLast(1), detailAmountEdited = true)
     }
 
     /**
@@ -1807,6 +1815,7 @@ public class AppModel(
         val capture = _state.value.detail ?: return
         if (!capture.hasUnconfirmedAmount) return
         _state.value = _state.value.copy(
+            detailAmountEdited = true,
             detail = capture.copy(amountMinor = null),
             detailAmount = "",
         )
@@ -1884,6 +1893,7 @@ public class AppModel(
         // not become 12.5 JPY.
         val minor = Money.parseOrNull(_state.value.detailAmount, currency)?.minorUnits
         _state.value = _state.value.copy(
+            detailAmountEdited = true,
             detail = capture.copy(currency = currency),
             detailAmount = minor?.let { Money.ofMinor(it).format(currency, grouping = false) }
                 ?: _state.value.detailAmount,
@@ -1955,6 +1965,7 @@ public class AppModel(
             _state.value = _state.value.copy(
                 busy = false,
                 detail = fresh ?: _state.value.detail,
+                detailAmountEdited = false,
                 detailAmount = fresh?.let(::amountBuffer).orEmpty(),
                 detailMerchant = fresh?.merchant ?: "",
                 detailCategory = fresh?.category,
