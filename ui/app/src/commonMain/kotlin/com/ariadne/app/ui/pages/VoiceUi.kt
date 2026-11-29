@@ -183,14 +183,7 @@ internal fun MicAction(
     }
 }
 
-/**
- * The home page's microphone.
- *
- * A sheet over the dashboard with one question and no keyboard: say what you spent and
- * the amount, with the shop if you named one, is filed against today. A sentence with
- * no figure in it is not a figure — the sheet says what it heard and offers to try
- * again, and the way to the keypad is one quiet line away.
- */
+/** Compatibility entry point: all Home dictation now opens the shared, review-before-save manual form. */
 @Composable
 internal fun HomeVoicePanel(
     state: AppUiState,
@@ -198,144 +191,9 @@ internal fun HomeVoicePanel(
     paper: Paper,
     onClose: () -> Unit,
 ) {
-    val voice = LocalVoiceEntry.current
-    var listening by remember { mutableStateOf(false) }
-    var heard by remember { mutableStateOf<String?>(null) }
-    var trouble by remember { mutableStateOf<String?>(null) }
-
-    val currency = CurrencyCode.of(state.dayCurrency)
-
-    fun listen() {
-        val entry = voice
-        if (entry == null) {
-            trouble = "This build has no recogniser. Type the expense instead."
-            return
-        }
-        trouble = null
-        heard = null
-        listening = true
-        entry.listen { text ->
-            listening = false
-            if (text == null || text.isBlank()) {
-                trouble = "Nothing was heard. Try again, or type it."
-            } else {
-                heard = text
-            }
-        }
-    }
-
-    // Speaking is a decision, so a sentence that parses is filed at once: the point of
-    // the microphone is that the thumb never touches the keyboard.
-    LaunchedEffect(heard) {
-        val text = heard ?: return@LaunchedEffect
-        val spoken = SpokenExpense.parse(text, state.trip?.baseCurrency)
-        if (spoken == null) {
-            trouble = "No amount in that. Try again, or type it."
-            return@LaunchedEffect
-        }
-        val today = state.today
-        if (today == null) {
-            trouble = "There is no day to file this against."
-            return@LaunchedEffect
-        }
-        val code = spoken.currency ?: currency
-        val error = model.saveManualEntry(
-            amountText = Money.ofMinor(spoken.minor).format(code, grouping = false),
-            currencyCode = code.code,
-            dateText = today.iso,
-            merchant = spoken.remainder,
-            category = null,
-            note = "",
-        )
-        if (error != null) trouble = error else onClose()
-    }
-
-    // The sheet opens listening. Tapping a microphone and then having to tap a second
-    // time to start is the kind of politeness that makes a feature feel broken.
-    LaunchedEffect(Unit) { listen() }
-
-    val said: SpokenAmount? = heard?.let { SpokenExpense.parse(it, state.trip?.baseCurrency) }
-
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(paper.scrim.copy(alpha = 0.45f))
-                .semantics { contentDescription = "Close the microphone" }
-                .tap("Close the microphone") { onClose() },
-        )
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 18.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(paper.raised)
-                .border(Bone.Hairline, paper.edge, RoundedCornerShape(20.dp))
-                .padding(22.dp),
-        ) {
-            Label("voice", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.4.sp)
-            Spacer(Modifier.height(10.dp))
-            Title(
-                when {
-                    listening -> "Listening…"
-                    said != null -> spentLine(said, currency)
-                    else -> "What did you spend?"
-                },
-                paper,
-                size = 23.sp,
-                lineHeight = 29.sp,
-            )
-            Spacer(Modifier.height(8.dp))
-            Body(
-                when {
-                    listening -> "Say the amount, and the shop if you like."
-                    heard != null -> "“${heard}”"
-                    else -> "Say it the way you would to a friend — “coffee, two fifty”."
-                },
-                paper,
-                serif = true,
-                color = paper.inkSoft,
-                size = 15.sp,
-                lineHeight = 21.sp,
-            )
-            trouble?.let { line ->
-                Spacer(Modifier.height(10.dp))
-                Rule(paper, color = paper.edgeStrong)
-                Spacer(Modifier.height(10.dp))
-                Body(line, paper, serif = true, color = paper.inkSoft, size = 14.sp, lineHeight = 20.sp)
-            }
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                MicDisc(
-                    paper = paper,
-                    listening = listening,
-                    description = if (listening) "Listening" else "Say it again",
-                    extent = 46.dp,
-                    enabled = voice != null && !listening,
-                ) { listen() }
-                Spacer(Modifier.width(14.dp))
-                Body(
-                    when {
-                        voice == null -> "No recogniser here."
-                        listening -> "Go ahead."
-                        else -> "Say it again"
-                    },
-                    paper,
-                    color = paper.inkMid,
-                    size = 13.sp,
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            QuietAction(
-                "Type it instead",
-                paper,
-                {
-                    onClose()
-                    model.go(Route.ManualEntry)
-                },
-                color = paper.inkSoft,
-            )
-        }
+    LaunchedEffect(Unit) {
+        onClose()
+        model.openManualEntryWithVoice()
     }
 }
 

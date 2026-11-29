@@ -10,10 +10,8 @@ import com.ariadne.model.LocalDay
  * and capture id so a backup, a restore or a move to another target can put the
  * record back together from the folder alone.
  *
- * The interface is tiny on purpose: four methods, no listing, no metadata. A
- * platform that can write a file can implement it, and the desktop preview
- * implements it against a temp folder so the whole capture path is exercised
- * without a device.
+ * Durable targets also enumerate completed files and deletion markers for startup
+ * recovery. In-memory previews need no recovery after process death.
  */
 public interface PhotoFiles {
     /** Writes [bytes] and returns the durable path to store in the capture row. */
@@ -24,14 +22,31 @@ public interface PhotoFiles {
 
     public suspend fun delete(path: String)
 
+    /** Persist deletion intent before removing bytes; retained until the row is removed. */
+    public suspend fun markForDeletion(path: String) {}
+    public suspend fun finishDeletion(path: String) {}
+
+    /** Complete files/markers only. Partial writes are discarded, never promoted to photos. */
+    public suspend fun recoverablePhotos(): List<RecoverablePhoto> = emptyList()
+
     /** For the settings footprint line. */
     public suspend fun footprintBytes(): Long
 }
 
+/** Metadata reconstructed from the private trip/day/id path; no photo bytes are read. */
+public data class RecoverablePhoto(
+    public val tripId: String,
+    public val day: LocalDay,
+    public val id: String,
+    public val path: String,
+    public val createdAt: Long,
+    public val deleting: Boolean,
+)
+
 /** Shared arithmetic so every target reports the same number. */
 public object PhotoNaming {
     public fun relative(tripId: String, day: LocalDay, id: String): String =
-        "$tripId/${day.iso}/$id.jpg"
+        com.ariadne.store.PhotoPaths.capturePath(tripId, day, id)
 }
 
 /**

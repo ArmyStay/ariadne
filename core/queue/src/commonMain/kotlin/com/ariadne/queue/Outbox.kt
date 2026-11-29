@@ -22,10 +22,7 @@ public class Outbox(
 ) {
 
     private val mutex = Mutex()
-    // Retry accounting survives a Retried event: a capture that failed five
-    // times is a capture the human should look at, not one that silently loops.
-    private val failures = mutableMapOf<String, Int>()
-    private val retryNotBefore = mutableMapOf<String, Long>()
+    // Retry accounting lives in Capture/repository fields, not a session-only map.
     private val _pending = MutableStateFlow<List<Capture>>(emptyList())
     public val pending: StateFlow<List<Capture>> = _pending.asStateFlow()
 
@@ -44,7 +41,6 @@ public class Outbox(
     /** Commits a capture. The caller must persist the photo *before* this returns. */
     public suspend fun enqueue(capture: Capture): Unit = mutex.withLock {
         repository.insert(capture.copy(state = CaptureState.QUEUED, createdAt = capture.createdAt))
-        failures.remove(capture.id)
         publish()
     }
 
@@ -54,54 +50,101 @@ public class Outbox(
     }
 
     /** The next capture the extractor should look at, oldest first. */
-    public suspend fun nextForExtraction(): Capture? {
-        val horizon = now()
-        val open = repository.openCaptures()
-        return open
-            .filter { it.state == CaptureState.QUEUED }
-            .filter { (retryNotBefore[it.id] ?: Long.MIN_VALUE) <= horizon }
-            .minByOrNull { it.createdAt }
+    public suspend fun nextForExtraction(): Capture? = mutex.withLock {
+        repository.nextReadyForExtraction(now())
+    }
+
+    /** Only wait when no ready work remains; a new capture wakes the drain immediately. */
+    public suspend fun nextRetryDelay(): Long? = mutex.withLock {
+        repository.nextRetryAt()?.let { (it - now()).coerceAtLeast(1L) }
+    }
+
+    /** Serialize file/row lifecycle work with extraction completion. */
+    public suspend fun <T> exclusive(block: suspend () -> T): T = mutex.withLock { block() }
+
+    /** Explicit reread is different from an automatic retry: start a fresh attempt budget. */
+    public suspend fun requestRetry(id: String): Boolean = mutex.withLock {
+        val current = repository.findById(id) ?: return@withLock false
+        val target = if (current.state == CaptureState.QUEUED) CaptureState.QUEUED else
+            (QueueState.next(current.state, QueueEvent.Retried) as? QueueTransition.Accepted)?.to
+                ?: return@withLock false
+        repository.updateStateAndRetry(id, target, 0, null)
+        publishOne(id)
+        true
+    }
+
+    /** Keep a human's field writes and settlement under the same lock as OCR completion. */
+    public suspend fun editCapture(
+        id: String,
+        confirm: Boolean = false,
+        noAmount: Boolean = false,
+        update: suspend (Capture) -> Unit,
+    ): Boolean = mutex.withLock {
+        val current = repository.findById(id) ?: return@withLock false
+        val events = if (confirm && !current.state.isFinished) listOf(
+            if (noAmount) QueueEvent.MarkedNoAmount else QueueEvent.AmountEntered,
+            QueueEvent.Confirmed,
+        ) else emptyList()
+        var state = current.state
+        for (event in events) {
+            state = (QueueState.next(state, event) as? QueueTransition.Accepted)?.to ?: return@withLock false
+        }
+        update(current)
+        for (event in events) applyLocked(id, event)
+        if (events.isEmpty()) publishOne(id)
+        true
+    }
+
+    /** Stale OCR must not write over a deleted or human-settled row. */
+    public suspend fun completeExtraction(
+        id: String,
+        event: QueueEvent,
+        retryDelay: Long? = null,
+        update: suspend (Capture) -> Unit = {},
+    ): Boolean = mutex.withLock {
+        val current = repository.findById(id) ?: return@withLock false
+        if (current.state != CaptureState.EXTRACTING) return@withLock false
+        update(current)
+        applyLocked(id, event, retryDelay) != null
     }
 
     /** When a backed-off capture becomes eligible again. Exposed for the UI's honesty, not for polling. */
-    public fun retryNotBefore(id: String): Long? = retryNotBefore[id]
+    public fun retryNotBefore(id: String): Long? = _pending.value.firstOrNull { it.id == id }?.retryNotBefore
 
     /**
      * Applies an event to one capture. Returns the resulting state, or null if
      * the machine refused the move (which is a programming error, not a user one).
      */
-    public suspend fun apply(id: String, event: QueueEvent): CaptureState? {
+    public suspend fun apply(id: String, event: QueueEvent): CaptureState? = mutex.withLock {
+        applyLocked(id, event)
+    }
+
+    private suspend fun applyLocked(id: String, event: QueueEvent, retryDelay: Long? = null): CaptureState? {
         val current = repository.findById(id) ?: return null
-        return when (val result = QueueState.next(current.state, event)) {
-            is QueueTransition.Rejected -> null
-            is QueueTransition.Accepted -> {
-                mutex.withLock {
-                    repository.updateState(id, result.to)
-                    when (event) {
-                        is QueueEvent.ExtractionFailed -> {
-                            failures[id] = (failures[id] ?: 0) + 1
-                            retryNotBefore[id] = now() + Backoff.delayMillis(failures[id] ?: 1)
-                        }
-                        is QueueEvent.ExtractionFoundAmount,
-                        QueueEvent.Confirmed,
-                        QueueEvent.Discarded,
-                        -> {
-                            failures.remove(id)
-                            retryNotBefore.remove(id)
-                        }
-                        else -> Unit
-                    }
-                    publish()
-                }
-                result.to
+        val result = QueueState.next(current.state, event)
+        if (result !is QueueTransition.Accepted) return null
+        var attempts = current.failedAttempts
+        var due = current.retryNotBefore
+        when (event) {
+            is QueueEvent.ExtractionFailed -> {
+                attempts += 1
+                due = if (Backoff.shouldRetry(attempts)) now() + (retryDelay ?: Backoff.delayMillis(attempts)) else null
             }
+            is QueueEvent.ExtractionFoundAmount, QueueEvent.Confirmed, QueueEvent.Discarded -> {
+                attempts = 0
+                due = null
+            }
+            else -> Unit
         }
+        repository.updateStateAndRetry(id, result.to, attempts, due)
+        publishOne(id)
+        return result.to
     }
 
     /** True when the capture has exhausted [Backoff.MAX_ATTEMPTS] and should be handed to the human. */
-    public fun exhaustedRetries(id: String): Boolean = failures[id]?.let { !Backoff.shouldRetry(it) } ?: false
+    public fun exhaustedRetries(id: String): Boolean = !Backoff.shouldRetry(failuresFor(id))
 
-    public fun failuresFor(id: String): Int = failures[id] ?: 0
+    public fun failuresFor(id: String): Int = _pending.value.firstOrNull { it.id == id }?.failedAttempts ?: 0
 
     /** The day's captures, oldest first — the order Nightfall stacks them in. */
     public suspend fun forDay(tripId: String, day: LocalDay): List<Capture> =
@@ -112,6 +155,16 @@ public class Outbox(
         repository.capturesForDay(tripId, day)
             .filter { it.state.isOpen || it.state == CaptureState.CONFIRMED }
             .sortedBy { it.createdAt }
+
+    private suspend fun publishOne(id: String) {
+        val row = repository.findById(id)
+        val previous = _pending.value
+        _pending.value = when {
+            row == null || !row.state.isOpen -> previous.filterNot { it.id == id }
+            previous.any { it.id == id } -> previous.map { if (it.id == id) row else it }
+            else -> (previous + row).sortedBy { it.createdAt }
+        }
+    }
 
     private suspend fun publish() {
         _pending.value = repository.openCaptures().sortedBy { it.createdAt }
@@ -133,6 +186,25 @@ public interface CaptureRepository {
     public suspend fun findById(id: String): Capture?
     /** Global work queue across trips; day review must use [capturesForDay] instead. */
     public suspend fun openCaptures(): List<Capture>
+    public suspend fun nextReadyForExtraction(now: Long): Capture? = openCaptures()
+        .filter { it.state == CaptureState.QUEUED ||
+            (it.state == CaptureState.FAILED && it.retryNotBefore != null && it.failedAttempts < Backoff.MAX_ATTEMPTS) }
+        .filter { (it.retryNotBefore ?: Long.MIN_VALUE) <= now }
+        .minByOrNull { it.createdAt }
+
+    public suspend fun nextRetryAt(): Long? = openCaptures()
+        .filter { it.state == CaptureState.QUEUED ||
+            (it.state == CaptureState.FAILED && it.failedAttempts < Backoff.MAX_ATTEMPTS) }
+        .mapNotNull { it.retryNotBefore }.minOrNull()
+
+    public suspend fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?) {}
+
+    /** SQL stores override this with one transaction; simple doubles may compose the writes. */
+    public suspend fun updateStateAndRetry(id: String, state: CaptureState, attempts: Int, due: Long?) {
+        recordRetry(id, attempts, due)
+        updateState(id, state)
+    }
+
     public suspend fun capturesForDay(tripId: String, day: LocalDay): List<Capture>
     public suspend fun delete(id: String)
 
@@ -205,6 +277,10 @@ public class InMemoryCaptureRepository(
                 rateDate = rateDate?.let { com.ariadne.model.LocalDay.parseOrNull(it) },
             )
         }
+    }
+
+    override suspend fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?) {
+        items[id]?.let { items[id] = it.copy(failedAttempts = failedAttempts, retryNotBefore = notBefore) }
     }
 
     override suspend fun findById(id: String): Capture? = items[id]

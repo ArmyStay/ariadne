@@ -81,6 +81,9 @@ public object QueueState {
             }
 
             CaptureState.EXTRACTING -> when (event) {
+                // Human settlement wins over in-flight OCR. Completion checks the
+                // state again and must not overwrite this decision or a closed day.
+                QueueEvent.AmountEntered, QueueEvent.MarkedNoAmount -> CaptureState.NEEDS_CONFIRMATION
                 is QueueEvent.ExtractionFoundAmount ->
                     if (event.confident) CaptureState.NEEDS_CONFIRMATION else CaptureState.NEEDS_AMOUNT
                 is QueueEvent.ExtractionFailed -> CaptureState.FAILED
@@ -94,12 +97,13 @@ public object QueueState {
                 QueueEvent.Confirmed -> CaptureState.CONFIRMED
                 QueueEvent.Discarded -> CaptureState.FAILED
                 // A retry from NEEDS_AMOUNT means the human asked the parser to
-                // look again; it goes back through the extractor, not the outbox.
-                QueueEvent.Retried -> CaptureState.EXTRACTING
+                // look again; requeue it so the extractor must claim it atomically.
+                QueueEvent.Retried -> CaptureState.QUEUED
                 else -> null
             }
 
             CaptureState.NEEDS_CONFIRMATION -> when (event) {
+                QueueEvent.Retried -> CaptureState.QUEUED
                 QueueEvent.Confirmed -> CaptureState.CONFIRMED
                 QueueEvent.MarkedNoAmount -> CaptureState.NEEDS_CONFIRMATION
                 QueueEvent.AmountEntered -> CaptureState.NEEDS_CONFIRMATION

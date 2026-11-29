@@ -72,6 +72,7 @@ public class AppGraph(
             baseCurrency = { baseCurrency },
             extractionDispatcher = Dispatchers.Default,
             onSettled = { model.refreshAfterExtraction() },
+            parentScope = scope,
         )
         model = AppModel(
             store = store,
@@ -91,6 +92,7 @@ public class AppGraph(
             storageDisclosure = platform.storageDisclosure,
             rateDisclosure = platform.rateDisclosure,
             initialCaptureBytes = initialCaptureBytes,
+            preferredLocales = platform.preferredLocales(),
         ).also { m -> m.onFailure = { lastFailure = it } }
     }
 
@@ -110,6 +112,7 @@ public class AppGraph(
     public fun photos(): PlatformPhotos? = platform as? PlatformPhotos
 
     public fun close() {
+        extraction.close()
         scope.cancel()
         platform.close()
     }
@@ -123,6 +126,8 @@ public class AppGraph(
  * can adopt them without coupling the common graph to platform APIs.
  */
 public interface PlatformServices {
+    /** Ordered locale tags only. No network, permission or location lookup. */
+    public fun preferredLocales(): List<String> = emptyList()
     public fun store(): Store
     public fun recognizer(): com.ariadne.extract.TextRecognizer
 

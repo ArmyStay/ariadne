@@ -216,7 +216,7 @@ public data class Notice(
     public val kind: NoticeKind = NoticeKind.UNDO,
 )
 
-public enum class NoticeKind { UNDO, CLOSE_DAY, RESTORE_ENTRY }
+public enum class NoticeKind { UNDO, CLOSE_DAY, RESTORE }
 
 /** One finished expense used by the all-trip Stats dashboard. */
 public data class SpendingRecord(
@@ -231,6 +231,8 @@ public data class SpendingRecord(
 public data class AppUiState(
     public val route: Route = Route.Onboarding,
     public val isStartingUp: Boolean = true,
+    /** Wall-clock date, separate from `today`, which also tracks the record being browsed. */
+    public val calendarToday: LocalDay? = null,
     /**
      * Where Back goes, oldest first.
      *
@@ -250,6 +252,15 @@ public data class AppUiState(
      */
     public val theme: Settings.Theme = Settings.Theme.LIGHT,
     public val displayName: String = "",
+    public val appLanguage: String = "en",
+    public val homeCurrency: String = "INR",
+    public val suggestedCurrency: String? = null,
+    public val preferencesConfirmed: Boolean = false,
+    public val introCompleted: Boolean = false,
+    /** 0 = preferences, 1 = expenses, 2 = summary. */
+    public val onboardingStep: Int = 0,
+    public val onboardingError: Boolean = false,
+    public val onboardingReturnToSettings: Boolean = false,
     public val trip: Trip? = null,
     public val today: LocalDay? = null,
     public val dayCards: List<DayCard> = emptyList(),
@@ -324,7 +335,10 @@ public data class AppUiState(
      * pastes it wherever they already talk to us. The flag is what lets the card say
      * *copied* instead of repeating the promise.
      */
+    public val manualVoiceRequested: Boolean = false,
+    public val manualDraft: ManualExpenseDraft? = null,
     public val feedbackCopied: Boolean = false,
+    public val feedbackCopyError: String? = null,
 
     /**
      * Every trip this device holds, open and closed, newest first.
@@ -335,6 +349,7 @@ public data class AppUiState(
      * would be a question nobody wants at a market stall.
      */
     public val trips: List<Trip> = emptyList(),
+    public val tripRegisterMetrics: Map<String, TripRegisterMetrics> = emptyMap(),
 
     /** Which trip a new capture lands in. Null only before the first trip exists. */
     public val activeTripId: String? = null,

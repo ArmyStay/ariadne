@@ -13,6 +13,14 @@ permissions:
   contents: read
 
 jobs:
+  adversarial:
+    name: adversarial (no Gradle or device)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: ./tools/bootstrap-toolchain.sh
+      - run: ./tools/adversarial-check.sh
+
   shared:
     name: shared tests (jvm + wasm + android)
     runs-on: ubuntu-latest
@@ -42,6 +50,13 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew :app:android:assembleDebug :app:wasm:compileKotlinWasmJs :app:wasm:wasmJsBrowserDistribution --console=plain --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Packaged privacy permissions
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find app/android/build/outputs/apk/debug -maxdepth 1 -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          ./tools/permission-check.sh "${apks[0]}"
 
       - name: the demo's artifact is a website at /ariadne/
         # The same check `pages.yml` runs before it uploads, run here so a pull request

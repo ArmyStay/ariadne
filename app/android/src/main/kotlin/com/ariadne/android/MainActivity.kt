@@ -27,12 +27,12 @@ import com.ariadne.app.ui.pages.LocalDataArchiveExporter
 import com.ariadne.core.time.SystemClock
 import com.ariadne.extract.TextRecognizer
 import com.meta.wearable.dat.core.Wearables
-import android.speech.RecognizerIntent
 import com.google.android.play.core.review.ReviewManagerFactory
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var graph: AppGraph
+    private lateinit var voice: AndroidVoiceEntry
     private lateinit var wearable: AndroidWearableCapture
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,22 +48,15 @@ class MainActivity : ComponentActivity() {
         runCatching { Wearables.initialize(applicationContext) }
         wearable = AndroidWearableCapture(this, startMockServer = startMock)
         wearable.attach(this)
-        val voice = AndroidVoiceEntry(this)
+        voice = AndroidVoiceEntry(this)
         val initialBytes = intent.getByteArrayExtra("glasses_capture_bytes")
         graph = AppGraph(AndroidServices(this), SystemClock(), initialCaptureBytes = initialBytes)
         val camera = AndroidCamera(this, this)
         setContent {
-            // The amount said out loud: the recogniser is another app, so it answers
-            // through this launcher and the transcript lands back in `voice`.
-            val speech = rememberLauncherForActivityResult(
-                ActivityResultContracts.StartActivityForResult(),
-            ) { result ->
-                val heard = result.data
-                    ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                    ?.firstOrNull()
-                voice.deliver(heard)
+            val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+                voice.onPermissionResult(it)
             }
-            SideEffect { voice.launch = { wanted -> speech.launch(wanted) } }
+            SideEffect { voice.requestPermission = { microphone.launch(android.Manifest.permission.RECORD_AUDIO) } }
 
             // The one place a camera is attached to the shared UI. Every other
             // target leaves the local empty and gets the ruled plate.
@@ -119,7 +112,13 @@ class MainActivity : ComponentActivity() {
         false
     }
 
+    override fun onStop() {
+        if (::voice.isInitialized) voice.cancel()
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        if (::voice.isInitialized) voice.close()
         graph.close()
         super.onDestroy()
     }
@@ -128,6 +127,8 @@ class MainActivity : ComponentActivity() {
 private class AndroidServices(
     private val activity: ComponentActivity,
 ) : PlatformServices {
+    override fun preferredLocales(): List<String> =
+        androidx.core.os.ConfigurationCompat.getLocales(activity.resources.configuration).toLanguageTags().split(',')
 
     override val storageDisclosure: String =
         "Trip records, receipt photographs, OCR text, merchant names, and notes stay in Ariadne's private app storage on this device. Nothing is synced."
@@ -136,12 +137,13 @@ private class AndroidServices(
         "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
+        io = kotlinx.coroutines.Dispatchers.IO,
         driver = openAndroidDatabase(activity, "ariadne.db"),
     )
 
     override fun recognizer(): TextRecognizer = MlKitTextRecognizer(activity.applicationContext)
 
-    // Exchange rates use a restricted network client. Voice uses a separate recognizer app.
+    // Exchange rates use a restricted network client. Voice uses only its bundled offline model.
     override fun rateSource(): com.ariadne.fx.RateSource = AndroidRateSource()
 
     override fun files(): com.ariadne.app.PhotoFiles = AndroidFiles(activity)

@@ -14,6 +14,7 @@ import com.ariadne.app.ui.pages.TripCardImageExporter
 import com.ariadne.core.time.SystemClock
 import com.ariadne.extract.OcrResult
 import com.ariadne.extract.TextRecognizer
+import kotlinx.coroutines.IO
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.memScoped
@@ -56,6 +57,8 @@ fun MainViewController(): UIViewController {
 }
 
 private class IosServices : PlatformServices {
+    @OptIn(ExperimentalForeignApi::class)
+    override fun preferredLocales(): List<String> = platform.Foundation.NSLocale.preferredLanguages.mapNotNull { it as? String }
 
     override val storageDisclosure: String =
         "Trip data is stored in this app's local database. Receipt-photo file storage is not yet available in this iOS build."
@@ -64,6 +67,7 @@ private class IosServices : PlatformServices {
         "This build does not fetch rates online. Rates you enter are kept in the local database, and the date shown is the saved rate's effective date."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
+        io = kotlinx.coroutines.Dispatchers.IO,
         driver = NativeSqliteDriver(
             schema = com.ariadne.store.db.AriadneDb.Schema,
             name = "ariadne.db",
