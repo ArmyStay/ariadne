@@ -127,6 +127,8 @@ class MainActivity : ComponentActivity() {
 private class AndroidServices(
     private val activity: ComponentActivity,
 ) : PlatformServices {
+    override fun preferredLocales(): List<String> =
+        androidx.core.os.ConfigurationCompat.getLocales(activity.resources.configuration).toLanguageTags().split(',')
 
     override val storageDisclosure: String =
         "Trip records, receipt photographs, OCR text, merchant names, and notes stay in Ariadne's private app storage on this device. Nothing is synced."

@@ -57,6 +57,8 @@ fun MainViewController(): UIViewController {
 }
 
 private class IosServices : PlatformServices {
+    @OptIn(ExperimentalForeignApi::class)
+    override fun preferredLocales(): List<String> = platform.Foundation.NSLocale.preferredLanguages.mapNotNull { it as? String }
 
     override val storageDisclosure: String =
         "Trip data is stored in this app's local database. Receipt-photo file storage is not yet available in this iOS build."

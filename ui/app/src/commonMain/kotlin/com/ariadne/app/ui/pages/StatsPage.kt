@@ -195,13 +195,8 @@ private fun SpendingSummary(
     wide: Boolean,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth()) {
-            Body(if (window == StatsWindow.ALL) "Spent across all trips" else "Spent in this period",
-                paper, color = paper.inkSoft, size = 12.sp)
-            Spacer(Modifier.height(2.dp))
-            Numeral(Money.ofMinor(animatedLong(rangeTotal)).formatWithSymbol(currency), paper,
-                size = if (wide) 37.sp else 30.sp, weight = FontWeight.Medium)
-        }
+        SpendingAmount(if (window == StatsWindow.ALL) "Spent across all trips" else "Spent in this period",
+            rangeTotal, currency, paper, wide)
         Spacer(Modifier.height(18.dp))
         Column {
             Body("Average per day", paper, color = paper.inkFaint, size = 11.sp)
@@ -660,3 +655,14 @@ private fun niceStep(raw: Long): Long {
 }
 
 // ── III. what it was ───────────────────────────────────────────────────────
+
+/** The real Stats amount block, also used with explicitly labelled onboarding sample data. */
+@Composable
+internal fun SpendingAmount(label: String, amount: Long, currency: CurrencyCode, paper: Paper, wide: Boolean) {
+    Column(Modifier.fillMaxWidth()) {
+        Body(label, paper, color = paper.inkSoft, size = 12.sp)
+        Spacer(Modifier.height(2.dp))
+        Numeral(Money.ofMinor(animatedLong(amount)).formatWithSymbol(currency), paper,
+            size = if (wide) 37.sp else 30.sp, weight = FontWeight.Medium)
+    }
+}

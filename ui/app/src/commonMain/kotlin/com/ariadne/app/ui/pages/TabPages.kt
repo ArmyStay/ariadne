@@ -1138,6 +1138,8 @@ public fun PreferencesPage(
         )
 
         Spacer(Modifier.height(24.dp))
+        SetupPreferencesSection(state, model, paper)
+        Spacer(Modifier.height(14.dp))
         PreferencesGroup("Your profile", "The name shown across Ariadne", paper) {
             LineField(
                 label = "display name",
