@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { checkDoorways } from './doorway.mjs';
+import { checkOfflineLaunch } from './offline.mjs';
 const base = process.env.DEMO_URL || 'http://127.0.0.1:8123/ariadne/';
 const output = process.env.DEMO_SHOTS || 'build/demo-browser';
 await fs.mkdir(output, { recursive: true });
@@ -19,6 +20,7 @@ async function clickOnboardingPrimary(page) {
 const failures = [];
 try {
   await checkDoorways(browser, {base, output:path.join(output,'doorway'), requireTripEvidence:true});
+  await checkOfflineLaunch(browser, base, path.join(output,'offline'));
   for (const [label,width,height] of [['small',320,740],['phone',393,852],['fold',820,900],['desktop',1280,900]]) {
     const page = await browser.newPage({ viewport:{width,height}, deviceScaleFactor:1, locale:'en-IN' });
     const errors = [];

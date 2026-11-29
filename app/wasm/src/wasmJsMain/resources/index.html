@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ariadne — a trip, kept in order</title>
 <meta name="description" content="Ariadne keeps a trip's days, receipts and close-of-day sums in one record. This browser build is a demo; nothing is sent to a server.">
-<meta name="theme-color" content="#F8FAFC">
+<meta name="theme-color" content="#1C3155">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <!-- The thread and its needle, in navy on paper. Inline, so the page needs no second request. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C3155'/%3E%3Cpath d='M11 25C11 19 21 17 21 9' stroke='%23F8FAFC' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M21 9m-2.2 0a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0' fill='%23F8FAFC'/%3E%3C/svg%3E">
 <style>
@@ -65,6 +67,15 @@
   }, true);
   window.addEventListener('unhandledrejection', function () { fail('The app could not finish starting.'); });
 })();
+</script>
+<script>
+// Installability and cached app assets are separate from record persistence.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js', {scope:'./', updateViaCache:'none'})
+      .catch(function (error) { console.warn('Offline launch is unavailable:', error.message); });
+  });
+}
 </script>
 <script src="ariadne.js"></script>
 </body>

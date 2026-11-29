@@ -123,6 +123,18 @@ def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
             "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def copy_crash_reports(output, started_at, udid, home=None):
+    home = home or Path.home()
+    roots = [home / "Library/Logs/DiagnosticReports"]
+    if udid:
+        roots.append(home / "Library/Developer/CoreSimulator/Devices" / udid / "data/Library/Logs/CrashReporter")
+    for root in roots:
+        for report in root.rglob("Ariadne*"):
+            if report.is_file() and report.suffix in (".ips", ".crash") and report.stat().st_mtime >= started_at:
+                (output / "crashes").mkdir(exist_ok=True)
+                shutil.copy2(report, output / "crashes" / report.name)
+
+
 def verify(app, output):
     output.mkdir(parents=True, exist_ok=True)
     log = output / "simulator.log"
@@ -174,6 +186,11 @@ def verify(app, output):
             escaped = detail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
             print("::error::" + escaped)
     finally:
+        # Simulator-local reports must be copied before deleting that simulator.
+        try:
+            copy_crash_reports(output, started_at, udid)
+        except OSError as error:
+            evidence["crash_log_error"] = str(error)
         if udid:
             try:
                 # Bounded, app-scoped diagnostics on success and failure. Cleanup
@@ -187,14 +204,6 @@ def verify(app, output):
                 commands.run(["xcrun", "simctl", "delete", udid], timeout=30, check=False)
             except Exception as error:
                 evidence["cleanup_error"] = str(error)
-        # Copy only this app's new crash reports, not unrelated simulator/user logs.
-        try:
-            for report in (Path.home() / "Library/Logs/DiagnosticReports").glob("Ariadne*"):
-                if report.suffix in (".ips", ".crash") and report.stat().st_mtime >= started_at:
-                    (output / "crashes").mkdir(exist_ok=True)
-                    shutil.copy2(report, output / "crashes" / report.name)
-        except OSError as error:
-            evidence["crash_log_error"] = str(error)
         (output / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
     return 0 if evidence["status"] == "passed" else 1
 
