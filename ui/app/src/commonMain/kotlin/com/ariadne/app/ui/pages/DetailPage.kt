@@ -234,6 +234,7 @@ public fun DetailPage(
                             Fields(
                                 capture = capture,
                                 typedAmount = typedAmount,
+                                candidates = state.ocrCandidates[capture.id].orEmpty(),
                                 merchant = merchant,
                                 category = category,
                                 typedNote = typedNote,
@@ -280,6 +281,7 @@ public fun DetailPage(
                             Fields(
                                 capture = capture,
                                 typedAmount = typedAmount,
+                                candidates = state.ocrCandidates[capture.id].orEmpty(),
                                 merchant = merchant,
                                 category = category,
                                 typedNote = typedNote,
@@ -399,6 +401,7 @@ private fun Photograph(
 private fun Fields(
     capture: com.ariadne.model.Capture,
     typedAmount: String,
+    candidates: List<com.ariadne.model.AmountCandidate>,
     merchant: String,
     category: com.ariadne.model.Category?,
     typedNote: String,
@@ -434,10 +437,11 @@ private fun Fields(
             QuietAction(if (amountEditing) "Done entering amount" else "Edit amount", paper, onToggleAmount,
                 color = paper.inkSoft)
         }
+        if (capture.state.isOpen && !readOnly) {
+            OcrAmountChoices(candidates, paper, model::chooseDetailAmountCandidate)
+        }
         if (capture.hasUnconfirmedAmount && !readOnly) {
-            val extractedAmount = capture.amountMinor?.let {
-                com.ariadne.model.Money.ofMinor(it).formatWithSymbol(capture.currency ?: currency)
-            }
+            val extractedAmount = com.ariadne.model.Money.parseOrNull(typedAmount, currency)?.formatWithSymbol(currency)
             if (extractedAmount != null) {
                 Spacer(Modifier.height(8.dp))
                 Body(

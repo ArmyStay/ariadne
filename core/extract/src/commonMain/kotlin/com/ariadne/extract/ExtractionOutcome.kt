@@ -10,6 +10,7 @@ import com.ariadne.model.LocalDay
  * and [Failed] is a value the UI renders as a blank field, not as an error.
  */
 public sealed interface ExtractionOutcome {
+    public val candidates: List<com.ariadne.model.AmountCandidate> get() = emptyList()
     public val confidence: Double
 
     public data class AmountAndMerchant(
@@ -18,6 +19,7 @@ public sealed interface ExtractionOutcome {
         val merchant: String,
         override val confidence: Double,
         val date: LocalDay? = null,
+        override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
     ) : ExtractionOutcome
 
     public data class AmountOnly(
@@ -25,12 +27,15 @@ public sealed interface ExtractionOutcome {
         val currency: CurrencyCode,
         override val confidence: Double,
         val date: LocalDay? = null,
+        override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
     ) : ExtractionOutcome
 
     /** Text was read but nothing usable came out of it. Not an error. */
     public data class Nothing(
         override val confidence: Double = 0.0,
         val text: String = "",
+        val merchant: String? = null,
+        override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
     ) : ExtractionOutcome
 
     /** OCR itself did not run or threw. The capture stays queued. */
@@ -55,7 +60,8 @@ public sealed interface ExtractionOutcome {
     public val merchantOrNull: String?
         get() = when (this) {
             is AmountAndMerchant -> merchant
-            is AmountOnly, is Nothing, is Failed -> null
+            is Nothing -> merchant
+            is AmountOnly, is Failed -> null
         }
 }
 
