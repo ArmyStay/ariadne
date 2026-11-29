@@ -66,6 +66,9 @@ fun main() {
             if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed)
         }
         CompositionLocalProvider(
+            com.ariadne.app.ui.pages.LocalOnboardingBoundsObserver provides { bounds ->
+                reportOnboardingBounds(bounds.left, bounds.top, bounds.width, bounds.height)
+            },
             LocalTripCardImageExporter provides WasmTripCardImageExporter,
             LocalDataArchiveExporter provides WasmDataArchiveExporter,
             // The shutter is one way to put a receipt in; this is the other. Below it
@@ -304,3 +307,9 @@ private fun readSetupPreferences(): String = js("(() => { try { return localStor
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun writeSetupPreferences(value: String): Unit = js("(() => { try { localStorage.setItem('ariadne.setup.v1', value); } catch (_) { } })()")
+
+/** Observation only: the browser gate clicks the actual rendered button, never a hidden model hook. */
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun reportOnboardingBounds(x: Float, y: Float, width: Float, height: Float): Unit = js("""(() => {
+    document.documentElement.dataset.ariadnePrimary = JSON.stringify({x, y, width, height});
+})()""")

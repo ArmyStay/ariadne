@@ -1,256 +1,193 @@
 package com.ariadne.app.ui.pages
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
-import com.ariadne.design.Action
-import com.ariadne.design.Body
-import com.ariadne.design.Bone
-import com.ariadne.design.Label
-import com.ariadne.design.Optical
-import com.ariadne.design.Page
-import com.ariadne.design.Paper
-import com.ariadne.design.Rule
-import com.ariadne.design.Title
+import com.ariadne.app.Route
+import com.ariadne.design.*
+import com.ariadne.model.CurrencyCatalog
+import com.ariadne.model.LocalDay
 
-/**
- * 01b — A new trip.
- *
- * This is the front door. On a first run there is no trip, so there is nothing to
- * show and nothing to photograph until one exists: the record has to be scoped to
- * something before a single frame can be hung on it.
- *
- * Five fields, set as a form in a ledger would be set — a stack of labelled
- * hairlines, no boxes, no borders, nothing that looks like a web form. The names
- * are set in the serif at reading size so the page reads as a title page being
- * filled in rather than as data entry.
- *
- * Everything here is optional except the name and the dates, because a traveller
- * who does not know what they will spend should not have to invent a number to
- * get past the first screen.
- */
+/** Live form in the reference's three soft cards; field values and validation stay in AppModel. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun NewTripPage(
-    state: AppUiState,
-    model: AppModel,
-    paper: Paper,
-    wide: Boolean,
-) {
+public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
     val d = state.draft
-
-    Page(paper = paper, wide = wide) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            // The front door carries no plate number: the book's plates are the pages
-            // of the trip, and this page is the door before them.
-            Label("Ariadne", paper, size = 11.sp)
-            Spacer(Modifier.height(12.dp))
-            Text(if (state.trips.isEmpty()) "Your first trip" else "Create a trip",
-                color = paper.ink, fontFamily = Bone.Sans, fontWeight = FontWeight.SemiBold,
-                fontSize = 28.sp, lineHeight = 34.sp)
-            Spacer(Modifier.height(8.dp))
-            Body("Choose a name and dates. You can add a budget now or later.", paper, size = 15.sp)
-
-            Spacer(Modifier.height(26.dp))
-
-            DraftField(
-                label = "Trip name",
-                placeholder = "Weekend in Warsaw",
-                value = d.name,
-                paper = paper,
-                wide = wide,
-                serif = false,
-                onChange = { model.editDraft(name = it) },
-            )
-
-            DraftField(
-                label = "Destination (optional)",
-                placeholder = "Warsaw, Poland",
-                value = d.place,
-                paper = paper,
-                wide = wide,
-                onChange = { model.editDraft(place = it) },
-            )
-
-            // Dates are read as a pair, so on a wide page they sit as a pair. On a
-            // phone they are stacked instead: two ISO dates at 200% type do not fit
-            // in half a measure, and a date clipped at the year is worse than one
-            // under the other. Each keeps its own label and rule, so the pair is still
-            // two facts rather than one merged field.
-            val from = @Composable {
-                DraftField(
-                    label = "Start date",
-                    placeholder = "2026-11-24",
-                    value = d.startIso,
-                    paper = paper,
-                    wide = false,
-                    numeric = true,
-                    onChange = { model.editDraft(startIso = it) },
-                )
-            }
-            val to = @Composable {
-                DraftField(
-                    label = "End date",
-                    placeholder = "2026-11-30",
-                    value = d.endIso,
-                    paper = paper,
-                    wide = false,
-                    numeric = true,
-                    onChange = { model.editDraft(endIso = it) },
-                )
-            }
-            if (wide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                    Box(Modifier.weight(1f)) { from() }
-                    Box(Modifier.weight(1f)) { to() }
+    val stock = paper.copy(ground = if (paper.isNight) paper.bg else Color(0xFFF5F5FA))
+    var calendar by rememberSaveable { mutableStateOf<String?>(null) }
+    var currenciesOpen by rememberSaveable { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().background(stock.bg).windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = 560.dp).fillMaxSize()) {
+            TravelFlight(stock, Modifier.align(Alignment.TopCenter).padding(top = 65.dp, start = 90.dp).width(160.dp).height(60.dp))
+            OnboardingWindow(Modifier.align(Alignment.TopEnd).width(150.dp).height(290.dp).alpha(if (paper.isNight) .3f else 1f))
+            OnboardingLandmarks(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(145.dp).alpha(if (paper.isNight) .18f else 1f))
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+                Spacer(Modifier.height(6.dp))
+                TravelBrand(stock, onBack = {
+                    if (state.trips.isEmpty()) { model.onboardingPage(2); model.go(Route.Onboarding) }
+                    else if (!model.back()) model.go(Route.Home)
+                })
+                Spacer(Modifier.height(22.dp))
+                Column(Modifier.padding(horizontal = 8.dp)) {
+                    Label("ARIADNE", stock, size = 11.sp, tracking = 1.7.sp, color = stock.blue)
+                    Spacer(Modifier.height(7.dp))
+                    Box(Modifier.width(54.dp).height(1.dp).background(stock.blue.copy(alpha = .4f)))
+                    Spacer(Modifier.height(19.dp))
+                    TravelHeading(if(state.trips.isEmpty()) "Your first trip" else "Your next trip", stock, size = 40.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Body("Plan. Track. Spend.", stock, serif = true, size = 18.sp, color = stock.blue)
+                    Spacer(Modifier.height(34.dp))
                 }
-            } else {
-                from()
-                to()
-            }
-
-            // The currency is chosen from the catalogue the arithmetic already knows,
-            // not typed as three letters. It used to accept anything that fit, which
-            // meant a trip could be opened in a currency the app could not scale.
-            CurrencyField(
-                label = "Trip currency",
-                code = d.currency,
-                note = "Home currency: ${state.homeCurrency}. This trip can use a different currency.",
-                paper = paper,
-                onChoose = { model.editDraft(currency = it) },
-            )
-
-            DraftField(
-                label = "Budget (optional)",
-                placeholder = "25000",
-                value = d.budget,
-                paper = paper,
-                wide = false,
-                numeric = true,
-                keyboard = KeyboardType.Number,
-                onChange = { model.editDraft(budget = it) },
-            )
-
-            if (d.error != null) {
-                Spacer(Modifier.height(14.dp))
-                Body(d.error, paper, color = paper.blue, size = 13.sp, lineHeight = 19.sp)
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            Row(
-                Modifier.fillMaxWidth().widthIn(max = if (wide) 460.dp else 10_000.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.weight(1f)) {
-                    SetupButton("Create trip", paper, enabled = !state.busy) { model.commitDraft() }
+                TravelPanel(stock) {
+                    TripInput("Trip Name", "Weekend in Warsaw", d.name, Glyph.Trip, stock, enabled = !state.busy) { model.editDraft(name = it) }
+                    Rule(stock, color = stock.edge.copy(alpha = .7f))
+                    TripInput("Destination (Optional)", "Warsaw, Poland", d.place, Glyph.Place, stock, enabled = !state.busy, chevron = true) { model.editDraft(place = it) }
                 }
-                QuietOpen(paper, model)
-            }
-
-            if (state.trips.isEmpty()) {
                 Spacer(Modifier.height(14.dp))
-                SetupLink("Try a sample trip", paper, !state.busy, model::startTripDemo)
-                SetupLink("Join with a code", paper, !state.busy, model::openJoinTrip)
+                TravelPanel(stock) {
+                    TripDate("Start Date", d.startIso, stock, !state.busy) { calendar = "start" }
+                    Rule(stock, color = stock.edge.copy(alpha = .7f))
+                    TripDate("End Date", d.endIso, stock, !state.busy) { calendar = "end" }
+                }
+                Spacer(Modifier.height(14.dp))
+                TravelPanel(stock) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).tap("Choose trip currency", enabled = !state.busy) { currenciesOpen = true }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        TravelIcon(Glyph.Budget, stock)
+                        Spacer(Modifier.width(18.dp))
+                        Column(Modifier.weight(1f)) {
+                            Body("Trip Currency", stock, serif = true, size = 14.sp, color = stock.blue)
+                            Body("Home currency: ${state.homeCurrency}. This trip can use a different currency.", stock,
+                                serif = true, size = 11.sp, lineHeight = 15.sp, color = stock.inkSoft)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(d.currency, color = stock.blue, fontFamily = Bone.Serif, fontSize = 19.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(Glyph.Edit, stock, size = 15.dp, color = stock.blue)
+                    }
+                    Rule(stock, color = stock.edge.copy(alpha = .7f))
+                    TripInput("Budget (Optional)", "25000", d.budget, Glyph.Budget, stock, enabled = !state.busy, keyboard = KeyboardType.Decimal) { model.editDraft(budget = it) }
+                }
+                if(d.error != null) {
+                    Spacer(Modifier.height(12.dp))
+                    Body(d.error, stock, color = stock.blue, size = 13.sp)
+                }
+                Spacer(Modifier.height(23.dp))
+                TravelButton("Create trip", stock, enabled = !state.busy) { model.commitDraft() }
+                Spacer(Modifier.height(9.dp))
+                if(state.trips.isEmpty()) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        TravelLink("Try a sample trip", stock, !state.busy, onClick = model::startTripDemo)
+                    }
+                    // Preserve the existing join path, without adding another prominent action.
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        SetupLink("Join with a code", stock, !state.busy, model::openJoinTrip)
+                    }
+                }
+                Spacer(Modifier.height(75.dp))
             }
-            Spacer(Modifier.height(30.dp))
         }
+    }
+    calendar?.let { field ->
+        val initial = LocalDay.parseOrNull(if(field == "start") d.startIso else d.endIso)
+        val picker = rememberDatePickerState(initialSelectedDateMillis = initial?.let { LocalDay.toEpochDay(it) * 86_400_000L })
+        DatePickerDialog(onDismissRequest = { calendar = null }, confirmButton = {
+            SetupLink("Use date", stock, enabled = picker.selectedDateMillis != null) {
+                picker.selectedDateMillis?.let { value ->
+                    val day = LocalDay.fromEpochDay(value / 86_400_000L).iso
+                    if(field == "start") model.editDraft(startIso = day) else model.editDraft(endIso = day)
+                }
+                calendar = null
+            }
+        }, dismissButton = { SetupLink("Cancel", stock) { calendar = null } }) {
+            DatePicker(picker, modifier = Modifier.verticalScroll(rememberScrollState()))
+        }
+    }
+    if(currenciesOpen) TripCurrencyDialog(d.currency, stock, { currenciesOpen = false }) {
+        model.editDraft(currency = it); currenciesOpen = false
     }
 }
 
-/** Kept separate so the primary action stays the only blue thing on the page. */
 @Composable
-private fun QuietOpen(paper: Paper, model: AppModel) {
-    val state = model.state.value
-    if (state.trip != null) {
-        com.ariadne.design.QuietAction("Go back", paper, { model.go(com.ariadne.app.Route.Home) })
+private fun TripInput(label: String, placeholder: String, value: String, glyph: Glyph, paper: Paper,
+    enabled: Boolean, chevron: Boolean = false, keyboard: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
+    val focus = remember { FocusRequester() }
+    Row(Modifier.fillMaxWidth().heightIn(min = 66.dp).tap(label, enabled = enabled) { focus.requestFocus() }
+        .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        TravelIcon(glyph, paper)
+        Spacer(Modifier.width(18.dp))
+        Column(Modifier.weight(1f)) {
+            Body(label, paper, serif = true, size = 14.sp, color = paper.blue)
+            Spacer(Modifier.height(4.dp))
+            Box(Modifier.fillMaxWidth()) {
+                if(value.isEmpty()) Text(placeholder, color = paper.inkSoft, fontFamily = Bone.Serif, fontSize = 20.sp)
+                BasicTextField(value, onChange, enabled = enabled, singleLine = true,
+                    textStyle = TextStyle(fontFamily = Bone.Serif, fontSize = 20.sp, color = paper.ink),
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = ImeAction.Next),
+                    cursorBrush = SolidColor(paper.blue), modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label })
+            }
+        }
+        if(chevron) { Spacer(Modifier.width(8.dp)); Icon(Glyph.Chevron,paper,size=15.dp,color=paper.blue) }
     }
 }
 
-/**
- * A labelled hairline that happens to accept typing.
- *
- * The rule under the value is the whole control: there is no box, because a box
- * draws a border around a field that already has a line under it, and two edges
- * around one piece of text is what every generated form looks like.
- */
 @Composable
-private fun DraftField(
-    label: String,
-    placeholder: String,
-    value: String,
-    paper: Paper,
-    wide: Boolean,
-    serif: Boolean = false,
-    numeric: Boolean = false,
-    keyboard: KeyboardType = KeyboardType.Text,
-    onChange: (String) -> Unit,
-) {
-    Column(Modifier.fillMaxWidth()) {
-        Label(label, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
-        Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth()) {
-            if (value.isEmpty()) {
-                Title(placeholder, paper, size = if (serif) 26.sp else 19.sp, color = paper.inkFaint)
-            }
-            BasicTextField(
-                value = value,
-                onValueChange = onChange,
-                singleLine = true,
-                // A number field gets a number keyboard, and every field but the
-                // last says Next: on a device the IME is how this page is filled,
-                // so the return key should move down the page rather than close
-                // the keyboard five times.
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = keyboard,
-                    imeAction = ImeAction.Next,
-                ),
-                textStyle = TextStyle(
-                    fontFamily = if (serif) Bone.Serif else Bone.Sans,
-                    fontSize = if (serif) (if (wide) 30.sp else 26.sp) else 19.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = if (serif) Optical.displayTracking else Optical.bodyTracking,
-                    color = paper.ink,
-                ),
-                cursorBrush = SolidColor(paper.blue),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = label },
-            )
+private fun TripDate(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).tap(label, enabled = enabled, onClick = onClick).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        TravelIcon(Glyph.Date,paper);Spacer(Modifier.width(18.dp))
+        Column(Modifier.weight(1f)) {
+            Body(label,paper,serif=true,size=14.sp,color=paper.blue)
+            Body(value,paper,serif=true,size=20.sp,color=paper.ink)
         }
-        Spacer(Modifier.height(9.dp))
-        Rule(paper, color = if (numeric) paper.edgeStrong else paper.edge)
-        Spacer(Modifier.height(18.dp))
+        Icon(Glyph.Chevron,paper,size=15.dp,color=paper.blue)
     }
+}
+
+@Composable
+private fun TripCurrencyDialog(code: String, paper: Paper, dismiss: () -> Unit, choose: (String) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    AlertDialog(onDismissRequest = dismiss, title = { Body("Trip currency",paper,serif=true,size=24.sp) },
+        confirmButton = {}, dismissButton = { SetupLink("Cancel",paper,onClick=dismiss) }, text = {
+            Column {
+                Box(Modifier.fillMaxWidth().padding(vertical=12.dp)) {
+                    if(query.isEmpty()) Body("Search by name or code",paper,size=14.sp,color=paper.inkFaint)
+                    BasicTextField(query,{ query=it.take(40) },singleLine=true,textStyle=TextStyle(color=paper.ink,fontSize=16.sp),
+                        modifier=Modifier.fillMaxWidth().semantics { contentDescription="Search currencies" })
+                }
+                Column(Modifier.heightIn(max=280.dp).verticalScroll(rememberScrollState())) {
+                    val matches = CurrencyCatalog.all.filter { it.code.contains(query,true) || it.name.contains(query,true) }
+                    if(matches.isEmpty()) Body("No matching currency",paper,size=14.sp)
+                    matches.forEach { option ->
+                        Row(Modifier.fillMaxWidth().heightIn(min=48.dp).tap("Choose ${option.code}") { choose(option.code) }
+                            .padding(vertical=10.dp)) {
+                            Body("${option.code} · ${option.name}",paper,size=14.sp,modifier=Modifier.weight(1f))
+                            if(option.code==code) Text("✓",color=paper.blue)
+                        }
+                    }
+                }
+            }
+        })
 }
