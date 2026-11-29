@@ -63,7 +63,8 @@ The independent `ios` job in `.github/workflows/ci.yml` runs on `macos-latest`
 5. Boots by UDID with at most three attempts, 180 seconds per bootstatus wait. A failed
    boot command is tolerated only if bootstatus confirms readiness. Exhaustion is red.
 6. Installs the built Ariadne.app, launches `com.ariadne.app`, waits six seconds, confirms
-   the launched PID still exists, and captures `ios-first-launch.png` via simctl.
+   the exact launched PID/executable is live (not zombie/stopped), captures
+   `ios-first-launch.png` via simctl, then checks the same process again.
 7. Keeps `result.json` (stage, source SHA, selected runtime/device, PID, image dimensions
    and SHA-256), simulator/app logs, new app-specific crash reports and build logs.
    Shuts down/deletes only the simulator this run created.
@@ -186,3 +187,19 @@ The screenshot has **not been visually inspected**: this sandbox cannot reach th
 artifact storage download host. Successful PNG capture is not layout approval or
 picker/camera/glasses verification. XCTest remains built, not executed. The overall
 workflow is red because the separate Android migration jobs failed; iOS itself is green.
+
+### Liveness probe correction
+
+Run [46283879214](https://github.com/ArmyStay/ariadne/actions/runs/46283879214)
+reported an early exit solely because the launchctl service listing did not contain
+both the PID and bundle label (iPhone Air, iOS 26.5, Xcode 26.6). App logs showed startup
+and Metal compilation; no app crash report was captured. This did **not** establish
+that the process had died.
+
+Apple's [launchctl manual](https://github.com/apple-oss-distributions/launchd/blob/main/man/launchctl.1)
+defines `list` as jobs loaded into launchd, with no ownership/guarantees for anonymous
+jobs—not an exhaustive process table. The harness now checks `/bin/ps` for the exact
+PID returned by simctl and the `Ariadne.app/Ariadne` executable, before **and after**
+capture. Missing, reused, zombie or stopped PIDs fail; a death during capture removes
+the image. This corrects the observation mechanism, not the requirement for a running
+app. Regression tests cover each failure and a live app without a launchd entry.
