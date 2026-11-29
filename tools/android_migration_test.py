@@ -5,9 +5,21 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from ci_failure_summary import summary, annotations
 
 
 class MigrationRunnerTest(unittest.TestCase):
+    def test_diagnostics_keep_causes_not_progress_or_stacktrace_tail(self):
+        progress = '\n'.join(f'> Task :module:work{i} FROM-CACHE' for i in range(1000))
+        errors = "e: file:///Test.kt:9:4 Unresolved reference\n> Task :app:compile FAILED\n> A failure occurred\nCaused by: Compiler error"
+        stack = '\n'.join('    at org.gradle.internal.execution.Step.execute(Step.java:1)' for _ in range(200))
+        result = summary('> Configure project :app\n' + progress + '\n' + errors + '\n' + stack)
+        self.assertEqual(result, errors)
+        self.assertNotIn('FROM-CACHE', result)
+        self.assertNotIn('Step.execute', result)
+        encoded = annotations('error: 100% failed\n> root cause')
+        self.assertEqual(encoded, ['::error::error: 100%25 failed%0A> root cause'])
+
     def test_action_shell_preserves_gradle_success_and_failure_and_log(self):
         script = Path(__file__).with_name('android-migration-test.sh')
         for status in (0, 42):
