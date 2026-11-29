@@ -26,6 +26,7 @@ public class AppGraph(
     private val platform: PlatformServices,
     private val clock: Clock,
     private val initialCaptureBytes: ByteArray? = null,
+    private val initialCaptureOpenSheet: Boolean = true,
 ) {
     /**
      * Every failure in the model is reported here before it disappears.
@@ -92,6 +93,7 @@ public class AppGraph(
             storageDisclosure = platform.storageDisclosure,
             rateDisclosure = platform.rateDisclosure,
             initialCaptureBytes = initialCaptureBytes,
+            initialCaptureOpenSheet = initialCaptureOpenSheet,
             preferredLocales = platform.preferredLocales(),
         ).also { m -> m.onFailure = { lastFailure = it } }
     }
