@@ -119,8 +119,8 @@ public data class Capture(
     /** Set when the human chose "no amount" — a souvenir, a gift, an ATM withdrawal. */
     public val markedNoAmount: Boolean = false,
     /**
-     * What it was, when the human said. Never required, never guessed by the OCR:
-     * a category is a claim, not an observation.
+     * What it was, when the human said. Never required. A blank category may inherit
+     * the same merchant's latest settled local category; OCR keywords never invent one.
      */
     public val category: Category? = null,
     /** Anything the person wanted to remember about the photograph. */

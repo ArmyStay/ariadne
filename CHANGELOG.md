@@ -5,6 +5,7 @@ Version numbers apply to code and release candidates, not a claim of store appro
 ## 1.1.0 — Unreleased
 
 ### Added
+- Local merchant-category memory from settled receipts, ranked OCR amount choices, and a separate closed-day spending projection; no AI or network service.
 - Native iPhone host, simulator launch evidence and captured-screen artifacts.
 - Fresh-private-browser entry checks for the sample and ordinary onboarding paths.
 - Local Android release-keystore configuration and artifact-level signature/version checks.
