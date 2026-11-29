@@ -49,7 +49,13 @@ public object AmountCandidates {
                 .filter(CurrencyCode::isKnown).distinct().toList()
             // Several labelled currencies on one line need a human, not a guessed pairing.
             if (explicitCodes.size > 1) return@forEachIndexed
-            val lineCurrency = explicitCodes.singleOrNull()?.let(CurrencyCode::of) ?: currency
+            val symbols = SYMBOL_CURRENCIES.filter { (symbol, _) -> raw.contains(symbol) }
+            if (explicitCodes.isEmpty() && symbols.size > 1) return@forEachIndexed
+            val symbolCurrency = symbols.singleOrNull()?.let { (symbol, code) ->
+                if (currency.symbol() == symbol) currency else CurrencyCode.of(code)
+            }
+            val lineCurrency = explicitCodes.singleOrNull()?.let(CurrencyCode::of) ?: symbolCurrency ?: currency
+            if (Regex("\\b(sub\\s*total|refund|change|cashback|discount)\\b").containsMatchIn(line)) return@forEachIndexed
             val isTotalLine = TOTAL_WORDS.any { Regex("(?<![a-z])" + Regex.escape(it) + "(?![a-z])").containsMatchIn(line) }
             val isNegativeContext = NEGATIVE_CONTEXT.any { line.contains(it) }
             val isNoisy = NOISY_CONTEXT.any { line.contains(it) }
@@ -132,7 +138,6 @@ public object AmountCandidates {
     }
 
 
-
     private const val BASE_SCORE = 0.20
     private const val TOTAL_BONUS = 0.45
     private const val NOISY_PENALTY = 0.30
@@ -158,6 +163,11 @@ public object AmountCandidates {
     private val NOISY_CONTEXT = listOf(
         "invoice", "bill no", "phone", "tel", "mobile", "gstin", "vat no", "table",
         "order", "txn", "terminal", "card", "auth", "approval", "loyalty", "points",
+    )
+
+    private val SYMBOL_CURRENCIES = listOf(
+        "₹" to "INR", "$" to "USD", "€" to "EUR", "£" to "GBP", "¥" to "JPY",
+        "₩" to "KRW", "฿" to "THB", "₫" to "VND", "₺" to "TRY", "₪" to "ILS",
     )
 
     private val CURRENCY_TOKENS = listOf(

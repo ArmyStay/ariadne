@@ -48,7 +48,8 @@ class LocalIntelligenceTest {
 
     @Test fun ranked_amounts_exclude_tax_subtotal_ids_dates_and_refunds() {
         val lines = listOf("Subtotal 100.00", "Tax 5.00", "Phone 9876543210", "Invoice 100123",
-            "Date 2026/11/24", "Time 12:30", "Refund -40.00", "Change 50.00", "TOTAL INR 105.00")
+            "Date 2026/11/24", "Time 12:30", "Refund -40.00", "Change 50.00", "TOTAL INR 105.00",
+            "Sub total 999.00", "REFUND TOTAL 600.00")
         assertEquals(listOf(10500L), AmountCandidates.rank(lines, inr).map { it.amountMinor })
     }
 
@@ -62,6 +63,7 @@ class LocalIntelligenceTest {
     @Test fun ranked_amounts_keep_each_currency_and_never_truncate_fractional_minor_units() {
         val result = AmountCandidates.rank(listOf("Item EUR 10.00", "TOTAL USD 10.00"), inr)
         assertEquals(listOf("USD", "EUR"), result.map { it.currency.code })
+        assertEquals(listOf("USD", "EUR"), AmountCandidates.rank(listOf("Item €10.00", "TOTAL $12.00"), inr).map { it.currency.code })
         assertEquals(1234L, AmountCandidates.rank(listOf("TOTAL KWD 1.234"), inr).first().amountMinor)
         assertTrue(AmountCandidates.rank(listOf("TOTAL JPY 12.50"), inr).isEmpty())
         assertTrue(AmountCandidates.rank(listOf("TOTAL USD 10.00 EUR 9.00"), inr).isEmpty())
