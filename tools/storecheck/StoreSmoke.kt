@@ -131,6 +131,36 @@ fun main() = runBlocking {
     store.closeDay("trip-1", day, at = 50_000L)
     expect("day closed", store.dayCards("trip-1").count { it.isClosed }, 1)
 
+    println("traveller entries are loaded in a batch")
+    store.addTraveller(
+        com.ariadne.model.Traveller(
+            id = "traveller-1",
+            tripId = "trip-1",
+            name = "Friend",
+            addedAt = 10L,
+            codeFingerprint = "fingerprint-1",
+            entries = listOf(com.ariadne.model.TravellerEntry(day, 125L, CurrencyCode.of("INR"))),
+        ),
+    )
+    store.addTraveller(
+        com.ariadne.model.Traveller(
+            id = "traveller-2",
+            tripId = "trip-1",
+            name = "Cousin",
+            addedAt = 20L,
+            codeFingerprint = "fingerprint-2",
+            entries = listOf(
+                com.ariadne.model.TravellerEntry(day, 250L, CurrencyCode.of("INR")),
+                com.ariadne.model.TravellerEntry(day, 375L, CurrencyCode.of("INR")),
+            ),
+        ),
+    )
+    val travellerRows = store.travellers("trip-1")
+    expect("travellers loaded", travellerRows.size, 2)
+    expect("entry rows grouped to the first traveller", travellerRows[0].entries.size, 1)
+    expect("entry rows grouped to the second traveller", travellerRows[1].entries.size, 2)
+    expect("fingerprint lookup remains scoped to trip", store.travellerByCode("trip-1", "fingerprint-1")?.name, "Friend")
+
     println("detail + categories")
     // A capture is valid with no category and no note; both must stay optional.
     store.insert(
