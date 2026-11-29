@@ -35,8 +35,9 @@ public value class Money private constructor(public val minorUnits: Long) {
             val fraction = fractionRaw.padEnd(scale, '0')
             val wholeValue = whole.toLongOrNull() ?: return null
             val fractionValue = if (scale == 0) 0L else fraction.toLongOrNull() ?: return null
-            if (wholeValue > Long.MAX_VALUE / pow10(scale)) return null
-            return Money(wholeValue * pow10(scale) + fractionValue)
+            val factor = pow10(scale)
+            if (wholeValue > (Long.MAX_VALUE - fractionValue) / factor) return null
+            return Money(wholeValue * factor + fractionValue)
         }
 
         private fun pow10(scale: Int): Long = when (scale) {
@@ -60,10 +61,9 @@ public value class Money private constructor(public val minorUnits: Long) {
     public fun format(currency: CurrencyCode, grouping: Boolean = true): String {
         val scale = currency.scale
         val negative = minorUnits < 0
-        val abs = if (negative) -minorUnits else minorUnits
-        val divisor = pow10Long(scale)
-        val whole = (abs / divisor).toString()
-        val fraction = if (scale == 0) "" else (abs % divisor).toString().padStart(scale, '0')
+        val magnitude = if (negative) minorUnits.toString().drop(1) else minorUnits.toString()
+        val whole = if (scale == 0) magnitude else magnitude.dropLast(scale).ifEmpty { "0" }
+        val fraction = if (scale == 0) "" else magnitude.takeLast(scale).padStart(scale, '0')
         val grouped = if (!grouping) whole else groupIndianOrWestern(whole, currency)
         val sign = if (negative) "-" else ""
         return if (scale == 0) "$sign$grouped" else "$sign$grouped.$fraction"
@@ -98,11 +98,4 @@ public value class Money private constructor(public val minorUnits: Long) {
         return sb.toString()
     }
 
-    private fun pow10Long(scale: Int): Long = when (scale) {
-        0 -> 1L
-        1 -> 10L
-        2 -> 100L
-        3 -> 1_000L
-        else -> 1L
-    }
 }

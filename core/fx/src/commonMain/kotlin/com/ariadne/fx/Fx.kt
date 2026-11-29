@@ -56,38 +56,52 @@ public class FxTable(private val rates: List<Rate>) {
     public fun convertAt(amount: Money, from: CurrencyCode, to: CurrencyCode, rateScaled: Long): Conversion {
         if (from == to) return Conversion(amount, from, to, applied = false)
         if (rateScaled <= 0L) return Conversion(amount, from, to, applied = false)
-        val target = to.scale
-        val source = from.scale
-        // Work in a single wide integer: minor units × rate, then rescale.
-        val numerator = amount.minorUnits * rateScaled
-        val denominator = SCALE
-        var result = numerator / denominator
-        val remainder = numerator % denominator
-        // HALF_UP on the remainder, the one place rounding is allowed.
-        if (kotlin.math.abs(remainder) * 2 >= denominator) {
-            result += if (numerator >= 0) 1 else -1
+        val negative = amount.minorUnits < 0
+        val magnitude = if (negative) amount.minorUnits.toULong().inv() + 1uL else amount.minorUnits.toULong()
+        if (magnitude == 0uL) return Conversion(Money.ofMinor(0), from, to, applied = true)
+
+        val numeratorFactors = mutableListOf(magnitude, rateScaled.toULong(), pow10(to.scale).toULong())
+        var denominator = SCALE.toULong() * pow10(from.scale).toULong()
+        for (index in numeratorFactors.indices) {
+            val common = gcd(numeratorFactors[index], denominator)
+            numeratorFactors[index] /= common
+            denominator /= common
         }
-        // Align scales between source and target currency (INR 2 → JPY 0 etc.).
-        if (target != source) {
-            result = rescale(result, source, target)
+
+        var numerator = 1uL
+        for (factor in numeratorFactors) {
+            if (factor != 0uL && numerator > ULong.MAX_VALUE / factor) {
+                return Conversion(amount, from, to, applied = false)
+            }
+            numerator *= factor
+        }
+
+        var roundedMagnitude = numerator / denominator
+        val remainder = numerator % denominator
+        if (remainder * 2uL >= denominator) {
+            if (roundedMagnitude == ULong.MAX_VALUE) return Conversion(amount, from, to, applied = false)
+            roundedMagnitude++
+        }
+        val limit = if (negative) Long.MAX_VALUE.toULong() + 1uL else Long.MAX_VALUE.toULong()
+        if (roundedMagnitude > limit) return Conversion(amount, from, to, applied = false)
+        val result = when {
+            roundedMagnitude == 0uL -> 0L
+            negative && roundedMagnitude == Long.MAX_VALUE.toULong() + 1uL -> Long.MIN_VALUE
+            negative -> -roundedMagnitude.toLong()
+            else -> roundedMagnitude.toLong()
         }
         return Conversion(Money.ofMinor(result), from, to, applied = true)
     }
 
-    private fun rescale(value: Long, fromScale: Int, toScale: Int): Long {
-        if (fromScale == toScale) return value
-        return if (toScale > fromScale) {
-            value * pow10(toScale - fromScale)
-        } else {
-            val divisor = pow10(fromScale - toScale)
-            val quotient = value / divisor
-            val remainder = value % divisor
-            if (kotlin.math.abs(remainder) * 2 >= divisor) {
-                quotient + if (value >= 0) 1 else -1
-            } else {
-                quotient
-            }
+    private fun gcd(first: ULong, second: ULong): ULong {
+        var a = first
+        var b = second
+        while (b != 0uL) {
+            val remainder = a % b
+            a = b
+            b = remainder
         }
+        return a
     }
 
     private fun pow10(n: Int): Long {
@@ -109,7 +123,7 @@ public class FxTable(private val rates: List<Rate>) {
             val fractionRaw = parts.getOrNull(1) ?: ""
             if (fractionRaw.any { it !in '0'..'9' }) return null
             val fraction = fractionRaw.take(6).padEnd(6, '0').ifEmpty { "000000" }.toLongOrNull() ?: return null
-            if (whole > Long.MAX_VALUE / SCALE) return null
+            if (whole > (Long.MAX_VALUE - fraction) / SCALE) return null
             return whole * SCALE + fraction
         }
     }
