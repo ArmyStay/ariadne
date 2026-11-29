@@ -1,4 +1,6 @@
 """Harness tests with fake subprocess results, not claimed iOS runtime evidence."""
+import contextlib
+import io
 import json
 import plistlib
 import struct
@@ -138,6 +140,19 @@ class IosVerifyTests(unittest.TestCase):
                 plistlib.dump({"CFBundleIdentifier": "some.other.app"}, file)
             with self.assertRaisesRegex(RuntimeError, "different app"):
                 validate_app(app)
+
+    def test_ci_failure_annotation_exposes_stage_without_artifact_download(self):
+        with tempfile.TemporaryDirectory() as temp, patch("ios_verify.platform.system", return_value="Linux"), \
+                patch.dict("os.environ", {"GITHUB_ACTIONS": "true"}):
+            output = Path(temp)
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                self.assertEqual(verify(output / "absent.app", output), 1)
+            annotation = stream.getvalue()
+            self.assertIn("::error::iOS preflight:", annotation)
+            self.assertIn("%0A", annotation)
+            self.assertEqual(len(annotation.splitlines()), 1)
+            self.assertFalse((output / "ios-first-launch.png").exists())
 
     def test_linux_fails_and_records_evidence_instead_of_reusing_old_screenshot(self):
         with tempfile.TemporaryDirectory() as temp, patch("ios_verify.platform.system", return_value="Linux"):

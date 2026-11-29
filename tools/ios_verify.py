@@ -163,6 +163,16 @@ def verify(app, output):
     except Exception as error:
         evidence["error"] = str(error)
         print(f"ios-verify: {error}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            # Artifacts/log download redirects are unreachable from some review
+            # environments. Surface the stage, runtime and command context via
+            # check annotations too, before cleanup adds unrelated log lines.
+            template = evidence.get("device_template", {})
+            detail = (f"iOS {evidence['stage']}: {error}\n"
+                      f"{template.get('name', '')} / {template.get('runtime', '')}\n"
+                      + log.read_text(errors="replace")[-3000:])
+            escaped = detail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print("::error::" + escaped)
     finally:
         if udid:
             try:

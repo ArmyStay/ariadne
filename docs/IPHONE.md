@@ -155,14 +155,21 @@ Analytics opt-out: https://github.com/facebook/meta-wearables-dat-ios#opting-out
 Local environment is Linux: `tools/ios-build.sh` fails explicitly here instead of
 pretending to build an Apple app. macOS CI/build and device results are separate evidence.
 
-### Verification at implementation time
+### Recorded verification evidence
 
-The Linux no-Gradle suite passed **122 tests**, including iPhone source-wiring checks;
-manifest/plist parsing, accessibility/source and documentation checks also passed.
-The native XCTest cases have **not** run here. Changes were pushed to PR #38, but no
-new macOS run was visible; explicit `gh workflow run ci.yml --ref arena/6ccc1a89-ariadne`
-was denied with HTTP 403 (integration lacks workflow-dispatch permission). Therefore
-neither the Swift host nor its Kotlin/Native bridge is claimed compile-verified yet.
-Run the configured workflow from GitHub or use the Mac commands above; fix any compiler
-findings before distributing an app. No signed IPA, simulator runtime or hardware result
-is claimed by the source-contract tests.
+[PR #39 macOS run 46274254365](https://github.com/ArmyStay/ariadne/actions/runs/46274254365),
+branch commit `b79d3ff` (tested merge SHA `266c9741e5fb89731f01e4efe68fb2f3ea53c463`):
+
+- Kotlin/Native device compilation and simulator framework linking passed.
+- The real Swift simulator host and XCTest target passed `build-for-testing`.
+- The unsigned iPhone device app build passed. This is not a signed IPA.
+- Simulator verification failed with 180-second/60-second command timeouts; no
+  successful launch or screenshot has been verified. See the uploaded
+  `ios-verification-266c9741e5fb89731f01e4efe68fb2f3ea53c463` diagnostic artifact.
+- The simulator product is uploaded separately as `ariadne-iphone-simulator`.
+
+The Linux no-Gradle suite passed **125 tests**, including the Python orchestration
+suite and iPhone source checks. These are not simulator interaction tests. Native
+XCTest cases were built but **not executed**. Camera, picker, Meta, manual layout
+inspection, signed installation and physical-device behavior remain unverified.
+No README screenshot is included until a real successful capture can be inspected.
