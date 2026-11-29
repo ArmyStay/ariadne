@@ -107,6 +107,16 @@ class ArtifactAdversarialTest {
         } finally { process.destroyForcibly(); log.delete() }
     }
 
+    @Test fun android_migration_fixture_is_loaded_from_the_test_apk_not_the_target_apk() {
+        val test = File("app/android/src/androidTest/kotlin/com/ariadne/android/AndroidDatabaseMigrationTest.kt").readText()
+        assertTrue(test.contains("InstrumentationRegistry.getInstrumentation().context.assets"))
+        assertTrue(test.contains("ApplicationProvider.getApplicationContext<Context>()"),
+            "Database operations still belong to the target app")
+        val packaged = File("app/android/src/androidTest/assets/migration/baseline-v1.sql")
+        assertEquals(File("tools/storecheck/baseline-v1.sql").readText(), packaged.readText())
+        assertFalse(File("app/android/src/main/assets/migration/baseline-v1.sql").exists())
+    }
+
     @Test fun readme_doorway_is_seeded_and_checked_without_a_route_override() {
         val readme = File("README.md").readText()
         assertTrue(readme.contains("[**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo)"))
