@@ -5,6 +5,15 @@ signed build and upgrade have not been verified on a device. iOS photo capture/i
 browser persistence, and archive restore are not implemented yet. Do not present the ZIP
 export as a restorable backup or ask a person to uninstall their existing app to upgrade.
 
+## Update and uninstall warning
+
+`adb install -r ariadne.apk` replaces an installed Android package while preserving its
+private data **only when the package name and signing certificate match**. A different
+signature is rejected as an update; it does not safely migrate or overwrite the existing
+installation. If the old app is uninstalled before installing a differently signed build,
+Android removes its private database and photographs. Export the trip card or a ZIP first.
+The ZIP is an unencrypted copy and cannot be restored by this build.
+
 ## Android signing and distribution
 
 1. Generate and retain a production signing key in a secure, backed-up key management
