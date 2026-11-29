@@ -73,9 +73,6 @@ public class AndroidWearableCapture(
 
     override val available: Boolean = true
 
-<<<<<<< HEAD
-    override val connected: Boolean get() = _mockConnected || (session != null && camera != null)
-=======
     override var connected: Boolean by mutableStateOf(false)
         private set
     override var connecting: Boolean by mutableStateOf(false)
@@ -86,7 +83,6 @@ public class AndroidWearableCapture(
     private var sessionJob: Job? = null
     private var streamJob: Job? = null
     private var generation = 0
->>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
 
     init {
         // The mock device (debug builds) needs the same entry point as a real pair.
@@ -160,19 +156,6 @@ public class AndroidWearableCapture(
     }
 
     override fun disconnect() {
-<<<<<<< HEAD
-        runCatching {
-            val cam = camera
-            if (cam != null) {
-                val streamObj = (cam as Any).javaClass.getMethod("getStream").invoke(cam)
-                streamObj?.let { (it as Any).javaClass.getMethod("stop").invoke(it) }
-            }
-        }
-        runCatching { session?.stop() }
-        camera = null
-        session = null
-        _mockConnected = false
-=======
         generation++
         connectJob?.cancel()
         sessionJob?.cancel()
@@ -183,7 +166,7 @@ public class AndroidWearableCapture(
         session = null
         connected = false
         connecting = false
->>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
+        _mockConnected = false
         connectionState = "Not paired"
     }
 
@@ -202,16 +185,11 @@ public class AndroidWearableCapture(
      * a null as *nothing was taken* and leaves the day alone.
      */
     override suspend fun capture(): ByteArray? = withContext(Dispatchers.IO) {
-<<<<<<< HEAD
         val bytesFromCamera = runCatching {
             val cam = camera ?: return@runCatching null
             val streamObj = (cam as Any).javaClass.getMethod("getStream").invoke(cam) ?: return@runCatching null
             val captureMethod = (streamObj as Any).javaClass.getMethod("capturePhoto")
             val photoResult = captureMethod.invoke(streamObj)
-=======
-        val stream = camera?.stream ?: return@withContext null
-        try {
->>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
             var bytes: ByteArray? = null
             if (photoResult != null) {
                 when (photoResult) {
@@ -220,7 +198,6 @@ public class AndroidWearableCapture(
                 }
             }
             bytes
-<<<<<<< HEAD
         }.getOrNull()
 
         if (bytesFromCamera != null && bytesFromCamera.isNotEmpty()) {
@@ -232,10 +209,6 @@ public class AndroidWearableCapture(
         }
 
         null
-=======
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { null }
->>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
     }
 
     // ── the session ────────────────────────────────────────────────────────────
@@ -332,6 +305,7 @@ public class AndroidWearableCapture(
             startMethod?.invoke(null, context)
         }
         _mockConnected = true
+        connected = true
         connectionState = "Connected"
     }
 
