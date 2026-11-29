@@ -20,6 +20,9 @@ public interface PhotoFiles {
     /** Null when the file is gone: a missing photograph is a state, not a crash. */
     public suspend fun read(path: String): ByteArray?
 
+    /** Best-effort bounded image decode; unsupported/missing data never fabricates evidence. */
+    public suspend fun evidence(path: String): com.ariadne.model.PhotoEvidence = com.ariadne.model.PhotoEvidence(false)
+
     public suspend fun delete(path: String)
 
     /** Persist deletion intent before removing bytes; retained until the row is removed. */

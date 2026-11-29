@@ -164,6 +164,7 @@ public class Tally(
         var noAmountCount = 0
         var unconvertedCount = 0
         for (capture in captures) {
+            if (!capture.countsTowardTotal || capture.markedNoAmount) continue
             val raw = capture.amountMinor
             val code = capture.currency
             if (raw == null || code == null) {
@@ -175,6 +176,11 @@ public class Tally(
             if (code == baseCurrency) {
                 base += raw
                 converted++
+                continue
+            }
+            if (capture.rateFrozen && capture.rateScaled == null) {
+                unconverted[code] = (unconverted[code] ?: 0L) + raw
+                unconvertedCount++
                 continue
             }
             val snapshot = capture.rateScaled

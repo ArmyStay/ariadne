@@ -86,43 +86,13 @@ public data class MotionPreference(public val reduced: Boolean) {
 
 public val LocalMotionPreference = compositionLocalOf { MotionPreference.Full }
 
-/** How far apart two rows of the same list arrive. */
-private const val StaggerMillis: Long = 34L
-
-/**
- * A block that fades into place, [index] steps down the page.
- *
- * The effect is deliberately one property - opacity - and no offset. A list that
- * slides up as it appears is the single most generic animation on the internet;
- * a list that fades in, slightly behind itself, reads as printed matter settling.
- * Rows past the sixth arrive together, because after six the stagger stops
- * looking intentional and starts looking slow.
- *
- * Opacity is read through a lambda inside `graphicsLayer`, so a page that is
- * still fading does not recompose: only its layer's alpha changes.
- */
+/** Compatibility wrapper: sections render immediately without stagger or fading. */
 @Composable
 public fun Reveal(
     index: Int,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val reduced = LocalMotionPreference.current.reduced
-    if (reduced) {
-        content()
-        return
-    }
-    val shown = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
-    androidx.compose.runtime.LaunchedEffect(index) {
-        shown.animateTo(
-            targetValue = 1f,
-            animationSpec = androidx.compose.animation.core.tween(
-                durationMillis = Motion.Page + (index.coerceAtMost(6) * StaggerMillis).toInt(),
-                easing = Motion.Ease,
-            ),
-        )
-    }
-    androidx.compose.foundation.layout.Box(
-        modifier.graphicsLayer { alpha = shown.value },
-    ) { content() }
+    // Sections are visible immediately, including after scrolling back to a list.
+    androidx.compose.foundation.layout.Box(modifier) { content() }
 }

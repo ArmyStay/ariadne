@@ -1,5 +1,8 @@
 package com.ariadne.wasm
 
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.toArgb
+
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,6 +45,17 @@ internal object BrowserPhotoFiles : PhotoFiles {
     }
 
     override suspend fun read(path: String): ByteArray? = kept[path]
+
+    override suspend fun evidence(path: String): com.ariadne.model.PhotoEvidence {
+        val bytes = read(path) ?: return com.ariadne.model.PhotoEvidence(false)
+        if (bytes.size > 20 * 1024 * 1024) return com.ariadne.model.PhotoEvidence(false)
+        return runCatching {
+            val bitmap = bytes.decodeToImageBitmap()
+            if (bitmap.width.toLong() * bitmap.height > 4_000_000) return@runCatching com.ariadne.model.PhotoEvidence(false)
+            val pixels = bitmap.toPixelMap()
+            com.ariadne.model.ReceiptFingerprint.fromArgb(bitmap.width, bitmap.height) { x, y -> pixels[x, y].toArgb() }
+        }.getOrDefault(com.ariadne.model.PhotoEvidence(false))
+    }
 
     override suspend fun delete(path: String) {
         kept.remove(path)

@@ -82,7 +82,10 @@ def boot_device(commands, udid, attempts=3, sleep=time.sleep):
         # errors are tolerated, but readiness must succeed; failure is never green.
         commands.run(["xcrun", "simctl", "boot", udid], timeout=60, check=False)
         ready = commands.run(["xcrun", "simctl", "bootstatus", udid, "-b"], timeout=180, check=False)
-        if ready.returncode == 0:
+        # Observed on Xcode 26.6/iOS 26.5: bootstatus can exit zero with
+        # terminal Status=3, "Data Migration Failed". That is not readiness.
+        migration_failed = "data migration failed" in ready.stdout.lower()
+        if ready.returncode == 0 and not migration_failed:
             return attempt
         if attempt < attempts:
             commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)

@@ -234,6 +234,7 @@ public fun DetailPage(
                             Fields(
                                 capture = capture,
                                 typedAmount = typedAmount,
+                                candidates = state.ocrCandidates[capture.id].orEmpty(),
                                 merchant = merchant,
                                 category = category,
                                 typedNote = typedNote,
@@ -280,6 +281,7 @@ public fun DetailPage(
                             Fields(
                                 capture = capture,
                                 typedAmount = typedAmount,
+                                candidates = state.ocrCandidates[capture.id].orEmpty(),
                                 merchant = merchant,
                                 category = category,
                                 typedNote = typedNote,
@@ -361,7 +363,7 @@ private fun PhotoLine(capture: com.ariadne.model.Capture, paper: Paper) {
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 15.sp)
             Spacer(Modifier.height(2.dp))
-            Label("typing · the photograph is safe", paper, color = paper.inkFaint)
+            Label("typing — the photograph is safe", paper, color = paper.inkFaint)
         }
     }
 }
@@ -399,6 +401,7 @@ private fun Photograph(
 private fun Fields(
     capture: com.ariadne.model.Capture,
     typedAmount: String,
+    candidates: List<com.ariadne.model.AmountCandidate>,
     merchant: String,
     category: com.ariadne.model.Category?,
     typedNote: String,
@@ -415,6 +418,7 @@ private fun Fields(
     // anything from the page is passed in rather than read here.
     val state = capture
     Column(Modifier.fillMaxWidth()) {
+        CaptureIntegrityControls(capture, model, paper, readOnly, attach = true)
         // The figure, set as type rather than as a box: it is the page's subject.
         Label("Amount", paper, color = paper.inkSoft)
         Spacer(Modifier.height(6.dp))
@@ -434,10 +438,11 @@ private fun Fields(
             QuietAction(if (amountEditing) "Done entering amount" else "Edit amount", paper, onToggleAmount,
                 color = paper.inkSoft)
         }
+        if (capture.state.isOpen && !readOnly) {
+            OcrAmountChoices(candidates, paper, model::chooseDetailAmountCandidate)
+        }
         if (capture.hasUnconfirmedAmount && !readOnly) {
-            val extractedAmount = capture.amountMinor?.let {
-                com.ariadne.model.Money.ofMinor(it).formatWithSymbol(capture.currency ?: currency)
-            }
+            val extractedAmount = com.ariadne.model.Money.parseOrNull(typedAmount, currency)?.formatWithSymbol(currency)
             if (extractedAmount != null) {
                 Spacer(Modifier.height(8.dp))
                 Body(
@@ -506,7 +511,7 @@ private fun Fields(
         CategoryChips(category, paper, enabled = !readOnly) { model.chooseCategory(it) }
         Spacer(Modifier.height(8.dp))
         Label(
-            "optional · nothing is sorted for you",
+            "optional — nothing is sorted for you",
             paper,
             color = paper.inkFaint,
             tracking = 1.2.sp,

@@ -23,7 +23,9 @@ import java.nio.file.Files
  * not backed up by the phone's photo backup, because backing them up is exactly
  * the thing this app promises not to do.
  */
-public class AndroidFiles(private val context: Context) : PhotoFiles {
+public class AndroidFiles(private val context: Context,
+    private val inspectPhoto: (ByteArray) -> com.ariadne.model.PhotoEvidence = { com.ariadne.model.PhotoEvidence(false) },
+) : PhotoFiles {
 
     private val root: File get() = File(context.filesDir, "photographs").apply { mkdirs() }
 
@@ -49,6 +51,12 @@ public class AndroidFiles(private val context: Context) : PhotoFiles {
     override suspend fun read(path: String): ByteArray? = withContext(Dispatchers.IO) {
         val file = safeFile(path) ?: return@withContext null
         if (file.isFile) file.readBytes() else null
+    }
+
+    override suspend fun evidence(path: String): com.ariadne.model.PhotoEvidence = withContext(Dispatchers.IO) {
+        val file = safeFile(path)
+        if (file == null || !file.isFile || file.length() > 20L * 1024 * 1024) com.ariadne.model.PhotoEvidence(false)
+        else inspectPhoto(file.readBytes())
     }
 
     override suspend fun delete(path: String): Unit = withContext(Dispatchers.IO) {

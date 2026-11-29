@@ -6,6 +6,55 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.*
 
 class ArtifactAdversarialTest {
+    @Test fun newsreader_is_bundled_for_all_ui_roles_without_remote_font_loading() {
+        val root = File("core/design/src/commonMain")
+        val bone = File(root, "kotlin/com/ariadne/design/Bone.kt").readText()
+        assertFalse(bone.contains("inter_tight_"))
+        assertFalse(bone.contains("instrument_serif_"))
+        assertEquals(3, Regex("get\\(\\) = Reading").findAll(bone).count(), "All legacy type roles share Newsreader")
+        val files = listOf("regular", "medium", "semibold").map {
+            File(root, "composeResources/font/newsreader_$it.ttf")
+        }
+        assertTrue(files.sumOf { it.length() } in 100_000L..500_000L, "Keep the offline font budget bounded")
+        files.forEach {
+            val bytes = it.readBytes()
+            assertTrue(bytes.take(4) == listOf<Byte>(0, 1, 0, 0), "Expected static TrueType font: $it")
+        }
+        assertTrue(File(root, "composeResources/files/newsreader-OFL.txt").readText().contains("SIL OPEN FONT LICENSE"))
+        val theme = File(root, "kotlin/com/ariadne/design/AriadneTheme.kt").readText()
+        assertTrue(theme.contains("typography = typography"), "Material defaults must not reintroduce the Settings mismatch")
+    }
+
+    @Test fun only_newsreader_and_required_script_fonts_are_packaged_with_licenses() {
+        val root = File("core/design/src/commonMain/composeResources")
+        val scripts = mapOf("arabic" to "notosansarabic", "chinese" to "notosanssc",
+            "devanagari" to "notosansdevanagari", "japanese" to "notosansjp",
+            "korean" to "notosanskr", "tamil" to "notosanstamil")
+        val expected = setOf("newsreader_regular.ttf", "newsreader_medium.ttf", "newsreader_semibold.ttf") +
+            scripts.keys.map { "onboarding_$it.ttf" }
+        assertEquals(expected, File(root, "font").listFiles()!!.filter { it.isFile }.map { it.name }.toSet())
+        scripts.values.forEach { family ->
+            assertTrue(File(root, "files/onboarding-fonts/$family-OFL.txt").readText().contains("SIL OPEN FONT LICENSE"))
+        }
+        val typeface = File("core/design/src/commonMain/kotlin/com/ariadne/design/OnboardingTypeface.kt").readText()
+        scripts.keys.forEach { assertTrue(typeface.contains("Res.font.onboarding_$it")) }
+    }
+
+    @Test fun design_cleanup_keeps_camera_semantics_and_removes_decorative_heading_marks() {
+        val nav = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/Nav.kt").readText()
+        assertTrue(nav.contains("Icon(Glyph.Camera"))
+        assertFalse(nav.contains("SparkGlyph"))
+        val page = File("core/design/src/commonMain/kotlin/com/ariadne/design/Page.kt").readText()
+        assertFalse(page.contains("Label(number,"))
+        assertFalse(page.contains("Label(mark,"))
+        val motion = File("core/design/src/commonMain/kotlin/com/ariadne/design/Motion.kt").readText().substringAfter("public fun Reveal(")
+        assertFalse(motion.contains("Animatable"), "Sections should be immediately readable")
+        assertFalse(motion.contains("graphicsLayer"))
+        val sample = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReferenceExpenseIllustration.kt").readText()
+        assertTrue(sample.contains("Body(copy(SetupText.Sample)"), "Illustration is visibly labelled, not only accessible")
+        assertFalse(sample.contains("18,450"), "No invented illustrative total")
+    }
+
     @Test fun dock_enters_capture_even_before_camera_permission_instead_of_launching_import() {
         // Wiring regression: model tests alone cannot catch the shell bypassing openCapture.
         val shell = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/AriadneApp.kt").readText()

@@ -45,13 +45,15 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
   "$ROOT"/core/extract/src/commonTest/kotlin/com/ariadne/extract/ReceiptParser{Fixture,Trap}Test.kt \
   "$ROOT"/core/extract/src/commonTest/kotlin/com/ariadne/extract/ReceiptFixtures.kt \
   "$ROOT"/core/model/src/commonTest/kotlin/com/ariadne/model/ShareCode{,Fuzz}Test.kt \
+  "$ROOT"/core/model/src/commonTest/kotlin/com/ariadne/model/{LocalIntelligenceTest,CaptureIntegrityTest,SettlingTest}.kt \
+  "$ROOT"/core/fx/src/commonTest/kotlin/com/ariadne/fx/TripSummaryTest.kt \
   "$ROOT"/core/queue/src/commonTest/kotlin/com/ariadne/queue/QueueStateMachineTest.kt \
   "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/{DesktopOcr,ImageSecurity}.kt \
   "$ROOT"/app/desktop/src/jvmTest/kotlin/com/ariadne/desktop/DesktopOcrProcessTest.kt \
   -d "$OUT/classes"
 # A hard process deadline catches even a non-cooperative parser/worker hang.
 timeout 120 "$JAVA_HOME/bin/java" -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
-  com.ariadne.audit.OnboardingTest com.ariadne.audit.OfflineVoiceTest com.ariadne.audit.PresentationAdversarialTest com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
+  com.ariadne.model.LocalIntelligenceTest com.ariadne.model.CaptureIntegrityTest com.ariadne.model.SettlingTest com.ariadne.fx.TripSummaryTest com.ariadne.audit.SettlingIntegrationTest com.ariadne.audit.LocalIntelligenceIntegrationTest com.ariadne.audit.CaptureIntegrityIntegrationTest com.ariadne.audit.OnboardingTest com.ariadne.audit.OfflineVoiceTest com.ariadne.audit.PresentationAdversarialTest com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
   com.ariadne.audit.ReceiptAdversarialTest com.ariadne.audit.QueueAdversarialTest \
   com.ariadne.audit.PhotoLifecycleTest com.ariadne.audit.ExtractionAdversarialTest com.ariadne.audit.ModelAdversarialTest \
   com.ariadne.extract.ReceiptParserFixtureTest com.ariadne.extract.ReceiptParserTrapTest \

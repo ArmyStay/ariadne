@@ -54,7 +54,7 @@ in-memory store and a preview recognizer that returns OcrResult.Failure (a desig
    day locks and the total appears on Home and under Stats.
 5. **Timeline → a day** opens the record: the five lines are the day you just
    finished, and the figures match what you confirmed.
-6. **Prefs → Close the trip into a card** → the card page.
+6. **Prefs → Close the trip** → Closing summary and stopped shutter. Choose to settle outstanding frames or explicitly mark them unsettled; only then is it Closed.
 
 Keyboard on desktop, at Close Day only: `0–9` and `.` type, `Backspace` deletes,
 `Enter` confirms, `J`/`K` move through the stack, `Esc` leaves.

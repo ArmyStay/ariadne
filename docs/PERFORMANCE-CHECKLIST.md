@@ -32,7 +32,7 @@ Ariadne is a **local-first, offline-capable Compose Multiplatform app**, not a s
 - [x] **Avoid unnecessary recompositions** — Shared UI state is a `StateFlow`, pages are route-scoped, and animated/expensive surfaces use existing `remember`/keying. No evidence from this repository justified broad state splitting.
 - [ ] **Browser caching of static files** — App code has no response-header control. GitHub Pages deployment cache headers were not validated from this checkout; verify in the published response if cache tuning becomes necessary.
 - [x] **Load balancing** — N/A: there are no app server instances.
-- [x] **Fonts** — Fonts are self-hosted as bundled Compose resources. Main typography uses a deliberately small set of Inter Tight weights plus Instrument Serif; script-specific onboarding fonts are bundled for language coverage.
+- [x] **Fonts** — Fonts are self-hosted as bundled Compose resources. Main typography uses three static Newsreader weights; script-specific onboarding fonts are bundled for language coverage.
 - [ ] **Real-user performance monitoring** — Not present, deliberately: Ariadne keeps trips/photos local and does not send usage telemetry. No RUM tool is wired in.
 - [ ] **Slow phones / networks** — Code paths have timeouts, offline fallbacks, bounded photo sizes, and local OCR/queue behavior; physical low-end-device and throttled-network profiling was not possible in this environment.
 - [x] **DDoS exposure** — N/A for the app/backend because there is no app API or account service. The public static demo is hosted externally; its host handles its own traffic protection.

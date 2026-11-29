@@ -1,6 +1,6 @@
 package com.ariadne.store
 
-import com.ariadne.model.Capture
+import com.ariadne.model.*
 import com.ariadne.model.Category
 import com.ariadne.model.CategoryTotal
 import com.ariadne.model.CaptureState
@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.map
  */
 public class InMemoryStore : Store {
 
+    private val records = mutableListOf<RecordLine>()
     private val trips = LinkedHashMap<String, Trip>()
     private val captures = LinkedHashMap<String, Capture>()
     private val dayCards = LinkedHashMap<String, DayCard>()
@@ -33,6 +34,27 @@ public class InMemoryStore : Store {
     private val travellers = LinkedHashMap<String, Traveller>()
     private var settings = Settings()
     private val revision = MutableStateFlow(0L)
+
+    private fun evaluated(tripId: String): List<Capture> = trips[tripId]?.let { trip ->
+        com.ariadne.model.CaptureIntegrity.evaluate(trip, captures.values.filter { it.tripId == tripId }.sortedBy { it.createdAt })
+    }.orEmpty()
+
+    override suspend fun savePhotoEvidence(id: String, path: String, evidence: com.ariadne.model.PhotoEvidence) {
+        if (!canEdit(id)) return
+        captures[id]?.let { captures[id] = it.copy(photoPath = path, photoPresent = evidence.present, photoHash = evidence.hash) }
+        bump()
+    }
+    override suspend fun reviewIntegrity(id: String, reviewKey: String?) {
+        if (!canEdit(id)) return
+        captures[id]?.let { captures[id] = it.copy(integrityReview = reviewKey) }
+        bump()
+    }
+    override suspend fun setPayment(tripId: String, captureId: String?, method: com.ariadne.model.PaymentMethod) {
+        if (trips[tripId]?.isClosed != false) return
+        trips[tripId]?.let { trips[tripId] = it.copy(lastPaymentMethod = method) }
+        captures[captureId]?.takeIf { it.tripId == tripId }?.let { captures[it.id] = it.copy(paymentMethod = method) }
+        bump()
+    }
 
     private fun bump() {
         revision.value = revision.value + 1
@@ -55,20 +77,60 @@ public class InMemoryStore : Store {
     }
 
     public override suspend fun capturesForTrip(tripId: String): List<Capture> =
-        captures.values.filter { it.tripId == tripId }.sortedBy { it.createdAt }
+        evaluated(tripId)
 
     public override suspend fun updateTrip(trip: Trip) {
         if (!trips.containsKey(trip.id)) return
-        trips[trip.id] = trip
+        // Payment is written only by setPayment, just like the SQL updateTrip query.
+        if (trips[trip.id]?.isClosed == true) return
+        trips[trip.id] = trip.copy(lastPaymentMethod = trips[trip.id]?.lastPaymentMethod, phase = trips.getValue(trip.id).phase, closedAt = trips.getValue(trip.id).closedAt)
         bump()
     }
 
-    public override suspend fun closeTrip(id: String, at: Long) {
-        trips[id]?.let { trips[id] = it.copy(closedAt = at) }
+    override suspend fun transitionTrip(id: String, event: TripEvent, at: Long, reason: String): TripTransition {
+        val trip = trips[id] ?: return TripTransition.Refused("Trip not found.")
+        val rows = evaluated(id)
+        val result = TripLifecycle.next(if (trip.isClosed) TripPhase.CLOSED else trip.phase, event, trip.startDate, rows.count(DayReconciliation::pending), reason)
+        if (result !is TripTransition.Accepted) return result
+        if (result.phase == TripPhase.CLOSED) {
+            val fx = com.ariadne.fx.FxTable(rates.values.toList())
+            rows.forEach { row ->
+                val rate = row.rateScaled ?: row.currency?.let { fx.rateOrNull(it, trip.baseCurrency, row.localDate) }
+                captures[row.id] = row.copy(unsettled = DayReconciliation.pending(row), rateFrozen = true,
+                    rateScaled = rate, rateDate = row.rateDate ?: row.localDate.takeIf { rate != null })
+            }
+        }
+        trips[id] = trip.copy(phase = result.phase, closedAt = if (result.phase == TripPhase.CLOSED) at else null)
+        if (event == TripEvent.REOPEN) rows.filter { it.state == CaptureState.EXTRACTING }.forEach {
+            captures[it.id] = it.copy(state = CaptureState.QUEUED, failedAttempts = 0, retryNotBefore = null)
+        }
+        records += RecordLine("$id:${records.size}", id, at, event.name,
+            if (event == TripEvent.FINISH_UNSETTLED) "${rows.count(DayReconciliation::pending)} frames explicitly left unsettled" else reason.trim())
         bump()
+        return result
+    }
+
+    override suspend fun recordLines(tripId: String): List<RecordLine> = records.filter { it.tripId == tripId }
+    override suspend fun setReimbursable(id: String, value: Boolean?) {
+        if (!canEdit(id)) return
+        captures[id]?.let { captures[id] = it.copy(reimbursable = value) }; bump()
+    }
+    override suspend fun recordOcrQuality(id: String, confidence: Double?, batchEligible: Boolean) {
+        if (!canEdit(id)) return
+        captures[id]?.let { captures[id] = it.copy(extractionConfidence = confidence, batchEligible = batchEligible) }; bump()
+    }
+    override suspend fun recordUnsettled(id: String, unsettled: Boolean) {
+        if (!canEdit(id)) return
+        captures[id]?.let { captures[id] = it.copy(unsettled = unsettled) }; bump()
+    }
+    override suspend fun deleteRecorded(id: String, at: Long) {
+        if (!canEdit(id)) return
+        captures[id]?.let { records += RecordLine("${it.tripId}:${records.size}", it.tripId, at, "DELETED", it.merchant ?: it.id, id) }
+        delete(id)
     }
 
     public override suspend fun deleteTrip(id: String) {
+        records.removeAll { it.tripId == id }
         trips.remove(id)
         captures.values.filter { it.tripId == id }.map { it.id }.forEach(captures::remove)
         dayCards.values.filter { it.tripId == id }.map { it.id }.forEach(dayCards::remove)
@@ -79,11 +141,20 @@ public class InMemoryStore : Store {
     // -- captures (CaptureRepository) ----------------------------------------
 
     override suspend fun insert(capture: Capture) {
+        check(trips[capture.tripId]?.acceptsCaptures == true) { "The trip is closing or closed; no new frames can be filed." }
+        check(!captures.containsKey(capture.id)) { "Capture already exists" }
         captures[capture.id] = capture
         bump()
     }
 
+    override suspend fun recordRate(id: String, rateScaled: Long?, rateDate: String?) {
+        if (!canEdit(id)) return
+        captures[id]?.let { captures[id] = it.copy(rateScaled = rateScaled, rateDate = LocalDay.parseOrNull(rateDate), rateFrozen = false) }
+        bump()
+    }
+
     override suspend fun updateState(id: String, state: CaptureState) {
+        if (!canEdit(id)) return
         captures[id]?.let { captures[id] = it.copy(state = state) }
         bump()
     }
@@ -96,6 +167,7 @@ public class InMemoryStore : Store {
         markedNoAmount: Boolean,
         confirmedAt: Long?,
     ) {
+        if (!canEdit(id)) return
         captures[id]?.let {
             captures[id] = it.copy(
                 amountMinor = amountMinor,
@@ -108,15 +180,16 @@ public class InMemoryStore : Store {
         bump()
     }
 
-    override suspend fun findById(id: String): Capture? = captures[id]
+    override suspend fun findById(id: String): Capture? = captures[id]?.let { row -> if (!row.hasAmount || row.markedNoAmount) row.copy(integrityIssues = emptyList()) else evaluated(row.tripId).firstOrNull { it.id == id } }
 
     override suspend fun openCaptures(): List<Capture> =
-        captures.values.filter { it.state.isOpen }.sortedBy { it.createdAt }
+        trips.keys.flatMap(::evaluated).filter { it.state.isOpen && trips[it.tripId]?.isClosed == false }.sortedBy { it.createdAt }
 
     override suspend fun capturesForDay(tripId: String, day: LocalDay): List<Capture> =
-        captures.values.filter { it.tripId == tripId && it.localDate == day }.sortedBy { it.createdAt }
+        evaluated(tripId).filter { it.localDate == day }
 
     override suspend fun delete(id: String) {
+        if (!canEdit(id)) return
         captures.remove(id)
         bump()
     }
@@ -129,6 +202,7 @@ public class InMemoryStore : Store {
         category: String?,
         note: String?,
     ) {
+        if (!canEdit(id)) return
         captures[id]?.let {
             captures[id] = it.copy(
                 amountMinor = amountMinor,
@@ -148,8 +222,8 @@ public class InMemoryStore : Store {
      * dumber rather than silently wrong.
      */
     override suspend fun categoryTotals(tripId: String): List<CategoryTotal> =
-        captures.values
-            .filter { it.tripId == tripId && it.amountMinor != null && it.state.isFinished }
+        evaluated(tripId)
+            .filter { it.amountMinor != null && it.countsTowardTotal }
             .groupBy { it.category }
             .map { (category, list) ->
                 CategoryTotal(
@@ -166,6 +240,7 @@ public class InMemoryStore : Store {
         captures.values.filter { it.state == CaptureState.QUEUED }.sortedBy { it.createdAt }
 
     public override suspend fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?) {
+        if (!canEdit(id)) return
         captures[id]?.let { captures[id] = it.copy(failedAttempts = failedAttempts, retryNotBefore = notBefore) }
         bump()
     }
@@ -174,8 +249,8 @@ public class InMemoryStore : Store {
         captures.values.filter { it.state == CaptureState.EXTRACTING }
 
     public override suspend fun confirmedForTrip(tripId: String): List<Capture> =
-        captures.values
-            .filter { it.tripId == tripId && (it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED) }
+        evaluated(tripId)
+            .filter { it.state.isFinished }
             .sortedWith(compareBy({ LocalDay.toEpochDay(it.localDate) }, { it.createdAt }))
 
     public fun allCaptures(): List<Capture> = captures.values.sortedBy { it.createdAt }
@@ -186,11 +261,13 @@ public class InMemoryStore : Store {
         dayCards.values.filter { it.tripId == tripId }.sortedBy { LocalDay.toEpochDay(it.localDate) }
 
     public override suspend fun closeDay(tripId: String, day: LocalDay, at: Long) {
+        if (trips[tripId]?.isClosed != false) return
         dayCards[dayKey(tripId, day)]?.let { dayCards[dayKey(tripId, day)] = it.copy(closedAt = at) }
         bump()
     }
 
     public override suspend fun reopenDay(tripId: String, day: LocalDay) {
+        if (trips[tripId]?.isClosed != false) return
         dayCards[dayKey(tripId, day)]?.let { dayCards[dayKey(tripId, day)] = it.copy(closedAt = null) }
         bump()
     }
@@ -204,11 +281,13 @@ public class InMemoryStore : Store {
         travellers.values.firstOrNull { it.tripId == tripId && it.codeFingerprint == fingerprint }
 
     public override suspend fun addTraveller(traveller: Traveller) {
+        if (trips[traveller.tripId]?.isClosed != false) return
         travellers[traveller.id] = traveller
         bump()
     }
 
     public override suspend fun removeTraveller(id: String) {
+        if (travellers[id]?.let { trips[it.tripId]?.isClosed } != false) return
         travellers.remove(id)
         bump()
     }

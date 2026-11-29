@@ -241,14 +241,7 @@ private fun FoldRail(
     }
 }
 
-/**
- * The masthead: an eyebrow over a headline, and a rule under it.
- *
- * The eyebrow is separated from the headline by a **numbered mark** on the left
- * (I, II, III …) rather than by colour or weight alone, which is how a printed
- * page indexes itself. Pages pass their own number so the app reads as a
- * sequence of plates rather than a set of screens.
- */
+/** Title, actions and optional journey context. Legacy number is not displayed. */
 @Composable
 public fun Masthead(
     number: String,
@@ -264,65 +257,28 @@ public fun Masthead(
     compact: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Surfaces outside the trip's sequence (the front door and the
-                // register) pass a blank number: no plate mark, just the eyebrow.
-                // That keeps 01..09 meaning one thing - a page of the book - and
-                // stops two pages claiming the same plate.
-                if (number.isNotBlank()) {
-                    Label(number, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
-                    Spacer(Modifier.width(10.dp))
-                    Box(Modifier.width(18.dp).height(Bone.Hairline).background(paper.edgeStrong))
-                    Spacer(Modifier.width(10.dp))
-                }
-                Label(eyebrow, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
-            }
+        val headline = titleSize ?: if (wide) 48.sp else 38.sp
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Title(title, paper, size = headline, lineHeight = headline * 1.16f,
+                modifier = Modifier.weight(1f))
             if (trailing != null) trailing()
         }
-
-        Spacer(Modifier.height(if (wide) 22.dp else if (compact) 8.dp else 16.dp))
-
-        // A page whose headline *is* the page (the timeline) passes its own size;
-        // everything else takes the book's display scale, so the mastheads stay
-        // one family.
-        val headline = titleSize ?: if (wide) (Bone.display.value * Optical.displayScale(true)).sp else Bone.display
-        Title(
-            title,
-            paper,
-            size = headline,
-            italic = italic,
-            lineHeight = if (wide) headline * 1.08f else headline * 1.02f,
-        )
-
-        if (lede != null) {
-            Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
-            Body(
-                lede,
-                paper,
-                serif = true,
-                color = paper.inkSoft,
-                size = if (wide) 18.sp else 16.sp,
-                lineHeight = if (wide) 28.sp else 25.sp,
-            )
+        // Keep useful journey context, not decorative brand/page labels above a title.
+        if (eyebrow.isNotBlank() && eyebrow != title && eyebrow !in listOf("Ariadne", "ARIADNE", "Your copy")) {
+            Spacer(Modifier.height(6.dp))
+            Body(eyebrow, paper, color = paper.inkSoft, size = 13.sp)
         }
-
-        Spacer(Modifier.height(if (wide) 22.dp else if (compact) 12.dp else 18.dp))
-        Rule(paper, color = paper.ink)
+        if (lede != null) {
+            Spacer(Modifier.height(8.dp))
+            Body(lede, paper, color = paper.inkSoft, size = 15.sp, lineHeight = 22.sp)
+        }
+        Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
+        Rule(paper, color = paper.edgeStrong)
     }
 }
 
-/**
- * A section head inside a page: a numeral, a tracked label, and the rule that
- * closes the section above it.
- *
- * Sections are numbered in roman, which costs nothing and makes the app feel
- * edited rather than scrolled.
- */
+/** A section heading aligned with its content; legacy mark is not displayed. */
 @Composable
 public fun SectionHead(mark: String, title: String, paper: Paper, trailing: String? = null) {
     Column(Modifier.fillMaxWidth()) {
@@ -333,9 +289,7 @@ public fun SectionHead(mark: String, title: String, paper: Paper, trailing: Stri
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Label(mark, paper, color = paper.blue, size = 9.sp, tracking = 1.4.sp)
-                Spacer(Modifier.width(10.dp))
-                Label(title, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                Title(title, paper, size = 18.sp, lineHeight = 24.sp)
             }
             if (trailing != null) {
                 Label(trailing, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
@@ -345,15 +299,7 @@ public fun SectionHead(mark: String, title: String, paper: Paper, trailing: Stri
     }
 }
 
-/**
- * A section head marked by a rule, not by a numeral.
- *
- * [SectionHead] numbers its sections in roman, which suits a page that is read
- * straight through. A journey page is read as a sequence of places and days, and
- * a roman numeral in front of "the journey" would be a third numbering system on
- * a page that already has a plate number and a date. The mark is a short upright
- * bar instead: the same hairline the page is ruled with, stood on end.
- */
+/** Section heading without a decorative left rail. */
 @Composable
 public fun MarkHead(
     title: String,
@@ -370,9 +316,7 @@ public fun MarkHead(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(2.dp).height(13.dp).background(paper.ink))
-                Spacer(Modifier.width(12.dp))
-                Label(title, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                Title(title, paper, size = 18.sp, lineHeight = 24.sp)
             }
             if (trailing != null) {
                 Label(trailing, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)

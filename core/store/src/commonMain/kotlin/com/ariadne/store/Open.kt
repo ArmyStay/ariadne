@@ -92,6 +92,7 @@ public fun openOrMigrate(
     // EXISTS` makes this a no-op on a file that already has it, and a file written
     // by a build that predates the table gets it without losing a single row.
     driver.createMissingTables()
+    if (driver.hasColumn("trip", "phase")) driver.execute(null, "UPDATE trip SET phase = 'CLOSED' WHERE closedAt IS NOT NULL AND phase = 'ACTIVE'", 0)
     return driver
 }
 
@@ -104,6 +105,8 @@ public fun openOrMigrate(
  * that did not create them.
  */
 private val CurrentTables: List<String> = listOf(
+    "CREATE TABLE IF NOT EXISTS recordLine (id TEXT NOT NULL PRIMARY KEY, tripId TEXT NOT NULL REFERENCES trip(id) ON DELETE CASCADE, at INTEGER NOT NULL, kind TEXT NOT NULL, reason TEXT NOT NULL, captureId TEXT)",
+    "CREATE INDEX IF NOT EXISTS record_line_trip ON recordLine(tripId, at)",
     """CREATE TABLE IF NOT EXISTS traveller (
         id              TEXT NOT NULL PRIMARY KEY,
         tripId          TEXT NOT NULL,
@@ -195,8 +198,26 @@ public fun SqlDriver.userVersion(): Long = try {
  * both paths agree.
  */
 private val AddedColumns: List<Triple<String, String, String>> = listOf(
+    Triple("trip", "phase", "TEXT NOT NULL DEFAULT 'ACTIVE'"),
+    Triple("capture", "reimbursable", "INTEGER"),
+    Triple("capture", "unsettled", "INTEGER NOT NULL DEFAULT 0"),
+    Triple("capture", "batchEligible", "INTEGER NOT NULL DEFAULT 0"),
+    Triple("capture", "rateFrozen", "INTEGER NOT NULL DEFAULT 0"),
     // table, column, declared type. The type matters: SQLite assigns affinity
     // from it, and a money column declared TEXT would store the digits as text.
+    Triple("trip", "receiptRequiredCategories", "TEXT NOT NULL DEFAULT ''"),
+    Triple("trip", "lastPaymentMethod", "TEXT"),
+    Triple("trip", "duplicateWindowMillis", "INTEGER NOT NULL DEFAULT 600000"),
+    Triple("capture", "photoHash", "INTEGER"),
+    Triple("capture", "photoPresent", "INTEGER NOT NULL DEFAULT 0"),
+    Triple("capture", "integrityReview", "TEXT"),
+    Triple("capture", "paymentMethod", "TEXT"),
+    Triple("capture", "rateScaled", "INTEGER"),
+    Triple("capture", "rateDate", "TEXT"),
+    Triple("settings", "displayName", "TEXT NOT NULL DEFAULT ''"),
+    Triple("settings", "appLanguage", "TEXT NOT NULL DEFAULT ''"),
+    Triple("settings", "preferencesConfirmed", "INTEGER NOT NULL DEFAULT 0"),
+    Triple("settings", "introCompleted", "INTEGER NOT NULL DEFAULT 0"),
     Triple("capture", "category", "TEXT"),
     Triple("capture", "note", "TEXT"),
     Triple("trip", "place", "TEXT"),

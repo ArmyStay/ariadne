@@ -5,6 +5,9 @@ Version numbers apply to code and release candidates, not a claim of store appro
 ## 1.1.0 — Unreleased
 
 ### Added
+- Preview-first day reconciliation; persisted Active/Closing/Closed trip lifecycle, explicit unsettled closure and audited reopening. Static trip summary, reimbursement tags, local CSV/text export and closed-trip PNG.
+- Local capture-integrity holds: perceptual duplicate-frame and merchant magnitude checks, durable review, trip-local Cash/Card, and separate Tickets category. New trips require Lodging/Tickets photos; existing trips opt in.
+- Local merchant-category memory from settled receipts, ranked OCR amount choices, and a separate closed-day spending projection; no AI or network service.
 - Native iPhone host, simulator launch evidence and captured-screen artifacts.
 - Fresh-private-browser entry checks for the sample and ordinary onboarding paths.
 - Local Android release-keystore configuration and artifact-level signature/version checks.
@@ -12,6 +15,7 @@ Version numbers apply to code and release candidates, not a claim of store appro
 - Release, contribution, security and issue-reporting guidance.
 
 ### Fixed
+- Background OCR now fills untouched open receipt fields; weak numeric candidates remain visible as unconfirmed suggestions rather than being discarded.
 - Sample-trip reminder overlay intercepting the centre dock action.
 - Android migration CI shell invocation and test-APK fixture loading.
 - Release notes incorrectly describing a release-signed APK as a debug build.

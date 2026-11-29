@@ -32,8 +32,8 @@ public enum class CaptureState {
     public val isDiscardable: Boolean get() = this != ARCHIVED
 
     /**
-     * Finished: the human has settled it. The single rule the ledger uses — only
-     * a finished photograph has a figure that counts.
+     * Finished lifecycle state. Counting also requires Capture.countsTowardTotal:
+     * unresolved integrity issues can hold even a previously settled figure.
      */
     public val isFinished: Boolean
         get() = this == CONFIRMED || this == ARCHIVED
@@ -54,6 +54,7 @@ public enum class Category(public val label: String) {
     Shopping("Shopping"),
     Entertainment("Entertainment"),
     Other("Other"),
+    Tickets("Tickets"), // Append only: existing handoff category ordinals must not change.
     ;
 
     public companion object {
@@ -88,8 +89,14 @@ public data class Trip(
      * says how much room is left, and never calls an overspend a failure.
      */
     public val budgetMinor: Long? = null,
+    /** Empty for legacy trips. New-trip UI explicitly installs ReceiptPolicy.newTripDefaults. */
+    public val receiptRequiredCategories: Set<Category> = emptySet(),
+    public val lastPaymentMethod: PaymentMethod? = null,
+    public val duplicateWindowMillis: Long = CaptureIntegrity.DEFAULT_WINDOW_MILLIS,
+    public val phase: TripPhase = if (closedAt == null) TripPhase.ACTIVE else TripPhase.CLOSED,
 ) {
-    public val isClosed: Boolean get() = closedAt != null
+    public val isClosed: Boolean get() = closedAt != null || phase == TripPhase.CLOSED
+    public val acceptsCaptures: Boolean get() = !isClosed && phase == TripPhase.ACTIVE
 
     public fun budget(): Money? = budgetMinor?.let(Money::ofMinor)
 
@@ -119,8 +126,8 @@ public data class Capture(
     /** Set when the human chose "no amount" — a souvenir, a gift, an ATM withdrawal. */
     public val markedNoAmount: Boolean = false,
     /**
-     * What it was, when the human said. Never required, never guessed by the OCR:
-     * a category is a claim, not an observation.
+     * What it was, when the human said. Never required. A blank category may inherit
+     * the same merchant's latest settled local category; OCR keywords never invent one.
      */
     public val category: Category? = null,
     /** Anything the person wanted to remember about the photograph. */
@@ -141,7 +148,19 @@ public data class Capture(
     /** Durable extraction retry state; already represented by columns in schema v1. */
     public val failedAttempts: Int = 0,
     public val retryNotBefore: Long? = null,
+    public val photoHash: Long? = null,
+    public val photoPresent: Boolean = false,
+    public val integrityReview: String? = null,
+    public val paymentMethod: PaymentMethod? = null,
+    public val reimbursable: Boolean? = null,
+    public val unsettled: Boolean = false,
+    public val batchEligible: Boolean = false,
+    public val rateFrozen: Boolean = false,
+    /** Derived on store reads, never trusted from an import or an old saved flag. */
+    public val integrityIssues: List<IntegrityIssue> = emptyList(),
 ) {
+    public val countsTowardTotal: Boolean get() = state.isFinished && !unsettled && !markedNoAmount && integrityIssues.isEmpty()
+
     public val hasAmount: Boolean get() = amountMinor != null && currency != null
 
     public val hasUnconfirmedAmount: Boolean

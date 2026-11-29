@@ -125,6 +125,10 @@ fun main(args: Array<String>) {
         // The camera over the page you were on: the flow change this phase is about.
         // Nothing navigated, so this still composes Today underneath.
         Shot("04-shutter", 440, 900, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-small", 320, 640, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-landscape", 852, 393, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-200-controls", 440, 900, fontScale = 2f, scrollTo = 1f, route = { it.go(Route.Home); it.openCapture() }),
         Shot("04-shutter-desktop", 1200, 800, route = { it.go(Route.Home); it.openCapture() }),
         // The sheet: the frame, over the same page. Taken through the real capture
         // path so the plate is a real one.
@@ -194,6 +198,9 @@ fun main(args: Array<String>) {
         // rather than clips" can be checked by looking at a file.
         Shot("02-today-200", 440, 900, fontScale = 2f, route = { it.go(Route.Home) }),
         Shot("05-close-day-200", 440, 900, fontScale = 2f, route = { it.openCloseDay(null) }),
+        Shot("02d-prefs-small", 320, 640, route = { it.go(Route.Preferences) }),
+        Shot("02d-prefs-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.Preferences) }),
+        Shot("02d-prefs-landscape", 852, 393, route = { it.go(Route.Preferences) }),
         Shot("02d-prefs-200", 440, 900, fontScale = 2f, route = { it.go(Route.Preferences) }),
         // The rest of the 200% audit. Every surface the review asked about gets a
         // still at twice the system text size, because "it reflows" is a claim a
@@ -220,13 +227,21 @@ fun main(args: Array<String>) {
         Shot(
             "02e-home-closed", 440, 900, settle = 3,
             route = { m ->
-                if (m.state.value.trip?.isClosed == true) m.go(Route.Home) else m.closeTripIntoCard()
+                when {
+                    m.state.value.trip?.isClosed == true -> m.go(Route.Home)
+                    m.state.value.trip?.phase == com.ariadne.model.TripPhase.CLOSING -> m.finishTripClosing(markUnsettled = true)
+                    else -> m.closeTripIntoCard()
+                }
             },
         ),
         Shot(
             "04-capture-closed", 440, 900, settle = 3,
             route = { m ->
-                if (m.state.value.trip?.isClosed == true) m.go(Route.Capture) else m.closeTripIntoCard()
+                when {
+                    m.state.value.trip?.isClosed == true -> m.go(Route.Capture)
+                    m.state.value.trip?.phase == com.ariadne.model.TripPhase.CLOSING -> m.finishTripClosing(markUnsettled = true)
+                    else -> m.closeTripIntoCard()
+                }
             },
         ),
     )

@@ -56,7 +56,11 @@ public fun CloseDayPage(
     paper: Paper,
     wide: Boolean,
 ) {
-    val capture = state.current
+    if (state.reconcilePreview != null) {
+        BatchReconciliationPage(state.reconcilePreview, model, paper, wide)
+        return
+    }
+    val capture = state.current.takeUnless { state.trip?.isClosed == true }
     val day = (state.route as? Route.CloseDay)?.day
     // Read here, once, and passed down as values. Everything below is boxed on
     // its own keys, so a keypress recomposes the amount and nothing else.
@@ -94,6 +98,7 @@ public fun CloseDayPage(
             }
         }
 
+        if (state.trip?.isClosed == false) QuietAction("Reconcile day — preview all frames", paper, { model.previewDayReconciliation() })
         Spacer(Modifier.height(20.dp))
 
         if (capture == null) {
@@ -157,9 +162,11 @@ public fun CloseDayPage(
                     PhotographOf(capture, paper, Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.height(12.dp))
+                CaptureIntegrityControls(capture, model, paper)
                 Header(state, model, paper, capture)
                 Spacer(Modifier.height(10.dp))
-                Amount(typed, state.dayCurrency, paper)
+                Amount(typed, state.amountInputCurrency?.code ?: capture.currency?.code ?: state.dayCurrency, paper)
+                OcrAmountChoices(state.ocrCandidates[capture.id].orEmpty(), paper, model::chooseCurrentAmountCandidate)
                 Spacer(Modifier.height(12.dp))
                 // The decision never scrolls away: two taps finish a card, so both
                 // taps have to be on screen at the same time as the number.
@@ -186,11 +193,13 @@ private fun Triage(
     typed: String = "",
 ) {
     Column(Modifier.fillMaxWidth()) {
+        CaptureIntegrityControls(capture, model, paper)
         Header(state, model, paper, capture)
         Spacer(Modifier.height(18.dp))
         Rule(paper)
         Spacer(Modifier.height(18.dp))
-        key(typed) { Amount(typed, state.dayCurrency, paper) }
+        key(typed) { Amount(typed, state.amountInputCurrency?.code ?: capture.currency?.code ?: state.dayCurrency, paper) }
+        OcrAmountChoices(state.ocrCandidates[capture.id].orEmpty(), paper, model::chooseCurrentAmountCandidate)
         Spacer(Modifier.height(18.dp))
         Rule(paper)
         Spacer(Modifier.height(20.dp))
@@ -221,7 +230,7 @@ private fun Header(state: AppUiState, model: AppModel, paper: Paper, capture: Ca
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Label(capture.currency?.code ?: state.dayCurrency, paper, color = paper.inkFaint)
+                Label(state.amountInputCurrency?.code ?: capture.currency?.code ?: state.dayCurrency, paper, color = paper.inkFaint)
                 Spacer(Modifier.height(6.dp))
                 // Opens the full sheet for this one photograph: currency, category,
                 // a note. The ritual still ends in two taps if you never come here.
@@ -269,13 +278,13 @@ private fun Decisions(
     wide: Boolean,
     typed: String = "",
 ) {
-    val readyCount = state.stack.count { model.isReadyToConfirm(it) }
+    // A picked alternative is still a draft; bulk-save must not silently use the old OCR winner.
+    val readyCount = if (state.amountInputCurrency != null) 0 else state.stack.count { model.isReadyToConfirm(it) }
     val extractedAmount = state.current
         ?.takeIf(Capture::hasUnconfirmedAmount)
         ?.let { capture ->
-            capture.amountMinor?.let { minor ->
-                Money.ofMinor(minor).formatWithSymbol(capture.currency ?: CurrencyCode.of(state.dayCurrency))
-            }
+            val currency = state.amountInputCurrency ?: capture.currency ?: CurrencyCode.of(state.dayCurrency)
+            Money.parseOrNull(typed, currency)?.formatWithSymbol(currency)
         }
     Column(Modifier.fillMaxWidth()) {
         if (extractedAmount != null) {

@@ -32,7 +32,7 @@ public val LocalOnboardingBoundsObserver = compositionLocalOf<((Rect) -> Unit)?>
 @Composable
 internal fun TravelHeading(text: String, paper: Paper, modifier: Modifier = Modifier, size: TextUnit = 39.sp) {
     Text(text, modifier, color = paper.blue, fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
-        fontStyle = FontStyle.Italic, fontSize = size, lineHeight = size * 1.08f)
+        fontStyle = FontStyle.Normal, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontSize = size * 0.9f, lineHeight = size * 1.12f)
 }
 
 @Composable
@@ -62,8 +62,6 @@ internal fun TravelButton(text: String, paper: Paper, enabled: Boolean = true, o
         Text(text, color = if (enabled) paper.onBlue else paper.inkFaint,
             fontFamily = LocalReadingTypeface.current ?: Bone.Serif, fontSize = 21.sp,
             textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
-        Spacer(Modifier.width(14.dp))
-        Text("→", color = if (enabled) paper.onBlue else paper.inkFaint, fontSize = 24.sp)
     }
 }
 
