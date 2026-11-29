@@ -185,16 +185,13 @@ public class AndroidWearableCapture(
      * a null as *nothing was taken* and leaves the day alone.
      */
     override suspend fun capture(): ByteArray? = withContext(Dispatchers.IO) {
-<<<<<<< HEAD
-        val bytesFromCamera = runCatching {
-            val cam = camera ?: return@runCatching null
-            val streamObj = (cam as Any).javaClass.getMethod("getStream").invoke(cam) ?: return@runCatching null
-            val captureMethod = (streamObj as Any).javaClass.getMethod("capturePhoto")
-            val photoResult = captureMethod.invoke(streamObj)
-=======
+        // Synthetic photos are available only after an explicit debug mock intent.
+        // Never turn a failed real capture into a successful-looking mock receipt.
+        if (_mockConnected && BuildConfig.DEBUG) {
+            return@withContext generateMockPhotoBytes()
+        }
         val stream = camera?.stream ?: return@withContext null
         try {
->>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
             var bytes: ByteArray? = null
             stream.capturePhoto().fold(
                 onSuccess = { photo ->
@@ -206,23 +203,9 @@ public class AndroidWearableCapture(
                 },
                 onFailure = { _, _ -> bytes = null },
             )
-            bytes
-<<<<<<< HEAD
-        }.getOrNull()
-
-        if (bytesFromCamera != null && bytesFromCamera.isNotEmpty()) {
-            return@withContext bytesFromCamera
-        }
-
-        if (_mockConnected && BuildConfig.DEBUG) {
-            return@withContext generateMockPhotoBytes()
-        }
-
-        null
-=======
+            bytes?.takeIf { it.isNotEmpty() }
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { null }
->>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
     }
 
     // ── the session ────────────────────────────────────────────────────────────
@@ -320,7 +303,8 @@ public class AndroidWearableCapture(
             startMethod?.invoke(null, context)
         }
         _mockConnected = true
-        connectionState = "Connected"
+        connected = true
+        connectionState = "Mock connected — debug only"
     }
 
     private fun generateMockPhotoBytes(): ByteArray? = runCatching {
