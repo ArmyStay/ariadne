@@ -1338,6 +1338,15 @@ public fun PreferencesPage(
             // Armed. The copy says exactly what will go, and the only way out that
             // is not deletion is the quieter of the two controls.
             Label("this deletes everything, now", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
+            Spacer(Modifier.height(8.dp))
+            Body(
+                "Uninstalling or clearing local app data can also remove trips. " +
+                    "Export the trip card or a ZIP first; ZIPs cannot be restored in this build.",
+                paper,
+                color = paper.inkFaint,
+                size = 12.sp,
+                lineHeight = 18.sp,
+            )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Action("Delete for good", paper, { model.deleteTripNow() }, enabled = !state.busy)

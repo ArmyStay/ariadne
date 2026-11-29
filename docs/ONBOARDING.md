@@ -1,3 +1,8 @@
+> **Superseded flow/design:** the user subsequently approved welcome 1/3 → expenses 2/3 →
+> language/currency 3/3 → first-trip form. See [ONBOARDING-REFERENCES.md](ONBOARDING-REFERENCES.md).
+> The persistence/localization limitations below still apply; preferences are required before
+> trip creation, not before viewing the tour. Font subsets have been regenerated for the new copy.
+
 # Preferences first, then a short introduction
 
 ## Approved design

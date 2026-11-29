@@ -257,7 +257,7 @@ public data class AppUiState(
     public val suggestedCurrency: String? = null,
     public val preferencesConfirmed: Boolean = false,
     public val introCompleted: Boolean = false,
-    /** 0 = preferences, 1 = expenses, 2 = summary. */
+    /** 0 = welcome, 1 = expenses, 2 = language and currency (user-approved reference order). */
     public val onboardingStep: Int = 0,
     public val onboardingError: Boolean = false,
     public val onboardingReturnToSettings: Boolean = false,
@@ -496,7 +496,7 @@ public data class AppUiState(
      * between pages.
      */
     public val canGoBack: Boolean
-        get() = shutterOpen || sheetCaptureId != null || reminderSheetOpen || history.isNotEmpty()
+        get() = (route == Route.Onboarding && (onboardingStep > 0 || onboardingReturnToSettings)) || shutterOpen || sheetCaptureId != null || reminderSheetOpen || history.isNotEmpty()
 }
 
 /**
