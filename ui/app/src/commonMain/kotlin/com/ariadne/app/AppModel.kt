@@ -55,6 +55,7 @@ public class AppModel(
     private val storageDisclosure: String = "This preview keeps data in memory for this session only.",
     private val rateDisclosure: String = "Rates are entered manually and kept in the current preview session.",
     private val initialCaptureBytes: ByteArray? = null,
+    private val initialCaptureOpenSheet: Boolean = true,
     private val preferredLocales: List<String> = emptyList(),
 ) {
     private val photoLifecycle = PhotoLifecycle(store, files, outbox)
@@ -147,7 +148,10 @@ public class AppModel(
             return
         }
         val base = trip.baseCurrency
-        val quotes = currenciesInUse().mapNotNull { CurrencyCode.parseOrNull(it) }
+        val quotes = (currenciesInUse() + settings.homeCurrency.code)
+            .distinct()
+            .mapNotNull { CurrencyCode.parseOrNull(it) }
+            .filter { it != base }
         val url = com.ariadne.fx.Frankfurter.url(base, quotes)
         if (url == null) {
             _state.value = _state.value.copy(rateError = "There are no foreign currencies to fetch rates for.")
@@ -178,6 +182,7 @@ public class AppModel(
                 _state.value = _state.value.copy(rateError = "Rates updated.")
                 _state.value.today?.let { refreshDay(it) }
                 loadTripDays(trip)
+                loadSpendingRecords()
             } finally {
                 fetchingRates = false
             }
@@ -269,9 +274,9 @@ public class AppModel(
                     if (capture != null) {
                         bindTrip(trip)
                         _state.value = _state.value.copy(
-                            route = Route.Frame(capture.id),
-                            sheetCaptureId = capture.id,
-                            detail = capture,
+                            route = if (initialCaptureOpenSheet) Route.Frame(capture.id) else Route.Home,
+                            sheetCaptureId = capture.id.takeIf { initialCaptureOpenSheet },
+                            detail = capture.takeIf { initialCaptureOpenSheet },
                             detailOrigin = DetailOrigin.Record,
                             isStartingUp = false,
                             trips = store.trips(),
@@ -588,15 +593,23 @@ public class AppModel(
         scope.launch {
             try {
                 val chosenCurrency = CurrencyCode.of(currency)
-                val updated = settings.copy(appLanguage = language,
+                val updated = settings.copy(
+                    appLanguage = language,
+                    // The landing choice is the traveller's home currency. It is
+                    // the default base for a first trip; existing trips retain
+                    // their own base while sharing the home-currency target.
                     baseCurrency = if (_state.value.trips.isEmpty() && !fromSettings) chosenCurrency else settings.baseCurrency,
-                    homeCurrency = chosenCurrency, preferencesConfirmed = true,
-                    introCompleted = settings.introCompleted || (completeOnboarding && !fromSettings))
-                store.saveSettings(updated)
-                settings = updated
-                _state.value = _state.value.copy(appLanguage = language, homeCurrency = currency,
-                    preferencesConfirmed = true, introCompleted = updated.introCompleted,
-                    onboardingStep = if (fromSettings) _state.value.onboardingStep else 2)
+                    homeCurrency = chosenCurrency,
+                    preferencesConfirmed = true,
+                    introCompleted = settings.introCompleted || (completeOnboarding && !fromSettings),
+                )
+                persistHomeCurrency(chosenCurrency, updated)
+                _state.value = _state.value.copy(
+                    appLanguage = language,
+                    preferencesConfirmed = true,
+                    introCompleted = updated.introCompleted,
+                    onboardingStep = if (fromSettings) _state.value.onboardingStep else 2,
+                )
                 if (completeOnboarding && !fromSettings) {
                     val returning = _state.value.onboardingReturnToSettings
                     _state.value = _state.value.copy(onboardingReturnToSettings = false)
@@ -1223,6 +1236,7 @@ public class AppModel(
             // and the trip both have to be re-read.
             _state.value.today?.let { refreshDay(it) }
             loadTripDays(trip)
+            loadSpendingRecords()
         }
         return true
     }
@@ -1237,6 +1251,7 @@ public class AppModel(
             fx = FxTable(fxRates)
             _state.value.today?.let { refreshDay(it) }
             loadTripDays(trip)
+            loadSpendingRecords()
         }
     }
 
@@ -1292,21 +1307,53 @@ public class AppModel(
             _state.value = _state.value.copy(trip = updated)
             _state.value.today?.let { refreshDay(it) }
             loadTripDays(updated)
+            loadSpendingRecords()
             // Rates for the new base can be fetched explicitly from Preferences.
         }
     }
 
+    /**
+     * The selected landing currency is the one home currency for the account on
+     * this device. Changing it updates every trip's conversion target while leaving
+     * each trip's own base currency and original expense amounts untouched.
+     */
     public fun editTripHomeCurrency(code: String) {
-        val trip = _state.value.trip ?: return
         val currency = CurrencyCode.parseOrNull(code) ?: return
-        val updated = trip.copy(homeCurrency = currency)
+        if (currency == settings.homeCurrency) return
+        val updated = settings.copy(homeCurrency = currency, baseCurrency = currency)
         scope.launch {
-            store.updateTrip(updated)
-            settings = settings.copy(homeCurrency = currency)
-            store.saveSettings(settings)
-            _state.value = _state.value.copy(trip = updated)
-            loadSpendingRecords()
+            try {
+                persistHomeCurrency(currency, updated)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (failure: Exception) {
+                report(failure)
+            }
         }
+    }
+
+    private suspend fun persistHomeCurrency(currency: CurrencyCode, updatedSettings: Settings) {
+        val trips = store.trips()
+        val updatedTrips = trips.map { trip ->
+            if (trip.homeCurrency == currency) trip else trip.copy(homeCurrency = currency)
+        }
+        updatedTrips.forEachIndexed { index, trip ->
+            if (trip != trips[index]) store.updateTrip(trip)
+        }
+        store.saveSettings(updatedSettings)
+        settings = updatedSettings
+        val currentTrip = _state.value.trip?.copy(homeCurrency = currency)
+        _state.value = _state.value.copy(
+            homeCurrency = currency.code,
+            trips = updatedTrips,
+            trip = currentTrip,
+            draft = if (currentTrip == null) _state.value.draft.copy(currency = currency.code) else _state.value.draft,
+        )
+        if (currentTrip != null) {
+            val day = _state.value.today
+            if (day != null) refreshDay(day) else loadTripDays(currentTrip)
+        }
+        loadSpendingRecords()
     }
 
     public fun keepFrameForLater() {
@@ -2658,7 +2705,7 @@ public class AppModel(
                 startDate = plan.start,
                 endDate = plan.end,
                 baseCurrency = plan.baseCurrency,
-                homeCurrency = plan.baseCurrency,
+                homeCurrency = settings.homeCurrency,
                 budgetMinor = plan.budgetMinor,
             )
             runCatching {
@@ -2808,22 +2855,24 @@ public class AppModel(
                 .total(captures.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED })
                 .baseTotal.minorUnits
         }
-        val tripTally = Tally(fx, trip.baseCurrency).total(all.filter {
-            it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED
-        })
+        val confirmed = all.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED }
+        val tripTally = Tally(fx, trip.baseCurrency).total(confirmed)
+        val homeAmounts = confirmed.mapNotNull { spendingAmountInHome(it, trip, settings.homeCurrency) }
         _state.value = _state.value.copy(
             dayCapturesAll = byDay.mapKeys { it.key },
             dayFigures = figures,
             tripUnconverted = tripTally.unconverted.mapKeys { it.key.code }.mapValues { it.value },
             tripPerCurrency = tripTally.perCurrency.mapKeys { it.key.code }.mapValues { it.value },
             tripTotalMinor = tripTally.baseTotal.minorUnits,
+            tripHomeTotalMinor = homeAmounts.sum(),
+            tripHomeUnconvertedCount = confirmed.size - homeAmounts.size,
         )
     }
 
     /** Loads finished amounts across trips for the date-filtered Stats report. */
     private suspend fun loadSpendingRecords() {
         val trips = store.trips()
-        val home = _state.value.trip?.homeCurrency ?: settings.homeCurrency
+        val home = settings.homeCurrency
         val records = trips.flatMap { trip ->
             store.confirmedForTrip(trip.id).mapNotNull { capture ->
                 val raw = capture.amountMinor ?: return@mapNotNull null
@@ -2880,9 +2929,9 @@ public class AppModel(
                 it.state == CaptureState.NEEDS_CONFIRMATION ||
                 it.state == CaptureState.FAILED
         }
-        val tally = Tally(fx, trip.baseCurrency).total(
-            captures.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED },
-        )
+        val confirmed = captures.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED }
+        val tally = Tally(fx, trip.baseCurrency).total(confirmed)
+        val homeAmounts = confirmed.mapNotNull { spendingAmountInHome(it, trip, settings.homeCurrency) }
         val indexNow = _state.value.stackIndex.coerceIn(0, (stack.size - 1).coerceAtLeast(0))
         _state.value = _state.value.copy(
             today = day,
@@ -2891,6 +2940,8 @@ public class AppModel(
             stackIndex = indexNow,
             dayTotalMinor = tally.baseTotal.minorUnits,
             dayCurrency = trip.baseCurrency.code,
+            dayHomeTotalMinor = homeAmounts.sum(),
+            dayHomeUnconvertedCount = confirmed.size - homeAmounts.size,
             dayPerCurrency = tally.perCurrency.mapKeys { it.key.code }.mapValues { it.value },
             dayUnconverted = tally.unconverted.mapKeys { it.key.code }.mapValues { it.value },
             dayRateDates = tally.rateDates.mapKeys { it.key.code }.mapValues { it.value.iso },
