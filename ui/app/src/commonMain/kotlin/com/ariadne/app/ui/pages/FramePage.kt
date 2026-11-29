@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ import com.ariadne.model.CurrencyCode
 import com.ariadne.model.EntryStatus
 import com.ariadne.model.Money
 import com.ariadne.model.SpokenExpense
+import com.ariadne.model.SpokenAmount
 import com.ariadne.model.entryStatus
 import com.ariadne.design.tap
 
@@ -125,21 +127,39 @@ public fun FramePage(
         onDispose { voice?.cancel() }
     }
     var listening by remember { mutableStateOf(false) }
+    var voicePhase by remember { mutableStateOf(VoiceEntryPhase.PREPARING) }
+    var pendingSpokenAmount by remember(capture.id) { mutableStateOf<SpokenAmount?>(null) }
+    var voiceError by remember { mutableStateOf<String?>(null) }
     val say: () -> Unit = {
         val entry = voice
-        if (entry != null) {
+        if (entry != null && !listening) {
             listening = true
-            entry.listen { heard ->
+            voiceError = null
+            entry.listen(onPhaseChanged = { voicePhase = it }) { heard ->
                 listening = false
-                if (heard != null) {
-                    val spoken = SpokenExpense.parse(
+                if (heard.isNullOrBlank()) {
+                    // Null is also an explicit Cancel result from the platform UI.
+                    // Do not scold somebody for cancelling; they can simply retry.
+                    voiceError = null
+                } else {
+                    pendingSpokenAmount = SpokenExpense.parse(
                         heard,
                         capture.currency ?: state.trip?.baseCurrency,
                     )
-                    if (spoken != null) model.hearAmount(spoken.minor, spoken.currency)
+                    if (pendingSpokenAmount == null) {
+                        voiceError = "I couldn't find a price in that. Try saying the amount, such as ‘twelve fifty’."
+                    }
                 }
             }
         }
+    }
+    val confirmSpoken: () -> Unit = {
+        pendingSpokenAmount?.let { model.hearAmount(it.minor, it.currency) }
+        pendingSpokenAmount = null
+    }
+    val editSpoken: () -> Unit = {
+        pendingSpokenAmount = null
+        model.openFrame(capture.id)
     }
 
     Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
@@ -176,6 +196,12 @@ public fun FramePage(
                             onOpen = { model.openFrame(capture.id) },
                             onSay = say,
                             listening = listening,
+                            voicePhase = voicePhase,
+                            pendingAmount = pendingSpokenAmount,
+                            voiceError = voiceError,
+                            onConfirmAmount = confirmSpoken,
+                            onEditAmount = editSpoken,
+                            voiceAvailable = voice?.available == true,
                         )
                     }
                 }
@@ -206,6 +232,12 @@ public fun FramePage(
                         onOpen = { model.openFrame(capture.id) },
                         onSay = say,
                         listening = listening,
+                        voicePhase = voicePhase,
+                        pendingAmount = pendingSpokenAmount,
+                        voiceError = voiceError,
+                        onConfirmAmount = confirmSpoken,
+                        onEditAmount = editSpoken,
+                        voiceAvailable = voice?.available == true,
                     )
                     Spacer(Modifier.height(18.dp))
                 }
@@ -299,18 +331,32 @@ private fun PhotoCard(
 /** What was kept, what is still owed, and where it is owed. */
 @Composable
 private fun SheetReadout(headline: String, subline: String, paper: Paper) {
-    Label("photograph kept", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.2.sp)
-    Spacer(Modifier.height(10.dp))
-    Title(headline, paper, size = 27.sp, lineHeight = 33.sp)
-    Spacer(Modifier.height(8.dp))
-    Body(
-        subline,
-        paper,
-        serif = true,
-        color = paper.inkSoft,
-        size = 15.sp,
-        lineHeight = 22.sp,
-    )
+    // A compact status module, visually separate from the photograph and the
+    // decisions below. The inset rail makes the reassurance feel like a receipt
+    // annotation rather than another headline competing with the image.
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(paper.raised, RoundedCornerShape(14.dp))
+            .border(Bone.Hairline, paper.edge, RoundedCornerShape(14.dp))
+            .padding(horizontal = 16.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .height(42.dp)
+                .background(paper.inkGhost, RoundedCornerShape(2.dp)),
+        )
+        Spacer(Modifier.width(13.dp))
+        Column {
+            Label("PHOTOGRAPH KEPT", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.1.sp)
+            Spacer(Modifier.height(4.dp))
+            Title(headline, paper, size = 20.sp, lineHeight = 25.sp)
+            Spacer(Modifier.height(2.dp))
+            Body(subline, paper, serif = true, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
+        }
+    }
 }
 
 /**
@@ -327,6 +373,12 @@ private fun SheetActions(
     onOpen: () -> Unit,
     onSay: () -> Unit,
     listening: Boolean,
+    voicePhase: VoiceEntryPhase,
+    pendingAmount: SpokenAmount?,
+    voiceError: String?,
+    onConfirmAmount: () -> Unit,
+    onEditAmount: () -> Unit,
+    voiceAvailable: Boolean,
 ) {
     Action(
         if (status.isResolved) "Done" else "Keep for later",
@@ -337,13 +389,55 @@ private fun SheetActions(
     )
     Spacer(Modifier.height(10.dp))
     QuietAction("Open the full editor", paper, onOpen, color = paper.inkSoft)
+    if (pendingAmount != null) {
+        Spacer(Modifier.height(12.dp))
+        VoicePriceReview(pendingAmount, paper, onConfirmAmount, onEditAmount)
+    }
+    if (voiceError != null) {
+        Spacer(Modifier.height(8.dp))
+        Body(voiceError, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+    }
     // The microphone, where one exists and the entry is still open: the figure can be
     // said now, at the shop, or left for Close Day. It is a drawn button rather than
     // a line of underlined type, because it is the one action here you take without
     // looking at the screen.
     if (!status.isResolved) {
         Spacer(Modifier.height(10.dp))
-        MicAction(paper, listening = listening, onClick = onSay)
+        MicAction(
+            paper,
+            listening = listening,
+            enabled = voiceAvailable && !listening,
+            onClick = onSay,
+        )
+        if (listening) {
+            Spacer(Modifier.height(8.dp))
+            VoiceActivity(voicePhase, paper)
+        }
+    }
+}
+
+@Composable
+private fun VoicePriceReview(
+    amount: SpokenAmount,
+    paper: Paper,
+    onConfirm: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val code = amount.currency ?: CurrencyCode.of("INR")
+    Column(
+        Modifier.fillMaxWidth().background(paper.blueWash).border(Bone.Hairline, paper.blueEdge)
+            .padding(14.dp),
+    ) {
+        Label("PRICE HEARD", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+        Spacer(Modifier.height(4.dp))
+        Title(Money.ofMinor(amount.minor).formatWithSymbol(code), paper, size = 25.sp)
+        Spacer(Modifier.height(3.dp))
+        Body("Is this the amount on the receipt? Nothing is saved until you confirm.",
+            paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        Spacer(Modifier.height(10.dp))
+        Action("Yes, use this price", paper, onConfirm, accent = true)
+        Spacer(Modifier.height(4.dp))
+        QuietAction("No — edit it", paper, onEdit, color = paper.inkSoft)
     }
 }
 
