@@ -90,7 +90,7 @@ public fun JoinPage(
             when {
                 state.joinError != null -> {
                     Body(
-                        state.joinError ?: "",
+                        state.joinError,
                         paper,
                         serif = true,
                         color = paper.inkSoft,

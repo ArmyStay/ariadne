@@ -1368,7 +1368,7 @@ public fun PreferencesPage(
             // Closing is not a thing a closed trip can do again; the card is where
             // the finished record lives.
             IconAction(Glyph.Done, "See the card", paper) {
-                state.trip?.let { model.go(Route.TripCard(it.id)) }
+                model.go(Route.TripCard(state.trip.id))
             }
         } else {
             IconAction(Glyph.Done, "Close the trip into a card", paper) { model.closeTripIntoCard() }

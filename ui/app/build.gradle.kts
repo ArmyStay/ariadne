@@ -8,10 +8,12 @@ plugins {
 kotlin {
     jvm(); iosArm64(); iosSimulatorArm64()
     wasmJs { browser(); nodejs() }
-    androidLibrary {
+    android {
         namespace = "com.ariadne.app"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+        withHostTest {}
     }
 
     sourceSets {

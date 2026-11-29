@@ -2,6 +2,9 @@
 # No Gradle, device or native OCR. Uses the existing registry-based toolchain bootstrap.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python3 "$ROOT/tools/source_check.py"
+python3 "$ROOT/tools/source_check_test.py"
+python3 "$ROOT/tools/android_build_config_test.py"
 T="${ARIADNE_TOOLS:-$HOME/.cache/tools}"
 [ -x "$T/kotlinc/bin/kotlinc" ] && [ -x "$T/jdk21/bin/java" ] && [ -f "$T/harness/Runner.kt" ] || {
   echo "Run tools/bootstrap-toolchain.sh first" >&2; exit 1;

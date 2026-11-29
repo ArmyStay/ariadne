@@ -56,7 +56,7 @@ public fun <T> motionSpec(durationMillis: Int = Motion.Page): androidx.compose.a
  */
 @Composable
 public fun animatedLong(target: Long, durationMillis: Int = Motion.Value): Long {
-    val reduced = LocalMotionPreference.current?.reduced ?: false
+    val reduced = LocalMotionPreference.current.reduced
     if (reduced) return target
     // Compose animates floats, not longs. The float exists only for the frames in
     // between; the value it settles on is the long, rounded once at the end.
@@ -117,7 +117,7 @@ public fun Reveal(
         shown.animateTo(
             targetValue = 1f,
             animationSpec = androidx.compose.animation.core.tween(
-                durationMillis = Motion.Page.toInt() + (index.coerceAtMost(6) * StaggerMillis).toInt(),
+                durationMillis = Motion.Page + (index.coerceAtMost(6) * StaggerMillis).toInt(),
                 easing = Motion.Ease,
             ),
         )
