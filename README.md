@@ -26,13 +26,13 @@ what it does not have:**
 | Shared domain + UI | `./gradlew jvmTest` (JVM test suites across the shared modules) | everything below is this code |
 | Android | `:app:android:assembleDebug` | the whole thing: camera, photo library, voice, glasses |
 | Desktop | `:app:desktop:compileKotlinJvm` | the ledger, the record, import from a file dialog, Tesseract |
-| iOS | `:app:ios:compileKotlinIosArm64` + `compileKotlinIosSimulatorArm64` | **the ledger, search, the trip card, the codes — no camera, no photo import** |
+| iOS | `:app:ios:compileKotlinIosArm64` + `compileKotlinIosSimulatorArm64` | shared app + native iPhone host: camera, system photo picker, private photos and Meta SDK wiring (device verification pending) |
 | WebAssembly | `:app:wasm:compileKotlinWasmJs` | the ledger, import from a file input, no OCR, data lives in the tab |
 
-The iOS line used to imply parity. It has no `PlatformPhotos` bridge, so the shutter has
-no sensor and the picker has no library there; saying so is better than a table that
-flatters the port. Closing that gap is a `PHPickerViewController` bridge and one Info.plist
-key — [on the human list](docs/HUMAN-TASKS.md).
+The iPhone host is in `app/iosHost`, with AVFoundation camera access, PhotosUI selection,
+private receipt storage and the iOS Meta DAT SDK. See [iPhone build and test steps](docs/IPHONE.md).
+CI now builds the Swift app and simulator tests, not only the Kotlin framework. Hardware
+verification and signing are separate from a successful build.
 
 ## The promise this repo keeps in code, not in slides
 
@@ -243,9 +243,9 @@ build running on a phone; they are not screenshots of the native Android build.
   `BrowserPhotoFiles`, `BrowserPhotoImageRenderer`). It has not been driven from a
   browser in this build, so "open the chooser, keep the photo, see it in the record" is
   not among the things tested on a device.
-- **iOS imports and capture.** The iOS target has no camera, no photo picker and no
-  photo file store, so the Library control is not offered there and the shutter keeps a
-  ruled plate. Text recognition (Vision) and the database do work.
+- **iOS device verification.** Native camera, picker, photo storage and Meta bindings are
+  provisioned in the iPhone host. Real permission dialogs, camera/glasses capture, process-kill
+  recovery and native layout still require the device/simulator checks in `docs/IPHONE.md`.
 - **A link that opens your trip for someone else.** The card saves as a PNG and copies as
   text, and the record exports as a ZIP — but there is no share link, no route pretending
   to be one, and nothing that syncs two phones.

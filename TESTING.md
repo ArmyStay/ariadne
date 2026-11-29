@@ -375,3 +375,11 @@ onboarding. It must run against a newly compiled distribution: results from an e
 Wasm build do not validate this redesign. Preview fixtures include 320px, 200% text,
 Polish, Tamil and Arabic setup. Native glyph shaping, touch swipes, RTL, keyboard and
 safe-area behavior still need rendered/device review; syntax/source gates cannot prove them.
+
+## Native iPhone host
+
+The previous framework-only check is not enough. `bash tools/ios-build.sh simulator`
+on macOS builds the Swift app and its XCTest bundle; `bash tools/ios-build.sh device`
+builds unsigned for an iPhone. `IOS_SIMULATOR_ID=<udid> bash tools/ios-build.sh test`
+runs native storage/image tests on an Apple Silicon simulator. See `docs/IPHONE.md`
+for installation and the permission/camera/picker/Meta acceptance checklist.

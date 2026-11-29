@@ -373,6 +373,28 @@ public class AppModel(
         go(Route.ManualEntry)
     }
 
+    /** Skip only the photograph, carrying the filing date into the shared manual editor. */
+    public fun skipPhotoAndEnterManually() {
+        val state = _state.value
+        val trip = state.trip ?: return
+        if (trip.isClosed) return
+        val day = RecordDates.chosenOrFiling(
+            chosen = state.shutterDay, today = clock.today(), start = trip.startDate, end = trip.endDate,
+        ) ?: return
+        val draft = state.manualDraft?.takeIf { it.tripId == trip.id }
+            ?: ManualExpenseDraft(trip.id, "", trip.baseCurrency.code, day.iso, "", "", null)
+        _state.value = state.copy(
+            manualDraft = draft.copy(date = day.iso), manualVoiceRequested = false,
+            shutterOpen = false, shutterDay = null, captureError = null,
+        )
+        go(Route.ManualEntry)
+    }
+
+    /** A failed/unavailable sensor is not a photograph and must not create a record. */
+    public fun photoCaptureUnavailable(message: String) {
+        _state.value = _state.value.copy(captureError = message)
+    }
+
     public fun consumeManualVoiceRequest() {
         _state.value = _state.value.copy(manualVoiceRequested = false)
     }
@@ -2001,8 +2023,8 @@ public class AppModel(
         if (current == route) return
         // Moving between pages closes whatever is open over them: an overlay belongs
         // to the page it was raised from, not to the app.
-        if (_state.value.shutterOpen || _state.value.sheetCaptureId != null) {
-            _state.value = _state.value.copy(shutterOpen = false, sheetCaptureId = null)
+        if (_state.value.shutterOpen || _state.value.sheetCaptureId != null || _state.value.shutterDay != null) {
+            _state.value = _state.value.copy(shutterOpen = false, shutterDay = null, sheetCaptureId = null)
         }
         // An armed delete is about one photograph. Carried to the next page it would
         // be one tap from deleting the wrong one, so travel disarms it — the same
@@ -2079,7 +2101,7 @@ public class AppModel(
             return true
         }
         val target = state.history.lastOrNull() ?: return false
-        _state.value = state.copy(route = target, history = state.history.dropLast(1))
+        _state.value = state.copy(route = target, history = state.history.dropLast(1), shutterDay = null)
         // The place being returned to owns its own figures; re-read them rather
         // than showing what it looked like before the page that was open on top.
         val trip = state.trip
@@ -2226,7 +2248,7 @@ public class AppModel(
 
     /** Put the camera away without taking anything. */
     public fun closeShutter() {
-        _state.value = _state.value.copy(shutterOpen = false, captureError = null)
+        _state.value = _state.value.copy(shutterOpen = false, shutterDay = null, captureError = null)
     }
 
     /** Put the sheet away. The photograph stays in the record, where it was filed. */
