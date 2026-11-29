@@ -2,11 +2,13 @@
 
 ## Scope
 
-Android first, English only. Home's microphone and Manual Entry use the same form.
-Transcripts append to Notes. There is no field extraction, LLM, or automatic expense save
-on that path. Typed notes and dictated notes share a 2,000-character save limit; overflow
-remains visible for editing rather than silently disappearing. The photograph's existing
-“Say the amount” action still has its deterministic parser, now on the local speech engine.
+Android first, English only. Home's microphone opens Manual Entry. When dictation contains
+a price that `SpokenExpense` can parse, the UI asks the traveller to confirm it before
+filling the amount field; the expense is not saved until **Add Expense**. Speech without a
+recognizable price appends to Notes. There is no LLM or automatic expense save on this path.
+Typed and dictated notes share a 2,000-character save limit; overflow remains visible for
+editing rather than silently disappearing. The photograph's **Say the amount** action uses
+the same deterministic parser and also requires an explicit confirmation before saving.
 
 The reference's “Add from your expenses list” opens existing records, not a template or
 an automatic duplicate. The draft is retained in memory while visiting that list.
