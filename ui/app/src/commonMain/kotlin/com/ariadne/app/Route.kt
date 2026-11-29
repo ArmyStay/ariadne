@@ -270,11 +270,18 @@ public data class AppUiState(
     public val amountInput: String = "",
     public val dayTotalMinor: Long = 0,
     public val dayCurrency: String = "INR",
+    /** Day spend converted to the shared home currency where a saved rate exists. */
+    public val dayHomeTotalMinor: Long = 0,
+    public val dayHomeUnconvertedCount: Int = 0,
     public val dayPerCurrency: Map<String, Long> = emptyMap(),
     /** Confirmed money across the whole trip, kept in each receipt's currency. */
     public val tripPerCurrency: Map<String, Long> = emptyMap(),
     /** Confirmed trip total after conversion to the trip's base currency. */
     public val tripTotalMinor: Long = 0,
+    /** The same confirmed spend converted to the selected home currency when rates exist. */
+    public val tripHomeTotalMinor: Long = 0,
+    /** Confirmed amounts excluded from the home estimate because no rate is saved. */
+    public val tripHomeUnconvertedCount: Int = 0,
     /**
      * Money on this day that has no rate, in its own currency.
      *
