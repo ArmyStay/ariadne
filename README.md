@@ -4,13 +4,17 @@
 
 # Ariadne
 
-**A trip's spending, remembered as photographs — one shutter press in the shop, the figures settled at the end of the day.**
+**Spending photographed in the shop, settled at the end of the day. One trip, two phones, no server.**
 
 ### ▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo)
 
-No install, no account, no server. The link runs the same shared Compose UI that ships to
-Android, iOS and desktop — built by [`pages.yml`](.github/workflows/pages.yml) and
-published as an artifact.
+Sample-trip entry: `?seed=demo`. No install, no account, no server. The link runs the
+same shared Compose UI used on Android, iOS and desktop.
+
+- **What it is** — photograph a receipt now, settle the figure later. **No amount is a legal entry**; records belong to a trip and a day, on your device.
+- **What's different** — two people share a plan without a backend: one reads a code, the other types its sixteen characters after the `AR1` prefix. A second code carries a closed day's figures back, quoted beside your total, **never merged**. The `ShareCodes` codec is pure Kotlin and round-trip tested.
+- **What's proven** — CI checks shared Kotlin and all four platform entry points. Browser tests drive the real Compose UI; deployment checks require HTTP 200 and the app's own bundle. `tools/claim-check.sh` rejects nonexistent routes, hooks and permission claims.
+- **What's not** — glasses hardware, physical iOS, browser-picker interaction and reminder delivery remain unverified; there is no continuous recording. The tested sample-entry fix is not yet deployed. See [What is proven where](#what-is-proven-where).
 
 <p align="center">
   <img src="docs/shots/demo-loop.gif" width="300" alt="A six-frame phone screenshot loop: trip home, receipt, amount entry, close-day total, record, and trip card">
@@ -18,16 +22,15 @@ published as an artifact.
 
 <p align="center"><em>Six phone screenshots from the seeded browser demo, in order: home, a receipt, an amount entered, the running close-day total, the record, and the trip card. This is a sequenced GIF, not a continuous screen recording.</em></p>
 
-**Four targets, one codebase, compiled on every push — and one of them is honest about
-what it does not have:**
+**Four platforms, one shared codebase. The shared-core check is listed separately below.**
 
 | Target | Checked by | What it can do |
 | --- | --- | --- |
-| Shared domain + UI | `./gradlew jvmTest` (JVM test suites across the shared modules) | everything below is this code |
-| Android | `:app:android:assembleDebug` | the whole thing: camera, photo library, voice, glasses |
-| Desktop | `:app:desktop:compileKotlinJvm` | the ledger, the record, import from a file dialog, Tesseract |
-| iOS | `:app:ios:compileKotlinIosArm64` + `compileKotlinIosSimulatorArm64` | shared app + native iPhone host: camera, system photo picker, private photos and Meta SDK wiring (device verification pending) |
-| WebAssembly | `:app:wasm:compileKotlinWasmJs` | the ledger, import from a file input, no OCR, data lives in the tab |
+| Shared domain + UI | `./gradlew jvmTest` | money, dates, handoff codes, queue rules and shared Compose UI |
+| Android | `:app:android:assembleDebug` | camera, photo library, offline English voice notes and Meta SDK wiring (glasses hardware unverified) |
+| Desktop | `:app:desktop:compileKotlinJvm` | the record, import from a file dialog, Tesseract |
+| iOS | `:app:ios:compileKotlinIosArm64` + `compileKotlinIosSimulatorArm64`; native host CI | shared app + camera, picker, private photos and Meta SDK wiring (device verification pending) |
+| WebAssembly | `:app:wasm:compileKotlinWasmJs` | the record, import from a file input, no OCR; data lives in the tab |
 
 The iPhone host is in `app/iosHost`, with AVFoundation camera access, PhotosUI selection,
 private receipt storage and the iOS Meta DAT SDK. See [iPhone build and test steps](docs/IPHONE.md).
@@ -65,8 +68,8 @@ Hardware verification and signing are separate from this simulator smoke check.
 ## What it is
 
 You buy something small — a chai, a book, an extra train — and the receipt is in your
-pocket until it isn't. Ariadne's capture gesture is one photograph, under two seconds,
-with the phone already in your hand. **No amount is a legal entry**: the figure can
+pocket until it isn't. Ariadne's capture gesture is one photograph, with the phone
+already in your hand. **No amount is a legal entry**: the figure can
 arrive while the card is on screen, later at Close Day, or never.
 
 Two people can be on one trip without a server: one reads a code out, the other types it
@@ -282,7 +285,7 @@ build running on a phone; they are not screenshots of the native Android build.
   sat on a device until 20:00 with the app closed. The in-app fallback, the setting, and
   the once-only offer are exercised by the shared tests and the desktop renderer.
 
-Apache-2.0. Kotlin Multiplatform Contest 2027 entry. The entry essay is
+Apache-2.0. [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/) entry. The entry essay is
 [`ESSAY.md`](ESSAY.md); the history is [`docs/TIMELINE.md`](docs/TIMELINE.md).
 
 
