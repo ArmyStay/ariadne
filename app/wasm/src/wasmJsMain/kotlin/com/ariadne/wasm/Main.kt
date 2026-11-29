@@ -62,8 +62,8 @@ fun main() {
                 }
             }
         }
-        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed, state.shutterOpen) {
-            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed, state.shutterOpen)
+        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed, state.shutterOpen, state.trip, state.tripPending.size, state.reminderSheetOpen) {
+            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed, state.shutterOpen, state.trip != null, state.tripPending.size, state.reminderSheetOpen)
         }
         CompositionLocalProvider(
             org.jetbrains.compose.resources.LocalResourceReader provides BrowserResources,
@@ -98,8 +98,11 @@ private fun wantsDemoSeed(): Boolean = js("new URLSearchParams(window.location.s
 private fun requestedPage(): String = js("new URLSearchParams(window.location.search).get('page') || ''")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun browserReady(route: String, step: Int, confirmed: Boolean, shutterOpen: Boolean): Unit = js("""(() => {
+private fun browserReady(route: String, step: Int, confirmed: Boolean, shutterOpen: Boolean, tripPresent: Boolean, sampleCount: Int, reminderOpen: Boolean): Unit = js("""(() => {
     document.documentElement.dataset.ariadneShutterOpen = String(shutterOpen);
+    document.documentElement.dataset.ariadneTripPresent = String(tripPresent);
+    document.documentElement.dataset.ariadneSampleCount = String(sampleCount);
+    document.documentElement.dataset.ariadneReminderOpen = String(reminderOpen);
     document.documentElement.dataset.ariadneRoute = route;
     document.documentElement.dataset.ariadneOnboardingStep = String(step);
     document.documentElement.dataset.ariadnePreferencesConfirmed = String(confirmed);

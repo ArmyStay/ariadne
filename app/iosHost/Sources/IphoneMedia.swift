@@ -29,18 +29,16 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
         files = IphonePhotoFiles()
         super.init()
         bridge.makeCameraView = { [weak self] in self?.preview ?? UIView() }
-        bridge.startCamera = { [weak self] in self?.startCamera(); return KotlinUnit() }
-        bridge.stopCamera = { [weak self] in self?.stopCamera(); return KotlinUnit() }
-        bridge.takePhoto = { [weak self] in self?.takePhoto(); return KotlinUnit() }
-        bridge.requestCameraAccess = { [weak self] in self?.startCamera(); return KotlinUnit() }
+        bridge.startCamera = { [weak self] in self?.startCamera() }
+        bridge.stopCamera = { [weak self] in self?.stopCamera() }
+        bridge.takePhoto = { [weak self] in self?.takePhoto() }
+        bridge.requestCameraAccess = { [weak self] in self?.startCamera() }
         bridge.openSettings = {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-            return KotlinUnit()
         }
-        bridge.pickPhotos = { [weak self] limit in self?.pickPhotos(Int(limit.intValue)); return KotlinUnit() }
+        bridge.pickPhotos = { [weak self] limit in self?.pickPhotos(Int(limit.intValue)) }
         bridge.cancelPicker = { [weak self] in
             DispatchQueue.main.async { self?.cancelPicker() }
-            return KotlinUnit()
         }
         files.install(on: bridge)
         bridge.makePhotoView = { [weak self] path in
@@ -170,23 +168,23 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
         photoGenerations[id] = token
         output.capturePhoto(with: settings, delegate: self)
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in
-            guard let self, generation == token, photoGenerations.removeValue(forKey: id) != nil else { return }
-            takingPhoto = false
-            bridge.cameraChanged(state: "ready", message: "No photo arrived — try again or use Library")
+            guard let self, self.generation == token, self.photoGenerations.removeValue(forKey: id) != nil else { return }
+            self.takingPhoto = false
+            self.bridge.cameraChanged(state: "ready", message: "No photo arrived — try again or use Library")
         }
     }
 
     nonisolated func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
         let id = photo.resolvedSettings.uniqueID
         DispatchQueue.main.async { [weak self] in
-            guard let self, let token = photoGenerations.removeValue(forKey: id) else { return }
+            guard let self, let token = self.photoGenerations.removeValue(forKey: id) else { return }
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let jpeg = error == nil ? photo.fileDataRepresentation().flatMap(Self.boundedJPEG) : nil
                 DispatchQueue.main.async {
-                    guard let self, cameraActive, generation == token else { return }
-                    takingPhoto = false
-                    bridge.cameraChanged(state: "ready", message: jpeg == nil ? "Photo failed — try again" : "Camera ready")
-                    if let jpeg { bridge.cameraPhoto(data: jpeg) }
+                    guard let self, self.cameraActive, self.generation == token else { return }
+                    self.takingPhoto = false
+                    self.bridge.cameraChanged(state: "ready", message: jpeg == nil ? "Photo failed — try again" : "Camera ready")
+                    if let jpeg { self.bridge.cameraPhoto(data: jpeg) }
                 }
             }
         }

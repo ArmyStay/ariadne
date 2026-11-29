@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.LaunchedEffect
@@ -169,7 +170,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
         ?: "Your trip register is ready when you are"
     Row(
         Modifier.fillMaxWidth().border(Bone.Hairline, paper.edgeStrong)
-            .tap(if (trip == null) "Open trips" else "Open current trip", onClick)
+            .tap(if (trip == null) "Open trips" else "Open current trip", onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

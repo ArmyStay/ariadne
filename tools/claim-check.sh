@@ -2,8 +2,8 @@
 # Does the documentation still describe this code?
 #
 # The one rule the prose in this repo has to keep is that it describes what the code
-# actually does. Most of that is judgement, but four kinds of claim can be checked by a
-# machine, and these are the four that have already gone wrong once:
+# actually does. Most of that is judgement, but several kinds of claim can be checked by a
+# machine. These four have already gone wrong once:
 #
 #   1. a `Route.Name` the router does not have (the README once claimed a `TripShare`
 #      route that never existed);
@@ -119,6 +119,18 @@ for doc in "${DOCS[@]}"; do
     fi
   done < <(grep -oE '`[][A-Za-z0-9_./-]+`' "$doc" | tr -d '`')
 done
+
+# The submission essay's heading is a checked word-count claim, not a label.
+if ! python3 - <<'PY_ESSAY'
+from pathlib import Path
+body = '\n'.join(Path('ESSAY.md').read_text().splitlines()[2:]).strip()
+count = len(body.split())
+print(f'claim-check: essay {count}/300 words (body only)')
+raise SystemExit(0 if count == 300 else 1)
+PY_ESSAY
+then
+  note "ESSAY.md: expected exactly 300 body words"
+fi
 
 # ---------------------------------------------------------------------------
 if [ "$problems" -ne 0 ]; then

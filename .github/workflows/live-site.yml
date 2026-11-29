@@ -1,0 +1,45 @@
+name: live site health
+
+# Separate environment health from PR correctness. The same assertion is mandatory
+# against every proposed build and after Pages deployment in pages.yml.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+permissions:
+  contents: read
+jobs:
+  published-doorway:
+    # Checks deployed main, not a proposed PR artifact. Keep failures visible here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Exact README URL in fresh private browser contexts
+        run: |
+          set -euo pipefail
+          npm ci --prefix tools/demo-browser
+          (cd tools/demo-browser && npx playwright install chromium)
+          node tools/demo-browser/doorway.mjs
+      - name: Published doorway evidence
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('build/doorway/doorway-results.json')
+          if p.exists():
+              for result in json.loads(p.read_text()):
+                  level = 'notice' if result['status'] == 'passed' else 'error'
+                  text = json.dumps(result).replace('%', '%25').replace('\n', '%0A')
+                  print(f'::{level}::{text}')
+          PY
+      - name: Upload private-browser screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: published-doorway-${{ github.sha }}
+          path: build/doorway/
+

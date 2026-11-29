@@ -1,26 +1,13 @@
 # Ariadne — 300 words
 
-The first thing I lose on a trip is not money. It is the *reason* I spent it.
+Ariadne lets two people carry the same trip plan between phones without a server: one reads a code, the other types it.
 
-A chai at a railway stall in Kerala, 20 rupees. A pair of sandals in Seoul because the
-ones I was wearing gave up on the third day — 32,000 won. Two currencies, one wallet, and
-by evening I cannot remember which of the four receipts in my pocket was the shoe. A
-notes app would have taken all four. But a notes app asks me to open it, find the right
-note, and type a number and a thought while the vendor waits for the change. That is four
-seconds too many, every time, so the note never happens.
+Like PayFlo, it starts with receipts; my question is what two travellers can share without sharing ownership of their records. A sixteen-character payload carries dates, currency and budget. Each phone keeps a copy, not a live link. When a day closes, a longer code carries its figures back. Those figures sit beside mine, attributed to their traveller, never merged into my entries. Photographs and private notes stay out of the handoff.
 
-Ariadne inverts the order. The shutter makes one photograph — under two seconds, the
-phone already in my hand — and the amount is allowed to be nobody's problem until the
-end of the day. Close Day is where the figures land: a small stack of cards, confirmed in
-a few taps or left as photographs, because *no amount* is a legal entry in this book.
+That boundary matters more to me than another automatic total. A chai in Kerala and replacement sandals in Seoul are easy to photograph and easy to forget. Ariadne lets the amount wait until evening. No amount is a valid state, not an error that blocks saving the memory.
 
-Both halves had to live in one codebase. The same domain model, the same receipt parser,
-the same design system, the same tests run on Android, iOS, desktop and in a browser —
-one shutter, one queue, one migration path, checked on every target on every push.
-Nothing syncs, because syncing means trusting someone else's server with a trip's worth
-of small, private decisions. Money is a `Long`, conversion is rounded once at the
-boundary, and the record never leaves the phone.
+Kotlin Multiplatform keeps the handoff codec, money arithmetic, queue transitions and Compose interface in one implementation across Android, iOS, desktop and Wasm. Native bridges handle cameras, pickers and local speech where available. I chose this separation so a platform adapter cannot quietly invent different financial rules. Money uses Long minor units; shared round-trip tests exercise the codes. I also made documentation testable: a check rejects nonexistent routes, missing hooks and permission claims that disagree with the Android manifest.
 
-What I did not expect was the glasses: a camera that is not the phone. The same shutter,
-one mark in the corner of the frame, and the picture exists before the phone leaves my
-pocket. That is the version of this idea I actually wanted.
+I used AI assistance for implementation, debugging and review, reflected in coauthored commits. That assistance does not turn a build into hardware evidence. The README distinguishes compiled bindings, simulator checks and the camera, glasses and notification behavior still needing device tests.
+
+The repository's first commits are dated November 24, 2026, after the contest opened on September 16. My aim is a trip record people can exchange deliberately, without an account, a backend or a silent rewrite of what somebody else kept.

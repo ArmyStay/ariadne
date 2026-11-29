@@ -31,3 +31,15 @@ __pycache__/
 /app/iosHost/Ariadne.xcodeproj/
 /app/iosHost/DerivedData/
 **/xcuserdata/
+
+# Production Android signing material: never commit keys or passwords.
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+/.venv/
+/release-smoke.log
+/migration-test.log
+
+/dist/
