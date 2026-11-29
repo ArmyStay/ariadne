@@ -130,6 +130,44 @@ class ArtifactAdversarialTest {
         assertTrue(File(".github/workflows/pages.yml").readText().contains("node tools/demo-browser/doorway.mjs"))
     }
 
+    @Test fun offline_worker_and_release_metadata_have_executable_regression_tests() {
+        for (command in listOf(listOf("node", "--test", "tools/pwa_test.mjs"),
+            listOf("python3", "tools/release_metadata_test.py"))) {
+            val log = Files.createTempFile("ariadne-product-gate-", ".log").toFile()
+            val child = ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log).start()
+            try {
+                assertTrue(child.waitFor(20, TimeUnit.SECONDS))
+                assertEquals(0, child.exitValue(), log.readText())
+            } finally { child.destroyForcibly(); log.delete() }
+        }
+        val browser = File("tools/demo-browser/check.mjs").readText()
+        assertTrue(browser.contains("await checkOfflineLaunch(browser,"))
+        val offline = File("tools/demo-browser/offline.mjs").readText()
+        assertTrue(offline.contains("context.setOffline(true)"))
+        assertTrue(offline.contains("page.reload("))
+    }
+
+    @Test fun release_identity_is_private_and_apk_is_verified_without_debug_fallback() {
+        val log = Files.createTempFile("ariadne-signing-ignore-", ".log").toFile()
+        val child = ProcessBuilder("git", "check-ignore", "keystore.properties", "ariadne-release.jks", "private.keystore")
+            .redirectErrorStream(true).redirectOutput(log).start()
+        try {
+            assertTrue(child.waitFor(5, TimeUnit.SECONDS))
+            assertEquals(0, child.exitValue(), log.readText())
+            assertEquals(3, log.readLines().size)
+        } finally { child.destroyForcibly(); log.delete() }
+        val gradle = File("app/android/build.gradle.kts").readText()
+        assertTrue(gradle.contains("dependsOn(validateReleaseSigning)"))
+        assertTrue(gradle.contains("isDebuggable = false"))
+        assertTrue(gradle.contains("isMinifyEnabled = false"))
+        assertFalse(gradle.contains("signingConfigs.getByName(\"debug\")"))
+        val release = File(".github/workflows/release.yml").readText()
+        assertTrue(release.contains("tools/verify-release-apk.sh"))
+        assertTrue(release.contains("--draft --verify-tag"))
+        assertFalse(release.contains("--clobber"))
+        assertTrue(File(".github/workflows/ci.yml").readText().contains("bash tools/release-smoke.sh"))
+    }
+
     @Test fun responsive_policy_follows_window_width_not_device_name() {
         for (width in listOf(320f, 390f, 600f, 820f, 900f)) {
             assertFalse(com.ariadne.app.ViewportPolicy.useWide(width))

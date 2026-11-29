@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 import plistlib
 import struct
 import subprocess
@@ -11,7 +12,8 @@ import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-from ios_verify import BUNDLE, boot_device, choose_device, create_device, launch_and_capture, validate_app, verify
+from ios_verify import BUNDLE, boot_device, choose_device, create_device, launch_and_capture, validate_app, verify, copy_crash_reports
+from ios_failure_summary import crash_summary
 
 
 def runtime(v="18.0", available=True):
@@ -140,6 +142,24 @@ class IosVerifyTests(unittest.TestCase):
                 plistlib.dump({"CFBundleIdentifier": "some.other.app"}, file)
             with self.assertRaisesRegex(RuntimeError, "different app"):
                 validate_app(app)
+
+    def test_crash_reports_include_simulator_local_files_before_device_deletion(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            output = home / 'output'
+            output.mkdir()
+            reports = home / 'Library/Developer/CoreSimulator/Devices/udid/data/Library/Logs/CrashReporter'
+            reports.mkdir(parents=True)
+            (reports / 'Ariadne-new.ips').write_text('new app crash')
+            (reports / 'OtherApp.ips').write_text('not ours')
+            old = reports / 'Ariadne-old.ips'
+            old.write_text('old app crash')
+            os.utime(old, (0, 0))
+            copy_crash_reports(output, 1, 'udid', home=home)
+            self.assertEqual([p.name for p in (output / 'crashes').iterdir()], ['Ariadne-new.ips'])
+            summary = crash_summary('{"app_name":"Ariadne"}\n{"exception":{"type":"EXC_CRASH"},"faultingThread":0,"threads":[{"frames":[{"symbol":"fatalError"}]}]}')
+            self.assertIn('EXC_CRASH', summary)
+            self.assertIn('fatalError', summary)
 
     def test_ci_failure_annotation_exposes_stage_without_artifact_download(self):
         with tempfile.TemporaryDirectory() as temp, patch("ios_verify.platform.system", return_value="Linux"), \
