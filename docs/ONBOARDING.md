@@ -38,8 +38,10 @@ currency. Confirming setup stores preferences but no trip; a failed save cannot 
 Completing/skipping the tour is also persisted before the first-trip form opens. A new
 trip can use PLN while the person's home currency remains INR, for example.
 
-Native persistence uses settings migration **8.sqm**, with safe defaults and no changes
-to stored trips. Data export includes the new settings. Browser trips remain session-local;
+Native persistence uses settings migration **8.sqm** with safe defaults; the migration
+itself does not rewrite stored trips. When the traveller later changes the shared home
+currency, existing trips' conversion target is updated while each trip's base currency and
+expense values are preserved. Data export includes the settings. Browser trips remain session-local;
 only language, home currency and setup/intro completion use `ariadne.setup.v1` localStorage.
 Blocked browser storage falls back to session-only preferences. No financial/user text is
 written into that browser preference record. The browser storage disclosure was updated.

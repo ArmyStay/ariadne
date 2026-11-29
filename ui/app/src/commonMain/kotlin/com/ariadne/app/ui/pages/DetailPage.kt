@@ -107,7 +107,7 @@ public fun DetailPage(
     val currencyOptions = CurrencyCatalog.shortlist(
         currency.code,
         state.trip?.baseCurrency?.code,
-        state.trip?.homeCurrency?.code,
+        state.homeCurrency,
     )
     // The three values typed on this page, read once here and passed down as
     // primitives. The plate on the left must not recompose because a digit went
