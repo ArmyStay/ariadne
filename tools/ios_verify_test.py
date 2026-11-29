@@ -49,6 +49,8 @@ class FakeCommands:
             code = 149  # includes the common already-booted response
         if "bootstatus" in args:
             code = next(self.readiness)
+        if args[:4] == ["xcrun", "simctl", "list", "devices"]:
+            output = json.dumps({"devices": {"runtime": [{"udid": "test-iphone", "state": "Shutdown"}]}})
         if "launch" in args:
             code, output = self.launch, f"{BUNDLE}: 1234\n"
         if args[0] == "/bin/ps":
@@ -118,6 +120,40 @@ class IosVerifyTests(unittest.TestCase):
         self.assertEqual(boot_device(runner, "test-iphone", sleep=lambda _: None), 2)
         self.assertEqual(sum("shutdown" in call[0] for call in runner.calls), 1)
 
+    def test_failed_shutdown_cannot_turn_failed_migration_into_already_booted_success(self):
+        runner = FakeCommands()
+        original = runner.run
+        def run(args, **kwargs):
+            if "bootstatus" in args:
+                runner.calls.append((args, 180, False))
+                return subprocess.CompletedProcess(args, 0, "Data Migration Failed")
+            if "shutdown" in args:
+                return subprocess.CompletedProcess(args, 124, "shutdown timed out")
+            if args[:4] == ["xcrun", "simctl", "list", "devices"]:
+                return subprocess.CompletedProcess(args, 0, json.dumps({"devices": {
+                    "runtime": [{"udid": "test-iphone", "state": "Booted"}]}}))
+            return original(args, **kwargs)
+        runner.run = run
+        with self.assertRaisesRegex(RuntimeError, "cannot trust an already-booted retry"):
+            boot_device(runner, "test-iphone", sleep=lambda _: None)
+        self.assertEqual(sum("bootstatus" in call[0] for call in runner.calls), 1)
+        self.assertFalse(any("erase" in call[0] for call in runner.calls))
+
+    def test_migration_retry_erases_only_selected_confirmed_shutdown_device(self):
+        runner = FakeCommands()
+        original = runner.run
+        outputs = iter(["Data Migration Failed", "Finished"])
+        def run(args, **kwargs):
+            if "bootstatus" in args:
+                return subprocess.CompletedProcess(args, 0, next(outputs))
+            return original(args, **kwargs)
+        runner.run = run
+        self.assertEqual(boot_device(runner, "test-iphone", sleep=lambda _: None), 2)
+        erase = [args for args, _, _ in runner.calls if "erase" in args]
+        self.assertEqual(erase, [["xcrun", "simctl", "erase", "test-iphone"]])
+        self.assertLess(next(i for i, call in enumerate(runner.calls) if "shutdown" in call[0]),
+                        next(i for i, call in enumerate(runner.calls) if "erase" in call[0]))
+
     def test_persistent_zero_exit_migration_failure_exhausts_the_bound(self):
         runner = FakeCommands()
         original = runner.run
@@ -141,6 +177,9 @@ class IosVerifyTests(unittest.TestCase):
             runner = FakeCommands()
             evidence = launch_and_capture(runner, "test-iphone", Path(temp) / "Ariadne.app", Path(temp) / "shot.png", sleep=lambda _: None)
             self.assertEqual(evidence["pid"], 1234)
+            launch_args = next(args for args, _, _ in runner.calls if "launch" in args)
+            self.assertIn(f"--stdout={Path(temp) / 'launch-stdout.log'}", launch_args)
+            self.assertIn(f"--stderr={Path(temp) / 'launch-stderr.log'}", launch_args)
             self.assertEqual((evidence["width"], evidence["height"]), (160, 300))
             self.assertTrue(all("test-iphone" in args for args, _, _ in runner.calls if args[0] == "xcrun"))
             probes = [args for args, _, _ in runner.calls if args[0] == "/bin/ps"]

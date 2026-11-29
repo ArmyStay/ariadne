@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Boot/install/launch/screenshot an already-built native app; never fake iOS on Linux."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -45,8 +46,9 @@ class Commands:
 
     def run(self, args, *, timeout=60, check=True):
         with self.log.open("a") as log:
-            log.write("\n$ " + " ".join(args) + "\n")
+            log.write("\n[" + datetime.now(timezone.utc).isoformat() + "] $ " + " ".join(args) + "\n")
             log.flush()
+            started = time.monotonic()
             try:
                 result = subprocess.run(args, text=True, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, timeout=timeout)
@@ -59,7 +61,7 @@ class Commands:
                     raise RuntimeError(f"Timed out after {timeout}s: {' '.join(args)}") from error
                 return subprocess.CompletedProcess(args, 124, output)
             log.write(result.stdout)
-            log.write(f"\nexit={result.returncode}\n")
+            log.write(f"\nexit={result.returncode}; elapsed={time.monotonic() - started:.2f}s\n")
         if check and result.returncode:
             raise RuntimeError(f"Command failed ({result.returncode}): {' '.join(args)}\n{result.stdout[-3000:]}")
         return result
@@ -88,7 +90,17 @@ def boot_device(commands, udid, attempts=3, sleep=time.sleep):
         if ready.returncode == 0 and not migration_failed:
             return attempt
         if attempt < attempts:
-            commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
+            shutdown = commands.run(["xcrun", "simctl", "shutdown", udid], timeout=90, check=False)
+            devices = json.loads(commands.run(["xcrun", "simctl", "list", "devices", "--json"], timeout=30).stdout)
+            state = next((device.get("state") for group in devices.get("devices", {}).values()
+                          for device in group if device.get("udid") == udid), None)
+            if state != "Shutdown":
+                raise RuntimeError(f"Simulator {udid} recovery refused: shutdown exit={shutdown.returncode}, "
+                                   f"state={state!r}; cannot trust an already-booted retry")
+            if migration_failed:
+                # verify() created this disposable device. Failed migration data must
+                # not survive into the next readiness attempt. Never erase user devices.
+                commands.run(["xcrun", "simctl", "erase", udid], timeout=120)
             sleep(3)
     raise RuntimeError(f"Simulator {udid} did not become ready after {attempts} bounded attempts")
 
@@ -118,7 +130,13 @@ def assert_app_alive(commands, pid):
 
 def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
     commands.run(["xcrun", "simctl", "install", udid, str(app)], timeout=120)
-    launch = commands.run(["xcrun", "simctl", "launch", "--terminate-running-process", udid, BUNDLE])
+    # Native Kotlin exceptions and Swift stderr need not appear in unified logging.
+    stdout = screenshot.parent / "launch-stdout.log"
+    stderr = screenshot.parent / "launch-stderr.log"
+    stdout.unlink(missing_ok=True)
+    stderr.unlink(missing_ok=True)
+    launch = commands.run(["xcrun", "simctl", "launch", "--terminate-running-process",
+                           f"--stdout={stdout}", f"--stderr={stderr}", udid, BUNDLE])
     match = re.search(re.escape(BUNDLE) + r":\s*(\d+)", launch.stdout)
     if not match:
         raise RuntimeError("simctl launch did not return an application PID")
@@ -219,6 +237,14 @@ def verify(app, output):
                     "--style", "compact", "--predicate", 'process == "Ariadne"',
                 ], timeout=30, check=False)
                 (output / "app.log").write_text(diagnostics.stdout)
+                # App death may be reported by RunningBoard/SpringBoard/watchdog,
+                # not by the app itself. Keep this query scoped to our bundle.
+                system = commands.run([
+                    "xcrun", "simctl", "spawn", udid, "log", "show", "--last", "5m",
+                    "--style", "compact", "--info", "--debug", "--predicate",
+                    f'eventMessage CONTAINS[c] "{BUNDLE}"',
+                ], timeout=30, check=False)
+                (output / "termination.log").write_text(system.stdout)
                 # CrashReporter can write asynchronously while logs are collected.
                 copy_crash_reports(output, started_at, udid)
                 commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
