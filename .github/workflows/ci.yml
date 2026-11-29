@@ -232,7 +232,7 @@ jobs:
               if not path.exists():
                   continue
               lines = path.read_text(errors='replace').splitlines()
-              failures = list(dict.fromkeys(line for line in lines if re.search(r'error:|^e: |FAILED|Exception|TIMEOUT|exit=[1-9]', line)))
+              failures = list(dict.fromkeys(line for line in lines if re.search(r'error:|^e: |FAILED|^Exception|Caused by:|TIMEOUT|exit=[1-9]', line)))
               groups = {}
               for line in failures:
                   match = re.search(r'([^/ ]+\.(?:swift|kt)):\d+', line)
