@@ -1,0 +1,92 @@
+[
+  {
+    "file": "trip_stock_00.jpg",
+    "photo_id": 1815396,
+    "photographer": "Guilherme Rossi",
+    "subject": "Aircraft wing over clouds",
+    "source": "https://www.pexels.com/photo/1815396/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "fa84f6b3bc8b9a946fdf915f1f0059e26cb5d9b660b0671e455ae75dacbba80f"
+  },
+  {
+    "file": "trip_stock_01.jpg",
+    "photo_id": 8212224,
+    "photographer": "Kindel Media",
+    "subject": "Packed suitcase",
+    "source": "https://www.pexels.com/photo/8212224/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "802c47676a15d2b73698975738806f36cda3bbc056f83928239f7d13e470c980"
+  },
+  {
+    "file": "trip_stock_02.jpg",
+    "photo_id": 5405598,
+    "photographer": "Taryn Elliott",
+    "subject": "Travel accessories",
+    "source": "https://www.pexels.com/photo/5405598/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "141adc7499f6e69f181ff9e308a8b8b69026eb31ff6b7b6763b3498e874ca146"
+  },
+  {
+    "file": "trip_stock_03.jpg",
+    "photo_id": 1816602,
+    "photographer": "wendel moretti",
+    "subject": "Airplane wing",
+    "source": "https://www.pexels.com/photo/1816602/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "be8c5a82376d711f3da5466789cffc555fe8d29f5b5323d7f28483196f3db002"
+  },
+  {
+    "file": "trip_stock_04.jpg",
+    "photo_id": 9356711,
+    "photographer": "Furi",
+    "subject": "Airport waiting hall",
+    "source": "https://www.pexels.com/photo/9356711/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "7a2f097fa53a04117fc5e4a4a742473d50e649490634e7042dce9b301f12d404"
+  },
+  {
+    "file": "trip_stock_05.jpg",
+    "photo_id": 5370912,
+    "photographer": "cottonbro studio",
+    "subject": "Compass and camera",
+    "source": "https://www.pexels.com/photo/5370912/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "9fb43521b42b1e095993315915be46ada1d47ce0ae1e2fa43371a90c18574ba5"
+  },
+  {
+    "file": "trip_stock_06.jpg",
+    "photo_id": 9678848,
+    "photographer": "Pavel Podshivalov",
+    "subject": "Window view",
+    "source": "https://www.pexels.com/photo/9678848/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "7ee590622cd3fe09d9a7ea5a4f0459ff02c99aa7156af738db57976807758121"
+  },
+  {
+    "file": "trip_stock_07.jpg",
+    "photo_id": 5405597,
+    "photographer": "Taryn Elliott",
+    "subject": "Camera and map",
+    "source": "https://www.pexels.com/photo/5405597/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "bf29985193ffa94e7b12912f8ec7ab957b416ab284ec123520117ccf68fe60d2"
+  },
+  {
+    "file": "trip_stock_08.jpg",
+    "photo_id": 16381917,
+    "photographer": "Soudha J.",
+    "subject": "Clouds from an airplane",
+    "source": "https://www.pexels.com/photo/16381917/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "e7b2e47ca54118be586595344ce9d3d78269730598de7ae0b59620b5392c5338"
+  },
+  {
+    "file": "trip_stock_09.jpg",
+    "photo_id": 39039251,
+    "photographer": "Mr Cool Hitman",
+    "subject": "Airplane in blue sky",
+    "source": "https://www.pexels.com/photo/39039251/",
+    "license": "https://www.pexels.com/license/",
+    "sha256": "07c8d92ef0fc2953a9630b673980b4a3f46fc5359601e6bbb9954baa458838c3"
+  }
+]

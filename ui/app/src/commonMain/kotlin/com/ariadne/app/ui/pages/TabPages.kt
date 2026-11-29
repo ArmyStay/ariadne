@@ -24,10 +24,8 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -55,11 +53,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.TimelinePhase
+import com.ariadne.app.timelinePhase
+import com.ariadne.app.journeyProgress
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
@@ -297,7 +296,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 listening = false,
                 description = "Add an expense by voice",
                 extent = 52.dp,
-            ) { voiceOpen = true }
+            ) { model.openManualEntryWithVoice() }
         }
         Spacer(Modifier.height(18.dp))
         HomeTripHeading(
@@ -756,6 +755,9 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     val days = state.dayCards
     val trip = state.trip
     val closed = days.count { it.isClosed }
+    val calendarDay = state.calendarToday ?: state.today ?: trip?.startDate
+    val progress = if (trip != null && calendarDay != null)
+        journeyProgress(trip.startDate, trip.endDate, calendarDay) else null
     // `tripTotalMinor` and every `dayFigures` entry come out of the same pass in
     // `loadTripDays`, each capture converted at its own pinned rate, so the total
     // is one currency's money rather than a sum of currencies.
@@ -904,7 +906,23 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         }
 
         Spacer(Modifier.height(18.dp))
-        Rule(paper, color = paper.edgeStrong)
+        progress?.let { journey ->
+            val label = when {
+                journey.reached == 0 -> "The journey is still ahead"
+                calendarDay != null && calendarDay > trip.endDate -> "${journey.total} of ${journey.total} days passed"
+                else -> "Day ${journey.reached} of ${journey.total}"
+            }
+            Body(label, paper, color = paper.inkSoft, size = 12.sp)
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth().height(3.dp).background(paper.edge)
+                .semantics { contentDescription = "$label. Calendar progress, not settlement." }) {
+                if (journey.fraction > 0f) Box(Modifier.fillMaxWidth(journey.fraction)
+                    .height(3.dp).background(paper.blue))
+            }
+            Spacer(Modifier.height(8.dp))
+            Body("Days fill as time passes. Closing a day still needs your confirmation.",
+                paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
+        }
 
         // ── the days ─────────────────────────────────────────────────────────
         MarkHead("The days", paper, topGap = 22.dp)
@@ -917,6 +935,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             TimelineDayRow(
                 day = card.localDate,
                 closed = card.isClosed,
+                phase = timelinePhase(card.localDate, calendarDay ?: trip.startDate),
                 pending = DaySummary.of(captures).pending,
                 kept = captures.size,
                 figure = if (captures.isEmpty()) null else {
@@ -942,6 +961,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
 private fun TimelineDayRow(
     day: LocalDay,
     closed: Boolean,
+    phase: TimelinePhase,
     pending: Int,
     kept: Int,
     figure: String?,
@@ -949,11 +969,20 @@ private fun TimelineDayRow(
     onClick: () -> Unit,
 ) {
     val word = when {
+        phase == TimelinePhase.UPCOMING -> "Upcoming"
+        phase == TimelinePhase.TODAY -> when {
+            closed -> "Today · in the record"
+            pending > 0 -> "Today · $pending to settle"
+            else -> "Today"
+        }
         closed -> "In the record"
+        kept == 0 -> "Day passed"
         pending == 0 -> "Settled"
         else -> "$pending to settle"
     }
     val line = when {
+        phase == TimelinePhase.UPCOMING -> "Still to come"
+        phase == TimelinePhase.TODAY && kept == 0 -> "Ready for your first entry"
         kept == 0 -> "Nothing kept"
         figure != null -> "$kept kept · $figure"
         else -> "$kept kept"
@@ -980,15 +1009,20 @@ private fun TimelineDayRow(
                     .align(Alignment.Center)
                     .width(Bone.Hairline)
                     .fillMaxHeight()
-                    .background(paper.edgeStrong),
+                    .background(paper.edge),
             )
+            if (phase != TimelinePhase.UPCOMING) {
+                Box(Modifier.align(Alignment.TopCenter).width(2.dp)
+                    .fillMaxHeight(if (phase == TimelinePhase.PAST) 1f else 0.5f).background(paper.blue))
+            }
             Box(
                 Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 17.dp)
                     .size(7.dp)
-                    .background(paper.bg, CircleShape)
-                    .border(Bone.Hairline, paper.edgeStrong, CircleShape),
+                    .background(if (phase == TimelinePhase.PAST) paper.blue else paper.bg, CircleShape)
+                    .border(if (phase == TimelinePhase.TODAY) 2.dp else Bone.Hairline,
+                        if (phase == TimelinePhase.UPCOMING) paper.edgeStrong else paper.blue, CircleShape),
             )
         }
 
@@ -1017,7 +1051,7 @@ private fun TimelineDayRow(
                 ) {
                     StatusTag(word, paper)
                     Spacer(Modifier.height(10.dp))
-                    Label(line, paper, color = paper.inkMid, size = 10.sp, tracking = 1.5.sp)
+                    Body(line, paper, color = paper.inkMid, size = 12.sp, lineHeight = 18.sp)
                 }
                 Box(
                     Modifier.fillMaxHeight().padding(end = 2.dp),
@@ -1104,6 +1138,8 @@ public fun PreferencesPage(
         )
 
         Spacer(Modifier.height(24.dp))
+        SetupPreferencesSection(state, model, paper)
+        Spacer(Modifier.height(14.dp))
         PreferencesGroup("Your profile", "The name shown across Ariadne", paper) {
             LineField(
                 label = "display name",

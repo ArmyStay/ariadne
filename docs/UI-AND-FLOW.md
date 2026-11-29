@@ -172,7 +172,8 @@ It is set like a cover, not like a spinner:
 
 | Device state | Opens on |
 | --- | --- |
-| No trip ever created | `Onboarding` |
+| No trips, setup or introduction unfinished | `Onboarding` |
+| No trips, setup and introduction finished | `NewTrip` |
 | A trip is open | `Home` |
 | Trips exist, all closed | `Trips` (the register) |
 
@@ -185,7 +186,7 @@ It is set like a cover, not like a spinner:
 | Route | Draws | Bar | Reached from |
 | --- | --- | --- | --- |
 | `Onboarding` | `OnboardingPage` | no | cold start with no trips |
-| `NewTrip` | `NewTripPage` | no | Onboarding **CREATE A TRIP**; Trips **BEGIN A NEW TRIP**; Home no-trip **START A TRIP** |
+| `NewTrip` | `NewTripPage` | no | Onboarding **Create my first trip** after setup; Trips **BEGIN A NEW TRIP**; Home no-trip **START A TRIP** |
 | `Home` | `HomePage` | yes | start, **HOME**, Trips **HOME** |
 | `Days` | `TimelinePage` | yes | **TIMELINE** |
 | `Trip` | `TimelinePage` | yes | legacy route redirected to Timeline |
@@ -256,12 +257,15 @@ No other page responds to keys.
 
 ### 3.1 First run
 
-`Onboarding` → **BEGIN A TRIP** (`startNewTrip()` → `NewTrip` with *from* = today,
-*to* = today + 6, currency = the setting) → **CREATE TRIP** (`commitDraft()`) → `Home`.
+`Onboarding` starts with language and home-currency confirmation (`confirmSetup`).
+Only a successful save advances to the first of two short intro pages. Swiping, **Next**,
+**Back**, and the progress dots move between them. **Skip intro** and **Create my first trip**
+use `finishIntro()` and open `NewTrip`; no trip exists until **Create trip** (`commitDraft()`).
+Home currency is retained independently when the trip currency changes.
 
-Two other doors, both quiet, both on the same page: **OR LOOK AT A SAMPLE TRIP**
-(`startTripDemo()`, a finished trip with two currencies in it) and **SOMEBODY GAVE YOU A
-CODE?** (`openJoinTrip()` → `JoinTrip` → **JOIN THIS TRIP** (`joinTrip()`) → `Home`).
+**Try a sample trip** and **Join with a code** remain secondary actions on the first-trip
+form. The explicit browser reviewer link `?seed=demo` can still open sample data directly.
+Existing users with trips are not forced through setup again. See [ONBOARDING.md](ONBOARDING.md).
 
 ### 3.1b Two phones, one ledger
 
@@ -396,33 +400,20 @@ last row. Non-tab pages use `ScrollingMargin` or a bare column.
 
 ### 5.1 Onboarding — `OnboardingPage.kt`, no bar
 
-Wide windows get a left margin column; phones get a single column.
+A single column, capped at 560dp, with the primary action below a separately scrollable
+content area. Navy/off-white, straightforward sans-serif headings, a short bundled travel
+photo crop and real shared ReceiptLine/SpendingAmount components with labelled sample data.
 
-| Element | Text |
-| --- | --- |
-| imprint (wide: left margin rail; phone: inline above the eyebrow) | a 16dp shutter mark in `paper.ink`, `Ariadne` (tracking 3sp), a 28dp `paper.blue` rule; the rail then carries `edition one`, `no account`, `no server` |
-| eyebrow | `01 — THE FIRST INSTALMENT` (9sp, `inkFaint`, tracking 1.8) |
-| headline | *A trip, kept / in photographs.* — serif **italic** (42sp phone, 64sp wide) |
-| rule | `paper.ink` |
-| lede | "One press of the shutter in the shop; the figures wait until you close the day. Everything stays on this device." |
-| three beats | each: number (`01`) in `inkFaint`, an 18dp `blueEdge` rule, the name in tracked capitals, then one serif sentence — see below |
-| primary | **BEGIN A TRIP** (`startNewTrip()`) with the trip mark, blue, max width 360dp |
-| quiet | **OR LOOK AT A SAMPLE TRIP** (`startTripDemo()`) — a finished trip, no form |
-| quiet | **SOMEBODY GAVE YOU A CODE?** (`openJoinTrip()`) — the trip somebody else planned |
-| foot | `No account · no server · no sync` |
+1. **Before your first trip**: language and home currency, then **Continue**. Device locale
+   suggests a supported language; only an explicit primary-locale region suggests currency.
+   No location/network permissions. Unknown currency requires a choice, not an assumed USD.
+2. **Coffee, trains, dinner.**: add an expense now, or keep a receipt photo for later.
+3. **See what the trip cost.**: sample total, category bars, then **Create my first trip**.
 
-The three beats are the whole product, in the order it is used:
-
-1. `01` **THE SHUTTER** — "One photograph at the counter, under two seconds. No form, no
-   fields, nothing to type while someone waits for change."
-2. `02` **CLOSE DAY** — "In the evening the day's photographs arrive as cards. Confirm a
-   figure, or keep the card without one — no amount is a legal entry."
-3. `03` **THE RECORD** — "The day, the trip, and a card you keep at the end. No account, no
-   server: nothing leaves the phone but an optional rate lookup."
-
-There is no artwork, no carousel and no tour: the page answers "what is this?" and then
-gets out of the way. `?seed=demo` on the browser build skips this page and opens on the
-sample trip instead.
+The tour is optional, not timed, and never saves the example rows. Settings offers replay.
+The 11 setup catalogues and six script-font subsets are bundled; non-English setup explicitly
+states that other app screens are still being translated. Arabic setup uses RTL layout.
+This is not a claim of full-app translation or completed native/browser visual review.
 
 ### 5.1b Join a trip — `JoinPage.kt`, no bar
 
@@ -445,22 +436,15 @@ carry one (§9).
 
 ### 5.2 New trip — `NewTripPage.kt`, no bar
 
-`Masthead("", eyebrow = "Ariadne" \| "another trip", title = "Create a trip", lede = "Give it a name and dates. A budget is optional.")`
+The compact heading is **Your first trip** (or **Create a trip** for another trip).
+Fields: **Trip name**, **Destination (optional)**, **Start date**, **End date**,
+**Trip currency**, **Budget (optional)**. The currency field states the saved home currency
+and makes clear that this trip can use a different one. The first trip defaults to the
+currency confirmed in setup. Existing trip creation and validation are reused.
 
-Fields, in order — each a labelled hairline set in the serif:
-
-| Label | Placeholder |
-| --- | --- |
-| `the trip` | `Bangkok & Home` |
-| `where` | `Bangkok — or a coast, or a train` |
-| `from` | `2026-11-24` |
-| `to` | `2026-11-30` |
-| `currency` | a `CurrencyField` (see §5.16) |
-| `budget, if you have one` | `25000` |
-
-Then **CREATE TRIP** (`commitDraft()`), any draft error line, and the foot
-`no account · no server · no sync`. **GO BACK** returns to Home when a trip already
-exists. There is no demo-roll or demo-prefill action in this flow.
+**Create trip** saves the form; **Go back** remains available when a trip already exists.
+For a first trip, **Try a sample trip** and **Join with a code** are quiet alternatives.
+No privacy slogan or long manifesto is appended to the form.
 
 ### 5.3 Home — `HomePage` in `TabPages.kt`, Today tab
 
@@ -507,16 +491,12 @@ to the no-trip introduction.
    entries use a `MANUAL` placeholder instead of a photograph;
 6. closing line: "No account. No sync. The record stays here."
 
-**The home microphone.** Tapping the disc opens `HomeVoicePanel`, a sheet over the
-page (not over the bottom bar): the label `voice`, a 23 sp title that reads
-`Listening…`, then the figure it parsed, or `What did you spend?`; a serif line under it
-— *"Say the amount, and the shop if you like."*, the sentence it heard in quotes, or
-*"Say it the way you would to a friend — “coffee, two fifty”."* It starts listening on
-open. A sentence that parses is filed at once against today through `saveManualEntry`,
-and the sheet closes; one that does not says *"No amount in that. Try again, or type
-it."* and offers the 46 dp disc again plus the quiet line **Type it instead**
-(`ManualEntry`). Where the platform has no recogniser the disc is drawn in `inkGhost`,
-reads `No microphone in this build`, and the quiet line is the only way on.
+**The home microphone.** Opens the shared `Route.ManualEntry` page and requests an
+English voice note. Android uses the bundled Vosk model, never a recognition-service
+intent or online fallback. The transcript is appended to Notes and remains editable.
+No amount/category extraction or automatic expense save occurs on this path. Cancel,
+permission denial, leaving the page and backgrounding stop the recording. See
+`docs/OFFLINE-VOICE.md` for model, storage, memory and verification limits.
 
 **No trip.** The Home text explains either first-run or all-trips-closed state, then
 **CREATE A TRIP** (`startEmptyTrip()`). With no trips, **OPEN THE TRIP REGISTER** is
@@ -565,18 +545,22 @@ tracked label. Under it:
    in the *serif* at 33 sp (44 wide) — `₹0.00`. It is the sum of `state.dayFigures`,
    which `loadTripDays` converts per capture, so it is one currency's money;
 4. opposite it, on the same baseline: `0 OF 7 DAYS CLOSED`;
-5. a full-width rule in `paper.edgeStrong`.
+5. a calendar-progress bar and day-of-trip label. It counts dates reached, independently
+   of the number of days manually closed.
 
 **II · THE DAYS** — `MarkHead("The days")`, then one row per day of the trip — every
 day, empty ones included — each opening `openRecord(day)`:
 
-- the spine: a hairline down the margin, `paper.edgeStrong`, with a 7 dp ring at each day
-  filled in the page colour so the line reads as passing behind it;
+- the spine fills through past days, marks today with an outlined navy dot and a partial
+  segment, and leaves future days pale. Before departure the progress is empty; after
+  the scheduled final day it is full. Calendar progress never confirms entries or closes
+  days automatically;
 - the date as a printed block: `27` in the serif at 30 sp, then `NOV`, then `FRI`
   (9 sp tracked, `paper.inkFaint`);
 - an upright hairline between the date and the content, the height of the row;
 - a `StatusTag` — a rounded wash, `paper.blueWash` behind `paper.blue`: **IN THE RECORD**
-  (closed), **SETTLED**, or **N TO SETTLE**;
+  (closed), **SETTLED**, or **N TO SETTLE** for past records; today is explicitly named,
+  and future dates say **UPCOMING** / **Still to come**, never Settled;
 - one line under it — **NOTHING KEPT**, or `3 KEPT · ₹1,240.00` (10 sp, tracking 1.5,
   `paper.inkMid`);
 - a chevron at the row's centre in `paper.inkFaint`, and a hairline under the content
@@ -584,6 +568,8 @@ day, empty ones included — each opening `openRecord(day)`:
 - the whole row is one tap target (`Modifier.tap`) and one TalkBack node, described as
   `2026-11-27, in the record, nothing kept`.
 
+The wall-clock date refreshes on navigation and in the existing 30-second model loop,
+so crossing midnight does not require closing the day or recreating the app.
 The row's minimum height is 84 dp and it grows with the text: the spine and the column
 rule fill whatever height the date block takes.
 
@@ -865,16 +851,20 @@ No trip: *"No trip is open. A photograph needs a journey to belong to."* + **THE
 REGISTER**. Closed: *"This trip is closed. Its photographs are still here, and its card is
 still yours."* + **SEE THE CARD** + **THE REGISTER**.
 
-### 5.11 Stats ? `StatsPage.kt`, Stats tab
+### 5.11 Stats — `StatsPage.kt`, Stats tab
 
-**Header.** An editorial `Spending` title and `Across all trips ? CODE` in the active
+**Header.** An editorial `Spending` title and `Across all trips · CODE` in the active
 trip's home currency (or the saved home currency when no trip is active). Confirmed
 expenses across trips are included; amounts without a saved conversion rate are omitted
 from converted totals and counted. **Rail:** all-time converted total, entry count, and
 home currency.
 
-The phone layout is a single reading column. The plain text range selector offers `All
-time`, `7 days`, and `30 days`, with the selected dates directly below it.
+Stats opens on **7 days** (today and the preceding six calendar days); the selector also
+offers **30 days** and **All time**. It uses the wall-clock `calendarToday`, not the date
+of an old record the person last browsed. The phone summary stacks the period total,
+daily average and all-time figure so large values cannot compete for one row. Section
+gaps and row padding are more generous, budget captions stack, and the bottom spacer is
+reduced. Date labels and range selection have their own space.
 
 1. **Summary:** spend in the selected period and average per day. Limited ranges also
    show the all-time total across trips. All-time average uses calendar days from the
@@ -901,20 +891,31 @@ Timeline (§5.4).
 
 ### 5.13 The register — `TripsPage.kt`, stacked
 
-**Header.** A compact serif **Trips** under **Your journeys**, with the line
-*"Every journey, kept on this device."* and one divider. The whole page scrolls;
-there is no fixed masthead trapping a short list below it, nor a full-height rail on phones.
-Wide layouts retain a quiet draggable gutter.
+**Reference-led Trips page.** A large italic **Trips** headline, **YOUR JOURNEYS, IN
+ONE PLACE**, a short underline, faint globe/flight decoration, and an icon-only back/add
+header. Trips owns its header, so the shell does not draw a duplicate Back text row.
+The shared bottom dock and other phone pages are unchanged. The entire register scrolls;
+wide windows retain a constrained reading width and draggable scroll gutter.
 
-- a small summary line: journey, open and closed counts; no oversized shelf counters;
-- each row leads with the trip name and an open chevron. A distinct place appears beneath
-  it, followed by dates (including the year), and **Current trip**, **Open**, or **Closed**;
-- a set budget is a separate, secondary block labelled with its currency, never squeezed
-  against the trip name. Missing budgets are omitted rather than printed as a dash;
-- rows remain full-width, accessible actions calling `switchTrip()`;
-- empty state: **Your first journey starts here.**;
-- **BEGIN A NEW TRIP** (`startNewTrip()`) after the list, then a short explanation of
-  which trip receives new photos. No additional heavy rules or decorative statistics.
+- pill-shaped **All Trips / Ongoing / Past** filters, with announced selected-tab state;
+- ongoing means not explicitly closed and not past the scheduled end; upcoming journeys
+  stay in this group with an **Upcoming** label. Past includes elapsed or explicitly
+  closed trips. Filtering never writes closure state;
+- rounded photo-led cards, a larger blue-grey highlighted current ongoing card, smaller
+  paper-coloured cards for the rest, date/calendar row and open chevron;
+- real **days / open days / budget** figures per trip, not invented journey-group counts.
+  Open days are unclosed stored day cards (including scheduled future days). Missing
+  budget/temporarily unloaded open-day count is a dash, not a fabricated zero. Currency
+  appears with the budget label;
+- dates omit the year only when both ends are in the current year;
+- three metrics remain side by side on regular phone sizes. Narrow widths move metrics
+  below the photo/name row; large text stacks them. Names and money can wrap;
+- ten bundled generic travel photos cycle by full-register position before filtering
+  or highlighting. Photos work offline. See `docs/TRIP-STOCK-PHOTOS.md` for provenance,
+  licensing and assignment details;
+- cards continue to call `switchTrip()`. Both the top plus and outlined **Add a New Trip**
+  action call `startNewTrip()`. Empty registers and empty filter results have explicit
+  messages. No fake destination data is inserted in production.
 
 ### 5.14 The card — `TripCardPage.kt`, no bar
 
@@ -1008,45 +1009,36 @@ this is the one action in the app you cannot take back."* Armed, the block becom
 
 ### 5.17 More, manual entry, export, and legal pages
 
-**More.** A compact 42sp serif title on phones (56sp wide) and the line *"Trips,
-settings, and your record."* Three groups keep their `SectionMark` labels and use
-practical, ruled destination rows: a small navy glyph, 16sp serif title, concise detail,
-and a chevron. Each full row is an accessible tap target. On wide screens, journeys and
-your copy sit in the left column, with legal links and feedback in the right; phones keep
-the groups in one scrollable column. Notifications is a row in “your copy” on both layouts;
-it opens the existing reminder sheet without adding a route.
+**More.** The hub itself now has two prominent outlined shortcuts: **Trips** and
+**Add an expense**, followed by **On this device** (Settings & profile, Reminders,
+Export your record) and **About Ariadne** (Privacy policy, Terms of use). Settings and
+legal groups sit side-by-side on wide windows; shortcuts stack on phones at larger
+font scales. The subdued sky is confined to a 210dp header, not behind every control.
+Navigation continues to use the existing routes and bottom dock.
 
-The page closes on a **Have feedback?** leaf in `paper.blueWash`: a heart in outline, the
-title, the line *"Copies a note you can paste into an email."* and an outlined pill
-**Share feedback** (`copyFeedbackNote()`). Wide, the heart, a hairline divider, the words
-and the pill sit on one line; on a phone the pill drops under the words. There is no server
-or address this build may write to, so the button copies a note; after the action the card
-says *"Copied. Paste it wherever you write to us."*
+**Feedback.** A **Help make it better** panel offers Problem / Suggestion / Something
+else, a multiline note (up to 2,000 characters), and **COPY FEEDBACK**. The topic and
+message are retained across activity recreation. The button copies the supplied text
+only; no trip names, currencies, counts, amounts or photos are attached automatically.
+It does not send email or submit a ticket. A failed/missing clipboard shows a truthful
+error; editing resets the Copied confirmation. The note remains editable/selectable
+for manual copying. No unconfigured contact address or support-response promise is shown.
 
-**The sky behind More.** `FlightSky(paper)` draws the page's ground: three arcs off the
-top-right corner at a 9% wash, a paper plane crossing them with a fold and a shadowed
-under-wing, an 8dp spark at the left margin level with the headline and a 4dp one out at
-the arcs. It is a `Canvas` in the page's `backdrop`, so it never scrolls, it is drawn in
-`paper.blue` so it prints at night too, and it carries no `contentDescription` and no
-control of any kind. The canvas is anchored to a centred 1080dp band rather than the
-window: on a wide screen a full-bleed arc opens from the monitor's corner and sweeps
-through the headline, which is a different drawing.
+**Manual entry.** All entry points use the same reference-led **Add an Expense** page.
+It owns its icon back header and hides the shared dock on this route only. The italic
+heading and travel backdrop lead into a navy wallet/amount card with a decimal keyboard
+and currency control. The rounded **Add from your expenses list** button opens the
+existing day's Record; it does not copy/create an expense. An in-memory draft restores
+the current form when returning from that list. Date and category rows expand their
+controls. Notes expands into an editable multiline field, with an offline-English mic
+control; optional merchant/place is under More details. The supplied reference's skyline
+is a local transparent asset. The final pill says **Add Expense**.
 
-**Manual entry.** A compact **Add an expense** heading and a single page inset, aligned
-with More rather than nested inside a second set of margins. The amount uses a decimal
-keyboard and larger type; date, merchant, category and note have explicit spacing.
-Categories use natural-width, wrapping, 48dp-minimum buttons with full names and announced
-selection; they do not use the ellipsizing label style or a fixed three-column grid.
-Draft strings/category survive activity recreation through `rememberSaveable`, keyed to
-the trip. Save and Cancel dismiss the keyboard; the form remains scrollable above it.
-The shared bottom navigation is unchanged.
-
-A form for amount, currency, date within the open trip **and on or
-before today**, optional merchant/place, category, and note. A date later than today is
-refused inline — *"That day hasn't happened yet. Add it on the day, or choose today or
-an earlier day."* — before the out-of-trip message can apply. Saving creates a `CONFIRMED` entry with no photo
-(`photoPath = ""`); it is not queued for OCR. Invalid amount, currency, or out-of-trip
-date is shown inline. Home and Stats label manual records as entries rather than photos.
+Date, amount/currency and trip-state checks still run in `saveManualEntry`. Future dates,
+out-of-trip dates, closed trips and missing/invalid amounts remain rejected. Notes accept
+up to 2,000 characters; dictation never silently truncates overflow, and save rejects an
+over-limit note for the person to edit. Nothing is inserted until explicit save. Manual
+records remain `CONFIRMED`, photo-free and outside OCR. Voice does not infer fields.
 
 **Data export.** Settings opens a local ZIP save/share/download surface. The archive
 contains `data/ariadne.json`, `data/trips.csv`, `data/days.csv`, `data/captures.csv`,
@@ -1054,9 +1046,13 @@ and `README.txt`; receipt photos are included when the target has readable local
 The JSON contains settings, trips, days, captures, exchange rates, and photo-entry paths
 inside the archive. No server is involved.
 
-**Legal.** Privacy policy and terms are in-app drafts explicitly marked for review. They
-are not publication-ready: the repository does not supply an organization, jurisdiction,
-or contact details.
+**Legal.** Privacy and terms use one page inset, a compact title, revision date, a
+short-version panel, and numbered sections with readable paragraph spacing. The text
+lives in `LegalContent.kt` and incorporates each platform's storage/rate disclosures.
+It covers optional rate/network requests, bundled offline English voice, device permissions,
+exports and clipboard, temporary Restore, data-loss limits, OCR/rate accuracy and feedback.
+Both remain explicitly draft: operator identity, contact details and jurisdiction-specific
+legal review are still required before publication. No identity or contact is invented.
 
 ---
 

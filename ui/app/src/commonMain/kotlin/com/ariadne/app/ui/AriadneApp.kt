@@ -537,7 +537,8 @@ private fun Route.stackedFrom(parent: Route?): String? = when (this) {
 }
 
 private fun Route.needsParentBack(): Boolean = when (this) {
-    Route.Home, Route.Days, Route.Trip, Route.Stats, Route.More, Route.Capture, is Route.Frame -> false
+    // Trips owns the reference's icon-only back/add header; do not add a second back row.
+    Route.Home, Route.Days, Route.Trip, Route.Trips, Route.ManualEntry, Route.Stats, Route.More, Route.Capture, is Route.Frame -> false
     else -> true
 }
 
@@ -570,7 +571,7 @@ private fun Route.backLabel(): String = when (this) {
  * shutter, the ritual, and the card you keep.
  */
 private fun Route.showsTabBar(): Boolean = when (this) {
-    Route.Onboarding, Route.NewTrip, Route.JoinTrip, Route.Capture,
+    Route.Onboarding, Route.NewTrip, Route.JoinTrip, Route.Capture, Route.ManualEntry,
     is Route.CloseDay, is Route.TripCard, is Route.Detail, is Route.Frame -> false
     else -> true
 }

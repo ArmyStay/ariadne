@@ -54,6 +54,9 @@ android {
 }
 
 dependencies {
+    // Bundled English dictation: native engine, no speech-provider intent or cloud fallback.
+    implementation("com.alphacephei:vosk-android:0.3.75@aar")
+    implementation("net.java.dev.jna:jna:5.18.1@aar")
     implementation(project(":ui:app"))
     implementation(project(":core:store"))
     implementation(project(":core:model"))
