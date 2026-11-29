@@ -195,6 +195,8 @@ private object WasmTripCardImageExporter : TripCardImageExporter {
 }
 
 private object WasmDataArchiveExporter : DataArchiveExporter {
+    override suspend fun saveText(fileName: String, text: String, mime: String): Boolean =
+        downloadFile(fileName, mime, text.encodeToByteArray().toBase64())
     override suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean =
         downloadFile(fileName, "application/zip", bytes.toBase64())
 }

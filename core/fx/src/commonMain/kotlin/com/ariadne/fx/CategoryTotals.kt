@@ -68,6 +68,7 @@ public object CategoryTotals {
         baseCurrency: CurrencyCode,
     ): Long? {
         if (code == baseCurrency) return minor
+        if (capture.rateFrozen && capture.rateScaled == null) return null
         val amount = Money.ofMinor(minor)
         val snapshot = capture.rateScaled
         val conversion = if (snapshot != null) {

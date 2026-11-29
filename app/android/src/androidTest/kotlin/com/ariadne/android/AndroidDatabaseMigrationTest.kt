@@ -61,6 +61,43 @@ class AndroidDatabaseMigrationTest {
         } finally { driver.close() }
     }
 
+    @Test
+    fun closingAndReopenAuditSurviveRestart() = kotlinx.coroutines.runBlocking {
+        context.deleteDatabase(name)
+        val day = com.ariadne.model.LocalDay.of(2026, 11, 24)
+        val usd = com.ariadne.model.CurrencyCode.of("USD")
+        var driver = openAndroidDatabase(context, name)
+        var store = com.ariadne.store.AriadneStore(driver)
+        try {
+            store.createTrip(com.ariadne.model.Trip("t", "Trip", day, day, usd, usd))
+            store.insert(com.ariadne.model.Capture("r", "t", day, "receipt.jpg", 1,
+                state = com.ariadne.model.CaptureState.NEEDS_AMOUNT, amountMinor = 4500, currency = usd))
+            store.setReimbursable("r", true)
+            assertTrue(store.transitionTrip("t", com.ariadne.model.TripEvent.BEGIN_CLOSE, 10) is com.ariadne.model.TripTransition.Accepted)
+            assertTrue(store.transitionTrip("t", com.ariadne.model.TripEvent.FINISH_SETTLED, 11) is com.ariadne.model.TripTransition.Refused)
+            store.transitionTrip("t", com.ariadne.model.TripEvent.FINISH_UNSETTLED, 12)
+            driver.close()
+            driver = openAndroidDatabase(context, name)
+            store = com.ariadne.store.AriadneStore(driver)
+            assertTrue(store.trip("t")!!.isClosed)
+            assertTrue(store.findById("r")!!.unsettled)
+            assertEquals(true, store.findById("r")!!.reimbursable)
+            store.updateDetails("r", 999, "USD", "Changed", false, 13)
+            assertEquals(4500L, store.findById("r")!!.amountMinor)
+            assertTrue(store.openCaptures().isEmpty())
+            store.transitionTrip("t", com.ariadne.model.TripEvent.REOPEN, 20, "Missing taxi receipt")
+            store.transitionTrip("t", com.ariadne.model.TripEvent.REOPEN, 20, "Missing taxi receipt")
+            driver.close()
+            driver = openAndroidDatabase(context, name)
+            store = com.ariadne.store.AriadneStore(driver)
+            assertTrue(store.trip("t")!!.acceptsCaptures)
+            val audit = store.recordLines("t").filter { it.kind == "REOPEN" }
+            assertEquals(1, audit.size)
+            assertEquals(20L, audit.single().at)
+            assertEquals("Missing taxi receipt", audit.single().reason)
+        } finally { driver.close() }
+    }
+
     private fun checkUpgrade(version: Int) {
         context.deleteDatabase(name)
         val file = context.getDatabasePath(name)
