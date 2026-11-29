@@ -19,7 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 tools/source_check.py
       - run: ./tools/bootstrap-toolchain.sh
+      - run: bash tools/kotlin-syntax-check.sh
       - run: ./tools/adversarial-check.sh
 
   shared:
@@ -43,14 +45,14 @@ jobs:
         run: ./tools/a11y-check.sh
       - name: Install Linux OCR natives (Tess4J)
         run: sudo apt-get update && sudo apt-get install -y tesseract-ocr libtesseract-dev libleptonica-dev
-      - name: shared JVM tests
+      - name: shared JVM and Android host tests
         run: |
           set -o pipefail
-          ./gradlew jvmTest --console=plain --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ./gradlew jvmTest testAndroidHostTest --warning-mode all --console=plain --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
       - name: android debug + wasm compile/distribution
         run: |
           set -o pipefail
-          ./gradlew :app:android:assembleDebug :app:wasm:compileKotlinWasmJs :app:wasm:wasmJsBrowserDistribution --console=plain --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+          ./gradlew :app:android:assembleDebug :app:wasm:compileKotlinWasmJs :app:wasm:wasmJsBrowserDistribution --warning-mode all --console=plain --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Packaged privacy permissions
         run: |
@@ -85,6 +87,17 @@ jobs:
           fi
           encoded=$(printf '%s\n' "$summary" | awk '{printf "%s%%0A", $0}')
           echo "::error::$encoded"
+
+      - name: Preserve compiler warnings and host test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: shared-build-diagnostics-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/build.log
+            **/build/reports/tests/
+            **/build/test-results/
+          if-no-files-found: warn
 
   release-apk:
     name: release APK (disposable CI key, never distributed)

@@ -93,7 +93,7 @@ public fun CaptureOverlay(
     val fire: () -> Unit = {
         when {
             glassesCapturing || camera?.capturing == true -> Unit
-            glassesReady && glasses != null -> {
+            glassesReady -> {
                 glassesCapturing = true
                 scope.launch {
                     try {
