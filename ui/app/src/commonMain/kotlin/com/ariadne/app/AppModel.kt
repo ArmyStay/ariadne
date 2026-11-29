@@ -2997,7 +2997,7 @@ public class AppModel(
             amountInput = if (stack.getOrNull(indexNow)?.id == editingId && editingAmount.isNotEmpty()) editingAmount else stack.getOrNull(indexNow)
                 ?.takeIf { it.amountMinor != null }
                 ?.let { c -> c.amountMinor?.let { Money.ofMinor(it).format(c.currency ?: trip.baseCurrency, false) } }
-                ?: _state.value.amountInput,
+                ?: "",
         )
         if (_state.value.route == Route.Stats) loadSpendingRecords()
     }
