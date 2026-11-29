@@ -52,6 +52,30 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/ariadne_file_paths" />
+        </provider>
+        <activity
+            android:name=".WidgetCameraActivity"
+            android:exported="false"
+            android:theme="@style/Theme.App.Starting" />
+        <receiver
+            android:name=".AriadneWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ariadne_widget_info" />
+        </receiver>
+
         <!-- The alarm's other end. Not exported: nothing outside this app sends it. -->
         <receiver
             android:name=".ReminderReceiver"
