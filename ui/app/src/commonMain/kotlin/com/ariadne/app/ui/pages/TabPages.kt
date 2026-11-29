@@ -1,5 +1,12 @@
 package com.ariadne.app.ui.pages
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
@@ -33,11 +40,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -50,6 +59,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -281,6 +291,12 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 state.stack.isEmpty() -> "Finished today"
                 else -> "${state.stack.size} waiting today"
             },
+            homeAmount = if (CurrencyCode.of(state.dayCurrency) == CurrencyCode.of(state.homeCurrency)) null else if (state.dayHomeTotalMinor == 0L && state.dayHomeUnconvertedCount > 0) {
+                "No home estimate yet"
+            } else {
+                "≈ ${Money.ofMinor(state.dayHomeTotalMinor).formatWithSymbol(CurrencyCode.of(state.homeCurrency))} ${state.homeCurrency} home"
+            },
+            homeNote = if (state.dayHomeUnconvertedCount > 0) "${state.dayHomeUnconvertedCount} without a saved rate" else null,
             paper = paper,
             wide = wide,
             onCloseDay = { model.openCloseDay(state.today) },
@@ -555,6 +571,8 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
 private fun HomeBalancePanel(
     amount: String,
     status: String,
+    homeAmount: String?,
+    homeNote: String?,
     paper: Paper,
     wide: Boolean,
     onCloseDay: () -> Unit,
@@ -610,6 +628,13 @@ private fun HomeBalancePanel(
                 color = Color.White,
                 size = if (amount.length > 14) 34.sp else if (wide) 46.sp else 40.sp,
             )
+            if (homeAmount != null) {
+                Spacer(Modifier.height(1.dp))
+                Body(homeAmount, paper, color = Color.White.copy(alpha = 0.76f), size = 10.sp, lineHeight = 14.sp)
+                if (homeNote != null) {
+                    Body(homeNote, paper, color = Color.White.copy(alpha = 0.56f), size = 9.sp, lineHeight = 12.sp)
+                }
+            }
             Spacer(Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Body(status, paper, color = Color.White.copy(alpha = 0.68f), size = 12.sp)
@@ -895,6 +920,30 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                     size = if (wide) 42.sp else 32.sp,
                     serif = true,
                 )
+                val homeCurrency = CurrencyCode.of(state.homeCurrency)
+                if (homeCurrency != currency) {
+                    Spacer(Modifier.height(3.dp))
+                    Body(
+                        if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
+                            "No home estimate yet"
+                        } else {
+                            "≈ ${Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(homeCurrency)} ${homeCurrency.code} home"
+                        },
+                        paper,
+                        color = paper.inkSoft,
+                        size = 10.sp,
+                        lineHeight = 15.sp,
+                    )
+                    if (state.tripHomeUnconvertedCount > 0) {
+                        Body(
+                            "${state.tripHomeUnconvertedCount} without a saved rate",
+                            paper,
+                            color = paper.inkFaint,
+                            size = 9.sp,
+                            lineHeight = 13.sp,
+                        )
+                    }
+                }
             }
             Label(
                 "$closed of ${days.size} days closed",
@@ -1074,38 +1123,46 @@ private fun localMonth(day: LocalDay): String = listOf(
 // ── 4. Preferences ──────────────────────────────────────────────────────────
 
 @Composable
-private fun PreferencesSection(title: String, detail: String, paper: Paper) {
-    Column(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .width(3.dp)
-                    .height(34.dp)
-                    .background(paper.blue, RoundedCornerShape(2.dp)),
-            )
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Title(title, paper, size = 21.sp, lineHeight = 25.sp)
-                Spacer(Modifier.height(2.dp))
-                Body(detail, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 15.sp)
-            }
-        }
-        Spacer(Modifier.height(13.dp))
-        Rule(paper, color = paper.blueEdge.copy(alpha = 0.72f))
-        Spacer(Modifier.height(7.dp))
-    }
-}
-
-@Composable
 private fun PreferencesGroup(
     title: String,
     detail: String,
     paper: Paper,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Leaf(paper = paper, inset = 16.dp, radius = 14.dp, tint = paper.raised, edge = paper.edge) {
-        PreferencesSection(title, detail, paper)
-        content()
+    var expanded by rememberSaveable(title) {
+        mutableStateOf(title == "Currencies & dates")
+    }
+    val rotation by animateFloatAsState(if (expanded) 90f else 0f, label = "settings-chevron")
+    Leaf(paper = paper, inset = 12.dp, radius = 12.dp, tint = paper.raised, edge = paper.edge) {
+        Row(
+            Modifier.fillMaxWidth()
+                .heightIn(min = 58.dp)
+                .tap(if (expanded) "Collapse $title" else "Expand $title") { expanded = !expanded }
+                .semantics {
+                    contentDescription = "$title settings"
+                    role = Role.Button
+                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                }
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.width(3.dp).height(30.dp).background(paper.blue, RoundedCornerShape(2.dp)))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Title(title, paper, size = 18.sp, lineHeight = 22.sp)
+                Spacer(Modifier.height(2.dp))
+                Body(detail, paper, color = paper.inkSoft, size = 10.5.sp, lineHeight = 15.sp)
+            }
+            Icon(Glyph.Chevron, paper, size = 13.dp, color = paper.inkSoft,
+                modifier = Modifier.rotate(rotation))
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Column(Modifier.fillMaxWidth().animateContentSize(), content = content)
+        }
     }
 }
 
@@ -1162,7 +1219,7 @@ public fun PreferencesPage(
         // there is one vocabulary for choosing money in the whole app.
         CurrencyField(
             label = "Base currency",
-            code = state.trip?.baseCurrency?.code ?: "INR",
+            code = state.trip?.baseCurrency?.code ?: state.homeCurrency,
             note = "Every total is stated in this one",
             glyph = Glyph.Budget,
             paper = paper,
@@ -1170,8 +1227,8 @@ public fun PreferencesPage(
         )
         CurrencyField(
             label = "Home currency",
-            code = state.trip?.homeCurrency?.code ?: "INR",
-            note = "Foreign amounts convert here",
+            code = state.homeCurrency,
+            note = "Shared home currency for every trip and report",
             glyph = Glyph.Trip,
             paper = paper,
             onChoose = { model.editTripHomeCurrency(it) },
@@ -1189,7 +1246,7 @@ public fun PreferencesPage(
         PreferencesGroup("Exchange rates", "How foreign expenses are converted", paper) {
 
         val inUse = model.currenciesInUse()
-        val foreign = (inUse + listOf("THB", "USD", "EUR", "GBP", "JPY"))
+        val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
             .filter { it != state.trip?.baseCurrency?.code }
             .distinct()
 

@@ -200,19 +200,23 @@ class ModelAdversarialTest {
         )
         val response = CompletableDeferred<String?>()
         var networkCalls = 0
+        var requestedUrl = ""
         val source = object : RateSource {
             override suspend fun get(url: String): String? {
                 networkCalls++
+                requestedUrl = url
                 return response.await()
             }
         }
         val rig = Rig(actual, rateSource = source)
         try {
             rig.model.start()
+            rig.model.confirmSetup("en", "USD", fromSettings = true)
             rig.model.refreshRates()
             rig.model.refreshRates()
             assertEquals(1, networkCalls)
-            response.complete("""{"date":"2026-11-28","rates":{"THB":0.25}}""")
+            assertTrue(requestedUrl.contains("to=THB,USD")) // used currency plus the selected home currency
+            response.complete("""{"date":"2026-11-28","rates":{"THB":0.25,"USD":0.9}}""")
             assertEquals("Rates updated.", rig.model.state.value.rateError)
             assertEquals(1, networkCalls)
         } finally { rig.close() }
@@ -623,7 +627,11 @@ class ModelAdversarialTest {
             assertEquals(Route.Home, rig.model.state.value.route)
             val trip = store.trips().first()
             rig.model.confirmSetup("ar", "AED", fromSettings = true)
-            assertEquals(trip, store.trips().first())
+            val updatedTrip = store.trips().first()
+            assertEquals(trip.baseCurrency, updatedTrip.baseCurrency)
+            assertEquals(CurrencyCode.of("AED"), updatedTrip.homeCurrency)
+            assertTrue(store.trips().all { it.homeCurrency == CurrencyCode.of("AED") })
+            assertEquals(2, store.trips().size)
             rig.model.replayIntro()
             assertEquals(0, rig.model.state.value.onboardingStep)
             rig.model.onboardingPage(2)
