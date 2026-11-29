@@ -43,6 +43,16 @@ def main():
         lines = log.read_text(errors='replace').splitlines()
         selected = [line for line in lines if any(word in line.lower() for word in ('exception', 'fatal', 'crash', 'abort', 'failed', 'error'))]
         emit('iOS app log', '\n'.join(selected or lines[-12:])[-3500:])
+    for name in ('launch-stdout.log', 'launch-stderr.log', 'termination.log'):
+        path = root / name
+        if path.exists():
+            lines = path.read_text(errors='replace').splitlines()
+            if name == 'termination.log':
+                selected = [line for line in lines if any(word in line.lower() for word in
+                    ('terminate', 'exit', 'watchdog', 'jetsam', 'killed', 'exception', 'failed', 'crash'))]
+                lines = selected or lines[-12:]
+            if lines:
+                emit(name, '\n'.join(lines)[-3500:])
     for report in sorted((root / 'crashes').glob('*'))[:4]:
         emit(report.name, crash_summary(report.read_text(errors='replace')))
 
