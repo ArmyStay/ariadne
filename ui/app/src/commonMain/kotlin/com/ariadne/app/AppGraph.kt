@@ -59,8 +59,7 @@ public class AppGraph(
 
     public val index: SearchIndex = SearchIndex()
 
-    public lateinit var extraction: ExtractionService
-        private set
+    public val extraction: ExtractionService
 
     public val model: AppModel
 
