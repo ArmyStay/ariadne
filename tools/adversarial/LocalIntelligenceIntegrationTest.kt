@@ -121,6 +121,40 @@ class LocalIntelligenceIntegrationTest {
         } finally { service.close(); scope.cancel() }
     }
 
+    @Test fun payment_metadata_does_not_replace_a_selected_detail_currency() = runBlocking {
+        val store = InMemoryStore(); store.createTrip(trip); store.insert(capture("new"))
+        val outbox = Outbox(store) { 1000 }
+        val service = service(store, outbox, listOf("BLUE CAFE", "Item EUR 20.00", "TOTAL USD 25.00"))
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val model = AppModel(store, outbox, service, SearchIndex(), clock = object : Clock {
+            override fun nowMillis() = 1000L
+            override fun today() = day.plusDays(1)
+            override fun hourOf(millis: Long) = 12
+            override fun minuteOf(millis: Long) = 0
+        }, scope = scope, newId = { "unused" })
+        try {
+            service.extractOne("new", "new.jpg")
+            model.bindTrip(trip); model.openDetail("new")
+            val alternate = service.candidatesFor("new").last()
+            val before = model.state.value.detailAmount
+            model.chooseDetailAmountCandidate(alternate.copy(amountMinor = 99999))
+            assertEquals(before, model.state.value.detailAmount)
+            model.chooseDetailAmountCandidate(alternate)
+            assertEquals("20.00", model.state.value.detailAmount)
+            assertEquals(2500L, store.findById("new")?.amountMinor)
+            assertFalse(store.findById("new")!!.state.isFinished)
+            model.choosePayment(PaymentMethod.CARD, "new")
+            assertEquals("EUR", model.state.value.detail?.currency?.code)
+            assertEquals("20.00", model.state.value.detailAmount)
+            assertEquals("USD", store.findById("new")?.currency?.code)
+            model.saveDetail()
+            assertEquals("EUR", store.findById("new")?.currency?.code)
+            assertEquals(PaymentMethod.CARD, store.findById("new")?.paymentMethod)
+            assertEquals(2000L, store.findById("new")?.amountMinor)
+            assertTrue(store.findById("new")!!.state.isFinished)
+        } finally { service.close(); scope.cancel() }
+    }
+
     @Test fun projection_is_wired_to_closed_local_days_and_not_the_browsed_date() = runBlocking {
         val store = InMemoryStore(); store.createTrip(trip)
         store.insert(capture("old").copy(state = CaptureState.ARCHIVED, amountMinor = 1000, currency = currency))

@@ -154,7 +154,10 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
             }
             // Revalidate legacy/missing files too; a path alone is never proof of a receipt.
             if (files != null) for (trip in store.trips()) for (capture in store.capturesForTrip(trip.id)) {
-                val evidence = inspect(capture.photoPath)
+                val observed = inspect(capture.photoPath)
+                // Loss of bytes must not silently release a known duplicate. Keep the last
+                // decoded fingerprint, but never use it as proof that a photo is present now.
+                val evidence = if (observed.present) observed else observed.copy(hash = capture.photoHash)
                 if (capture.photoPresent != evidence.present || capture.photoHash != evidence.hash)
                     store.savePhotoEvidence(capture.id, capture.photoPath, evidence)
             }
