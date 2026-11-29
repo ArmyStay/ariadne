@@ -1,38 +1,43 @@
 name: release
 
-# Publishes a production-signed, non-debuggable APK and a browser distribution.
-# Requires ARIADNE_KEYSTORE_BASE64, ARIADNE_STORE_PASSWORD, ARIADNE_KEY_ALIAS,
-# and ARIADNE_KEY_PASSWORD repository/environment secrets.
-
+# Free distribution: a maintainer-signed APK, static web ZIP, checksums and source.
+# Never use the disposable PR key. Publishing starts as a draft for human review.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to publish, e.g. v1.0.0-rc1'
+        description: 'Existing semver tag matching version.properties, e.g. v1.1.0'
         required: true
         type: string
-
 permissions:
   contents: write
-
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: release
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      - name: Validate version, tag and authored release notes
+        run: |
+          set -euo pipefail
+          python3 tools/release_metadata.py "$RELEASE_TAG"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
-
-      - name: Build the signed release APK
+      - name: Build and verify the production-signed release APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ARIADNE_KEYSTORE_BASE64 }}
           ARIADNE_STORE_PASSWORD: ${{ secrets.ARIADNE_STORE_PASSWORD }}
@@ -43,73 +48,34 @@ jobs:
           for key in KEYSTORE_BASE64 ARIADNE_STORE_PASSWORD ARIADNE_KEY_ALIAS ARIADNE_KEY_PASSWORD; do
             if [ -z "${!key}" ]; then echo "::error::Missing release signing configuration: $key"; exit 1; fi
           done
-          export ARIADNE_KEYSTORE_PATH="$RUNNER_TEMP/ariadne-release.keystore"
+          export ARIADNE_KEYSTORE_PATH="$RUNNER_TEMP/ariadne-release.jks"
           trap 'rm -f "$ARIADNE_KEYSTORE_PATH"' EXIT
           umask 077
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ARIADNE_KEYSTORE_PATH"
           ./gradlew :app:android:assembleRelease --console=plain --stacktrace
-
-      - name: Name the APK
-        run: |
-          mkdir -p dist
           shopt -s nullglob
           apks=(app/android/build/outputs/apk/release/*.apk)
-          [ "${#apks[@]}" -eq 1 ] || { echo "Expected exactly one signed APK" >&2; exit 1; }
-          cp "${apks[0]}" dist/ariadne.apk
-          ls -l dist/ariadne.apk
-
-      - name: Build the browser distribution
-        run: ./gradlew :app:wasm:wasmJsBrowserDistribution --console=plain --stacktrace
-
-      - name: Zip the browser build
-        run: |
-          cd app/wasm/build/dist/wasmJs/productionExecutable
-          zip -qr "$GITHUB_WORKSPACE/dist/ariadne-web.zip" .
-
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          [ "${#apks[@]}" -eq 1 ] || { echo 'Expected one signed release APK' >&2; exit 1; }
+          mkdir -p dist
+          bash tools/verify-release-apk.sh "${apks[0]}" "${RELEASE_TAG#v}" | tee dist/signing-certificate.txt
+          cp "${apks[0]}" "dist/ariadne-${RELEASE_TAG#v}.apk"
+      - name: Build, stamp and verify the installable web distribution
         run: |
           set -euo pipefail
-          TAG="$RELEASE_TAG"
-          [[ "$TAG" =~ ^v[0-9][a-zA-Z0-9._-]*$ ]] || { echo "Invalid release tag" >&2; exit 1; }
-          PRE=""
-          case "$TAG" in
-            *-rc*|*-beta*|*-alpha*) PRE="--prerelease" ;;
-          esac
-          NOTES=$(cat <<'EOF'
-          **You do not need this file to try Ariadne.** Open
-          <https://armystay.github.io/ariadne/?seed=demo> in any browser — no install, no
-          account, no toolchain — and it opens on a trip that has already been kept. The
-          APK is the second door, and the only one that can show the camera, the photo
-          library, the microphone and the glasses path.
-
-          `ariadne.apk` is a **debug** build, signed with the debug key, about 120 MB
-          (five OCR models are bundled so recognition works with no signal). On a phone:
-          download it and tap it, after allowing your files app to install — there is no
-          Play listing, so Android will say the signature is unknown once and then install.
-          From a machine with `adb`: `adb install -r ariadne.apk`. Debug builds are also the only ones that can drive the glasses
-          path without glasses:
-
-          ```
-          adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true
-          ```
-
-          `ariadne-web.zip` is the browser distribution — unzip it, serve the folder, add
-          `?seed=demo` to open on a kept trip. It keeps its record in the tab only: no
-          IndexedDB, so a reload starts again.
-
-          Android rate requests disclose currency pairs and IP address to frankfurter.app.
-          Android voice input uses a separate recognizer that may process audio remotely.
-          EOF
-          )
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/ariadne.apk dist/ariadne-web.zip --clobber
-          else
-            gh release create "$TAG" dist/ariadne.apk dist/ariadne-web.zip \
-              --target "$GITHUB_SHA" \
-              --title "Ariadne $TAG" \
-              --notes "$NOTES" \
-              $PRE
-          fi
+          ./gradlew :app:wasm:wasmJsBrowserDistribution --console=plain --stacktrace
+          bash tools/demo-check.sh --stage "$RUNNER_TEMP/site"
+          python3 tools/demo_site.py verify "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          zip -qr "$GITHUB_WORKSPACE/dist/ariadne-web-${RELEASE_TAG#v}.zip" .
+      - name: Create checksums
+        run: |
+          cd dist
+          sha256sum *.apk *.zip signing-certificate.txt > SHA256SUMS
+      - name: Create a draft release (never overwrite an existing version)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          args=(--draft --verify-tag --title "Ariadne $RELEASE_TAG" --notes-file "docs/releases/$RELEASE_TAG.md")
+          [[ "$RELEASE_TAG" != *-* ]] || args+=(--prerelease)
+          gh release create "$RELEASE_TAG" dist/* "${args[@]}"

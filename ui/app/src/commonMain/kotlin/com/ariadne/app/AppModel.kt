@@ -553,7 +553,7 @@ public class AppModel(
     private fun archiveSafeName(value: String): String =
         value.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.ifBlank { "record" }
 
-    public suspend fun bindTrip(trip: Trip) {
+    public suspend fun bindTrip(trip: Trip, offerReminder: Boolean = true) {
         val day = clock.today().coerceInto(trip)
         val cards = store.dayCards(trip.id)
         val confirmed = store.confirmedForTrip(trip.id)
@@ -574,7 +574,9 @@ public class AppModel(
         loadTravellers(trip)
         // A trip exists now, and a reminder needs a trip to be about. This is the
         // one moment the app asks — the answer, either way, is remembered.
-        offerReminderOnce()
+        // A sample is a tour, not consent to reminders. Do not cover its first
+        // screen or persist a notification/onboarding decision for the visitor.
+        if (offerReminder) offerReminderOnce()
     }
 
     // -- onboarding --------------------------------------------------------
@@ -671,7 +673,7 @@ public class AppModel(
             store.createTrip(trip)
             store.saveSettings(settings.copy(baseCurrency = baseCurrency, homeCurrency = homeCurrency))
             if (withDemoRoll) seedDemoRoll(trip)
-            bindTrip(trip)
+            bindTrip(trip, offerReminder = !withDemoRoll)
             _state.value = _state.value.copy(busy = false)
         }
     }
@@ -1151,7 +1153,7 @@ public class AppModel(
                 settings = settings.copy(baseCurrency = currency)
                 store.saveSettings(settings)
                 if (withDemoRoll) seedDemoRoll(trip)
-                bindTrip(trip)
+                bindTrip(trip, offerReminder = !withDemoRoll)
             }.exceptionOrNull()
             if (failure != null) {
                 report(failure)
