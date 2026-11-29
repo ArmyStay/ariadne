@@ -232,9 +232,16 @@ jobs:
               if not path.exists():
                   continue
               lines = path.read_text(errors='replace').splitlines()
-              failures = [line for line in lines if re.search(r'error:|^e: |FAILED|Exception|TIMEOUT|exit=[1-9]', line)]
-              text = path.name + ':\n' + '\n'.join((failures or lines)[-35:])
-              print('::error::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+              failures = list(dict.fromkeys(line for line in lines if re.search(r'error:|^e: |FAILED|Exception|TIMEOUT|exit=[1-9]', line)))
+              groups = {}
+              for line in failures:
+                  match = re.search(r'([^/ ]+\.(?:swift|kt)):\d+', line)
+                  groups.setdefault(match.group(1) if match else path.name, []).append(line)
+              if not groups:
+                  groups[path.name] = lines[-15:]
+              for name, messages in list(groups.items())[:8]:
+                  text = name + ':\n' + '\n'.join(messages[:6])
+                  print('::error::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
           PY_SUMMARY
 
       - name: Upload iOS screenshots and verification logs even on failure
