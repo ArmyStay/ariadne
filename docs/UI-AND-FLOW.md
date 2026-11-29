@@ -172,7 +172,8 @@ It is set like a cover, not like a spinner:
 
 | Device state | Opens on |
 | --- | --- |
-| No trip ever created | `Onboarding` |
+| No trips, setup or introduction unfinished | `Onboarding` |
+| No trips, setup and introduction finished | `NewTrip` |
 | A trip is open | `Home` |
 | Trips exist, all closed | `Trips` (the register) |
 
@@ -185,7 +186,7 @@ It is set like a cover, not like a spinner:
 | Route | Draws | Bar | Reached from |
 | --- | --- | --- | --- |
 | `Onboarding` | `OnboardingPage` | no | cold start with no trips |
-| `NewTrip` | `NewTripPage` | no | Onboarding **CREATE A TRIP**; Trips **BEGIN A NEW TRIP**; Home no-trip **START A TRIP** |
+| `NewTrip` | `NewTripPage` | no | Onboarding **Create my first trip** after setup; Trips **BEGIN A NEW TRIP**; Home no-trip **START A TRIP** |
 | `Home` | `HomePage` | yes | start, **HOME**, Trips **HOME** |
 | `Days` | `TimelinePage` | yes | **TIMELINE** |
 | `Trip` | `TimelinePage` | yes | legacy route redirected to Timeline |
@@ -256,12 +257,15 @@ No other page responds to keys.
 
 ### 3.1 First run
 
-`Onboarding` → **BEGIN A TRIP** (`startNewTrip()` → `NewTrip` with *from* = today,
-*to* = today + 6, currency = the setting) → **CREATE TRIP** (`commitDraft()`) → `Home`.
+`Onboarding` starts with language and home-currency confirmation (`confirmSetup`).
+Only a successful save advances to the first of two short intro pages. Swiping, **Next**,
+**Back**, and the progress dots move between them. **Skip intro** and **Create my first trip**
+use `finishIntro()` and open `NewTrip`; no trip exists until **Create trip** (`commitDraft()`).
+Home currency is retained independently when the trip currency changes.
 
-Two other doors, both quiet, both on the same page: **OR LOOK AT A SAMPLE TRIP**
-(`startTripDemo()`, a finished trip with two currencies in it) and **SOMEBODY GAVE YOU A
-CODE?** (`openJoinTrip()` → `JoinTrip` → **JOIN THIS TRIP** (`joinTrip()`) → `Home`).
+**Try a sample trip** and **Join with a code** remain secondary actions on the first-trip
+form. The explicit browser reviewer link `?seed=demo` can still open sample data directly.
+Existing users with trips are not forced through setup again. See [ONBOARDING.md](ONBOARDING.md).
 
 ### 3.1b Two phones, one ledger
 
@@ -396,33 +400,20 @@ last row. Non-tab pages use `ScrollingMargin` or a bare column.
 
 ### 5.1 Onboarding — `OnboardingPage.kt`, no bar
 
-Wide windows get a left margin column; phones get a single column.
+A single column, capped at 560dp, with the primary action below a separately scrollable
+content area. Navy/off-white, straightforward sans-serif headings, a short bundled travel
+photo crop and real shared ReceiptLine/SpendingAmount components with labelled sample data.
 
-| Element | Text |
-| --- | --- |
-| imprint (wide: left margin rail; phone: inline above the eyebrow) | a 16dp shutter mark in `paper.ink`, `Ariadne` (tracking 3sp), a 28dp `paper.blue` rule; the rail then carries `edition one`, `no account`, `no server` |
-| eyebrow | `01 — THE FIRST INSTALMENT` (9sp, `inkFaint`, tracking 1.8) |
-| headline | *A trip, kept / in photographs.* — serif **italic** (42sp phone, 64sp wide) |
-| rule | `paper.ink` |
-| lede | "One press of the shutter in the shop; the figures wait until you close the day. Everything stays on this device." |
-| three beats | each: number (`01`) in `inkFaint`, an 18dp `blueEdge` rule, the name in tracked capitals, then one serif sentence — see below |
-| primary | **BEGIN A TRIP** (`startNewTrip()`) with the trip mark, blue, max width 360dp |
-| quiet | **OR LOOK AT A SAMPLE TRIP** (`startTripDemo()`) — a finished trip, no form |
-| quiet | **SOMEBODY GAVE YOU A CODE?** (`openJoinTrip()`) — the trip somebody else planned |
-| foot | `No account · no server · no sync` |
+1. **Before your first trip**: language and home currency, then **Continue**. Device locale
+   suggests a supported language; only an explicit primary-locale region suggests currency.
+   No location/network permissions. Unknown currency requires a choice, not an assumed USD.
+2. **Coffee, trains, dinner.**: add an expense now, or keep a receipt photo for later.
+3. **See what the trip cost.**: sample total, category bars, then **Create my first trip**.
 
-The three beats are the whole product, in the order it is used:
-
-1. `01` **THE SHUTTER** — "One photograph at the counter, under two seconds. No form, no
-   fields, nothing to type while someone waits for change."
-2. `02` **CLOSE DAY** — "In the evening the day's photographs arrive as cards. Confirm a
-   figure, or keep the card without one — no amount is a legal entry."
-3. `03` **THE RECORD** — "The day, the trip, and a card you keep at the end. No account, no
-   server: nothing leaves the phone but an optional rate lookup."
-
-There is no artwork, no carousel and no tour: the page answers "what is this?" and then
-gets out of the way. `?seed=demo` on the browser build skips this page and opens on the
-sample trip instead.
+The tour is optional, not timed, and never saves the example rows. Settings offers replay.
+The 11 setup catalogues and six script-font subsets are bundled; non-English setup explicitly
+states that other app screens are still being translated. Arabic setup uses RTL layout.
+This is not a claim of full-app translation or completed native/browser visual review.
 
 ### 5.1b Join a trip — `JoinPage.kt`, no bar
 
@@ -445,22 +436,15 @@ carry one (§9).
 
 ### 5.2 New trip — `NewTripPage.kt`, no bar
 
-`Masthead("", eyebrow = "Ariadne" \| "another trip", title = "Create a trip", lede = "Give it a name and dates. A budget is optional.")`
+The compact heading is **Your first trip** (or **Create a trip** for another trip).
+Fields: **Trip name**, **Destination (optional)**, **Start date**, **End date**,
+**Trip currency**, **Budget (optional)**. The currency field states the saved home currency
+and makes clear that this trip can use a different one. The first trip defaults to the
+currency confirmed in setup. Existing trip creation and validation are reused.
 
-Fields, in order — each a labelled hairline set in the serif:
-
-| Label | Placeholder |
-| --- | --- |
-| `the trip` | `Bangkok & Home` |
-| `where` | `Bangkok — or a coast, or a train` |
-| `from` | `2026-11-24` |
-| `to` | `2026-11-30` |
-| `currency` | a `CurrencyField` (see §5.16) |
-| `budget, if you have one` | `25000` |
-
-Then **CREATE TRIP** (`commitDraft()`), any draft error line, and the foot
-`no account · no server · no sync`. **GO BACK** returns to Home when a trip already
-exists. There is no demo-roll or demo-prefill action in this flow.
+**Create trip** saves the form; **Go back** remains available when a trip already exists.
+For a first trip, **Try a sample trip** and **Join with a code** are quiet alternatives.
+No privacy slogan or long manifesto is appended to the form.
 
 ### 5.3 Home — `HomePage` in `TabPages.kt`, Today tab
 

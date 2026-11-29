@@ -34,6 +34,17 @@ if len(sys.argv) > 1:
     time.sleep(60)
     sys.exit(1)
 
+# Real SQLite upgrade: the eighth migration must preserve existing preferences.
+upgrade = sqlite3.connect(':memory:')
+for version in range(1, 8):
+    upgrade.executescript((sqlroot / f'{version}.sqm').read_text())
+upgrade.execute("INSERT OR REPLACE INTO settings(id,baseCurrency,homeCurrency,theme,ocrProvider,displayName,reminderEnabled,reminderHour,reminderMinute,reminderAsked) VALUES(1,'PLN','INR','DARK','NONE','Traveller',1,19,30,1)")
+upgrade.executescript((sqlroot / '8.sqm').read_text())
+assert upgrade.execute('SELECT baseCurrency,homeCurrency,theme,displayName,reminderHour,appLanguage,preferencesConfirmed,introCompleted FROM settings').fetchone() == ('PLN','INR','DARK','Traveller',19,'',0,0)
+upgrade.execute(query('upsertSettings'), ('PLN','JPY','DARK','NONE','Traveller',1,19,30,1,'ja',1,1))
+assert upgrade.execute('SELECT homeCurrency,appLanguage,preferencesConfirmed,introCompleted FROM settings').fetchone() == ('JPY','ja',1,1)
+upgrade.close()
+
 with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
     path = pathlib.Path(directory) / 'ledger.db'
     db = connect(path)
@@ -96,4 +107,4 @@ with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
     for table in ('capture', 'dayCard', 'traveller', 'travellerEntry', 'trip'):
         assert db.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0] == 0, table
     db.close()
-print('SQLite: 5,000 rows, trip scope, due times, cascade and rollback/commit after hard kill passed')
+print('SQLite: settings migration/round-trip, 5,000 rows, trip scope, due times, cascade and rollback/commit after hard kill passed')

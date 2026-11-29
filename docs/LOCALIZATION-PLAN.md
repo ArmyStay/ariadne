@@ -1,7 +1,10 @@
 # Approved offline interface localization — outstanding work
 
 This is an implementation plan, **not a claim that the app is already translated**.
-No partial language selector has been exposed as a finished full-app feature.
+The new setup flow now has eleven bundled catalogues, script-font subsets, RTL setup,
+a persisted language choice, and a Settings editor. A non-English selection explicitly
+warns that other app screens may still appear in English. It is **not** presented as
+finished full-app localization. See [ONBOARDING.md](ONBOARDING.md).
 
 ## User-approved scope
 
@@ -37,8 +40,8 @@ Still required:
 1. Extract explicit keyed UI messages; separate user data and internal identifiers.
 2. Complete all eleven bundled catalogues, including dialogs, accessibility labels,
    validation, reminders, empty/error states, categories/currencies, privacy and terms.
-3. Persist the setting with a forward SQLDelight migration and export/schema handling;
-   add Settings language selection only with clearly stated coverage.
+3. Extend the existing persisted setting (migration 8, settings/export/browser adapters)
+   from its current clearly labelled setup coverage to full-app coverage.
 4. Resolve messages at display time, including model notices, so switching language does
    not leave queued English messages. Preserve interpolation parameters and implement
    locale-aware plural/date/number formatting without changing stored canonical values.
@@ -49,5 +52,6 @@ Still required:
    route in long-text German/Polish, Arabic RTL and CJK/Indic scripts; native speaker
    review of legal/safety wording. Never use silent English fallback as proof of coverage.
 
-The current pass implements the reference-led manual form and real bundled local voice.
-The Settings language control and full-app catalogues are **not implemented yet**.
+The Settings language control and onboarding catalogues are implemented in source.
+Full-app catalogues, translated runtime notices, first-trip form localization, and
+full-app RTL/font coverage remain **unfinished**. English voice notes remain English.
