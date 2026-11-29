@@ -48,6 +48,58 @@ CI's existing macOS job is configured to build the native Swift host for simulat
 compiles XCTest, and uploads the simulator products. It does **not** claim camera or
 Meta verification merely because a framework compiles.
 
+## CI launch and screenshot verification
+
+The independent `ios` job in `.github/workflows/ci.yml` runs on `macos-latest`
+(Apple Silicon is required by the current arm64 simulator target). It now:
+
+1. Records checkout SHA, Xcode version and runner architecture.
+2. Explicitly links `:app:ios:linkDebugFrameworkIosSimulatorArm64` and retains device compilation.
+3. Builds the **actual** `app/iosHost/Ariadne.xcodeproj`, scheme `Ariadne`, including
+   native test compilation. This is not a hypothetical `iosApp` project.
+4. Runs `bash tools/ios-verify.sh`: selects a locally installed iOS 17.2+ runtime and
+   iPhone type (prefers iPhone 16 within the latest runtime; otherwise an available
+   iPhone). Creates a disposable simulator so screenshots cannot reuse old app data.
+5. Boots by UDID with at most three attempts, 180 seconds per bootstatus wait. A failed
+   boot command is tolerated only if bootstatus confirms readiness. Exhaustion is red.
+6. Installs the built Ariadne.app, launches `com.ariadne.app`, waits six seconds, confirms
+   the exact launched PID/executable is live (not zombie/stopped), captures
+   `ios-first-launch.png` via simctl, then checks the same process again.
+7. Keeps `result.json` (stage, source SHA, selected runtime/device, PID, image dimensions
+   and SHA-256), simulator/app logs, new app-specific crash reports and build logs.
+   Shuts down/deletes only the simulator this run created.
+8. Uploads `ios-verification-<sha>` **even on failure**. Build failures may have only
+   environment/build logs and no screenshot; no image is fabricated to fill the gap.
+
+The unsigned device build is retained and runs even if the new launch smoke fails,
+provided the simulator build succeeded. Existing Android/desktop jobs and the Pages
+workflow do not depend on this iOS job. iOS remains submission upside, not a new
+release dependency for the other platforms. No tests are bypassed to obtain a green run.
+
+After a successful run, inspect the screenshot from the artifact before adding it to
+README/docs, and retain its run URL + source SHA + simulator model/runtime alongside it.
+A first install normally shows onboarding, **not Home**; the filename deliberately does
+not claim a seeded Home route. A PNG and a surviving process are not an automated visual
+correctness assertion. They do not prove picker interactions, permission denial flows,
+VoiceOver, real sensors, Meta glasses, signing, or physical-device installation.
+
+On a Mac after building, run the same harness locally:
+
+```
+bash tools/ios-verify.sh
+```
+
+On Linux, test only the orchestration (fake subprocess responses, not iOS):
+
+```
+python3 -m unittest discover -s tools -p ios_verify_test.py -v
+```
+
+These tests are also invoked by `tools/adversarial-check.sh`. They cover available
+runtime selection, retries/already-booted/exhaustion, fresh simulator creation, missing
+bundles/executables, launch failure/early crash, PNG validation and Linux refusal.
+No new real simulator screenshots are claimed until a CI run actually supplies them.
+
 ## Run later in Simulator
 
 ```
@@ -104,14 +156,50 @@ Analytics opt-out: https://github.com/facebook/meta-wearables-dat-ios#opting-out
 Local environment is Linux: `tools/ios-build.sh` fails explicitly here instead of
 pretending to build an Apple app. macOS CI/build and device results are separate evidence.
 
-### Verification at implementation time
+### Recorded verification evidence
 
-The Linux no-Gradle suite passed **122 tests**, including iPhone source-wiring checks;
-manifest/plist parsing, accessibility/source and documentation checks also passed.
-The native XCTest cases have **not** run here. Changes were pushed to PR #38, but no
-new macOS run was visible; explicit `gh workflow run ci.yml --ref arena/6ccc1a89-ariadne`
-was denied with HTTP 403 (integration lacks workflow-dispatch permission). Therefore
-neither the Swift host nor its Kotlin/Native bridge is claimed compile-verified yet.
-Run the configured workflow from GitHub or use the Mac commands above; fix any compiler
-findings before distributing an app. No signed IPA, simulator runtime or hardware result
-is claimed by the source-contract tests.
+[PR #39 macOS run 46274254365](https://github.com/ArmyStay/ariadne/actions/runs/46274254365),
+branch commit `b79d3ff` (tested merge SHA `266c9741e5fb89731f01e4efe68fb2f3ea53c463`):
+
+- Kotlin/Native device compilation and simulator framework linking passed.
+- The real Swift simulator host and XCTest target passed `build-for-testing`.
+- The unsigned iPhone device app build passed. This is not a signed IPA.
+- Simulator verification failed with 180-second/60-second command timeouts; no
+  successful launch or screenshot has been verified. See the uploaded
+  `ios-verification-266c9741e5fb89731f01e4efe68fb2f3ea53c463` diagnostic artifact.
+- The simulator product is uploaded separately as `ariadne-iphone-simulator`.
+
+The Linux no-Gradle suite passed **125 tests**, including the Python orchestration
+suite and iPhone source checks. These are not simulator interaction tests. Native
+XCTest cases were built but **not executed**. Camera, picker, Meta, manual layout
+inspection, signed installation and physical-device behavior remain unverified.
+No README screenshot is included until a real successful capture can be inspected.
+
+**Subsequent successful runtime smoke:**
+[run 46276592860](https://github.com/ArmyStay/ariadne/actions/runs/46276592860),
+branch commit `76867f2`, tested merge SHA `78259dd91802b269d43d334e7b32804ab3fb4647`,
+passed the entire iOS job: framework link, simulator app/test build, simulator
+install/launch/process-liveness/PNG capture, and unsigned device build. The real
+screenshot and logs are in artifact
+[`ios-verification-78259dd91802b269d43d334e7b32804ab3fb4647`](https://github.com/ArmyStay/ariadne/actions/runs/46276592860/artifacts/15316981505).
+
+The screenshot has **not been visually inspected**: this sandbox cannot reach the
+artifact storage download host. Successful PNG capture is not layout approval or
+picker/camera/glasses verification. XCTest remains built, not executed. The overall
+workflow is red because the separate Android migration jobs failed; iOS itself is green.
+
+### Liveness probe correction
+
+Run [46283879214](https://github.com/ArmyStay/ariadne/actions/runs/46283879214)
+reported an early exit solely because the launchctl service listing did not contain
+both the PID and bundle label (iPhone Air, iOS 26.5, Xcode 26.6). App logs showed startup
+and Metal compilation; no app crash report was captured. This did **not** establish
+that the process had died.
+
+Apple's [launchctl manual](https://github.com/apple-oss-distributions/launchd/blob/main/man/launchctl.1)
+defines `list` as jobs loaded into launchd, with no ownership/guarantees for anonymous
+jobs—not an exhaustive process table. The harness now checks `/bin/ps` for the exact
+PID returned by simctl and the `Ariadne.app/Ariadne` executable, before **and after**
+capture. Missing, reused, zombie or stopped PIDs fail; a death during capture removes
+the image. This corrects the observation mechanism, not the requirement for a running
+app. Regression tests cover each failure and a live app without a launchd entry.

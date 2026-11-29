@@ -1,9 +1,35 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose)
     alias(libs.plugins.compose.compiler)
 }
+
+// One version source for the APK, release tag and notes.
+val releaseVersion = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+val localSigning = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+}
+val signingEnvironment = listOf("ARIADNE_KEYSTORE_PATH", "ARIADNE_STORE_PASSWORD", "ARIADNE_KEY_ALIAS", "ARIADNE_KEY_PASSWORD")
+val useSigningEnvironment = signingEnvironment.any { !System.getenv(it).isNullOrBlank() }
+fun signingValue(environment: String, property: String): String? =
+    (if (useSigningEnvironment) System.getenv(environment) else localSigning.getProperty(property))?.takeIf { it.isNotBlank() }
+val releaseKeystore = signingValue("ARIADNE_KEYSTORE_PATH", "storeFile")
+val releaseStorePassword = signingValue("ARIADNE_STORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("ARIADNE_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("ARIADNE_KEY_PASSWORD", "keyPassword")
+val signingComplete = listOf(releaseKeystore, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { it != null }
+val validateReleaseSigning = tasks.register("validateReleaseSigning") {
+    doLast {
+        check(signingComplete) { "Release signing is required. Configure all four ARIADNE_* variables or root keystore.properties; never use the debug key." }
+        check(rootProject.file(releaseKeystore!!).isFile) { "Release keystore file does not exist." }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(validateReleaseSigning) }
 
 android {
     namespace = "com.ariadne.android"
@@ -18,26 +44,27 @@ android {
         manifestPlaceholders["mwdatApplicationId"] = "0"
         manifestPlaceholders["mwdatClientToken"] = "0"
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = releaseVersion.getProperty("versionCode").toInt().also { require(it > 0) }
+        versionName = releaseVersion.getProperty("versionName").also { require(it.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?"))) }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // CI supplies these only for a signed release; never fall back to the debug key.
-    val releaseKeystore = System.getenv("ARIADNE_KEYSTORE_PATH")
-    val releaseStorePassword = System.getenv("ARIADNE_STORE_PASSWORD")
-    val releaseKeyAlias = System.getenv("ARIADNE_KEY_ALIAS")
-    val releaseKeyPassword = System.getenv("ARIADNE_KEY_PASSWORD")
-    if (listOf(releaseKeystore, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { !it.isNullOrBlank() }) {
+    // Local properties or CI environment, never a partial mixture or debug fallback.
+    if (signingComplete) {
         signingConfigs {
             create("production") {
-                storeFile = file(releaseKeystore!!)
+                storeFile = rootProject.file(releaseKeystore!!)
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
             }
         }
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("production")
+    }
+    buildTypes.getByName("release") {
+        isDebuggable = false
+        isMinifyEnabled = false // Enable R8 only after a separate tested change.
+        isShrinkResources = false
     }
 
     // `MainActivity` reads BuildConfig.DEBUG to decide the logger's verbosity; AGP 8+
