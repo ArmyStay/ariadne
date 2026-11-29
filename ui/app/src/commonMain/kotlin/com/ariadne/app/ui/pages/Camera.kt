@@ -16,17 +16,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import com.ariadne.design.Paper
 
-/*
- * The viewfinder, and the front camera.
- *
- * No target owns a camera in shared code: Android has CameraX, iOS has
- * AVCaptureSession, the browser has getUserMedia, and the desktop has nothing at
- * all. So the page asks composition for a [CameraBinding] through a local and
- * draws whatever it gets back. When the local is empty — every target today —
- * the ruled plate is drawn instead, the shutter still fires, and the frame is
- * still stored. The page never branches on the target; it branches on whether it
- * was handed a bitmap.
- */
+/* Android supplies CameraX and the iPhone host supplies AVFoundation. Other targets use the ruled
+ * viewfinder with explicit Library/manual alternatives, not a pretend photograph. */
 
 /**
  * What a platform hands over to give the app a camera.
@@ -37,6 +28,9 @@ import com.ariadne.design.Paper
  */
 public interface CameraBinding {
     public val available: Boolean
+    /** Observable platform state: permission, startup, or a recoverable capture error. */
+    public val status: String get() = if (available) "Camera ready" else "Camera unavailable"
+    public val capturing: Boolean get() = false
 
     @Composable
     public fun Preview(paper: Paper, modifier: Modifier, onFrame: (ByteArray) -> Unit)
@@ -52,7 +46,7 @@ public interface CameraBinding {
     public fun capture()
 }
 
-/** Supplied at the root. Empty by default, which is the honest state today. */
+/** Supplied at the root. Empty on targets without a camera binding. */
 public val LocalCamera: androidx.compose.runtime.ProvidableCompositionLocal<CameraBinding?> =
     androidx.compose.runtime.staticCompositionLocalOf { null }
 
@@ -60,12 +54,13 @@ public val LocalCamera: androidx.compose.runtime.ProvidableCompositionLocal<Came
  * What a platform hands over to give the app a paired pair of Meta AI glasses.
  *
  * Methods for availability, connection state, connect, disconnect, and capture.
- * Android implements it using the Meta Wearable Device Access Toolkit (DAT) SDK.
- * Desktop, iOS, and Wasm get an unavailable implementation.
+ * Android and the iPhone host implement it with their native Meta DAT SDKs.
+ * Desktop and Wasm have no wearable binding.
  */
 public interface WearableCapture {
     public val available: Boolean
     public val connected: Boolean
+    public val connecting: Boolean get() = false
 
     /** One sentence about where the pairing stands, for the connect panel. */
     public val status: String

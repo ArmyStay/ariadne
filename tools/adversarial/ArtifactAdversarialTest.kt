@@ -6,6 +6,65 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.*
 
 class ArtifactAdversarialTest {
+    @Test fun dock_enters_capture_even_before_camera_permission_instead_of_launching_import() {
+        // Wiring regression: model tests alone cannot catch the shell bypassing openCapture.
+        val shell = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/AriadneApp.kt").readText()
+        assertTrue(Regex("onCapture\\s*=\\s*\\{\\s*model\\.openCapture\\(\\)\\s*}").containsMatchIn(shell),
+            "The centre dock action must always open the existing capture surface")
+        assertFalse(shell.contains("rememberPhotoImport"), "Library must not be launched by the shell")
+        assertFalse(shell.contains("cameraAvailable"), "Permission cannot gate entry to its own request screen")
+        val overlay = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/CaptureOverlay.kt").readText()
+        assertTrue(overlay.contains("live = true"), "Enter the platform preview even before permission")
+        assertTrue(overlay.contains("rememberPhotoImportMany("), "Keep Library as a separate overlay action")
+        assertTrue(overlay.contains("LocalWearableCapture.current"), "Keep the existing Meta controls")
+    }
+
+    @Test fun capture_surface_exposes_manual_and_date_and_never_fakes_a_failed_glasses_photo() {
+        val overlay = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/CaptureOverlay.kt").readText()
+        assertTrue(overlay.contains("model::skipPhotoAndEnterManually"))
+        assertTrue(overlay.contains("model.chooseShutterDay(day)"))
+        assertTrue(overlay.contains("model.capturePhoto(frame)"))
+        assertTrue(overlay.contains("model.photoCaptureUnavailable("))
+        assertFalse(overlay.contains("capturePlaceholder("))
+        val entry = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/CapturePage.kt").readText()
+        assertTrue(entry.contains("CaptureOverlay("), "Direct capture must use the same connected surface")
+        val camera = File("app/android/src/main/kotlin/com/ariadne/android/AndroidCamera.kt").readText()
+        assertTrue(camera.contains("ActivityResultContracts.RequestPermission()"))
+        assertTrue(camera.contains("ACTION_APPLICATION_DETAILS_SETTINGS"))
+        assertTrue(camera.contains("Lifecycle.Event.ON_RESUME"))
+        assertTrue(camera.contains("if (!session.active) return@addListener"), "Late CameraX startup must not reopen a dismissed camera")
+        val activity = File("app/android/src/main/kotlin/com/ariadne/android/MainActivity.kt").readText()
+        assertTrue(activity.contains("Wearables.RequestPermissionContract()"))
+        assertTrue(activity.contains("wearable.onBluetoothPermissionResult(granted)"))
+        assertTrue(activity.contains("wearable.close()"))
+        val glasses = File("app/android/src/main/kotlin/com/ariadne/android/AndroidWearableCapture.kt").readText()
+        assertTrue(glasses.contains("connected = state == StreamState.STREAMING"),
+            "A stream-start request is not proof of a connected camera")
+        assertTrue(glasses.contains("Wearables.checkPermissionStatus(Permission.CAMERA)"))
+        assertTrue(glasses.contains("sessionJob?.cancel()") && glasses.contains("streamJob?.cancel()"))
+    }
+
+    @Test fun iphone_host_installs_real_media_providers_and_builds_the_swift_app() {
+        val host = File("app/ios/src/iosMain/kotlin/com/ariadne/ios/MainViewController.kt").readText()
+        for (provider in listOf("LocalCamera", "LocalPhotoPicker", "LocalWearableCapture", "LocalPhotoImageRenderer"))
+            assertTrue(host.contains("$provider provides"), "Missing iPhone provider: $provider")
+        assertTrue(host.contains("IosPhotoFiles(media)"))
+        val media = File("app/iosHost/Sources/IphoneMedia.swift").readText()
+        for (contract in listOf("AVCaptureDevice.requestAccess", "PHPickerViewController", "cameraPhoto(data:", "photosSelected(photos:", "CGImageSourceCreateThumbnailAtIndex"))
+            assertTrue(media.contains(contract), "Missing iPhone media path: $contract")
+        val glasses = File("app/iosHost/Sources/IphoneGlasses.swift").readText()
+        for (contract in listOf("import MWDATCamera", "requestPermission(.camera)", "photoDataPublisher", "state == .streaming", "handleUrl(url)"))
+            assertTrue(glasses.contains(contract), "Missing iOS Meta path: $contract")
+        val plist = File("app/iosHost/Info.plist").readText()
+        assertTrue(plist.contains("NSCameraUsageDescription"))
+        assertTrue(plist.contains("NSBluetoothAlwaysUsageDescription"))
+        assertTrue(plist.contains("<key>OptOut</key><true/>"))
+        assertFalse(plist.contains("NSPhotoLibraryUsageDescription"), "PHPicker needs no blanket library access")
+        val ci = File(".github/workflows/ci.yml").readText()
+        assertTrue(ci.contains("xcodebuild -project app/iosHost/Ariadne.xcodeproj"))
+        assertTrue(ci.contains("build-for-testing"), "Framework compilation alone does not build the native host")
+    }
+
     @Test fun responsive_policy_follows_window_width_not_device_name() {
         for (width in listOf(320f, 390f, 600f, 820f, 900f)) {
             assertFalse(com.ariadne.app.ViewportPolicy.useWide(width))
