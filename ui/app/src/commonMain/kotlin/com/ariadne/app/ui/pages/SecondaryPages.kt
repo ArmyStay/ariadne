@@ -404,8 +404,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
             pendingVoiceAmount?.let { heard ->
                 val heardCurrency = heard.currency
                     ?: com.ariadne.model.CurrencyCode.parseOrNull(currency)
-                    ?: state.trip?.baseCurrency
-                    ?: com.ariadne.model.CurrencyCode.of("INR")
+                    ?: state.trip.baseCurrency
                 Spacer(Modifier.height(12.dp))
                 Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge, inset = 14.dp) {
                     Label("PRICE HEARD", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
