@@ -86,6 +86,25 @@ jobs:
           encoded=$(printf '%s\n' "$summary" | awk '{printf "%s%%0A", $0}')
           echo "::error::$encoded"
 
+  release-apk:
+    name: release APK (disposable CI key, never distributed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
+      - name: Build and inspect the release variant without production secrets
+        run: |
+          set -o pipefail
+          bash tools/release-smoke.sh 2>&1 | tee release-smoke.log
+      - name: Release compilation diagnostics
+        if: failure()
+        run: python3 tools/ci_failure_summary.py release-smoke.log
+
   android-migration:
     name: Android database upgrade (API ${{ matrix.api }})
     runs-on: ubuntu-latest
@@ -109,23 +128,22 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
-          script: |
-            set -o pipefail
-            ./gradlew :app:android:connectedDebugAndroidTest \
-              -Pandroid.testInstrumentationRunnerArguments.class=com.ariadne.android.AndroidDatabaseMigrationTest \
-              --console=plain --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/migration-test.log"
+          # This action runs each script line in sh -c, not Actions' bash shell.
+          # Keep pipefail and the multiline Gradle command inside one bash file.
+          script: bash tools/android-migration-test.sh
       - name: Migration test diagnostics
         if: failure()
-        run: |
-          python3 - <<'PY'
-          import os, pathlib
-          log = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'migration-test.log'
-          if not log.exists():
-              print('::error::The emulator runner failed before writing migration-test.log.')
-          else:
-              text = '\n'.join(log.read_text(errors='replace').splitlines()[-70:])
-              print('::error::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
-          PY
+        run: python3 tools/ci_failure_summary.py migration-test.log
+      - name: Preserve migration logs and test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-migration-${{ matrix.api }}-${{ github.sha }}
+          path: |
+            migration-test.log
+            app/android/build/outputs/androidTest-results/
+            app/android/build/reports/androidTests/
+          if-no-files-found: warn
 
   desktop:
     name: desktop
@@ -161,8 +179,11 @@ jobs:
           echo "::error::$encoded"
 
   ios:
+    # Independent from Android/desktop and the Pages workflow: iOS evidence is
+    # useful upside, not a dependency of the existing submission platforms.
     name: ios
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -170,23 +191,40 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
-      - name: ios compile
+      - name: Record native verification environment
+        run: |
+          mkdir -p build/ios-verify
+          git rev-parse HEAD > build/ios-verify/source-sha.txt
+          xcodebuild -version | tee build/ios-verify/xcode-version.txt
+          uname -m | tee build/ios-verify/runner-arch.txt
+          if [ "$(uname -m)" != arm64 ]; then
+            echo "::error::The current Kotlin simulator target requires an Apple Silicon runner."
+            exit 1
+          fi
+      - name: Compile device framework and link simulator framework
         run: |
           set -o pipefail
-          ./gradlew :app:ios:compileKotlinIosSimulatorArm64 :app:ios:compileKotlinIosArm64 --console=plain --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ./gradlew :app:ios:compileKotlinIosSimulatorArm64 :app:ios:compileKotlinIosArm64 \
+            :app:ios:linkDebugFrameworkIosSimulatorArm64 --console=plain --stacktrace \
+            2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Generate runnable iPhone host
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate --spec app/iosHost/project.yml
       - name: Build iPhone simulator app and native tests (unsigned)
+        id: ios-simulator-build
         run: |
           set -o pipefail
           xcodebuild -project app/iosHost/Ariadne.xcodeproj -scheme Ariadne \
             -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/ios-simulator ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+      - name: Boot iPhone, launch Ariadne and capture the actual screen
+        run: bash tools/ios-verify.sh
       - name: Build iPhone device app (unsigned; signing required for installation)
+        # Still run this existing compile check if the new simulator smoke fails.
+        if: ${{ !cancelled() && steps.ios-simulator-build.outcome == 'success' }}
         run: |
           set -o pipefail
           xcodebuild -project app/iosHost/Ariadne.xcodeproj -scheme Ariadne \
@@ -194,24 +232,44 @@ jobs:
             -derivedDataPath build/ios-device ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build \
             2>&1 | tee -a "$RUNNER_TEMP/build.log"
       - name: Upload simulator app for review
+        if: ${{ !cancelled() && steps.ios-simulator-build.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ariadne-iphone-simulator
           path: build/ios-simulator/Build/Products/Debug-iphonesimulator/
           if-no-files-found: error
 
-      - name: what failed, in one annotation
-        # Same reason as the shared job: the log is not always reachable, and a single
-        # annotation with encoded newlines cannot be crowded out by warnings.
+      - name: Native build or simulator failure summary
         if: failure()
         run: |
-          set -o pipefail
-          [ -f "$RUNNER_TEMP/build.log" ] || exit 0
-          summary=$(sed 's|file:///home/runner/work/ariadne/ariadne/||' "$RUNNER_TEMP/build.log" \
-            | grep -E "^e: |FAILED|AssertionError|expected:|Caused by:|What went wrong|> Task .*FAILED" \
-            | head -30 | paste -sd '\n' -)
-          if [ -z "$summary" ]; then
-            summary=$(tail -n 20 "$RUNNER_TEMP/build.log")
-          fi
-          encoded=$(printf '%s\n' "$summary" | awk '{printf "%s%%0A", $0}')
-          echo "::error::$encoded"
+          python3 - <<'PY_SUMMARY'
+          import os, pathlib, re
+          paths = [pathlib.Path(os.environ['RUNNER_TEMP']) / 'build.log',
+                   pathlib.Path('build/ios-verify/simulator.log')]
+          for path in paths:
+              if not path.exists():
+                  continue
+              lines = path.read_text(errors='replace').splitlines()
+              failures = list(dict.fromkeys(line for line in lines if re.search(r'error:|^e: |FAILED|^Exception|Caused by:|TIMEOUT|exit=[1-9]', line)))
+              groups = {}
+              for line in failures:
+                  match = re.search(r'([^/ ]+\.(?:swift|kt)):\d+', line)
+                  groups.setdefault(match.group(1) if match else path.name, []).append(line)
+              if not groups:
+                  groups[path.name] = lines[-15:]
+              for name, messages in list(groups.items())[:8]:
+                  text = name + ':\n' + '\n'.join(messages[:6])
+                  print('::error::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY_SUMMARY
+          python3 tools/ios_failure_summary.py build/ios-verify
+
+      - name: Upload iOS screenshots and verification logs even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-verification-${{ github.sha }}
+          path: |
+            build/ios-verify/
+            ${{ runner.temp }}/build.log
+          if-no-files-found: warn
+          retention-days: 14

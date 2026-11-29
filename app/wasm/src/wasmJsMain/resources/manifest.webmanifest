@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Ariadne — a trip, kept in order",
+  "short_name": "Ariadne",
+  "description": "Photograph expenses and settle the figures later. Browser trips currently last only for this session; export before closing or reloading.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1C3155",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
