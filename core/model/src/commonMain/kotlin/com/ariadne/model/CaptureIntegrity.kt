@@ -82,7 +82,7 @@ public object CaptureIntegrity {
         val amount = capture.amountMinor?.takeIf { it > 0 } ?: return null
         val merchant = MerchantMemory.key(capture.merchant) ?: return null
         val amounts = history.asSequence().filter {
-            it.id != capture.id && it.createdAt < capture.createdAt && it.state.isFinished &&
+            it.id != capture.id && it.createdAt < capture.createdAt && it.countsTowardTotal &&
                 !it.markedNoAmount && it.integrityIssues.isEmpty() && it.currency == capture.currency &&
                 MerchantMemory.key(it.merchant) == merchant && (it.amountMinor ?: 0) > 0
         }.sortedWith(compareByDescending<Capture> { it.createdAt }.thenBy { it.id }).take(20)

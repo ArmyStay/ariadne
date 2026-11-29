@@ -57,7 +57,7 @@ public fun CapturePage(
 ) {
     // Direct/keyboard entry uses the same surface as the centre dock, including
     // glasses, manual entry, Library and the filing date; no second capture flow.
-    if (state.trip?.isClosed == false) {
+    if (state.trip?.acceptsCaptures == true) {
         if (state.sheetCaptureId != null) return // release the sensor while reviewing a photo
         val filing = state.shutterDay ?: model.daysOpenForFiling().firstOrNull()
         if (filing != null) {
@@ -75,7 +75,7 @@ public fun CapturePage(
         return
     }
     val shoot = shutterAction()
-    val closedTrip = state.trip?.takeIf { it.isClosed }
+    val closedTrip = state.trip?.takeIf { !it.acceptsCaptures }
 
     // The picker is shared with the front page; see rememberPhotoImport. A target
     // with no picker falls through to the host's fallback rather than presenting

@@ -30,7 +30,15 @@ public interface Store : CaptureRepository {
 
     /** Edits an existing trip in place: a budget revised mid-trip is the usual case. */
     public suspend fun updateTrip(trip: Trip)
-    public suspend fun closeTrip(id: String, at: Long)
+    public suspend fun transitionTrip(id: String, event: com.ariadne.model.TripEvent, at: Long, reason: String = ""): com.ariadne.model.TripTransition
+    public suspend fun recordLines(tripId: String): List<com.ariadne.model.RecordLine>
+    public suspend fun setReimbursable(id: String, value: Boolean?)
+    public suspend fun deleteRecorded(id: String, at: Long)
+    public suspend fun closeTrip(id: String, at: Long) {
+        transitionTrip(id, com.ariadne.model.TripEvent.BEGIN_CLOSE, at)
+        transitionTrip(id, com.ariadne.model.TripEvent.FINISH_SETTLED, at)
+    }
+    override suspend fun canEdit(id: String): Boolean = findById(id)?.let { trip(it.tripId)?.isClosed == false } == true
     public suspend fun deleteTrip(id: String)
 
     public suspend fun capturesReadyForExtraction(nowMillis: Long): List<Capture>

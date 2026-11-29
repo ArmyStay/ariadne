@@ -306,6 +306,9 @@ public data class AppUiState(
     public val detailMerchant: String = "",
     public val detailNote: String = "",
     public val detailCategory: Category? = null,
+    public val reconcilePreview: List<Capture>? = null,
+    public val tripSummary: com.ariadne.fx.TripSummary? = null,
+    public val recordLines: List<com.ariadne.model.RecordLine> = emptyList(),
     /** The trip's spending by what it was, in base-currency minor units. */
     public val categoryTotals: List<CategoryTotal> = emptyList(),
     /** Finished expenses across every trip for the Stats date-range dashboard. */

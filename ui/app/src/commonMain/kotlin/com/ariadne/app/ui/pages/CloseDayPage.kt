@@ -56,6 +56,10 @@ public fun CloseDayPage(
     paper: Paper,
     wide: Boolean,
 ) {
+    if (state.reconcilePreview != null) {
+        BatchReconciliationPage(state.reconcilePreview, model, paper, wide)
+        return
+    }
     val capture = state.current
     val day = (state.route as? Route.CloseDay)?.day
     // Read here, once, and passed down as values. Everything below is boxed on
@@ -94,6 +98,7 @@ public fun CloseDayPage(
             }
         }
 
+        if (state.trip?.isClosed == false) QuietAction("Reconcile day · preview all frames", paper, { model.previewDayReconciliation() })
         Spacer(Modifier.height(20.dp))
 
         if (capture == null) {

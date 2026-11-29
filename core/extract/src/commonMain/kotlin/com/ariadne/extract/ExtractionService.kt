@@ -120,17 +120,24 @@ public class ExtractionService(
                 is ExtractionOutcome.Nothing -> outbox.completeExtraction(
                     id, QueueEvent.ExtractionFoundAmount(confident = false),
                 ) { current ->
-                    outcome.merchant?.let { merchant ->
-                        val category = current.category ?: rememberedCategoryOrNull(merchant)
-                        repository.updateDetail(id, current.amountMinor, current.currency?.code,
-                            merchant, category?.name, current.note)
-                    }
+                    // A weak reading is still useful as an explicitly unconfirmed suggestion.
+                    // It must not vanish just because it missed the parser's auto-fill floor.
+                    val candidate = outcome.candidates.firstOrNull()
+                    val merchant = outcome.merchant ?: current.merchant
+                    val category = current.category ?: merchant?.let { rememberedCategoryOrNull(it) }
+                    repository.updateDetail(id, candidate?.amountMinor ?: current.amountMinor,
+                        candidate?.currency?.code ?: current.currency?.code, merchant, category?.name, current.note)
+                    repository.recordOcrQuality(id, outcome.confidence, false)
                 }
                 is ExtractionOutcome.AmountOnly, is ExtractionOutcome.AmountAndMerchant -> {
                     val merchant = outcome.merchantOrNull
                     outbox.completeExtraction(id, QueueEvent.ExtractionFoundAmount(
                         confident = merchant != null || outcome.confidence >= ReceiptParser.MERCHANT_MIN_CONFIDENCE,
                     )) { current ->
+                        val ranked = outcome.candidates
+                        val clear = outcome.confidence >= 0.55 && ranked.firstOrNull()?.reason == "Total line" &&
+                            (ranked.size == 1 || ranked[0].confidence - ranked[1].confidence >= 0.15)
+                        repository.recordOcrQuality(id, outcome.confidence, clear)
                         repository.updateDetails(id, outcome.amountMinorOrNull, outcome.currencyOrNull?.code,
                             merchant, markedNoAmount = false, confirmedAt = null)
                         val suggested = if (merchant != null && current.category == null)

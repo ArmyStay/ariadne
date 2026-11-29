@@ -93,8 +93,10 @@ public data class Trip(
     public val receiptRequiredCategories: Set<Category> = emptySet(),
     public val lastPaymentMethod: PaymentMethod? = null,
     public val duplicateWindowMillis: Long = CaptureIntegrity.DEFAULT_WINDOW_MILLIS,
+    public val phase: TripPhase = if (closedAt == null) TripPhase.ACTIVE else TripPhase.CLOSED,
 ) {
-    public val isClosed: Boolean get() = closedAt != null
+    public val isClosed: Boolean get() = closedAt != null || phase == TripPhase.CLOSED
+    public val acceptsCaptures: Boolean get() = !isClosed && phase == TripPhase.ACTIVE
 
     public fun budget(): Money? = budgetMinor?.let(Money::ofMinor)
 
@@ -150,10 +152,14 @@ public data class Capture(
     public val photoPresent: Boolean = false,
     public val integrityReview: String? = null,
     public val paymentMethod: PaymentMethod? = null,
+    public val reimbursable: Boolean? = null,
+    public val unsettled: Boolean = false,
+    public val batchEligible: Boolean = false,
+    public val rateFrozen: Boolean = false,
     /** Derived on store reads, never trusted from an import or an old saved flag. */
     public val integrityIssues: List<IntegrityIssue> = emptyList(),
 ) {
-    public val countsTowardTotal: Boolean get() = state.isFinished && !markedNoAmount && integrityIssues.isEmpty()
+    public val countsTowardTotal: Boolean get() = state.isFinished && !unsettled && !markedNoAmount && integrityIssues.isEmpty()
 
     public val hasAmount: Boolean get() = amountMinor != null && currency != null
 
