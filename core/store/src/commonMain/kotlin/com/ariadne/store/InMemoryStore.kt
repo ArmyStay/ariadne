@@ -35,7 +35,7 @@ public class InMemoryStore : Store {
     private val revision = MutableStateFlow(0L)
 
     private fun evaluated(tripId: String): List<Capture> = trips[tripId]?.let { trip ->
-        com.ariadne.model.CaptureIntegrity.evaluate(trip, captures.values.filter { it.tripId == tripId })
+        com.ariadne.model.CaptureIntegrity.evaluate(trip, captures.values.filter { it.tripId == tripId }.sortedBy { it.createdAt })
     }.orEmpty()
 
     override suspend fun savePhotoEvidence(id: String, path: String, evidence: com.ariadne.model.PhotoEvidence) {
@@ -77,7 +77,8 @@ public class InMemoryStore : Store {
 
     public override suspend fun updateTrip(trip: Trip) {
         if (!trips.containsKey(trip.id)) return
-        trips[trip.id] = trip
+        // Payment is written only by setPayment, just like the SQL updateTrip query.
+        trips[trip.id] = trip.copy(lastPaymentMethod = trips[trip.id]?.lastPaymentMethod)
         bump()
     }
 

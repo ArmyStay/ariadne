@@ -34,10 +34,10 @@ class CaptureIntegrityTest {
         assertEquals(first, CaptureIntegrity.duplicateOf(next, listOf(first), 99))
         for (different in listOf(next.copy(amountMinor = 4501), next.copy(currency = CurrencyCode.of("EUR")),
             next.copy(merchant = "Other Cafe"), next.copy(tripId = "other"), next.copy(photoHash = null),
-            next.copy(photoPresent = false), next.copy(markedNoAmount = true), next.copy(merchant = null))) {
+            next.copy(photoPresent = false, photoHash = null), next.copy(markedNoAmount = true), next.copy(merchant = null))) {
             assertNull(CaptureIntegrity.duplicateOf(different, listOf(first), 100))
         }
-        assertNull(CaptureIntegrity.duplicateOf(next, listOf(first.copy(photoPresent = false)), 100))
+        assertNotNull(CaptureIntegrity.duplicateOf(next, listOf(first.copy(photoPresent = false)), 100), "Last verified fingerprint survives lost bytes")
         assertNull(CaptureIntegrity.duplicateOf(next, listOf(first), 98))
         assertNull(CaptureIntegrity.duplicateOf(next, listOf(first), -1))
     }

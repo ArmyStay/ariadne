@@ -63,12 +63,11 @@ public object CaptureIntegrity {
     }
 
     public fun duplicateOf(capture: Capture, history: Iterable<Capture>, windowMillis: Long): Capture? {
-        if (!capture.photoPresent) return null
         val hash = capture.photoHash ?: return null
         val merchant = MerchantMemory.key(capture.merchant) ?: return null
         if (!capture.hasAmount || capture.markedNoAmount || windowMillis < 0) return null
         return history.asSequence().filter { other ->
-            other.id != capture.id && other.tripId == capture.tripId && other.photoPresent && !other.markedNoAmount &&
+            other.id != capture.id && other.tripId == capture.tripId && !other.markedNoAmount &&
                 (other.createdAt < capture.createdAt || (other.createdAt == capture.createdAt && other.id < capture.id)) &&
                 // Subtraction only after checking order, guarding signed overflow.
                 other.createdAt >= 0 && capture.createdAt >= other.createdAt && capture.createdAt - other.createdAt <= windowMillis &&
