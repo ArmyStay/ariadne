@@ -152,6 +152,20 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             }
         }
 
+        state.tripProjection?.let { projection ->
+            Spacer(Modifier.height(16.dp))
+            Label("At this pace · estimate", paper, color = paper.inkSoft)
+            Title(Money.ofMinor(projection.estimatedMinor).formatWithSymbol(currency), paper, size = 26.sp)
+            Body("By the end of the trip, based on ${projection.sampledDays} closed " +
+                "${if (projection.sampledDays == 1) "day" else "days"}. Not a recorded total.",
+                paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
+            projection.remainingAgainstBudget?.let { left ->
+                Body(if (left >= 0) "About ${Money.ofMinor(left).formatWithSymbol(currency)} within your budget."
+                    else "About ${Money.ofMinor(-left).formatWithSymbol(currency)} above your budget.",
+                    paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+            }
+        }
+
         if (plan.hasBudget) {
             val left = plan.leftMinor ?: 0L
             Spacer(Modifier.height(10.dp))

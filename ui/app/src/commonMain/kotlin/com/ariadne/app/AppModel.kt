@@ -1418,6 +1418,7 @@ public class AppModel(
         val amountMinor = capture.amountMinor
         _state.value = _state.value.copy(
             stackIndex = index,
+            amountInputCurrency = null,
             amountInput = if (amountMinor != null && currency != null) {
                 Money.ofMinor(amountMinor).format(currency, grouping = false)
             } else {
@@ -1463,7 +1464,7 @@ public class AppModel(
     public fun confirmCurrent(noAmount: Boolean = false) {
         val capture = _state.value.current ?: return
         val currentIndex = _state.value.stackIndex
-        val currency = capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
+        val currency = _state.value.amountInputCurrency ?: capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
         val parsed = if (noAmount) null else Money.parseOrNull(_state.value.amountInput, currency)
         scope.launch {
             if (!outbox.editCapture(capture.id, confirm = true, noAmount = noAmount) {
@@ -1617,6 +1618,7 @@ public class AppModel(
             _state.value = _state.value.copy(
                 detailOrigin = from,
                 detail = capture,
+                ocrCandidates = _state.value.ocrCandidates + (capture.id to extraction.candidatesFor(capture.id)),
                 detailAmount = amountBuffer(capture),
                 detailMerchant = capture.merchant ?: "",
                 detailNote = capture.note ?: "",
@@ -1630,6 +1632,28 @@ public class AppModel(
         val minor = capture.amountMinor ?: return ""
         val currency = capture.currency ?: return ""
         return Money.ofMinor(minor).format(currency, grouping = false)
+    }
+
+    /** Choosing an OCR alternative fills the editor, never confirms or posts money. */
+    public fun chooseDetailAmountCandidate(candidate: com.ariadne.model.AmountCandidate) {
+        val capture = _state.value.detail ?: return
+        if (_state.value.trip?.isClosed == true || !capture.state.isOpen ||
+            candidate !in extraction.candidatesFor(capture.id)) return
+        _state.value = _state.value.copy(
+            detail = capture.copy(currency = candidate.currency),
+            detailAmount = Money.ofMinor(candidate.amountMinor).format(candidate.currency, false),
+        )
+    }
+
+    public fun chooseCurrentAmountCandidate(candidate: com.ariadne.model.AmountCandidate) {
+        val capture = _state.value.current ?: return
+        if (_state.value.trip?.isClosed == true || !capture.state.isOpen ||
+            candidate !in extraction.candidatesFor(capture.id)) return
+        // Draft currency travels with the chosen figure, without mutating the stored receipt.
+        _state.value = _state.value.copy(
+            amountInputCurrency = candidate.currency,
+            amountInput = Money.ofMinor(candidate.amountMinor).format(candidate.currency, false),
+        )
     }
 
     public fun editDetailAmount(digit: Char) {
@@ -1814,7 +1838,7 @@ public class AppModel(
             _state.value = _state.value.copy(
                 busy = false,
                 detail = fresh ?: _state.value.detail,
-                detailAmount = "",
+                detailAmount = fresh?.let(::amountBuffer).orEmpty(),
                 detailMerchant = fresh?.merchant ?: "",
                 detailCategory = fresh?.category,
             )
@@ -2858,7 +2882,12 @@ public class AppModel(
         val confirmed = all.filter { it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED }
         val tripTally = Tally(fx, trip.baseCurrency).total(confirmed)
         val homeAmounts = confirmed.mapNotNull { spendingAmountInHome(it, trip, settings.homeCurrency) }
+        val closedDayTotals = store.dayCards(trip.id).filter { it.isClosed }.associate { day ->
+            day.localDate to (figures[day.localDate.iso] ?: 0L)
+        }
         _state.value = _state.value.copy(
+            tripProjection = com.ariadne.model.TripProjection.estimate(trip, clock.today(), closedDayTotals,
+                tripTally.baseTotal.minorUnits, tripTally.unconvertedCount == 0),
             dayCapturesAll = byDay.mapKeys { it.key },
             dayFigures = figures,
             tripUnconverted = tripTally.unconverted.mapKeys { it.key.code }.mapValues { it.value },
@@ -2921,6 +2950,9 @@ public class AppModel(
     private suspend fun refreshDay(day: LocalDay) {
         val trip = _state.value.trip ?: return
         // Nightfall is trip-and-day scoped; the global open-capture queue is only for background work.
+        val editingId = _state.value.current?.id
+        val editingAmount = _state.value.amountInput
+        val editingCurrency = _state.value.amountInputCurrency
         val captures = store.capturesForDay(trip.id, day).sortedBy { it.createdAt }
         val stack = captures.filter {
             it.state == CaptureState.QUEUED ||
@@ -2936,6 +2968,7 @@ public class AppModel(
         _state.value = _state.value.copy(
             today = day,
             dayCaptures = captures,
+            ocrCandidates = captures.associate { it.id to extraction.candidatesFor(it.id) },
             stack = stack,
             stackIndex = indexNow,
             dayTotalMinor = tally.baseTotal.minorUnits,
@@ -2960,7 +2993,8 @@ public class AppModel(
         )
         loadTripDays(trip)
         _state.value = _state.value.copy(
-            amountInput = stack.getOrNull(indexNow)
+            amountInputCurrency = editingCurrency.takeIf { stack.getOrNull(indexNow)?.id == editingId },
+            amountInput = if (stack.getOrNull(indexNow)?.id == editingId && editingAmount.isNotEmpty()) editingAmount else stack.getOrNull(indexNow)
                 ?.takeIf { it.amountMinor != null }
                 ?.let { c -> c.amountMinor?.let { Money.ofMinor(it).format(c.currency ?: trip.baseCurrency, false) } }
                 ?: _state.value.amountInput,
