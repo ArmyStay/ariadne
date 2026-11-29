@@ -126,7 +126,7 @@ kotlinc -nowarn -jvm-target 17 -Xallow-kotlin-package \
   $(find "$ROOT/core/model/src/commonMain/kotlin" "$ROOT/core/model/src/commonTest/kotlin" -name '*.kt') \
   "$SHIM/KotlinTestShim.kt" "$SHIM/Runner.kt" -d "$WORK/out-model"
 java -cp "$WORK/out-model:$STDLIB" RunnerKt \
-  com.ariadne.model.MoneyTest com.ariadne.model.LocalIntelligenceTest com.ariadne.model.LocalDayTest \
+  com.ariadne.model.MoneyTest com.ariadne.model.LocalIntelligenceTest com.ariadne.model.CaptureIntegrityTest com.ariadne.model.LocalDayTest \
   com.ariadne.model.MerchantNameTest com.ariadne.model.EntryStatusTest \
   com.ariadne.model.BudgetPlanTest com.ariadne.model.SpokenExpenseTest \
   com.ariadne.model.ShareCodeTest com.ariadne.model.ShareCodeFuzzTest

@@ -40,6 +40,7 @@ public object CategoryTotals {
         val sums = linkedMapOf<Category?, Long>()
         val counts = mutableMapOf<Category?, Int>()
         for (capture in captures) {
+            if (!capture.countsTowardTotal || capture.markedNoAmount) continue
             val minor = capture.amountMinor ?: continue
             val code = capture.currency ?: continue
             val converted = convert(capture, minor, code, fx, baseCurrency) ?: continue

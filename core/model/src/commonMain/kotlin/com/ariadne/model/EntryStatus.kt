@@ -102,6 +102,7 @@ public enum class EntryStatus {
 public fun entryStatusOf(capture: Capture): EntryStatus {
     val state = capture.state
     return when {
+        capture.integrityIssues.isNotEmpty() -> EntryStatus.HasAmount
         state == CaptureState.ARCHIVED -> EntryStatus.InRecord
         state == CaptureState.CONFIRMED -> EntryStatus.Confirmed
         // "No amount" is a choice, and it outranks whatever a stale row says.

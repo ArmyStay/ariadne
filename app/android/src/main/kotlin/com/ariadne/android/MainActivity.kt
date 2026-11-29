@@ -214,7 +214,7 @@ private class AndroidServices(
     // Exchange rates use a restricted network client. Voice uses only its bundled offline model.
     override fun rateSource(): com.ariadne.fx.RateSource = AndroidRateSource()
 
-    override fun files(): com.ariadne.app.PhotoFiles = AndroidFiles(activity)
+    override fun files(): com.ariadne.app.PhotoFiles = AndroidFiles(activity, ::inspectAndroidReceipt)
 
     override fun clipboard(): com.ariadne.app.Clipboard = AndroidClipboard(activity)
 

@@ -150,6 +150,7 @@ public class Tally(
         var noAmountCount = 0
         var unconvertedCount = 0
         for (capture in captures) {
+            if (!capture.countsTowardTotal || capture.markedNoAmount) continue
             val raw = capture.amountMinor
             val code = capture.currency
             if (raw == null || code == null) {

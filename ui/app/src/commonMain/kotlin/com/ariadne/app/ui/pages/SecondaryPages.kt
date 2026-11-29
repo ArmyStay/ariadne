@@ -450,6 +450,10 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 QuietAction("Use today", paper, { date = (state.calendarToday ?: state.today)?.iso.orEmpty(); error = null })
             }
             Spacer(Modifier.height(12.dp))
+            PaymentChoices(state.trip?.lastPaymentMethod, paper) { model.choosePayment(it) }
+            if (category in state.trip?.receiptRequiredCategories.orEmpty()) {
+                Body("${category?.label} needs a receipt photo. Save keeps this expense for review, outside totals; attach the photo in its details.", paper)
+            }
             ManualChoiceCard("CATEGORY", category?.label ?: "Choose a category", Glyph.Trip, paper) { categoryOpen = !categoryOpen }
             if (categoryOpen) {
                 Spacer(Modifier.height(12.dp))
