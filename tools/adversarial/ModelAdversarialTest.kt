@@ -21,7 +21,7 @@ class ModelAdversarialTest {
         it.createTrip(Trip("old", "Old", day, day, currency, currency, closedAt = 1))
     }
     private inner class Rig(val store: Store, files: PhotoFiles? = null, clipboard: Clipboard? = null,
-        locales: List<String> = emptyList()) {
+        locales: List<String> = emptyList(), rateSource: RateSource? = null) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val outbox = Outbox(store) { 1000 }
         val extraction = ExtractionService(object : TextRecognizer {
@@ -38,7 +38,7 @@ class ModelAdversarialTest {
                 override fun hourOf(millis: Long) = 12
                 override fun minuteOf(millis: Long) = 0
             }, scope = scope, newId = { "c${sequence++}" },
-            rateSource = object : RateSource {
+            rateSource = rateSource ?: object : RateSource {
                 override suspend fun get(url: String): String? { requests++; error("network disabled") }
             })
         fun close() { extraction.close(); scope.cancel() }
@@ -155,6 +155,41 @@ class ModelAdversarialTest {
             rig.model.openCapture()
             rig.model.skipPhotoAndEnterManually()
             assertEquals(draft.copy(date = day.iso), rig.model.state.value.manualDraft)
+        } finally { rig.close() }
+    }
+
+    @Test fun rapid_rate_refreshes_do_not_duplicate_an_in_flight_request() = runBlocking {
+        val actual = store()
+        actual.insert(
+            Capture(
+                id = "foreign",
+                tripId = "current",
+                localDate = day,
+                photoPath = "demo:foreign",
+                createdAt = 1L,
+                state = CaptureState.CONFIRMED,
+                amountMinor = 250L,
+                currency = CurrencyCode.of("THB"),
+                confirmedAt = 2L,
+            ),
+        )
+        val response = CompletableDeferred<String?>()
+        var networkCalls = 0
+        val source = object : RateSource {
+            override suspend fun get(url: String): String? {
+                networkCalls++
+                return response.await()
+            }
+        }
+        val rig = Rig(actual, rateSource = source)
+        try {
+            rig.model.start()
+            rig.model.refreshRates()
+            rig.model.refreshRates()
+            assertEquals(1, networkCalls)
+            response.complete("""{"date":"2026-11-28","rates":{"THB":0.25}}""")
+            assertEquals("Rates updated.", rig.model.state.value.rateError)
+            assertEquals(1, networkCalls)
         } finally { rig.close() }
     }
 

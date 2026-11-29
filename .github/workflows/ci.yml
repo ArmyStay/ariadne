@@ -109,7 +109,23 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
-          script: ./gradlew :app:android:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ariadne.android.AndroidDatabaseMigrationTest --console=plain --stacktrace
+          script: |
+            set -o pipefail
+            ./gradlew :app:android:connectedDebugAndroidTest \
+              -Pandroid.testInstrumentationRunnerArguments.class=com.ariadne.android.AndroidDatabaseMigrationTest \
+              --console=plain --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/migration-test.log"
+      - name: Migration test diagnostics
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          log = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'migration-test.log'
+          if not log.exists():
+              print('::error::The emulator runner failed before writing migration-test.log.')
+          else:
+              text = '\n'.join(log.read_text(errors='replace').splitlines()[-70:])
+              print('::error::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
 
   desktop:
     name: desktop

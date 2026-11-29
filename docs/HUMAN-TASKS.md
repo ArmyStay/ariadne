@@ -6,50 +6,6 @@ and what "done" looks like.
 
 Ordered by what a judge meets first.
 
----
-
-## 1. Check the demo, logged out (2 minutes)
-
-**Where:** <https://armystay.github.io/ariadne/> in a private window.
-
-**Already done:** the Pages source is **GitHub Actions** (it was the blocker in earlier
-guides), and the page is now committed rather than left to the toolchain —
-`app/wasm/src/wasmJsMain/resources/index.html` is the site's front door. `pages.yml`
-finds it, serves the site locally under `/ariadne/` before uploading it, and then a
-`verify` job fetches the public URL with no credentials and asserts a 200 whose HTML
-carries `ariadne.js`. That job has passed on `main` (run `46045980294`), so a green deploy
-now means the link answers, not that an upload finished.
-
-**Why you and not CI:** a job proves the bytes are served; it cannot see the first frame.
-
-**Done when:** the URL opens on the first instalment — `01 — THE FIRST INSTALMENT`,
-*A trip, kept in photographs.*, three beats, one blue **BEGIN A TRIP** — and
-[`?seed=demo`](https://armystay.github.io/ariadne/?seed=demo) opens on a trip that is
-already kept. If either 404s, the `verify` job on the last `main` run is the first place
-to look: it prints the status code it got.
-
----
-
-## 2. The About box (2 minutes)
-
-**Where:** repository home → the gear beside *About*.
-
-The API refuses this from the integration (`403 Resource not accessible by integration`),
-so it has to be typed. Copy-paste:
-
-- **Description:** `A photo-first trip ledger in Kotlin Multiplatform: one press of the
-  shutter, the figures at Close Day, the record kept on the device. Android, iOS, desktop
-  and the browser from one Compose UI.`
-- **Website:** `https://armystay.github.io/ariadne/`
-- **Topics:** `kotlin-multiplatform`, `compose-multiplatform`, `android`, `ios`, `wasm`,
-  `expense-tracker`, `travel`
-
-**Why:** the current description ends "capture now, tally at nightfall" — the word
-"nightfall" appears nowhere in the app, and the About box is the first sentence anyone
-reads about the project.
-
----
-
 ## 3. Film the loop (30 minutes, the highest-value half hour here)
 
 **What:** a phone screen recording, 45–60 seconds, no music, no title cards:
@@ -71,12 +27,13 @@ stills prove the layout; only a recording proves the loop.
 
 ## 4. Two stills, navy dock (10 minutes)
 
-The README stills and six-frame loop were refreshed on 29 November 2026 from the
-seeded browser demo on a phone. They show the current browser UI; they are not proof of
-the native Android build's appearance.
+`docs/shots/current/01-home-phone.png` and `02-record-phone.png` were taken before the
+dock's shutter changed to `paper.navy` (`#1C3155`). The README caption now admits it ("the
+dock's shutter has since gone navy"), which is honest but weaker than a still that is
+right.
 
-**Done when:** replace these with native Android captures if native-build screenshots
-are needed for the README.
+**Done when:** both stills are re-shot on a current build and the caption's admission is
+deleted rather than repeated.
 
 ---
 
