@@ -125,6 +125,10 @@ fun main(args: Array<String>) {
         // The camera over the page you were on: the flow change this phase is about.
         // Nothing navigated, so this still composes Today underneath.
         Shot("04-shutter", 440, 900, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-small", 320, 640, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-landscape", 852, 393, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.Home); it.openCapture() }),
+        Shot("04-shutter-200-controls", 440, 900, fontScale = 2f, scrollTo = 1f, route = { it.go(Route.Home); it.openCapture() }),
         Shot("04-shutter-desktop", 1200, 800, route = { it.go(Route.Home); it.openCapture() }),
         // The sheet: the frame, over the same page. Taken through the real capture
         // path so the plate is a real one.
