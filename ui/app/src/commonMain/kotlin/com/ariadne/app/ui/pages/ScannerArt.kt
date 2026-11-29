@@ -40,14 +40,6 @@ internal fun ScannerBackdrop(paper: Paper, modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
 
-        // Where the light falls: three soft fields of wash that fade to nothing. At a
-        // fifth of the strength of the timeline's globe, because this page must never
-        // compete with the frame.
-        softField(Offset(w * 0.88f, h * 0.04f), w * 0.80f, wash, 1f)
-        softField(Offset(w * 0.00f, h * 0.34f), w * 0.60f, wash, 0.9f)
-        softField(Offset(w * 0.98f, h * 0.58f), w * 0.55f, wash, 0.8f)
-        softField(Offset(w * 0.50f, h * 1.02f), w * 0.95f, edge, 0.18f)
-
         // Two tides at the foot: a coast, not a gradient.
         tide(h * 0.88f, h * 0.045f, edge, 0.15f)
         tide(h * 0.96f, h * 0.030f, wash, 1f)

@@ -363,7 +363,7 @@ private fun PhotoLine(capture: com.ariadne.model.Capture, paper: Paper) {
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 15.sp)
             Spacer(Modifier.height(2.dp))
-            Label("typing · the photograph is safe", paper, color = paper.inkFaint)
+            Label("typing — the photograph is safe", paper, color = paper.inkFaint)
         }
     }
 }
@@ -511,7 +511,7 @@ private fun Fields(
         CategoryChips(category, paper, enabled = !readOnly) { model.chooseCategory(it) }
         Spacer(Modifier.height(8.dp))
         Label(
-            "optional · nothing is sorted for you",
+            "optional — nothing is sorted for you",
             paper,
             color = paper.inkFaint,
             tracking = 1.2.sp,

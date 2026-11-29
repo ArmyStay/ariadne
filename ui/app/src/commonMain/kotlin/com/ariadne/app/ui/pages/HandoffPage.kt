@@ -209,7 +209,7 @@ public fun HandoffPage(
                     "${first.iso} to ${last.iso}"
                 }
                 Body(
-                    "${preview.traveller} · ${preview.entries.size} lines · $span",
+                    "${preview.traveller} — ${preview.entries.size} lines — $span",
                     paper,
                     serif = true,
                     color = paper.ink,
@@ -233,9 +233,9 @@ public fun HandoffPage(
                             Body(
                                 buildString {
                                     append(Money.ofMinor(share?.baseMinor ?: 0L).formatWithSymbol(trip.baseCurrency))
-                                    append(" · ${traveller.entries.size} lines")
+                                    append(" — ${traveller.entries.size} lines")
                                     share?.unconverted?.forEach { (code, minor) ->
-                                        append(" · $code ${Money.ofMinor(minor).format(com.ariadne.model.CurrencyCode.of(code))} with no rate")
+                                        append(" — $code ${Money.ofMinor(minor).format(com.ariadne.model.CurrencyCode.of(code))} with no rate")
                                     }
                                 },
                                 paper,

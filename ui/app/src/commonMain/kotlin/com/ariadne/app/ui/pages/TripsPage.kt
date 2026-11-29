@@ -145,7 +145,7 @@ private fun TripsFilters(selected: TripsFilter, paper: Paper, choose: (TripsFilt
 private fun TripEntry(trip: Trip, highlighted: Boolean, cover: Int, today: LocalDay,
     metrics: TripRegisterMetrics?, paper: Paper, onOpen: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
-    val tint = if (paper.isNight) paper.raised else Color(0xFFFAF9F7)
+    val tint = paper.raised
     val colors = if (highlighted) {
         if (paper.isNight) listOf(paper.blueWash, paper.raised) else listOf(Color(0xFFD6D9E3), Color(0xFFBFC6D6))
     } else listOf(tint, tint)
@@ -207,7 +207,7 @@ private fun TripMetrics(trip: Trip, metrics: TripRegisterMetrics?, paper: Paper,
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             TripMetric(days, "Days", paper)
             TripMetric(open, "Open days", paper)
-            TripMetric(budget, "Budget · ${trip.baseCurrency.code}", paper)
+            TripMetric(budget, "Budget — ${trip.baseCurrency.code}", paper)
         }
     } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -215,7 +215,7 @@ private fun TripMetrics(trip: Trip, metrics: TripRegisterMetrics?, paper: Paper,
             Box(Modifier.width(0.5.dp).height(30.dp).background(paper.ink.copy(alpha = 0.10f)))
             Column(Modifier.weight(0.75f)) { TripMetric(open, "Open", paper) }
             Box(Modifier.width(0.5.dp).height(30.dp).background(paper.ink.copy(alpha = 0.10f)))
-            Column(Modifier.weight(1.8f)) { TripMetric(budget, "Budget · ${trip.baseCurrency.code}", paper) }
+            Column(Modifier.weight(1.8f)) { TripMetric(budget, "Budget — ${trip.baseCurrency.code}", paper) }
         }
     }
 }
@@ -234,16 +234,6 @@ private fun TripsSky(paper: Paper, modifier: Modifier) {
         val ink = paper.inkSoft
         drawCircle(ink.copy(alpha = 0.14f), radius = size.width * 0.44f,
             center = Offset(size.width * 0.85f, -30.dp.toPx()), style = Stroke(0.7.dp.toPx()))
-        val glint = Offset(size.width * 0.69f, 93.dp.toPx())
-        val star = Path().apply {
-            moveTo(glint.x, glint.y - 9.dp.toPx())
-            quadraticTo(glint.x + 1.dp.toPx(), glint.y - 1.dp.toPx(), glint.x + 8.dp.toPx(), glint.y)
-            quadraticTo(glint.x + 1.dp.toPx(), glint.y + 1.dp.toPx(), glint.x, glint.y + 9.dp.toPx())
-            quadraticTo(glint.x - 1.dp.toPx(), glint.y + 1.dp.toPx(), glint.x - 8.dp.toPx(), glint.y)
-            quadraticTo(glint.x - 1.dp.toPx(), glint.y - 1.dp.toPx(), glint.x, glint.y - 9.dp.toPx())
-            close()
-        }
-        drawPath(star, ink.copy(alpha = 0.45f))
         val plane = Offset(size.width * 0.86f, 130.dp.toPx())
         val unit = 0.7.dp.toPx()
         val silhouette = listOf(16f to 0f, 11f to -2f, 2f to -2f, -7f to -13f,

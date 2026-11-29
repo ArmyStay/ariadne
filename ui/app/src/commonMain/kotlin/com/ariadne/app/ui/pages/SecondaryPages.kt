@@ -88,28 +88,22 @@ private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: 
     Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).tap("Open $title", onClick = onClick)
         .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(44.dp).background(paper.blueWash, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(glyph, paper, size = 23.dp, color = paper.blue)
-        }
+        Icon(glyph, paper, size = 22.dp, color = paper.blue)
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 19.sp, lineHeight = 24.sp)
             Spacer(Modifier.height(3.dp))
             Body(detail, paper, serif = true, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
-        Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.blue)
     }
 }
 
 @Composable
 private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
-    Row(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-        Box(Modifier.padding(top = 4.dp).width(3.dp).height(18.dp).background(paper.blue, CircleShape))
-        Column {
-            Title(title, paper, size = 24.sp, lineHeight = 28.sp)
-            if (subtitle != null) {
-                Spacer(Modifier.height(3.dp))
-                Body(subtitle, paper, serif = true, color = paper.inkSoft, size = 14.sp)
-            }
+    Column {
+        Title(title, paper, size = 20.sp, lineHeight = 26.sp)
+        if (subtitle != null) {
+            Spacer(Modifier.height(4.dp))
+            Body(subtitle, paper, color = paper.inkSoft, size = 14.sp)
         }
     }
 }
@@ -117,7 +111,7 @@ private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
 @Composable
 public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
     Page(paper, wide, backdrop = {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(paper.blueWash.copy(alpha = 0.48f), paper.bg)))) {
+        Box(Modifier.fillMaxSize()) {
             TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).offset(x = 80.dp, y = (-80).dp)
                 .width(if (wide) 480.dp else 300.dp).height(350.dp), opacity = if (paper.isNight) 0.12f else 0.48f)
         }
@@ -127,17 +121,14 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 .padding(bottom = 40.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Label("01  —  MORE", paper, color = paper.blue, size = 10.sp, tracking = 1.8.sp,
-                    modifier = Modifier.weight(1f))
+                Title("More", paper, size = 40.sp, lineHeight = 46.sp, modifier = Modifier.weight(1f))
                 Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
                     .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
                     .tap("Open settings and profile") { model.go(Route.Preferences) }, contentAlignment = Alignment.Center) {
                     Icon(Glyph.Gear, paper, size = 22.dp, color = paper.blue)
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Title("More", paper, italic = true, size = if (wide) 64.sp else 56.sp, lineHeight = 64.sp)
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(8.dp))
             Body("Your journey, preferences, and more.", paper, serif = true,
                 color = paper.inkSoft, size = 15.sp, lineHeight = 22.sp)
             Spacer(Modifier.height(32.dp))
@@ -150,21 +141,12 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 }
             }
             Spacer(Modifier.height(28.dp))
-            MoreSection("Quick Access", paper, "Jump right in")
+            MoreSection("Shortcuts", paper)
             Spacer(Modifier.height(14.dp))
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stacked = maxWidth < 320.dp || (!wide && LocalDensity.current.fontScale > 1.3f)
-                if (stacked) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
-                        MoreShortcut(Glyph.Budget, "Add an expense", "Enter an amount without a photo", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
-                    }
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.weight(1f)) { model.go(Route.Trips) }
-                        MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.weight(1f)) { model.go(Route.ManualEntry) }
-                    }
-                }
+            Column {
+                MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
+                Rule(paper)
+                MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
             }
             Spacer(Modifier.height(30.dp))
             if (wide) {
@@ -190,7 +172,7 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Unit) {
     val trip = state.trip
     val title = trip?.name ?: "No open trip"
-    val detail = trip?.let { "${it.place ?: "Your journey"} · ${it.baseCurrency.code} trip currency" }
+    val detail = trip?.let { "${it.place ?: "Your journey"} — ${it.baseCurrency.code} trip currency" }
         ?: "Your trip register is ready when you are"
     val shape = RoundedCornerShape(22.dp)
     val largeType = LocalDensity.current.fontScale > 1.3f
@@ -203,8 +185,6 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
             paper.raised, paper.raised.copy(alpha = 0.94f), paper.raised.copy(alpha = 0.2f)))))
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(4.dp).height(57.dp).background(paper.blue, CircleShape))
-            Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
                 Label(when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" },
                     paper, color = paper.inkSoft, size = 8.5.sp, tracking = 1.sp)
@@ -214,7 +194,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Body(detail, paper, serif = true, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
                 if (largeType) {
                     Spacer(Modifier.height(8.dp))
-                    Body("View details ›", paper, serif = true, color = paper.blue, size = 12.sp)
+                    Body("View details", paper, serif = true, color = paper.blue, size = 12.sp)
                 }
             }
             if (!largeType) {
@@ -236,21 +216,15 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
 
 @Composable
 private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Paper, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
-    Row(modifier.heightIn(min = 88.dp).shadow(4.dp, shape).clip(shape).background(paper.raised)
-        .border(Bone.Hairline, paper.edge, shape).tap("Open $title", onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        Box(Modifier.size(36.dp).background(paper.blueWash, CircleShape)
-            .border(Bone.Hairline, paper.edge, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(glyph, paper, size = 20.dp, color = paper.blue)
-        }
+    Row(modifier.heightIn(min = 68.dp).tap("Open $title", onClick = onClick)
+        .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(glyph, paper, size = 22.dp, color = paper.blue)
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = if (title == "Trips") 19.sp else 16.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(4.dp))
-            Body(detail, paper, serif = true, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+            Title(title, paper, size = 18.sp, lineHeight = 24.sp)
+            Spacer(Modifier.height(3.dp))
+            Body(detail, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
-        Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
     }
 }
 
@@ -258,12 +232,10 @@ private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Pap
 private fun MoreTools(state: AppUiState, model: AppModel, paper: Paper) {
     MoreSection("On this device", paper)
     Spacer(Modifier.height(14.dp))
-    val shape = RoundedCornerShape(24.dp)
-    Column(Modifier.fillMaxWidth().shadow(4.dp, shape).clip(shape).background(paper.raised)
-        .border(Bone.Hairline, paper.edge, shape).padding(horizontal = 14.dp, vertical = 2.dp)) {
+    Column(Modifier.fillMaxWidth()) {
         MoreDestination(Glyph.Edit, "Settings & profile", "Currencies, appearance and your name", paper) { model.go(Route.Preferences) }
         Rule(paper)
-        MoreDestination(Glyph.Date, "Reminders", if (state.reminder.enabled) "Evening reminder · ${state.reminder.clock}" else "Evening reminder is off", paper) { model.openReminderSheet() }
+        MoreDestination(Glyph.Date, "Reminders", if (state.reminder.enabled) "Evening reminder — ${state.reminder.clock}" else "Evening reminder is off", paper) { model.openReminderSheet() }
         Rule(paper)
         MoreDestination(Glyph.Share, "Export your record", "Save a separate ZIP copy", paper) { model.go(Route.DataExport) }
     }
@@ -494,7 +466,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
             ManualChoiceCard("DATE", com.ariadne.model.LocalDay.parseOrNull(date)?.iso ?: "Select date", Glyph.Date, paper) { dateOpen = !dateOpen }
             if (dateOpen) {
                 Spacer(Modifier.height(12.dp))
-                LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
+                LineField("Date — YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
                 Spacer(Modifier.height(8.dp))
                 QuietAction("Use today", paper, { date = (state.calendarToday ?: state.today)?.iso.orEmpty(); error = null })
             }
@@ -531,12 +503,12 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     LineField("Your note", note, "Add a note…", paper, onChange = { note = it; error = null },
                         serif = false, textSize = 14.sp, singleLine = false)
                     Spacer(Modifier.height(8.dp))
-                    Body("English voice · on-device on Android · detected prices always need your confirmation", paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
+                    Body("English voice — on-device on Android — detected prices always need your confirmation", paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
                     if (note.length > 1800) Body("${note.length} / 2,000 characters", paper, size = 11.sp)
                 }
             }
             QuietAction(if (detailsOpen) "Hide optional details" else "More details", paper, { detailsOpen = !detailsOpen })
-            if (detailsOpen) LineField("Merchant or place · optional", merchant, "Where was it?", paper,
+            if (detailsOpen) LineField("Merchant or place — optional", merchant, "Where was it?", paper,
                 onChange = { merchant = it.take(60) }, serif = false)
             error?.let { Body(it, paper, color = paper.ink, size = 12.sp, lineHeight = 18.sp); Spacer(Modifier.height(10.dp)) }
             Spacer(Modifier.height(18.dp))
@@ -676,7 +648,7 @@ public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Bool
             Title(if (terms) "Terms of use" else "Privacy policy", paper,
                 size = if (wide) 44.sp else 34.sp, lineHeight = if (wide) 49.sp else 39.sp)
             Spacer(Modifier.height(12.dp))
-            Body("Updated ${LegalContent.Revision} · Product disclosure draft", paper,
+            Body("Updated ${LegalContent.Revision} — Product disclosure draft", paper,
                 color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(24.dp))
             Column(Modifier.fillMaxWidth().background(paper.sunk).padding(18.dp)) {
@@ -688,7 +660,7 @@ public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Bool
             }
             Spacer(Modifier.height(12.dp))
             sections.forEachIndexed { index, section ->
-                LegalSection("${(index + 1).toString().padStart(2, '0')}  ${section.title}", section.text, paper)
+                LegalSection(section.title, section.text, paper)
             }
             Spacer(Modifier.height(20.dp))
             Body("Operator and contact details are still required before public release. These pages do not claim that legal review is complete.",

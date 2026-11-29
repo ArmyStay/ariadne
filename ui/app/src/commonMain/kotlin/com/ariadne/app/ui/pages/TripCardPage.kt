@@ -38,14 +38,14 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     fun money(minor: Long) = Money.ofMinor(minor).format(trip.baseCurrency, false) + " " + trip.baseCurrency.code
     ScrollingMargin(paper, wide, margin = if (wide) 72.dp else 20.dp, vertical = 24.dp, ground = paper.tripGround) { _ ->
         Title(if (trip.phase == TripPhase.CLOSING) "Close the trip" else "Trip summary", paper)
-        Body(if (trip.isClosed) "Closed · read-only" else if (trip.phase == TripPhase.CLOSING)
-            "Closing · the shutter is stopped. Choose how to finish the outstanding frames." else "Active trip", paper)
+        Body(if (trip.isClosed) "Closed — read-only" else if (trip.phase == TripPhase.CLOSING)
+            "Closing — the shutter is stopped. Choose how to finish the outstanding frames." else "Active trip", paper)
         Spacer(Modifier.height(16.dp))
         if (trip.phase == TripPhase.CLOSING) {
             if (summary.unsettled.isNotEmpty()) {
                 Action("Settle ${summary.unsettled.size} outstanding frames", paper, model::settleOutstandingTrip, accent = true)
                 OutlineAction("Close with ${summary.unsettled.size} frames marked unsettled", paper, { model.finishTripClosing(true) })
-            } else Action("Close the trip · all frames settled", paper, { model.finishTripClosing(false) }, accent = true)
+            } else Action("Close the trip — all frames settled", paper, { model.finishTripClosing(false) }, accent = true)
             QuietAction("Cancel closing", paper, model::cancelTripClosing)
         }
         Spacer(Modifier.height(20.dp))
@@ -54,19 +54,19 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             drawLayer(cardLayer)
         }.background(paper.raised).border(Bone.Hairline, paper.edge).padding(24.dp)) {
             Title(trip.name, paper, size = 32.sp)
-            Label("${trip.startDate.iso} — ${trip.endDate.iso} · ${trip.phase.name.lowercase()}", paper)
+            Label("${trip.startDate.iso} — ${trip.endDate.iso} — ${trip.phase.name.lowercase()}", paper)
             Spacer(Modifier.height(22.dp))
             Label("YOURS", paper, color = paper.ink)
-            FigureRow("Total · ${trip.baseCurrency.code}", money(summary.total), paper, emphasised = true)
-            Body("${summary.frames} frames kept · ${summary.unsettled.size} unsettled · ${summary.deleted} deleted (tracked)", paper)
+            FigureRow("Total — ${trip.baseCurrency.code}", money(summary.total), paper, emphasised = true)
+            Body("${summary.frames} frames kept — ${summary.unsettled.size} unsettled — ${summary.deleted} deleted (tracked)", paper)
             if (summary.unconverted.isNotEmpty()) {
-                Label("Not converted · outside the total", paper)
+                Label("Not converted — outside the total", paper)
                 summary.unconverted.forEach { row ->
                     Body("${row.merchant ?: row.id}: ${row.amountMinor?.let { Money.ofMinor(it).format(row.currency!!, false) }} ${row.currency?.code}", paper)
                 }
             }
             Spacer(Modifier.height(20.dp))
-            Label("Per day · ${trip.baseCurrency.code}", paper)
+            Label("Per day — ${trip.baseCurrency.code}", paper)
             val maxDay = summary.days.values.maxOrNull()?.coerceAtLeast(1) ?: 1
             Canvas(Modifier.fillMaxWidth().height(110.dp).semantics { contentDescription = "Daily spending; exact dates and figures below" }) {
                 val step = size.width / summary.days.size.coerceAtLeast(1)
@@ -86,26 +86,26 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                 }
                 Spacer(Modifier.height(9.dp))
             }
-            Label("Paid by · converted settled amounts", paper)
+            Label("Paid by — converted settled amounts", paper)
             listOf(PaymentMethod.CASH, PaymentMethod.CARD, null).forEach { payment ->
                 FigureRow(payment?.label ?: "Unspecified", money(summary.payments[payment] ?: 0), paper)
             }
             if (summary.unsettled.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
-                Label("UNSETTLED · ${summary.unsettled.size}", paper, color = paper.ink)
+                Label("UNSETTLED — ${summary.unsettled.size}", paper, color = paper.ink)
                 summary.unsettled.forEach { row ->
-                    Body("${row.localDate.iso} · ${row.merchant ?: row.id} · " +
+                    Body("${row.localDate.iso} — ${row.merchant ?: row.id} — " +
                         (row.amountMinor?.let { value -> row.currency?.let { Money.ofMinor(value).format(it, false) + " " + it.code } } ?: "amount missing") +
-                        if (row.integrityIssues.isNotEmpty()) " · integrity review needed" else " · not settled", paper)
+                        if (row.integrityIssues.isNotEmpty()) " — integrity review needed" else " — not settled", paper)
                 }
             }
             Spacer(Modifier.height(22.dp)); Rule(paper); Spacer(Modifier.height(18.dp))
-            Label("THEIRS · quoted, never included in yours", paper)
+            Label("THEIRS — quoted, never included in yours", paper)
             if (summary.travellers.isEmpty()) Body("No traveller entries received.", paper)
             summary.travellers.forEach { traveller ->
                 Body(traveller.name, paper, color = paper.ink)
                 traveller.entries.forEach { row ->
-                    Body("${row.day.iso} · ${Money.ofMinor(row.amountMinor).format(row.currency, false)} ${row.currency.code} · ${row.merchantInitials.orEmpty()}", paper)
+                    Body("${row.day.iso} — ${Money.ofMinor(row.amountMinor).format(row.currency, false)} ${row.currency.code} — ${row.merchantInitials.orEmpty()}", paper)
                 }
             }
             Spacer(Modifier.height(22.dp)); Label("Record", paper)
@@ -113,7 +113,7 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                 val date = LocalDay.fromEpochDay(line.at / 86_400_000).iso
                 val hour = (line.at / 3_600_000 % 24).toString().padStart(2, '0')
                 val minute = (line.at / 60_000 % 60).toString().padStart(2, '0')
-                Body("$date $hour:$minute UTC · ${line.kind.lowercase().replace('_', ' ')} · ${line.reason}", paper, size = 12.sp)
+                Body("$date $hour:$minute UTC — ${line.kind.lowercase().replace('_', ' ')} — ${line.reason}", paper, size = 12.sp)
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -123,7 +123,7 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             OutlineAction("Reopen the trip and record the reason", paper, { model.reopenTrip(reopenReason) })
         }
         Spacer(Modifier.height(22.dp))
-        Label("Export · only when you choose", paper)
+        Label("Export — only when you choose", paper)
         Body("Files are saved through your device. Ariadne does not upload them. CSV contains your entries only; treat merchant cells as text when importing into a spreadsheet.", paper, size = 12.sp)
         OutlineAction("Save CSV", paper, { model.exportTripText(textExporter, true) })
         OutlineAction("Save text ledger", paper, { model.exportTripText(textExporter, false) })
