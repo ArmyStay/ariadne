@@ -1,0 +1,8 @@
+-- Existing trips keep their counting policy and old payments remain unspecified.
+ALTER TABLE trip ADD COLUMN receiptRequiredCategories TEXT NOT NULL DEFAULT '';
+ALTER TABLE trip ADD COLUMN lastPaymentMethod TEXT;
+ALTER TABLE trip ADD COLUMN duplicateWindowMillis INTEGER NOT NULL DEFAULT 600000;
+ALTER TABLE capture ADD COLUMN photoHash INTEGER;
+ALTER TABLE capture ADD COLUMN photoPresent INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE capture ADD COLUMN integrityReview TEXT;
+ALTER TABLE capture ADD COLUMN paymentMethod TEXT;

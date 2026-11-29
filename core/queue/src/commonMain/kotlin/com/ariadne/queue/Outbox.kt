@@ -91,7 +91,9 @@ public class Outbox(
         }
         update(current)
         for (event in events) applyLocked(id, event)
-        if (events.isEmpty()) publishOne(id)
+        if (repository.findById(id)?.integrityIssues?.isNotEmpty() == true)
+            repository.updateState(id, CaptureState.NEEDS_CONFIRMATION)
+        publishOne(id)
         true
     }
 
@@ -121,6 +123,10 @@ public class Outbox(
 
     private suspend fun applyLocked(id: String, event: QueueEvent, retryDelay: Long? = null): CaptureState? {
         val current = repository.findById(id) ?: return null
+        if (event == QueueEvent.Confirmed && current.integrityIssues.isNotEmpty()) {
+            publishOne(id)
+            return null
+        }
         val result = QueueState.next(current.state, event)
         if (result !is QueueTransition.Accepted) return null
         var attempts = current.failedAttempts

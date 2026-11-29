@@ -197,6 +197,19 @@ public fun SqlDriver.userVersion(): Long = try {
 private val AddedColumns: List<Triple<String, String, String>> = listOf(
     // table, column, declared type. The type matters: SQLite assigns affinity
     // from it, and a money column declared TEXT would store the digits as text.
+    Triple("trip", "receiptRequiredCategories", "TEXT NOT NULL DEFAULT ''"),
+    Triple("trip", "lastPaymentMethod", "TEXT"),
+    Triple("trip", "duplicateWindowMillis", "INTEGER NOT NULL DEFAULT 600000"),
+    Triple("capture", "photoHash", "INTEGER"),
+    Triple("capture", "photoPresent", "INTEGER NOT NULL DEFAULT 0"),
+    Triple("capture", "integrityReview", "TEXT"),
+    Triple("capture", "paymentMethod", "TEXT"),
+    Triple("capture", "rateScaled", "INTEGER"),
+    Triple("capture", "rateDate", "TEXT"),
+    Triple("settings", "displayName", "TEXT NOT NULL DEFAULT ''"),
+    Triple("settings", "appLanguage", "TEXT NOT NULL DEFAULT ''"),
+    Triple("settings", "preferencesConfirmed", "INTEGER NOT NULL DEFAULT 0"),
+    Triple("settings", "introCompleted", "INTEGER NOT NULL DEFAULT 0"),
     Triple("capture", "category", "TEXT"),
     Triple("capture", "note", "TEXT"),
     Triple("trip", "place", "TEXT"),

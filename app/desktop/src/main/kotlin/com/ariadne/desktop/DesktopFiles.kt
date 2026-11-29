@@ -36,6 +36,24 @@ internal class DesktopFiles(private val root: File) : PhotoFiles {
         if (file.isFile) file.readBytes() else null
     }
 
+    override suspend fun evidence(path: String): com.ariadne.model.PhotoEvidence = withContext(Dispatchers.IO) {
+        val file = safeFile(path)
+        if (file == null || !file.isFile || file.length() > MAX_COMPRESSED_IMAGE_BYTES || !file.hasSafeImageBounds())
+            return@withContext com.ariadne.model.PhotoEvidence(false)
+        runCatching {
+            javax.imageio.ImageIO.createImageInputStream(file).use { input ->
+                val reader = javax.imageio.ImageIO.getImageReaders(input).next()
+                try {
+                    reader.input = input
+                    val step = (maxOf(reader.getWidth(0), reader.getHeight(0)) / 1600).coerceAtLeast(1)
+                    val params = reader.defaultReadParam.apply { setSourceSubsampling(step, step, 0, 0) }
+                    val image = reader.read(0, params)
+                    com.ariadne.model.ReceiptFingerprint.fromArgb(image.width, image.height, image::getRGB)
+                } finally { reader.dispose() }
+            }
+        }.getOrDefault(com.ariadne.model.PhotoEvidence(false))
+    }
+
     override suspend fun delete(path: String): Unit = withContext(Dispatchers.IO) {
         val file = requireNotNull(safeFile(path)) { "Photo path escapes private storage" }
         // Unlike File.exists()/delete(), this distinguishes absence from permission/I/O failure.

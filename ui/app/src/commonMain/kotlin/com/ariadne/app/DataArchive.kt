@@ -117,6 +117,9 @@ internal object DataArchiveZip {
             append(",\"baseCurrency\":").append(json(trip.baseCurrency.code))
             append(",\"homeCurrency\":").append(json(trip.homeCurrency.code))
             append(",\"budgetMinor\":").append(trip.budgetMinor ?: "null")
+            append(",\"receiptRequiredCategories\":[").append(trip.receiptRequiredCategories.joinToString(",") { json(it.name) }).append(']')
+            append(",\"lastPaymentMethod\":").append(json(trip.lastPaymentMethod?.name))
+            append(",\"duplicateWindowMillis\":").append(trip.duplicateWindowMillis)
             append(",\"closedAt\":").append(trip.closedAt ?: "null").append('}')
         }
         append("],\"days\":[")
@@ -146,6 +149,10 @@ internal object DataArchiveZip {
             append(",\"rateScaled\":").append(capture.rateScaled ?: "null")
             append(",\"rateDate\":").append(json(capture.rateDate?.iso))
             append(",\"photo\":").append(json(photoEntries[capture.id]))
+            append(",\"photoPresent\":").append(capture.photoPresent)
+            append(",\"photoHash\":").append(json(capture.photoHash?.toString()))
+            append(",\"integrityReview\":").append(json(capture.integrityReview))
+            append(",\"paymentMethod\":").append(json(capture.paymentMethod?.name))
             append('}')
         }
         append("],\"rates\":[")

@@ -19,6 +19,10 @@ import kotlinx.coroutines.flow.Flow
  * by the compile harness. A driver type never crosses this line.
  */
 public interface Store : CaptureRepository {
+    public suspend fun savePhotoEvidence(id: String, path: String, evidence: com.ariadne.model.PhotoEvidence)
+    public suspend fun reviewIntegrity(id: String, reviewKey: String?)
+    /** One atomic user action: annotate this expense (if supplied) and remember the trip's choice. */
+    public suspend fun setPayment(tripId: String, captureId: String?, method: com.ariadne.model.PaymentMethod)
     public suspend fun trips(): List<Trip>
     public suspend fun trip(id: String): Trip?
     public suspend fun activeTrip(): Trip?
