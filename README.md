@@ -148,6 +148,24 @@ with the words it actually prints, in [`docs/UI-AND-FLOW.md`](docs/UI-AND-FLOW.m
 
 ## Run it, install it, build it
 
+### Free distribution, no store account
+
+Ariadne's distribution routes are **GitHub Releases, GitHub Pages and source**—not
+Play, the App Store or TestFlight. A release APK must be maintainer-signed and
+non-debuggable; Android may ask you to allow installation from the downloading app.
+This is expected for sideloading, not a claim that the APK is unsigned.
+
+See [release signing and recovery](docs/RELEASE-AND-RECOVERY.md) before building or
+upgrading, especially from the legacy debug APK. Do not uninstall to force a signature
+change: that deletes private data. The release workflow creates drafts for review;
+this PR does not publish a new APK. Changes are in [CHANGELOG.md](CHANGELOG.md).
+
+The browser has standalone install metadata and app-asset offline caching after a
+successful first load. **This is not persistent trip storage:** reload still clears
+records/photos. IndexedDB and restore remain outstanding; export before leaving.
+Installed/offline launch must not be advertised as a durable personal ledger.
+
+
 **In a browser, one click:** [armystay.github.io/ariadne](https://armystay.github.io/ariadne/).
 The updated source opens with a reference-led welcome, an expense introduction, then
 language/home currency before the first-trip form (see [onboarding references](docs/ONBOARDING-REFERENCES.md)). Publishing this flow requires

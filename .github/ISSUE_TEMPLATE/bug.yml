@@ -1,0 +1,30 @@
+name: Bug report
+description: A reproducible problem in Ariadne
+body:
+  - type: markdown
+    attributes:
+      value: Do not post private receipts, exports, passwords or signing keys. Use SECURITY.md for vulnerabilities.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit and install source
+      placeholder: APK release tag, browser build commit, or source checkout
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform, OS and browser/device
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized logs or screenshots
+      description: Remove names, addresses, account details and real receipt information.

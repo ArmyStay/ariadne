@@ -47,6 +47,18 @@ def stamp(site):
     html = html.replace('<head>', f'<head>\n<meta name="ariadne-build" content="{sha}">')
     html = html.replace('src="ariadne.js"', f'src="ariadne.js?v={sha}-{source_id}"')
     index.write_text(html)
+    # Build one immutable, complete app-asset generation. Data is NOT cached here.
+    for name in ('manifest.webmanifest', 'service-worker.js', 'icons/icon-192.png', 'icons/icon-512.png'):
+        expected = ROOT / 'app/wasm/src/wasmJsMain/resources' / name
+        if not (site / name).is_file() or digest(site / name) != digest(expected):
+            raise ValueError(f'Missing/stale PWA resource: {name}')
+    worker = site / 'service-worker.js'
+    version = sha + '-' + source_id
+    worker.write_text(worker.read_text().replace('__ARIADNE_OFFLINE_VERSION__', version))
+    offline = {'version': version, 'assets': {
+        str(p.relative_to(site)): digest(p) for p in sorted(site.rglob('*'))
+        if p.is_file() and p.name not in ('offline-assets.json', 'build-info.json', 'service-worker.js')}}
+    (site / 'offline-assets.json').write_text(json.dumps(offline, indent=2) + '\n')
     manifest = {'commit': sha, 'dirty': dirty, 'sourceId': source_id,
                 'builtAt': datetime.now(timezone.utc).isoformat(), 'renderer': 'shared-compose',
                 'sources': source_hashes,
