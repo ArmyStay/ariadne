@@ -14,7 +14,14 @@ import kotlinx.coroutines.CompletableDeferred
 fun rememberAndroidDataArchiveExporter(context: Context): DataArchiveExporter {
     val pending = remember { mutableStateOf<PendingDataArchiveExport?>(null) }
     val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
+        object : ActivityResultContracts.CreateDocument("*/*") {
+            override fun createIntent(context: Context, input: String): android.content.Intent =
+                super.createIntent(context, input).setType(when (input.substringAfterLast('.')) {
+                    "csv" -> "text/csv"
+                    "txt" -> "text/plain"
+                    else -> "application/zip"
+                })
+        },
     ) { uri: Uri? ->
         val request = pending.value
         pending.value = null
@@ -41,6 +48,7 @@ fun rememberAndroidDataArchiveExporter(context: Context): DataArchiveExporter {
 
     return remember(context, launcher) {
         object : DataArchiveExporter {
+            override suspend fun saveText(fileName: String, text: String, mime: String): Boolean = saveZip(fileName, text.encodeToByteArray())
             override suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean {
                 check(pending.value == null) { "A data export is already in progress." }
                 val request = PendingDataArchiveExport(bytes, CompletableDeferred())

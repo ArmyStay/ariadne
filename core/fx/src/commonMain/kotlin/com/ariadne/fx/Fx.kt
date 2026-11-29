@@ -164,6 +164,11 @@ public class Tally(
                 converted++
                 continue
             }
+            if (capture.rateFrozen && capture.rateScaled == null) {
+                unconverted[code] = (unconverted[code] ?: 0L) + raw
+                unconvertedCount++
+                continue
+            }
             val snapshot = capture.rateScaled
             val conversion = if (snapshot != null) {
                 fx.convertAt(amount, code, baseCurrency, snapshot)

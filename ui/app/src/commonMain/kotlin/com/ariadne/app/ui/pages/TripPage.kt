@@ -329,7 +329,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         if (trip.isClosed) {
             Action("The card", paper, { model.go(Route.TripCard(trip.id)) }, accent = true)
         } else {
-            Action("Close the trip into a card", paper, { model.closeTripIntoCard() }, accent = true)
+            Action(if (trip.phase == com.ariadne.model.TripPhase.CLOSING) "Continue closing" else "Close the trip", paper, { if (trip.phase == com.ariadne.model.TripPhase.CLOSING) model.go(Route.TripCard(trip.id)) else model.closeTripIntoCard() }, accent = true)
         }
         Spacer(Modifier.height(12.dp))
         if (others.isNotEmpty()) {

@@ -64,6 +64,7 @@ public class Outbox(
 
     /** Explicit reread is different from an automatic retry: start a fresh attempt budget. */
     public suspend fun requestRetry(id: String): Boolean = mutex.withLock {
+        if (!repository.canEdit(id)) return@withLock false
         val current = repository.findById(id) ?: return@withLock false
         val target = if (current.state == CaptureState.QUEUED) CaptureState.QUEUED else
             (QueueState.next(current.state, QueueEvent.Retried) as? QueueTransition.Accepted)?.to
@@ -78,9 +79,13 @@ public class Outbox(
         id: String,
         confirm: Boolean = false,
         noAmount: Boolean = false,
+        expectedReviewKey: String? = null,
         update: suspend (Capture) -> Unit,
     ): Boolean = mutex.withLock {
+        if (!repository.canEdit(id)) return@withLock false
         val current = repository.findById(id) ?: return@withLock false
+        if (expectedReviewKey != null && (com.ariadne.model.DayReconciliation.key(current) != expectedReviewKey ||
+                !com.ariadne.model.DayReconciliation.ready(current))) return@withLock false
         val events = if (confirm && !current.state.isFinished) listOf(
             if (noAmount) QueueEvent.MarkedNoAmount else QueueEvent.AmountEntered,
             QueueEvent.Confirmed,
@@ -90,6 +95,7 @@ public class Outbox(
             state = (QueueState.next(state, event) as? QueueTransition.Accepted)?.to ?: return@withLock false
         }
         update(current)
+        if (confirm) repository.recordUnsettled(id, false)
         for (event in events) applyLocked(id, event)
         if (repository.findById(id)?.integrityIssues?.isNotEmpty() == true)
             repository.updateState(id, CaptureState.NEEDS_CONFIRMATION)
@@ -104,6 +110,7 @@ public class Outbox(
         retryDelay: Long? = null,
         update: suspend (Capture) -> Unit = {},
     ): Boolean = mutex.withLock {
+        if (!repository.canEdit(id)) return@withLock false
         val current = repository.findById(id) ?: return@withLock false
         if (current.state != CaptureState.EXTRACTING) return@withLock false
         update(current)
@@ -122,6 +129,7 @@ public class Outbox(
     }
 
     private suspend fun applyLocked(id: String, event: QueueEvent, retryDelay: Long? = null): CaptureState? {
+        if (!repository.canEdit(id)) return null
         val current = repository.findById(id) ?: return null
         if (event == QueueEvent.Confirmed && current.integrityIssues.isNotEmpty()) {
             publishOne(id)
@@ -179,6 +187,9 @@ public class Outbox(
 
 /** Persistence contract the outbox is written against. Implemented in `:core:store`. */
 public interface CaptureRepository {
+    public suspend fun canEdit(id: String): Boolean = true
+    public suspend fun recordOcrQuality(id: String, confidence: Double?, batchEligible: Boolean) {}
+    public suspend fun recordUnsettled(id: String, unsettled: Boolean) {}
     public suspend fun insert(capture: Capture)
     public suspend fun updateState(id: String, state: CaptureState)
     public suspend fun updateDetails(

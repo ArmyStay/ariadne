@@ -50,6 +50,13 @@ upgrade.executescript((sqlroot / '9.sqm').read_text())
 upgrade.executescript((sqlroot / '10.sqm').read_text())
 assert upgrade.execute('SELECT receiptRequiredCategories,lastPaymentMethod,duplicateWindowMillis FROM trip').fetchone() == ('',None,600000)
 assert upgrade.execute('SELECT amountMinor,photoHash,photoPresent,integrityReview,paymentMethod FROM capture').fetchone() == (4500,None,0,None,None)
+upgrade.execute("UPDATE trip SET closedAt=123 WHERE id='legacy'")
+upgrade.executescript((sqlroot / '11.sqm').read_text())
+assert upgrade.execute("SELECT phase,closedAt FROM trip WHERE id='legacy'").fetchone() == ('CLOSED',123)
+assert upgrade.execute("SELECT reimbursable,unsettled,batchEligible,rateFrozen FROM capture").fetchone() == (None,0,0,0)
+# SQL-level guards are necessary even if a caller passed a stale editable UI snapshot.
+upgrade.execute(query('updateCaptureDetails'), (999,'USD','Changed',0,99,'legacy-receipt'))
+assert upgrade.execute("SELECT amountMinor FROM capture WHERE id='legacy-receipt'").fetchone() == (4500,)
 upgrade.close()
 
 with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:

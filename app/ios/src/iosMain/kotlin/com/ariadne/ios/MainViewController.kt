@@ -176,6 +176,24 @@ private class IosTripCardImageExporter(
 private class IosDataArchiveExporter(
     private val hostController: () -> UIViewController,
 ) : DataArchiveExporter {
+    private var documentDelegate: platform.UIKit.UIDocumentPickerDelegateProtocol? = null
+    override suspend fun saveText(fileName: String, text: String, mime: String): Boolean {
+        val path = NSTemporaryDirectory() + fileName
+        check(writeBytes(path, text.encodeToByteArray()))
+        return suspendCoroutine { continuation ->
+            val picker = platform.UIKit.UIDocumentPickerViewController(forExportingURLs = listOf(NSURL.fileURLWithPath(path)), asCopy = true)
+            var completed = false
+            fun finish(saved: Boolean) {
+                if (!completed) { completed = true; documentDelegate = null; continuation.resume(saved) }
+            }
+            documentDelegate = object : platform.darwin.NSObject(), platform.UIKit.UIDocumentPickerDelegateProtocol {
+                override fun documentPicker(controller: platform.UIKit.UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) { finish(true) }
+                override fun documentPickerWasCancelled(controller: platform.UIKit.UIDocumentPickerViewController) { finish(false) }
+            }
+            picker.delegate = documentDelegate
+            hostController().presentViewController(picker, animated = true, completion = null)
+        }
+    }
     override suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean {
         val path = NSTemporaryDirectory() + fileName
         check(writeBytes(path, bytes)) {
