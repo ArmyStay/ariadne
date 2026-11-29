@@ -153,7 +153,9 @@ private class WasmServices : PlatformServices {
     override fun preferredLocales(): List<String> = browserLocaleTags().split(',')
 
     override val storageDisclosure: String =
-        "This browser build keeps trips, rates and receipt photos in memory; reloading the page clears them. Setup preferences are remembered in this browser when local storage is available. Trip Card PNGs download to your device."
+        "This browser build keeps trips, rates and receipt photos in memory; reloading the page clears them. " +
+            "Export the trip card or a ZIP before reloading; ZIPs cannot be restored in this build. " +
+            "Setup preferences are remembered in this browser when local storage is available. Trip Card PNGs download to your device."
 
     override val rateDisclosure: String =
         "This build does not fetch rates online. Rates you enter last only for this page session; the date shown is the saved rate's effective date."

@@ -71,11 +71,15 @@ fun MainViewController(media: IosMediaBridge): UIViewController {
 
 private class IosServices(private val media: IosMediaBridge) : PlatformServices {
     override fun files(): com.ariadne.app.PhotoFiles = IosPhotoFiles(media)
-    @OptIn(ExperimentalForeignApi::class)
-    override fun preferredLocales(): List<String> = platform.Foundation.NSLocale.preferredLanguages.mapNotNull { it as? String }
+    // Preserve main's Kotlin/Native compatibility fix: this SDK does not expose
+    // NSLocale.preferredLanguages. Saved preferences and explicit choice still work.
+    override fun preferredLocales(): List<String> = emptyList()
 
     override val storageDisclosure: String =
-        "Trip records stay in this app's local database. Receipt photos are stored in private Application Support, excluded from iCloud backup. Nothing is synced by Ariadne."
+        "Trip records stay in this app's local database. Receipt photos are stored in private Application Support, excluded from iCloud backup. Nothing is synced by Ariadne. " +
+            "Uninstalling Ariadne removes this local data; export the trip card or a ZIP first. " +
+            "ZIPs cannot be restored in this build."
+
 
     override val rateDisclosure: String =
         "This build does not fetch rates online. Rates you enter are kept in the local database, and the date shown is the saved rate's effective date."
