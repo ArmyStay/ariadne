@@ -26,3 +26,8 @@ local.properties
 node_modules/
 __pycache__/
 *.pyc
+
+# Generated iPhone host project and local Xcode state (project.yml is canonical)
+/app/iosHost/Ariadne.xcodeproj/
+/app/iosHost/DerivedData/
+**/xcuserdata/
