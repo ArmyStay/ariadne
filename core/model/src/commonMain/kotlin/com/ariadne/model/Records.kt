@@ -171,6 +171,10 @@ public data class Rate(
 
 /** Single-row settings table. */
 public data class Settings(
+    /** Empty means no explicit language choice has been saved yet. */
+    public val appLanguage: String = "",
+    public val preferencesConfirmed: Boolean = false,
+    public val introCompleted: Boolean = false,
     public val baseCurrency: CurrencyCode = CurrencyCode.of("INR"),
     public val homeCurrency: CurrencyCode = CurrencyCode.of("INR"),
     public val theme: Theme = Theme.LIGHT,

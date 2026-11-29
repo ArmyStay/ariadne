@@ -359,3 +359,19 @@ bootstrapped JDK; it failed before compilation while downloading Gradle 9.9.2 (T
 handshake/EOF). No APK, Android instrumentation result, device microphone test or rendered
 pixel-match result is claimed. The actual desktop-native Vosk inference result above is
 separate from these Android build/device limitations.
+
+
+## Preferences-first onboarding
+
+`tools/adversarial-check.sh` compiles the actual onboarding model and bundled catalogues.
+It tests explicit-region suggestions, unsupported/script language fallback, all eleven
+catalogue key sets, the setup-before-trip gate, separate trip/home currency, restart,
+save-failure retry, and returning-user/replay behavior. The SQLite probe tests migration 8
+against an existing settings row and exercises the real upsert query.
+
+The Playwright gate in `tools/demo-browser/check.mjs` now also clicks through the real
+setup and both intro pages, captures those pages, and verifies a reload skips completed
+onboarding. It must run against a newly compiled distribution: results from an earlier
+Wasm build do not validate this redesign. Preview fixtures include 320px, 200% text,
+Polish, Tamil and Arabic setup. Native glyph shaping, touch swipes, RTL, keyboard and
+safe-area behavior still need rendered/device review; syntax/source gates cannot prove them.

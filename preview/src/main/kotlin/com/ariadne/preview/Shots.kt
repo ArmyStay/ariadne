@@ -54,9 +54,20 @@ fun main(args: Array<String>) {
 
     val shots = listOf(
         // The front door on a first run: no trip, so the form.
-        Shot("01-new-trip", 440, 900, seed = false, route = { it.startNewTrip() }),
-        Shot("01-new-trip-desktop", 1200, 800, seed = false, route = { it.startNewTrip() }),
+        Shot("01-new-trip", 440, 900, seed = false, route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.finishIntro() }, settle = 2),
+        Shot("01-new-trip-desktop", 1200, 800, seed = false, route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.finishIntro() }, settle = 2),
         Shot("01-onboarding", 440, 900, seed = false),
+        Shot("01-onboarding-small", 320, 640, seed = false),
+        Shot("01-onboarding-wide", 1280, 900, seed = false),
+        Shot("01-onboarding-expenses", 393, 852, seed = false, route = { it.confirmSetup("en", "INR") }, settle = 1),
+        Shot("01-onboarding-summary", 393, 852, seed = false,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.onboardingPage(2) }, settle = 2),
+        Shot("01-onboarding-arabic", 393, 852, seed = false,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ar", "AED") else it.onboardingPage(0) }, settle = 2),
+        Shot("01-onboarding-tamil", 393, 852, seed = false,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ta", "INR") else it.onboardingPage(0) }, settle = 2),
+        Shot("01-onboarding-polish-200", 393, 852, seed = false, fontScale = 2f,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("pl", "PLN") else it.onboardingPage(0) }, settle = 2),
         Shot("02-today", 440, 900, route = { it.go(Route.Home) }),
         Shot("02-today-desktop", 1200, 800, route = { it.go(Route.Home) }),
         // Part-scrolled, so the still shows the scroll rail half way down and not

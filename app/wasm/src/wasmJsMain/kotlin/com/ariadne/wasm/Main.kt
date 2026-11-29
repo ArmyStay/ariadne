@@ -41,7 +41,7 @@ fun main() {
     // instalment: one link a reviewer can paste, no clicking through a form first.
     // The intro's own "Or look at a sample trip" does the same thing without a URL.
     graph.model.onStarted {
-        if (wantsDemoSeed() && graph.model.state.value.route == com.ariadne.app.Route.Onboarding) {
+        if (wantsDemoSeed() && graph.model.state.value.trip == null) {
             graph.model.startTripDemo()
         }
     }
@@ -62,8 +62,8 @@ fun main() {
                 }
             }
         }
-        LaunchedEffect(state.route, state.isStartingUp, opened) {
-            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route))
+        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed) {
+            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed)
         }
         CompositionLocalProvider(
             LocalTripCardImageExporter provides WasmTripCardImageExporter,
@@ -91,8 +91,10 @@ private fun wantsDemoSeed(): Boolean = js("new URLSearchParams(window.location.s
 private fun requestedPage(): String = js("new URLSearchParams(window.location.search).get('page') || ''")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun browserReady(route: String): Unit = js("""(() => {
+private fun browserReady(route: String, step: Int, confirmed: Boolean): Unit = js("""(() => {
     document.documentElement.dataset.ariadneRoute = route;
+    document.documentElement.dataset.ariadneOnboardingStep = String(step);
+    document.documentElement.dataset.ariadnePreferencesConfirmed = String(confirmed);
     requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event('ariadne-ready'))));
 })()""")
 
@@ -140,9 +142,10 @@ private fun routeSlug(route: Route): String = when (route) {
 }
 
 private class WasmServices : PlatformServices {
+    override fun preferredLocales(): List<String> = browserLocaleTags().split(',')
 
     override val storageDisclosure: String =
-        "This browser build keeps trips, rates and receipt photos in memory; reloading the page clears them. Trip Card PNGs download to your device."
+        "This browser build keeps trips, rates and receipt photos in memory; reloading the page clears them. Setup preferences are remembered in this browser when local storage is available. Trip Card PNGs download to your device."
 
     override val rateDisclosure: String =
         "This build does not fetch rates online. Rates you enter last only for this page session; the date shown is the saved rate's effective date."
@@ -150,7 +153,7 @@ private class WasmServices : PlatformServices {
     override fun store(): com.ariadne.store.Store =
         // Browser data is session-local in this build; the disclosure explains
         // that reloads clear the record.
-        com.ariadne.store.InMemoryStore()
+        BrowserPreferenceStore()
 
     override fun recognizer(): TextRecognizer = WasmBrowserRecognizer()
 
@@ -265,3 +268,39 @@ private class WasmBrowserRecognizer : TextRecognizer {
     override suspend fun recognize(imagePath: String): OcrResult =
         OcrResult.Failure("browser OCR is disabled to keep receipt data local")
 }
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun browserLocaleTags(): String = js("(navigator.languages || [navigator.language || '']).join(',')")
+
+/** Store only first-run preferences, not financial data, in browser storage. */
+private class BrowserPreferenceStore(
+    private val memory: com.ariadne.store.Store = com.ariadne.store.InMemoryStore(),
+) : com.ariadne.store.Store by memory {
+    private var loaded = false
+    override suspend fun settings(): com.ariadne.model.Settings {
+        val base = memory.settings()
+        if (loaded) return base
+        loaded = true
+        val fields = readSetupPreferences().split('|')
+        if (fields.size != 4 || com.ariadne.app.SetupLanguage.of(fields[0]) == null ||
+            com.ariadne.model.CurrencyCatalog.of(fields[1]) == null || fields[2] !in listOf("0", "1") || fields[3] !in listOf("0", "1")) return base
+        val restored = base.copy(appLanguage = fields[0], homeCurrency = com.ariadne.model.CurrencyCode.of(fields[1]),
+            baseCurrency = com.ariadne.model.CurrencyCode.of(fields[1]),
+            preferencesConfirmed = fields[2] == "1", introCompleted = fields[2] == "1" && fields[3] == "1")
+        memory.saveSettings(restored)
+        return restored
+    }
+    override suspend fun saveSettings(settings: com.ariadne.model.Settings) {
+        loaded = true
+        memory.saveSettings(settings)
+        if (com.ariadne.app.SetupLanguage.of(settings.appLanguage) != null) writeSetupPreferences(
+            listOf(settings.appLanguage, settings.homeCurrency.code,
+                if (settings.preferencesConfirmed) "1" else "0", if (settings.introCompleted) "1" else "0").joinToString("|"))
+    }
+}
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun readSetupPreferences(): String = js("(() => { try { return localStorage.getItem('ariadne.setup.v1') || ''; } catch (_) { return ''; } })()")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun writeSetupPreferences(value: String): Unit = js("(() => { try { localStorage.setItem('ariadne.setup.v1', value); } catch (_) { } })()")

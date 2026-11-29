@@ -252,6 +252,15 @@ public data class AppUiState(
      */
     public val theme: Settings.Theme = Settings.Theme.LIGHT,
     public val displayName: String = "",
+    public val appLanguage: String = "en",
+    public val homeCurrency: String = "INR",
+    public val suggestedCurrency: String? = null,
+    public val preferencesConfirmed: Boolean = false,
+    public val introCompleted: Boolean = false,
+    /** 0 = preferences, 1 = expenses, 2 = summary. */
+    public val onboardingStep: Int = 0,
+    public val onboardingError: Boolean = false,
+    public val onboardingReturnToSettings: Boolean = false,
     public val trip: Trip? = null,
     public val today: LocalDay? = null,
     public val dayCards: List<DayCard> = emptyList(),
