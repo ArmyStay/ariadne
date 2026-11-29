@@ -31,8 +31,12 @@ what it does not have:**
 
 The iPhone host is in `app/iosHost`, with AVFoundation camera access, PhotosUI selection,
 private receipt storage and the iOS Meta DAT SDK. See [iPhone build and test steps](docs/IPHONE.md).
-CI is configured to build the Swift app and simulator tests, not only the Kotlin framework. Hardware
-verification and signing are separate from a successful build.
+CI is configured to link the framework, build the Swift app, boot an iPhone simulator,
+launch Ariadne and capture the real first-run screen. The independent `ios` job uploads
+`ios-verification-<sha>` with screenshots and logs, including failures. See the
+[iOS verification guide](docs/IPHONE.md#ci-launch-and-screenshot-verification). Screenshots
+will be added here only after a successful run and visual review—not generated stand-ins.
+Hardware verification and signing are separate from this simulator smoke check.
 
 ## The promise this repo keeps in code, not in slides
 

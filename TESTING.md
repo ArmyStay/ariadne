@@ -383,3 +383,10 @@ on macOS builds the Swift app and its XCTest bundle; `bash tools/ios-build.sh de
 builds unsigned for an iPhone. `IOS_SIMULATOR_ID=<udid> bash tools/ios-build.sh test`
 runs native storage/image tests on an Apple Silicon simulator. See `docs/IPHONE.md`
 for installation and the permission/camera/picker/Meta acceptance checklist.
+
+`bash tools/ios-verify.sh` then boots a disposable iPhone simulator, installs the built
+app, checks that it stays alive and takes a real first-launch screenshot. The `ios` CI
+job runs this after the simulator build and uploads `ios-verification-<sha>` even on
+failure. It uses bounded boot retries; install/launch/crash failures are not suppressed.
+`python3 -m unittest discover -s tools -p ios_verify_test.py -v` tests the harness on
+Linux with fake subprocess results; those tests are not iOS screenshots/runtime proof.

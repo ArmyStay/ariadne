@@ -48,6 +48,57 @@ CI's existing macOS job is configured to build the native Swift host for simulat
 compiles XCTest, and uploads the simulator products. It does **not** claim camera or
 Meta verification merely because a framework compiles.
 
+## CI launch and screenshot verification
+
+The independent `ios` job in `.github/workflows/ci.yml` runs on `macos-latest`
+(Apple Silicon is required by the current arm64 simulator target). It now:
+
+1. Records checkout SHA, Xcode version and runner architecture.
+2. Explicitly links `:app:ios:linkDebugFrameworkIosSimulatorArm64` and retains device compilation.
+3. Builds the **actual** `app/iosHost/Ariadne.xcodeproj`, scheme `Ariadne`, including
+   native test compilation. This is not a hypothetical `iosApp` project.
+4. Runs `bash tools/ios-verify.sh`: selects a locally installed iOS 17.2+ runtime and
+   iPhone type (prefers iPhone 16 within the latest runtime; otherwise an available
+   iPhone). Creates a disposable simulator so screenshots cannot reuse old app data.
+5. Boots by UDID with at most three attempts, 180 seconds per bootstatus wait. A failed
+   boot command is tolerated only if bootstatus confirms readiness. Exhaustion is red.
+6. Installs the built Ariadne.app, launches `com.ariadne.app`, waits six seconds, confirms
+   the launched PID still exists, and captures `ios-first-launch.png` via simctl.
+7. Keeps `result.json` (stage, source SHA, selected runtime/device, PID, image dimensions
+   and SHA-256), simulator/app logs, new app-specific crash reports and build logs.
+   Shuts down/deletes only the simulator this run created.
+8. Uploads `ios-verification-<sha>` **even on failure**. Build failures may have only
+   environment/build logs and no screenshot; no image is fabricated to fill the gap.
+
+The unsigned device build is retained and runs even if the new launch smoke fails,
+provided the simulator build succeeded. Existing Android/desktop jobs and the Pages
+workflow do not depend on this iOS job. iOS remains submission upside, not a new
+release dependency for the other platforms. No tests are bypassed to obtain a green run.
+
+After a successful run, inspect the screenshot from the artifact before adding it to
+README/docs, and retain its run URL + source SHA + simulator model/runtime alongside it.
+A first install normally shows onboarding, **not Home**; the filename deliberately does
+not claim a seeded Home route. A PNG and a surviving process are not an automated visual
+correctness assertion. They do not prove picker interactions, permission denial flows,
+VoiceOver, real sensors, Meta glasses, signing, or physical-device installation.
+
+On a Mac after building, run the same harness locally:
+
+```
+bash tools/ios-verify.sh
+```
+
+On Linux, test only the orchestration (fake subprocess responses, not iOS):
+
+```
+python3 -m unittest discover -s tools -p ios_verify_test.py -v
+```
+
+These tests are also invoked by `tools/adversarial-check.sh`. They cover available
+runtime selection, retries/already-booted/exhaustion, fresh simulator creation, missing
+bundles/executables, launch failure/early crash, PNG validation and Linux refusal.
+No new real simulator screenshots are claimed until a CI run actually supplies them.
+
 ## Run later in Simulator
 
 ```
