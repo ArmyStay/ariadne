@@ -260,7 +260,10 @@ No other page responds to keys.
 `Onboarding` now follows the user-approved references: welcome **1/3**, expenses **2/3**,
 then language and home currency **3/3**. **Skip for now** goes to preferences, not the trip form.
 Only a successful final preference/completion save opens `NewTrip`; **Create trip** remains
-an explicit action and is the first operation that creates a real trip.
+an explicit action and is the first operation that creates a real trip. The landing choice
+is the traveller's shared home currency and the default for new trips. Existing trips keep
+their own base currency; changing home currency updates their conversion target without
+rewriting expense amounts.
 
 **Try a sample trip** and **Join with a code** remain secondary actions on the first-trip
 form. The explicit browser reviewer link `?seed=demo` can still open sample data directly.
@@ -492,10 +495,12 @@ to the no-trip introduction.
 6. closing line: "No account. No sync. The record stays here."
 
 **The home microphone.** Opens the shared `Route.ManualEntry` page and requests an
-English voice note. Android uses the bundled Vosk model, never a recognition-service
-intent or online fallback. The transcript is appended to Notes and remains editable.
-No amount/category extraction or automatic expense save occurs on this path. Cancel,
-permission denial, leaving the page and backgrounding stop the recording. See
+offline English dictation. Android uses the bundled Vosk model, never a recognition-service
+intent or online fallback. The model warm-up and listening state show an animated buffer
+indicator. A spoken price is parsed into a proposed amount and must be confirmed before it
+fills the amount field; the expense itself is still saved only when **Add Expense** is
+pressed. Speech without a recognizable price is appended to Notes and remains editable.
+Cancel, permission denial, leaving the page and backgrounding stop the recording. See
 `docs/OFFLINE-VOICE.md` for model, storage, memory and verification limits.
 
 **No trip.** The Home text explains either first-run or all-trips-closed state, then
@@ -541,7 +546,7 @@ tracked label. Under it:
 1. the trip's name as a serif `Title`, 34 sp (46 wide) — `Korea`;
 2. `KOREA · 2026-11-27 — 2026-12-03` — name, start, em dash, end, 9 sp tracked,
    `paper.inkFaint`;
-3. **SPENT SO FAR** (9 sp, tracking 0.4) over the trip's total in its base currency, set
+3. **SPENT SO FAR** (9 sp, tracking 0.4) in the trip's base currency, with an optional saved-rate home-currency estimate below it, set
    in the *serif* at 33 sp (44 wide) — `₹0.00`. It is the sum of `state.dayFigures`,
    which `loadTripDays` converts per capture, so it is one currency's money;
 4. opposite it, on the same baseline: `0 OF 7 DAYS CLOSED`;
@@ -744,9 +749,10 @@ off a roll. Inside:
 - **SAY THE AMOUNT** — a drawn microphone (`MicAction`: the 16 dp mark `MicMark` beside
   the words, inside a hairline capsule that fills the column), shown only while the
   entry is open. It opens the platform's speech dialog and reads the sentence with
-  `SpokenExpense`, which files the figure and lands the entry confirmed. While the
-  recogniser is open the capsule takes the blue wash and the label reads
-  **LISTENING…**; with no recogniser it reads **No microphone in this build**.
+  `SpokenExpense`. A recognized price appears as a review card with **Yes, use this price**
+  and **No — edit it**; only the affirmative action calls `hearAmount` and confirms the
+  amount. While the recogniser is preparing/listening, animated bars show activity; with
+  no recogniser it reads **No microphone in this build**.
 
 Nothing on this page scrolls: the head, the card, the three lines and the answers are
 one column that fits the window.
@@ -851,11 +857,10 @@ still yours."* + **SEE THE CARD** + **THE REGISTER**.
 
 ### 5.11 Stats — `StatsPage.kt`, Stats tab
 
-**Header.** An editorial `Spending` title and `Across all trips · CODE` in the active
-trip's home currency (or the saved home currency when no trip is active). Confirmed
-expenses across trips are included; amounts without a saved conversion rate are omitted
-from converted totals and counted. **Rail:** all-time converted total, entry count, and
-home currency.
+**Header.** An editorial `Spending` title and `Across all trips · CODE` in the saved,
+shared home currency, independent of which trip is open. Confirmed expenses across trips
+are included; amounts without a saved conversion rate are omitted from converted totals
+and counted. **Rail:** all-time converted total, entry count, and home currency.
 
 Stats opens on **7 days** (today and the preceding six calendar days); the selector also
 offers **30 days** and **All time**. It uses the wall-clock `calendarToday`, not the date
@@ -952,10 +957,10 @@ Stacked entry points use the shell's **BACK TO [PARENT]**
 action.
 **Rail:** `on device only`, `no account · no sync`.
 
-The page groups controls into five raised paper panels: profile; currencies, dates, and
-appearance; exchange rates; local data; and the current trip. Each group has a serif
-heading, one-line purpose, and a navy rule, keeping related controls together during the
-long phone scroll. The Home globe's top and bottom edges both fade into the page stock.
+The page groups controls into five compact raised-paper accordions: profile; currencies,
+dates, and appearance; exchange rates; local data; and the current trip. Each has a serif
+heading and one-line purpose; Currencies & dates opens by default and the other sections
+expand on demand, reducing the phone scroll without hiding what each section contains.
 
 **Your profile.** A display-name field (`Your name`) saved only on this device.
 
@@ -964,15 +969,17 @@ long phone scroll. The Home globe's top and bottom edges both fade into the page
 | Row | Type | Note under it |
 | --- | --- | --- |
 | `Base currency` | `CurrencyField` → `editTripCurrency` | `Every total is stated in this one` |
-| `Home currency` | `CurrencyField` → `editTripHomeCurrency` | `What a foreign amount is converted back to` |
+| `Home currency` | `CurrencyField` → `editTripHomeCurrency` | `Shared home currency for every trip and report`; changing it updates all trips' conversion target |
 | `Dates` | read-out | today's ISO date + `, ISO order`; `—, ISO order` when no day is open |
 | `Paper` | three chips | `Light paper, always` · `Follows this device's light or dark setting` · `Night paper: the same design on dark stock` |
 
 The Paper chips read `Light`, `System`, `Night` and call `setTheme(...)`; fresh settings
 default to `Light`, and the chosen one is drawn in `paper.blue`.
 
-**Exchange rates.** One row per currency in use, plus `THB`, `USD`, `EUR`, `GBP`,
-`JPY`. Each row, top to bottom:
+**Exchange rates.** One row per currency in use, the selected home currency, plus
+`THB`, `USD`, `EUR`, `GBP`, and `JPY`. The home-currency pair is included in the explicit
+fetch request too, so the trip's base total can show a saved-rate home estimate. Each row,
+top to bottom:
 
 - a budget glyph, the currency **code** as a serif `Title` (e.g. `SGD`), a blue tick when
   the currency is actually in use, and **CLEAR** (`clearFxRate(code)`) — only when a rate
@@ -1007,12 +1014,12 @@ this is the one action in the app you cannot take back."* Armed, the block becom
 
 ### 5.17 More, manual entry, export, and legal pages
 
-**More.** The hub itself now has two prominent outlined shortcuts: **Trips** and
-**Add an expense**, followed by **On this device** (Settings & profile, Reminders,
-Export your record) and **About Ariadne** (Privacy policy, Terms of use). Settings and
-legal groups sit side-by-side on wide windows; shortcuts stack on phones at larger
-font scales. The subdued sky is confined to a 210dp header, not behind every control.
-Navigation continues to use the existing routes and bottom dock.
+**More.** The hub uses a small `ARIADNE / YOUR BOOK` masthead and a compact current-trip
+strip showing the selected home currency, instead of the large decorative sky/plane at the
+top. Two concise shortcuts—**Trips** and **Add an expense**—lead into **On this device**
+(Settings & profile, Reminders, Export your record) and **About Ariadne** (Privacy policy,
+Terms of use). Settings and legal groups sit side-by-side on wide windows; shortcuts stack
+at larger phone font scales. Navigation continues to use the existing routes and bottom dock.
 
 **Feedback.** A **Help make it better** panel offers Problem / Suggestion / Something
 else, a multiline note (up to 2,000 characters), and **COPY FEEDBACK**. The topic and
@@ -1035,8 +1042,10 @@ is a local transparent asset. The final pill says **Add Expense**.
 Date, amount/currency and trip-state checks still run in `saveManualEntry`. Future dates,
 out-of-trip dates, closed trips and missing/invalid amounts remain rejected. Notes accept
 up to 2,000 characters; dictation never silently truncates overflow, and save rejects an
-over-limit note for the person to edit. Nothing is inserted until explicit save. Manual
-records remain `CONFIRMED`, photo-free and outside OCR. Voice does not infer fields.
+over-limit note for the person to edit. If speech contains a price, a review prompt asks
+whether it is right before filling the amount; other speech is offered as editable note
+text. Nothing is inserted until explicit save. Manual records remain `CONFIRMED`, photo-free
+and outside OCR.
 
 **Data export.** Settings opens a local ZIP save/share/download surface. The archive
 contains `data/ariadne.json`, `data/trips.csv`, `data/days.csv`, `data/captures.csv`,

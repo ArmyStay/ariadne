@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.LaunchedEffect
@@ -95,52 +96,123 @@ private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: 
 
 @Composable
 public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
-    Page(paper, wide, backdrop = {
-        Box(Modifier.fillMaxWidth().height(210.dp).alpha(0.25f)) { FlightSky(paper, Modifier.fillMaxSize()) }
-    }) {
-        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
-            Spacer(Modifier.height(8.dp))
-            Title("More", paper, size = if (wide) 48.sp else 38.sp)
-            Spacer(Modifier.height(8.dp))
-            Body("Your journeys, your preferences, your copy.", paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(24.dp))
-            if (!wide && LocalDensity.current.fontScale > 1.3f) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
-                    MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
+    Page(paper, wide) {
+        Column(
+            Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
+                .padding(bottom = 40.dp),
+        ) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Label("ARIADNE  /  YOUR BOOK", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Title("More", paper, size = if (wide) 48.sp else 40.sp, lineHeight = if (wide) 54.sp else 46.sp)
+                    Spacer(Modifier.height(5.dp))
+                    Body("Your journeys, preferences, and copy.", paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp)
                 }
-            } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.weight(1f)) { model.go(Route.Trips) }
-                MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.weight(1f)) { model.go(Route.ManualEntry) }
+                Box(
+                    Modifier.size(if (wide) 58.dp else 48.dp)
+                        .border(Bone.Hairline, paper.edgeStrong, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Glyph.Shutter, paper, size = 22.dp, color = paper.blue)
+                }
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(18.dp))
+            MoreContextStrip(state, paper) {
+                val trip = state.trip
+                when {
+                    trip == null -> model.go(Route.Trips)
+                    trip.isClosed -> model.go(Route.TripCard(trip.id))
+                    else -> model.go(Route.Trip)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+            SectionMark("Quick access", paper)
+            Spacer(Modifier.height(8.dp))
+            val stacked = !wide && LocalDensity.current.fontScale > 1.3f
+            if (stacked) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
+                    MoreShortcut(Glyph.Budget, "Add an expense", "Enter an amount without a photo", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.weight(1f)) { model.go(Route.Trips) }
+                    MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.weight(1f)) { model.go(Route.ManualEntry) }
+                }
+            }
+            Spacer(Modifier.height(26.dp))
             if (wide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) { MoreTools(state, model, paper) }
                     Column(Modifier.weight(1f)) { MoreAbout(model, paper) }
                 }
             } else {
                 MoreTools(state, model, paper)
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(24.dp))
                 MoreAbout(model, paper)
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(26.dp))
             FeedbackCard(state, model, paper)
-            Spacer(Modifier.height(20.dp))
-            Body("No Ariadne account. No account-based sync. Optional services and exports have their own privacy boundaries.", paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(18.dp))
+            Body("No Ariadne account or account-based sync. Optional services and exports have their own privacy boundaries.",
+                paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
         }
     }
 }
 
 @Composable
+private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Unit) {
+    val trip = state.trip
+    val title = trip?.name ?: "No open trip"
+    val detail = trip?.let { "${it.place ?: "Your journey"} · ${it.baseCurrency.code} trip currency" }
+        ?: "Your trip register is ready when you are"
+    Row(
+        Modifier.fillMaxWidth().border(Bone.Hairline, paper.edgeStrong)
+            .tap(if (trip == null) "Open trips" else "Open current trip", onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(3.dp).height(38.dp).background(paper.blue, RoundedCornerShape(2.dp)))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Label(
+                when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" },
+                paper,
+                color = paper.inkFaint, size = 8.5.sp, tracking = 1.3.sp)
+            Spacer(Modifier.height(3.dp))
+            Title(title, paper, size = 17.sp, lineHeight = 21.sp)
+            Body(detail, paper, color = paper.inkSoft, size = 10.5.sp, lineHeight = 15.sp)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Label("HOME", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.1.sp)
+            Spacer(Modifier.height(2.dp))
+            Title(state.homeCurrency, paper, size = 15.sp)
+        }
+        Spacer(Modifier.width(4.dp))
+        Icon(Glyph.Chevron, paper, size = 13.dp, color = paper.inkFaint)
+    }
+}
+
+@Composable
 private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Paper, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.heightIn(min = 150.dp).background(paper.raised).border(Bone.Hairline, paper.edgeStrong)
-        .tap("Open $title", onClick = onClick).padding(16.dp)) {
-        Icon(glyph, paper, size = 22.dp, color = paper.blue)
-        Spacer(Modifier.height(20.dp))
-        Title(title, paper, size = 23.sp, lineHeight = 27.sp)
-        Spacer(Modifier.height(6.dp))
-        Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+    Row(
+        modifier.heightIn(min = 96.dp).background(paper.raised).border(Bone.Hairline, paper.edgeStrong)
+            .tap("Open $title", onClick = onClick).padding(horizontal = 13.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(34.dp).border(Bone.Hairline, paper.edge, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(glyph, paper, size = 16.dp, color = paper.blue)
+        }
+        Column(Modifier.weight(1f)) {
+            Title(title, paper, size = 19.sp, lineHeight = 23.sp)
+            Spacer(Modifier.height(3.dp))
+            Body(detail, paper, color = paper.inkSoft, size = 10.5.sp, lineHeight = 15.sp)
+        }
+        Icon(Glyph.Chevron, paper, size = 12.dp, color = paper.inkFaint)
     }
 }
 
@@ -211,6 +283,8 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
     var detailsOpen by rememberSaveable { mutableStateOf(false) }
     var currencyOpen by rememberSaveable { mutableStateOf(false) }
     var listening by remember { mutableStateOf(false) }
+    var voicePhase by remember { mutableStateOf(VoiceEntryPhase.PREPARING) }
+    var pendingVoiceAmount by remember { mutableStateOf<com.ariadne.model.SpokenAmount?>(null) }
     var notesOpen by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val category = Category.ofOrNull(categoryName)
@@ -233,14 +307,21 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
         if (listening) return
         focus.clearFocus(); keyboard?.hide()
         listening = true; notesOpen = true; error = null
-        voice.listen { heard ->
+        pendingVoiceAmount = null
+        val defaultCurrency = com.ariadne.model.CurrencyCode.parseOrNull(currency) ?: state.trip?.baseCurrency
+        voice.listen(onPhaseChanged = { voicePhase = it }) { heard ->
             if (active) {
                 listening = false
                 if (!heard.isNullOrBlank()) {
-                    val result = com.ariadne.app.ExpenseNotes.append(note, heard)
-                    note = result.text
-                    if (result.overflow) error = "Your note is over 2,000 characters. Edit it before saving; no words were discarded."
-                } else error = "No voice note was added. You can try again or type."
+                    val amountHeard = com.ariadne.model.SpokenExpense.parse(heard, defaultCurrency)
+                    if (amountHeard != null) {
+                        pendingVoiceAmount = amountHeard
+                    } else {
+                        val result = com.ariadne.app.ExpenseNotes.append(note, heard)
+                        note = result.text
+                        if (result.overflow) error = "Your note is over 2,000 characters. Edit it before saving; no words were discarded."
+                    }
+                } else if (heard != null) error = "No voice note was added. You can try again or type."
             }
         }
     }
@@ -320,6 +401,29 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 }
             }
             if (currencyOpen) CurrencyField("Currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
+            pendingVoiceAmount?.let { heard ->
+                val heardCurrency = heard.currency
+                    ?: com.ariadne.model.CurrencyCode.parseOrNull(currency)
+                    ?: state.trip?.baseCurrency
+                    ?: com.ariadne.model.CurrencyCode.of("INR")
+                Spacer(Modifier.height(12.dp))
+                Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge, inset = 14.dp) {
+                    Label("PRICE HEARD", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Title(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency), paper, size = 24.sp)
+                    Spacer(Modifier.height(3.dp))
+                    Body("Is that the amount you paid? Check it before adding the expense.",
+                        paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+                    Spacer(Modifier.height(9.dp))
+                    Action("Yes, use this price", paper, {
+                        amount = com.ariadne.model.Money.ofMinor(heard.minor).format(heardCurrency, grouping = false)
+                        currency = heardCurrency.code
+                        pendingVoiceAmount = null
+                    }, accent = true)
+                    Spacer(Modifier.height(4.dp))
+                    QuietAction("No — leave the amount unchanged", paper, { pendingVoiceAmount = null }, color = paper.inkSoft)
+                }
+            }
             Spacer(Modifier.height(24.dp))
             Row(Modifier.fillMaxWidth().clip(fieldShape).background(paper.sunk).border(1.dp, paper.edgeStrong, fieldShape)
                 .heightIn(min = 48.dp).tap("Open existing expenses") {
@@ -366,12 +470,16 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     MicDisc(paper, listening, "Add an offline English voice note", extent = 44.dp,
                         enabled = !listening) { listen() }
                 }
+                if (listening) {
+                    Spacer(Modifier.height(8.dp))
+                    VoiceActivity(voicePhase, paper)
+                }
                 if (notesOpen) {
                     Spacer(Modifier.height(10.dp))
                     LineField("Your note", note, "Add a note…", paper, onChange = { note = it; error = null },
                         serif = false, textSize = 14.sp, singleLine = false)
                     Spacer(Modifier.height(8.dp))
-                    Body("English voice · on-device on Android · review before saving", paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
+                    Body("English voice · on-device on Android · detected prices always need your confirmation", paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
                     if (note.length > 1800) Body("${note.length} / 2,000 characters", paper, size = 11.sp)
                 }
             }

@@ -584,8 +584,8 @@ fcbf831:tools/verify-hero-shots.sh:15:SHOTS=(04-capture 05-nightfall 06-record 0
 $ git grep -n -F '08-search.png' fcbf831 -- .
 (no matches; exit 1)
 $ git grep -n -F '08-search' fcbf831 -- .
-fcbf831:preview/src/main/kotlin/com/ariadne/preview/Shots.kt:134:        Shot("08-search", 440, 900, route = { it.go(Route.Search) }),
-fcbf831:preview/src/main/kotlin/com/ariadne/preview/Shots.kt:163:        Shot("08-search-200", 440, 900, fontScale = 2f, route = { it.go(Route.Search) }),</pre>
+fcbf831:preview/src/main/kotlin/com/ariadne/preview/Shots.kt:134:        Shot("08-search", 440, 900, route = { it.go(Route&#46;Search) }),
+fcbf831:preview/src/main/kotlin/com/ariadne/preview/Shots.kt:163:        Shot("08-search-200", 440, 900, fontScale = 2f, route = { it.go(Route&#46;Search) }),</pre>
 
 </details>
 
