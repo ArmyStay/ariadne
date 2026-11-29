@@ -91,7 +91,7 @@ public fun Label(
     Text(
         text = text.uppercase(),
         style = TextStyle(
-            fontFamily = Bone.Sans,
+            fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
             fontSize = size,
             letterSpacing = tracking,
             fontWeight = FontWeight.Medium,
@@ -120,7 +120,7 @@ public fun Body(
     Text(
         text = text,
         style = TextStyle(
-            fontFamily = if (serif) Bone.Serif else Bone.Sans,
+            fontFamily = LocalReadingTypeface.current ?: if (serif) Bone.Serif else Bone.Sans,
             fontSize = size,
             lineHeight = lineHeight,
             fontWeight = FontWeight.Normal,
@@ -151,7 +151,7 @@ public fun Title(
     Text(
         text = text,
         style = TextStyle(
-            fontFamily = Bone.Serif,
+            fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
             fontSize = size,
             lineHeight = lineHeight,
             fontWeight = FontWeight.Normal,
@@ -288,7 +288,7 @@ public fun Action(
             Text(
                 text = text.uppercase(),
                 style = TextStyle(
-                    fontFamily = Bone.Sans,
+                    fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 2.sp,
@@ -306,7 +306,7 @@ public fun Action(
                 Text(
                     text = text.uppercase(),
                     style = TextStyle(
-                        fontFamily = Bone.Sans,
+                        fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 2.sp,
@@ -341,7 +341,7 @@ public fun OutlineAction(
         Text(
             text = text.uppercase(),
             style = TextStyle(
-                fontFamily = Bone.Sans,
+                fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 2.sp,
@@ -408,7 +408,7 @@ public fun LinkAction(
         Text(
             text = text,
             style = TextStyle(
-                fontFamily = Bone.Sans,
+                fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.2.sp,
@@ -451,7 +451,7 @@ public fun Field(
         Text(
             text = value.ifEmpty { placeholder },
             style = TextStyle(
-                fontFamily = Bone.Sans,
+                fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Normal,
                 letterSpacing = Optical.bodyTracking,
@@ -570,7 +570,7 @@ public fun FigureRow(
             Text(
                 text = label,
                 style = TextStyle(
-                    fontFamily = Bone.Sans,
+                    fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                     fontSize = if (emphasised) 15.sp else 14.sp,
                     fontWeight = if (emphasised) FontWeight.Medium else FontWeight.Normal,
                 ),
@@ -626,7 +626,7 @@ public fun InkBlock(
         Text(
             text = glyph,
             style = TextStyle(
-                fontFamily = Bone.Sans,
+                fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Light,
                 lineHeight = 26.sp,
