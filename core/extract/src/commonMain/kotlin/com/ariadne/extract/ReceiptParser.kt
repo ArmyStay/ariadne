@@ -54,8 +54,8 @@ public class ReceiptParser(
             (if (merchant != null) 1.0 else MERCHANT_PENALTY)
 
         if (amount.confidence < confidenceFloor) {
-            // Below the floor we return what we saw, but the caller leaves the
-            // field blank rather than pre-filling a guess.
+            // Below the floor this is not a reliable total. Retain candidates so the
+            // caller can show an explicitly unconfirmed, non-batchable suggestion.
             return ExtractionOutcome.Nothing(confidence = confidence, text = text, merchant = merchant, candidates = candidates)
         }
 
