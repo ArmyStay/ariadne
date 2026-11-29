@@ -185,19 +185,29 @@ public class AndroidWearableCapture(
      * a null as *nothing was taken* and leaves the day alone.
      */
     override suspend fun capture(): ByteArray? = withContext(Dispatchers.IO) {
+<<<<<<< HEAD
         val bytesFromCamera = runCatching {
             val cam = camera ?: return@runCatching null
             val streamObj = (cam as Any).javaClass.getMethod("getStream").invoke(cam) ?: return@runCatching null
             val captureMethod = (streamObj as Any).javaClass.getMethod("capturePhoto")
             val photoResult = captureMethod.invoke(streamObj)
+=======
+        val stream = camera?.stream ?: return@withContext null
+        try {
+>>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
             var bytes: ByteArray? = null
-            if (photoResult != null) {
-                when (photoResult) {
-                    is PhotoData.Bitmap -> bytes = photoResult.bitmap.toJpeg()
-                    is PhotoData.HEIC -> bytes = photoResult.data.asBytes()
-                }
-            }
+            stream.capturePhoto().fold(
+                onSuccess = { photo ->
+                    bytes = when (photo) {
+                        is PhotoData.Bitmap -> photo.bitmap.toJpeg()
+                        is PhotoData.HEIC -> photo.data.asBytes()
+                        else -> null
+                    }
+                },
+                onFailure = { _, _ -> bytes = null },
+            )
             bytes
+<<<<<<< HEAD
         }.getOrNull()
 
         if (bytesFromCamera != null && bytesFromCamera.isNotEmpty()) {
@@ -209,6 +219,10 @@ public class AndroidWearableCapture(
         }
 
         null
+=======
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { null }
+>>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
     }
 
     // ── the session ────────────────────────────────────────────────────────────
@@ -299,13 +313,13 @@ public class AndroidWearableCapture(
 
     private fun enableMock() {
         if (!BuildConfig.DEBUG) return
+        disconnect()
         runCatching {
             val mockClass = runCatching { Class.forName("com.meta.wearable.dat.mockdevice.MockDevice") }.getOrNull()
             val startMethod = mockClass?.methods?.firstOrNull { it.name == "startTestServer" || it.name == "startServer" }
             startMethod?.invoke(null, context)
         }
         _mockConnected = true
-        connected = true
         connectionState = "Connected"
     }
 
@@ -319,7 +333,7 @@ public class AndroidWearableCapture(
             textSize = 64f
             isAntiAlias = true
         }
-        canvas.drawText("META AI GLASSES PHOTO", 250f, 800f, paint)
+        canvas.drawText("MOCK GLASSES PHOTO", 250f, 800f, paint)
 
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out)

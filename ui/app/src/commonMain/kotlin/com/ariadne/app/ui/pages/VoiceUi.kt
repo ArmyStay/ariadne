@@ -1,5 +1,10 @@
 package com.ariadne.app.ui.pages
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
-import com.ariadne.app.Route
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
@@ -46,10 +50,6 @@ import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
 import com.ariadne.design.Title
-import com.ariadne.model.CurrencyCode
-import com.ariadne.model.Money
-import com.ariadne.model.SpokenAmount
-import com.ariadne.model.SpokenExpense
 import com.ariadne.design.tap
 
 /**
@@ -86,6 +86,36 @@ internal fun MicMark(color: Color, extent: Dp = 16.dp) {
         // The stem and the line it stands on.
         drawLine(color, Offset(w * 0.5f, h * 0.74f), Offset(w * 0.5f, h * 0.89f), stroke)
         drawLine(color, Offset(w * 0.33f, h * 0.89f), Offset(w * 0.67f, h * 0.89f), stroke)
+    }
+}
+
+/** Small, slow-moving buffer mark: visible progress without inventing a percentage. */
+@Composable
+internal fun VoiceActivity(phase: VoiceEntryPhase, paper: Paper) {
+    val transition = rememberInfiniteTransition(label = "voice-buffer")
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(3) { index ->
+            val level by transition.animateFloat(
+                initialValue = 0.28f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 520, delayMillis = index * 140),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "voice-buffer-$index",
+            )
+            Box(
+                Modifier.width(3.dp).height((5f + level * 9f).dp)
+                    .background(paper.blue, RoundedCornerShape(2.dp)),
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Body(
+            if (phase == VoiceEntryPhase.PREPARING) "Preparing offline voice…" else "Listening locally…",
+            paper,
+            color = paper.inkSoft,
+            size = 11.sp,
+        )
     }
 }
 
@@ -195,12 +225,4 @@ internal fun HomeVoicePanel(
         onClose()
         model.openManualEntryWithVoice()
     }
-}
-
-/** `₹397.00 · coffee`, or just the figure when no shop was named. */
-private fun spentLine(spoken: SpokenAmount, fallback: CurrencyCode): String {
-    val figure = Money.ofMinor(spoken.minor)
-        .formatWithSymbol(spoken.currency ?: fallback)
-    val shop = spoken.remainder.trim()
-    return if (shop.isEmpty()) figure else "$figure · $shop"
 }
