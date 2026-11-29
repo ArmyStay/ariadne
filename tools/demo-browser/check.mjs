@@ -10,7 +10,7 @@ const routes = ['onboarding','home','timeline','stats','more','trips','manual','
 const failures = [];
 try {
   for (const [label,width,height] of [['small',320,740],['phone',393,852],['fold',820,900],['desktop',1280,900]]) {
-    const page = await browser.newPage({ viewport:{width,height}, deviceScaleFactor:1 });
+    const page = await browser.newPage({ viewport:{width,height}, deviceScaleFactor:1, locale:'en-IN' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => { if (response.status() >= 400 && response.url().startsWith(base)) errors.push(`${response.status()} ${response.url()}`); });
@@ -26,6 +26,23 @@ try {
         if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth+1)) throw Error('Horizontal document overflow');
         if (errors.length) throw Error(errors.join('\n'));
         await page.screenshot({path:path.join(output,`${label}-${route}.png`)});
+        if (route === 'onboarding') {
+          // Real pointer actions on the shared canvas; never mutate the app's model from JS.
+          await page.waitForFunction(() => document.documentElement.dataset.ariadnePreferencesConfirmed === 'false');
+          await page.mouse.click(width / 2, height - 38);
+          await page.waitForFunction(() => document.documentElement.dataset.ariadneOnboardingStep === '1');
+          await page.waitForTimeout(700);
+          await page.screenshot({path:path.join(output,`${label}-intro-expenses.png`)});
+          await page.mouse.click(width / 2, height - 38);
+          await page.waitForFunction(() => document.documentElement.dataset.ariadneOnboardingStep === '2');
+          await page.waitForTimeout(700);
+          await page.screenshot({path:path.join(output,`${label}-intro-summary.png`)});
+          await page.mouse.click(width / 2, height - 38);
+          await page.waitForFunction(() => document.documentElement.dataset.ariadneRoute === 'new-trip');
+          await page.goto(base, {waitUntil:'domcontentloaded'});
+          await page.waitForFunction(() => document.documentElement.dataset.ariadneRoute === 'new-trip');
+          if (errors.length) throw Error(errors.join('\n'));
+        }
         console.log(`PASS ${label} ${route}`);
       } catch (error) {
         failures.push(`${label} ${route}: ${error.message}`); console.error(failures.at(-1));

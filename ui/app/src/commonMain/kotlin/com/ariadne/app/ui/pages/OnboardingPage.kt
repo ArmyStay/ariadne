@@ -1,226 +1,256 @@
 package com.ariadne.app.ui.pages
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ariadne.app.AppModel
-import com.ariadne.design.Action
-import com.ariadne.design.Body
-import com.ariadne.design.Bone
-import com.ariadne.design.Glyph
-import com.ariadne.design.Icon
-import com.ariadne.design.Label
-import com.ariadne.design.Paper
-import com.ariadne.design.QuietAction
-import com.ariadne.design.Rule
-import com.ariadne.design.Title
+import com.ariadne.app.*
+import com.ariadne.design.*
+import com.ariadne.model.*
 
-/**
- * Page 2 — Onboarding: the first instalment.
- *
- * This is the only page in the app that has to explain itself, so it is set the way a
- * book explains itself on its first spread: the imprint in the margin, one line that
- * says what the object is, three numbered beats that say how it works, and a single
- * blue thing to press. No artwork, no carousel, no tour with arrows — a person reading
- * this has one question ("what is this?") and the page answers it in twelve seconds.
- *
- * The three beats are the product, in order, and they are deliberately not features:
- * **the shutter** (one photograph, no form), **close day** (the figures wait, and one
- * may be left out), **the record** (the day, the trip, the card — on this device).
- * That is the whole loop, and it is the same loop on all five targets.
- *
- * A sample trip sits under the primary action as a quiet line rather than beside it as
- * a second button: the first instalment's one instruction is "begin a trip", and a
- * judge or a curious visitor can look at a finished one without being asked to choose
- * between two equally loud doors.
- */
+/** Preferences first; two optional, swipeable pages; then the existing trip form. */
 @Composable
 public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
-    Row(Modifier.fillMaxSize().background(paper.bg)) {
-        // The title page's margin: the imprint, and the two facts that matter most
-        // about the object before you have read anything else.
-        if (wide) {
-            Column(
-                Modifier
-                    .width(220.dp)
-                    .fillMaxSize()
-                    .padding(start = Bone.MarginWide, top = 56.dp, bottom = 56.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Glyph.Shutter, paper, size = 16.dp, color = paper.ink)
+    val state by model.state.collectAsState()
+    var language by rememberSaveable(state.appLanguage) { mutableStateOf(state.appLanguage) }
+    var currency by rememberSaveable(state.preferencesConfirmed, state.homeCurrency, state.suggestedCurrency) {
+        mutableStateOf(if (state.preferencesConfirmed) state.homeCurrency else state.suggestedCurrency.orEmpty())
+    }
+    val step = state.onboardingStep
+    val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
+    val direction = if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides direction, LocalReadingTypeface provides OnboardingTypeface(language)) {
+        Box(Modifier.fillMaxSize().background(paper.bg).windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 24.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Glyph.Shutter, paper, size = 20.dp)
                     Spacer(Modifier.width(9.dp))
-                    Label("Ariadne", paper, color = paper.inkSoft, tracking = 3.sp)
+                    Text("Ariadne", color = paper.ink, fontFamily = LocalReadingTypeface.current ?: Bone.Sans, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    if (step > 0) SetupLink(copy(SetupText.Skip), paper, !state.busy, model::finishIntro)
                 }
-                Spacer(Modifier.height(12.dp))
-                Box(Modifier.width(28.dp).height(Bone.Hairline).background(paper.blue))
-                Spacer(Modifier.weight(1f))
-                Label("edition one", paper, color = paper.inkFaint, size = 9.sp)
-                Spacer(Modifier.height(6.dp))
-                Label("no account", paper, color = paper.inkFaint, size = 9.sp)
-                Spacer(Modifier.height(6.dp))
-                Label("no server", paper, color = paper.inkFaint, size = 9.sp)
-                Spacer(Modifier.height(30.dp))
-            }
-        }
-
-        Box(
-            Modifier.weight(1f).fillMaxSize(),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Column(
-                Modifier
-                    .then(if (wide) Modifier.width(560.dp) else Modifier.fillMaxWidth())
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = if (wide) 56.dp else Bone.Margin, vertical = 40.dp),
-            ) {
-                if (!wide) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Glyph.Shutter, paper, size = 15.dp, color = paper.ink)
-                        Spacer(Modifier.width(9.dp))
-                        Label("Ariadne", paper, color = paper.inkFaint, tracking = 3.sp)
+                // Only this area scrolls. The primary action doesn't vanish below a long paragraph.
+                val scroll = rememberScrollState()
+                LaunchedEffect(step) { scroll.scrollTo(0) }
+                val threshold = with(LocalDensity.current) { 64.dp.toPx() }
+                var distance by remember { mutableStateOf(0f) }
+                val swipe = if (step == 0) Modifier else Modifier.draggable(
+                    state = rememberDraggableState { distance += it },
+                    orientation = Orientation.Horizontal,
+                    enabled = !state.busy,
+                    onDragStarted = { distance = 0f },
+                    onDragStopped = {
+                        val forward = if (direction == LayoutDirection.Rtl) distance else -distance
+                        if (forward > threshold && step == 1) model.onboardingPage(2)
+                        if (forward < -threshold && step == 2) model.onboardingPage(1)
+                    },
+                )
+                Column(Modifier.weight(1f).fillMaxWidth().then(swipe).verticalScroll(scroll).padding(bottom = 16.dp)) {
+                    // A restrained crop of bundled stock, not a claimed destination or a remote image.
+                    TripStockPhoto(if (step == 2) 5 else 2,
+                        Modifier.fillMaxWidth().height(if (wide) 130.dp else 96.dp).clip(RoundedCornerShape(12.dp)))
+                    Spacer(Modifier.height(22.dp))
+                    val title = when (step) { 0 -> SetupText.Title; 1 -> SetupText.ExpenseTitle; else -> SetupText.TotalTitle }
+                    Text(copy(title), color = paper.ink, fontFamily = LocalReadingTypeface.current ?: Bone.Sans, fontWeight = FontWeight.SemiBold,
+                        fontSize = 28.sp, lineHeight = 34.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Body(copy(when (step) { 0 -> SetupText.Intro; 1 -> SetupText.ExpenseBody; else -> SetupText.TotalBody }),
+                        paper, size = 15.sp, lineHeight = 23.sp)
+                    Spacer(Modifier.height(22.dp))
+                    if (step == 0) {
+                        SetupPreferenceFields(language, currency, paper,
+                            suggested = !state.preferencesConfirmed && currency == state.suggestedCurrency,
+                            enabled = !state.busy, onLanguage = { language = it }, onCurrency = { currency = it })
+                        Spacer(Modifier.height(12.dp))
+                        Body(copy(SetupText.ChangedLater), paper, size = 12.sp)
+                    } else {
+                        IntroPreview(step, state.homeCurrency, language, paper, wide)
                     }
-                    Spacer(Modifier.height(20.dp))
+                    if (state.onboardingError) {
+                        Spacer(Modifier.height(12.dp))
+                        Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 14.sp)
+                    }
                 }
-
-                Label(
-                    "01 — the first instalment",
-                    paper,
-                    color = paper.inkFaint,
-                    size = 9.sp,
-                    tracking = 1.8.sp,
-                )
-                Spacer(Modifier.height(14.dp))
-
-                Title(
-                    "A trip, kept\nin photographs.",
-                    paper,
-                    size = if (wide) 64.sp else 42.sp,
-                    italic = true,
-                    lineHeight = if (wide) 66.sp else 45.sp,
-                )
-
-                Spacer(Modifier.height(22.dp))
-                Rule(paper, color = paper.ink)
-                Spacer(Modifier.height(18.dp))
-
-                Body(
-                    "One press of the shutter in the shop; the figures wait until you close " +
-                        "the day. Everything stays on this device.",
-                    paper,
-                    serif = true,
-                    color = paper.inkMid,
-                    size = if (wide) 19.sp else 16.sp,
-                    lineHeight = if (wide) 29.sp else 25.sp,
-                )
-
-                Spacer(Modifier.height(30.dp))
-
-                Beat(
-                    number = "01",
-                    name = "the shutter",
-                    line = "One photograph at the counter, under two seconds. No form, no fields, " +
-                        "nothing to type while someone waits for change.",
-                    paper = paper,
-                    wide = wide,
-                )
-                Beat(
-                    number = "02",
-                    name = "close day",
-                    line = "In the evening the day's photographs arrive as cards. Confirm a " +
-                        "figure, or keep the card without one — no amount is a legal entry.",
-                    paper = paper,
-                    wide = wide,
-                )
-                Beat(
-                    number = "03",
-                    name = "the record",
-                    line = "The day, the trip, and a card you keep at the end. No account, no " +
-                        "server. Android rate requests disclose currency pairs and IP address; English voice notes are processed on-device.",
-                    paper = paper,
-                    wide = wide,
-                )
-
-                Spacer(Modifier.height(6.dp))
-                Rule(paper, color = paper.edge)
-                Spacer(Modifier.height(24.dp))
-
-                Action(
-                    "Begin a trip",
-                    paper,
-                    { model.startNewTrip() },
-                    accent = true,
-                    icon = Glyph.Trip,
-                    modifier = Modifier.widthIn(max = 360.dp),
-                )
-
-                Spacer(Modifier.height(6.dp))
-                QuietAction(
-                    "Or look at a sample trip",
-                    paper,
-                    { model.startTripDemo() },
-                    color = paper.inkSoft,
-                )
-
-                // The other door. Somebody on this trip typed the plan once and read
-                // six groups of symbols out; this is where they are typed back. It
-                // sits with the sample trip rather than beside the primary action,
-                // because the first instalment's one instruction is still "begin".
-                QuietAction(
-                    "Somebody gave you a code?",
-                    paper,
-                    { model.openJoinTrip() },
-                    color = paper.inkSoft,
-                )
-
-                Spacer(Modifier.height(30.dp))
-                Label(
-                    "No account · no server · no sync",
-                    paper,
-                    color = paper.inkFaint,
-                    size = 9.sp,
-                    tracking = 1.6.sp,
-                )
+                Column(Modifier.fillMaxWidth().background(paper.bg).padding(top = 10.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (step > 0) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        SetupLink(copy(SetupText.Back), paper, !state.busy) { model.onboardingPage(step - 1) }
+                        Spacer(Modifier.weight(1f))
+                        for (page in 1..2) Box(Modifier.size(44.dp)
+                            .tap("${copy(SetupText.Replay)} $page / 2", enabled = !state.busy) { model.onboardingPage(page) }
+                            .semantics {
+                                selected = step == page
+                                contentDescription = "${copy(SetupText.Replay)} $page / 2"
+                            }, contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(if (step == page) 9.dp else 6.dp).background(if (step == page) paper.ink else paper.edgeStrong, CircleShape))
+                        }
+                        Body("$step / 2", paper, size = 12.sp)
+                    }
+                    SetupButton(copy(if (step == 0) SetupText.Continue else if (step == 1) SetupText.Next else if (state.onboardingReturnToSettings) SetupText.Done else SetupText.CreateTrip),
+                        paper, !state.busy && (step != 0 || CurrencyCatalog.of(currency) != null)) {
+                        when (step) {
+                            0 -> model.confirmSetup(language, currency)
+                            1 -> model.onboardingPage(2)
+                            else -> model.finishIntro()
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-/**
- * One beat of the loop: a number, a rule, the name of the step in tracked capitals,
- * and one sentence under it in the serif. Three of these are the entire product.
- */
+/** Also used in Settings. Choices are independent; changing language never resets currency. */
 @Composable
-private fun Beat(number: String, name: String, line: String, paper: Paper, wide: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Label(number, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.width(18.dp).height(1.dp).background(paper.blueEdge))
-        Spacer(Modifier.width(10.dp))
-        Label(name, paper, color = paper.ink, size = 9.sp, tracking = 1.8.sp)
+internal fun SetupPreferenceFields(
+    language: String, currency: String, paper: Paper, suggested: Boolean = false, enabled: Boolean = true,
+    onLanguage: (String) -> Unit, onCurrency: (String) -> Unit,
+) {
+    val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
+    var languagesOpen by rememberSaveable { mutableStateOf(false) }
+    var currenciesOpen by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SetupField(copy(SetupText.Language), SetupLanguage.of(language)?.nativeName ?: "English", paper, enabled) {
+            languagesOpen = !languagesOpen; currenciesOpen = false
+        }
+        if (languagesOpen) {
+            SetupLanguage.entries.forEach { item ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .tap(item.nativeName, enabled = enabled) { onLanguage(item.tag); languagesOpen = false }
+                    .semantics { selected = item.tag == language }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(item.nativeName, color = paper.ink, fontSize = 16.sp, fontFamily = OnboardingTypeface(item.tag), modifier = Modifier.weight(1f))
+                    if (item.tag == language) Text("✓", color = paper.blue)
+                }
+            }
+        }
+        SetupField(copy(SetupText.HomeCurrency), CurrencyCatalog.of(currency)?.let { "${it.symbol}  ${it.code}" }
+            ?: copy(SetupText.ChooseCurrency), paper, enabled) {
+            currenciesOpen = !currenciesOpen; languagesOpen = false
+        }
+        Body(copy(if (suggested) SetupText.Suggested else SetupText.CurrencyHelp), paper, size = 12.sp)
+        if (currenciesOpen) {
+            // Search uses stable ISO codes, not English-only currency names.
+            Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(8.dp)).padding(14.dp)) {
+                if (query.isEmpty()) Body(copy(SetupText.SearchCurrency), paper, size = 14.sp, color = paper.inkFaint)
+                BasicTextField(query, { query = it.take(12) }, enabled = enabled, singleLine = true,
+                    textStyle = TextStyle(color = paper.ink, fontSize = 16.sp), cursorBrush = SolidColor(paper.blue),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = copy(SetupText.SearchCurrency) })
+            }
+            val results = CurrencyCatalog.all.filter { it.code.contains(query.trim(), ignoreCase = true) }
+            if (results.isEmpty()) Body(copy(SetupText.NoMatch), paper, size = 13.sp)
+            Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                results.forEach { option ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .tap(option.code, enabled = enabled) { onCurrency(option.code); currenciesOpen = false; query = "" }
+                        .semantics { selected = option.code == currency }.padding(12.dp)) {
+                        Text("${option.symbol}  ${option.code}", color = paper.ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        if (option.code == currency) Text("✓", color = paper.blue)
+                    }
+                }
+            }
+        }
+        // Do not sell an unfinished full-app translation as a completed feature.
+        if (language != "en") Body(copy(SetupText.Partial), paper, size = 12.sp, color = paper.inkSoft)
     }
-    Spacer(Modifier.height(8.dp))
-    Body(
-        line,
-        paper,
-        serif = true,
-        color = paper.inkMid,
-        size = if (wide) 16.sp else 15.sp,
-        lineHeight = if (wide) 25.sp else 23.sp,
-    )
-    Spacer(Modifier.height(22.dp))
+}
+
+@Composable
+private fun SetupField(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(10.dp))
+        .tap(label, enabled = enabled, onClick = onClick).padding(14.dp)) {
+        Body(label, paper, size = 12.sp)
+        Spacer(Modifier.height(5.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(value, color = paper.ink, fontSize = 17.sp, fontFamily = LocalReadingTypeface.current ?: Bone.Sans, modifier = Modifier.weight(1f))
+            Icon(Glyph.Edit, paper, size = 16.dp, color = paper.inkSoft)
+        }
+    }
+}
+
+@Composable
+internal fun SetupButton(text: String, paper: Paper, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(if (enabled) paper.blue else paper.sunk, RoundedCornerShape(10.dp))
+        .tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
+        Text(text, color = if (enabled) paper.onBlue else paper.inkFaint, fontSize = 16.sp, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
+            fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+@Composable
+internal fun SetupLink(text: String, paper: Paper, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(Modifier.heightIn(min = 44.dp).tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center) { Body(text, paper, size = 13.sp) }
+}
+
+@Composable
+private fun IntroPreview(step: Int, code: String, language: String, paper: Paper, wide: Boolean) {
+    val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
+    val currency = CurrencyCode.of(code)
+    val unit = when (currency.scale) { 0 -> 1L; 3 -> 1000L; else -> 100L }
+    Column(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(12.dp)).padding(16.dp)) {
+        Body(copy(SetupText.Sample), paper, size = 11.sp, color = paper.inkFaint)
+        Spacer(Modifier.height(8.dp))
+        // Shared Record/Stats components, not screenshots or a second rendering of those pages.
+        if (step == 1) listOf(SetupText.Coffee to 4L, SetupText.Train to 12L, SetupText.Dinner to 24L).forEachIndexed { index, (label, amount) ->
+            ReceiptLine(Capture("intro-$index", "intro", LocalDay.of(2026, 1, 1), "demo:coffee", index.toLong(),
+                CaptureState.CONFIRMED, amountMinor = amount * unit, currency = currency), copy(label), index, paper, null)
+        } else {
+            SpendingAmount(copy(SetupText.Total), 40L * unit, currency, paper, wide)
+            Spacer(Modifier.height(20.dp))
+            listOf(SetupText.Coffee to 0.1f, SetupText.Train to 0.3f, SetupText.Dinner to 0.6f).forEach { (label, share) ->
+                Body(copy(label), paper, size = 13.sp)
+                Box(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 14.dp).height(6.dp).background(paper.sunk, CircleShape)) {
+                    Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(paper.blue, CircleShape))
+                }
+            }
+        }
+    }
+}
+
+/** Save explicitly; language changes do not rewrite an existing trip's currencies. */
+@Composable
+internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: Paper) {
+    var language by rememberSaveable(state.appLanguage) { mutableStateOf(state.appLanguage) }
+    var currency by rememberSaveable(state.homeCurrency) { mutableStateOf(state.homeCurrency) }
+    val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
+    CompositionLocalProvider(LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
+        LocalReadingTypeface provides OnboardingTypeface(language)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Body(copy(SetupText.Preferences), paper, size = 18.sp)
+            SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
+                onLanguage = { language = it }, onCurrency = { currency = it })
+            SetupButton(copy(SetupText.Save), paper, !state.busy &&
+                (language != state.appLanguage || currency != state.homeCurrency || !state.preferencesConfirmed)) {
+                model.confirmSetup(language, currency, fromSettings = true)
+            }
+            if (state.onboardingError) Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 13.sp)
+            SetupLink(copy(SetupText.Replay), paper, !state.busy, model::replayIntro)
+        }
+    }
 }

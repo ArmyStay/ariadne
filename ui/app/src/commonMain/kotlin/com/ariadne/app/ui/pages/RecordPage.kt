@@ -292,16 +292,17 @@ private fun DayTab(card: DayCard, selected: Boolean, paper: Paper, onClick: () -
 
 /** One capture as a line of a slip: plate, name, figure. */
 @Composable
-private fun ReceiptLine(
+internal fun ReceiptLine(
     capture: Capture,
     /** The card's name: a believable merchant, or "Receipt · 21:09". Never raw OCR. */
     title: String,
     index: Int,
     paper: Paper,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     Row(
-        Modifier.fillMaxWidth().tap("Open this photograph", onClick = onClick).padding(vertical = 13.dp),
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.tap("Open this photograph", onClick = onClick) else Modifier)
+            .padding(vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
