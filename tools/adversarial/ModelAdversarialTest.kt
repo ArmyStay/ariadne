@@ -44,6 +44,31 @@ class ModelAdversarialTest {
         fun close() { extraction.close(); scope.cancel() }
     }
 
+    @Test fun explicit_sample_bypasses_setup_without_recording_consent_or_covering_the_dock() = runBlocking {
+        val store = InMemoryStore()
+        val rig = Rig(store)
+        try {
+            rig.model.onStarted { rig.model.startTripDemo() }
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp || rig.model.state.value.busy) delay(10) }
+            val state = rig.model.state.value
+            assertEquals(Route.Home, state.route)
+            val trip = assertNotNull(state.trip)
+            assertTrue(store.capturesForTrip(trip.id).isNotEmpty())
+            assertFalse(state.preferencesConfirmed)
+            assertFalse(state.introCompleted)
+            assertFalse(state.reminderSheetOpen, "The sample must not cover Home with a reminder question")
+            assertFalse(store.settings().reminderAsked, "A sample must not answer a permission question")
+            rig.model.openCapture()
+            assertTrue(rig.model.state.value.shutterOpen)
+            assertEquals(day, rig.model.state.value.shutterDay)
+            // A later real trip still receives its normal first reminder offer.
+            rig.model.closeShutter()
+            rig.model.bindTrip(trip)
+            assertTrue(rig.model.state.value.reminderSheetOpen)
+        } finally { rig.close() }
+    }
+
     @Test fun opening_capture_preserves_the_page_and_creates_no_photo_until_the_user_shoots() = runBlocking {
         val store = store()
         val rig = Rig(store)

@@ -6,7 +6,7 @@
 
 **A trip's spending, remembered as photographs — one shutter press in the shop, the figures settled at the end of the day.**
 
-### ▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/)
+### ▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo)
 
 No install, no account, no server. The link runs the same shared Compose UI that ships to
 Android, iOS and desktop — built by [`pages.yml`](.github/workflows/pages.yml) and
