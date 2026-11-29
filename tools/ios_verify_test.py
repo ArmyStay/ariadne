@@ -104,6 +104,31 @@ class IosVerifyTests(unittest.TestCase):
         self.assertEqual(boot_device(runner, "test-iphone", sleep=lambda _: None), 2)
         self.assertEqual(sum("shutdown" in call[0] for call in runner.calls), 1)
 
+    def test_zero_exit_with_failed_migration_is_retried_not_treated_as_ready(self):
+        runner = FakeCommands()
+        original = runner.run
+        failures = iter([True, False])
+        def run(args, **kwargs):
+            if "bootstatus" in args:
+                runner.calls.append((args, kwargs.get("timeout"), kwargs.get("check")))
+                return subprocess.CompletedProcess(args, 0,
+                    "Status=3, isTerminal=YES\nData Migration Failed" if next(failures) else "Finished")
+            return original(args, **kwargs)
+        runner.run = run
+        self.assertEqual(boot_device(runner, "test-iphone", sleep=lambda _: None), 2)
+        self.assertEqual(sum("shutdown" in call[0] for call in runner.calls), 1)
+
+    def test_persistent_zero_exit_migration_failure_exhausts_the_bound(self):
+        runner = FakeCommands()
+        original = runner.run
+        def run(args, **kwargs):
+            if "bootstatus" in args:
+                return subprocess.CompletedProcess(args, 0, "Data Migration Failed")
+            return original(args, **kwargs)
+        runner.run = run
+        with self.assertRaisesRegex(RuntimeError, "3 bounded attempts"):
+            boot_device(runner, "test-iphone", sleep=lambda _: None)
+
     def test_boot_exhaustion_is_failure_not_silent_true(self):
         runner = FakeCommands(readiness=(1, 124, 1))
         with self.assertRaisesRegex(RuntimeError, "3 bounded attempts"):
