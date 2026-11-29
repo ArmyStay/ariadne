@@ -34,6 +34,24 @@ public class InMemoryStore : Store {
     private var settings = Settings()
     private val revision = MutableStateFlow(0L)
 
+    private fun evaluated(tripId: String): List<Capture> = trips[tripId]?.let { trip ->
+        com.ariadne.model.CaptureIntegrity.evaluate(trip, captures.values.filter { it.tripId == tripId })
+    }.orEmpty()
+
+    override suspend fun savePhotoEvidence(id: String, path: String, evidence: com.ariadne.model.PhotoEvidence) {
+        captures[id]?.let { captures[id] = it.copy(photoPath = path, photoPresent = evidence.present, photoHash = evidence.hash) }
+        bump()
+    }
+    override suspend fun reviewIntegrity(id: String, reviewKey: String?) {
+        captures[id]?.let { captures[id] = it.copy(integrityReview = reviewKey) }
+        bump()
+    }
+    override suspend fun setPayment(tripId: String, captureId: String?, method: com.ariadne.model.PaymentMethod) {
+        trips[tripId]?.let { trips[tripId] = it.copy(lastPaymentMethod = method) }
+        captures[captureId]?.takeIf { it.tripId == tripId }?.let { captures[it.id] = it.copy(paymentMethod = method) }
+        bump()
+    }
+
     private fun bump() {
         revision.value = revision.value + 1
     }
@@ -55,7 +73,7 @@ public class InMemoryStore : Store {
     }
 
     public override suspend fun capturesForTrip(tripId: String): List<Capture> =
-        captures.values.filter { it.tripId == tripId }.sortedBy { it.createdAt }
+        evaluated(tripId)
 
     public override suspend fun updateTrip(trip: Trip) {
         if (!trips.containsKey(trip.id)) return
@@ -108,13 +126,13 @@ public class InMemoryStore : Store {
         bump()
     }
 
-    override suspend fun findById(id: String): Capture? = captures[id]
+    override suspend fun findById(id: String): Capture? = captures[id]?.let { row -> if (!row.hasAmount || row.markedNoAmount) row.copy(integrityIssues = emptyList()) else evaluated(row.tripId).firstOrNull { it.id == id } }
 
     override suspend fun openCaptures(): List<Capture> =
-        captures.values.filter { it.state.isOpen }.sortedBy { it.createdAt }
+        trips.keys.flatMap(::evaluated).filter { it.state.isOpen }.sortedBy { it.createdAt }
 
     override suspend fun capturesForDay(tripId: String, day: LocalDay): List<Capture> =
-        captures.values.filter { it.tripId == tripId && it.localDate == day }.sortedBy { it.createdAt }
+        evaluated(tripId).filter { it.localDate == day }
 
     override suspend fun delete(id: String) {
         captures.remove(id)
@@ -148,8 +166,8 @@ public class InMemoryStore : Store {
      * dumber rather than silently wrong.
      */
     override suspend fun categoryTotals(tripId: String): List<CategoryTotal> =
-        captures.values
-            .filter { it.tripId == tripId && it.amountMinor != null && it.state.isFinished }
+        evaluated(tripId)
+            .filter { it.amountMinor != null && it.countsTowardTotal }
             .groupBy { it.category }
             .map { (category, list) ->
                 CategoryTotal(
@@ -174,8 +192,8 @@ public class InMemoryStore : Store {
         captures.values.filter { it.state == CaptureState.EXTRACTING }
 
     public override suspend fun confirmedForTrip(tripId: String): List<Capture> =
-        captures.values
-            .filter { it.tripId == tripId && (it.state == CaptureState.CONFIRMED || it.state == CaptureState.ARCHIVED) }
+        evaluated(tripId)
+            .filter { it.state.isFinished }
             .sortedWith(compareBy({ LocalDay.toEpochDay(it.localDate) }, { it.createdAt }))
 
     public fun allCaptures(): List<Capture> = captures.values.sortedBy { it.createdAt }

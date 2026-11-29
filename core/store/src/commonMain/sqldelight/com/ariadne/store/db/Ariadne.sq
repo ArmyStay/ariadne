@@ -21,11 +21,11 @@ selectTripById:
 SELECT * FROM trip WHERE id = ?;
 
 insertTrip:
-INSERT INTO trip(id, name, startDate, endDate, baseCurrency, homeCurrency, closedAt, place, budgetMinor)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO trip(id, name, startDate, endDate, baseCurrency, homeCurrency, closedAt, place, budgetMinor, receiptRequiredCategories, lastPaymentMethod, duplicateWindowMillis)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateTrip:
-UPDATE trip SET name = ?, place = ?, startDate = ?, endDate = ?, baseCurrency = ?, homeCurrency = ?, budgetMinor = ?
+UPDATE trip SET name = ?, place = ?, startDate = ?, endDate = ?, baseCurrency = ?, homeCurrency = ?, budgetMinor = ?, receiptRequiredCategories = ?, duplicateWindowMillis = ?
 WHERE id = ?;
 
 closeTrip:
@@ -132,6 +132,8 @@ SELECT COUNT(*) FROM capture WHERE tripId = ?;
 
 -- Grouped per category *and* currency: summing rupees with dollars in one column
 -- would be the single worst bug this app could ship.
+-- Legacy/raw diagnostics only. App totals use CaptureIntegrity.evaluate + CategoryTotals;
+-- SQL state alone cannot determine perceptual duplicates or merchant-history outliers.
 selectCategoryTotals:
 -- Grouped per category AND currency, in minor units. No SUM across currencies
 -- happens here: two different minor units cannot be added, and the store does
@@ -149,6 +151,7 @@ WHERE tripId = ? AND amountMinor IS NOT NULL AND category IS NOT NULL
 GROUP BY category, currency
 ORDER BY minor DESC;
 
+-- Legacy/raw diagnostic; never a financial UI total (see shared evaluator above).
 selectUncategorisedTotal:
 SELECT
     currency AS currency,
@@ -231,3 +234,16 @@ INSERT OR REPLACE INTO settings(
     reminderEnabled, reminderHour, reminderMinute, reminderAsked,
     appLanguage, preferencesConfirmed, introCompleted
 ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Local integrity/payment metadata, independent of OCR field writes.
+recordCaptureEvidence:
+UPDATE capture SET photoPath = ?, photoPresent = ?, photoHash = ? WHERE id = ?;
+
+recordCaptureReview:
+UPDATE capture SET integrityReview = ? WHERE id = ?;
+
+recordCapturePayment:
+UPDATE capture SET paymentMethod = ? WHERE id = ? AND tripId = ?;
+
+recordTripPayment:
+UPDATE trip SET lastPaymentMethod = ? WHERE id = ?;

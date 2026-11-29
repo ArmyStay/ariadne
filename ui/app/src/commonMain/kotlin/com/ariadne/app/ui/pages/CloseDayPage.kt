@@ -157,6 +157,7 @@ public fun CloseDayPage(
                     PhotographOf(capture, paper, Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.height(12.dp))
+                CaptureIntegrityControls(capture, model, paper)
                 Header(state, model, paper, capture)
                 Spacer(Modifier.height(10.dp))
                 Amount(typed, state.amountInputCurrency?.code ?: capture.currency?.code ?: state.dayCurrency, paper)
@@ -187,6 +188,7 @@ private fun Triage(
     typed: String = "",
 ) {
     Column(Modifier.fillMaxWidth()) {
+        CaptureIntegrityControls(capture, model, paper)
         Header(state, model, paper, capture)
         Spacer(Modifier.height(18.dp))
         Rule(paper)
