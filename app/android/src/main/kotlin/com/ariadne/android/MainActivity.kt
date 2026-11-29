@@ -42,7 +42,9 @@ class MainActivity : ComponentActivity() {
         AppLogger.initialize(BuildConfig.DEBUG)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val startMock = intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+        val startMock = (intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+                || intent.getBooleanExtra("mwdat_ui_testing", false) || intent.hasExtra("mwdat_ui_testing"))
+                && BuildConfig.DEBUG
         // The DAT has to be initialized once, before any other call, and before the
         // glasses object can answer anything.
         runCatching { Wearables.initialize(applicationContext) }
@@ -91,7 +93,9 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val startMock = intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+        val startMock = (intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+                || intent.getBooleanExtra("mwdat_ui_testing", false) || intent.hasExtra("mwdat_ui_testing"))
+                && BuildConfig.DEBUG
         if (startMock && ::wearable.isInitialized) {
             wearable.enableMockServer()
         }

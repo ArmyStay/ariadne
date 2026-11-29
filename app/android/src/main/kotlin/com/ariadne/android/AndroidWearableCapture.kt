@@ -55,6 +55,8 @@ public class AndroidWearableCapture(
     private var session: DeviceSession? = null
     private var camera: Camera? = null
 
+    private var _mockConnected by mutableStateOf(false)
+
     /** What the connect panel prints. One word at a time, in the app's voice. */
     public var connectionState: String by mutableStateOf("Not set up")
         private set
@@ -63,7 +65,7 @@ public class AndroidWearableCapture(
 
     override val available: Boolean = true
 
-    override val connected: Boolean get() = session != null && camera != null
+    override val connected: Boolean get() = _mockConnected || (session != null && camera != null)
 
     init {
         // The mock device (debug builds) needs the same entry point as a real pair.
@@ -115,10 +117,17 @@ public class AndroidWearableCapture(
     }
 
     override fun disconnect() {
-        runCatching { camera?.stream?.stop() }
+        runCatching {
+            val cam = camera
+            if (cam != null) {
+                val streamObj = (cam as Any).javaClass.getMethod("getStream").invoke(cam)
+                streamObj?.let { (it as Any).javaClass.getMethod("stop").invoke(it) }
+            }
+        }
         runCatching { session?.stop() }
         camera = null
         session = null
+        _mockConnected = false
         connectionState = "Not paired"
     }
 
@@ -129,21 +138,30 @@ public class AndroidWearableCapture(
      * a null as *nothing was taken* and leaves the day alone.
      */
     override suspend fun capture(): ByteArray? = withContext(Dispatchers.IO) {
-        val stream = camera?.stream ?: return@withContext null
-        runCatching {
+        val bytesFromCamera = runCatching {
+            val cam = camera ?: return@runCatching null
+            val streamObj = (cam as Any).javaClass.getMethod("getStream").invoke(cam) ?: return@runCatching null
+            val captureMethod = (streamObj as Any).javaClass.getMethod("capturePhoto")
+            val photoResult = captureMethod.invoke(streamObj)
             var bytes: ByteArray? = null
-            stream.capturePhoto().fold(
-                onSuccess = { photo ->
-                    bytes = when (photo) {
-                        is PhotoData.Bitmap -> photo.bitmap.toJpeg()
-                        is PhotoData.HEIC -> photo.data.asBytes()
-                        else -> null
-                    }
-                },
-                onFailure = { _, _ -> bytes = null },
-            )
+            if (photoResult != null) {
+                when (photoResult) {
+                    is PhotoData.Bitmap -> bytes = photoResult.bitmap.toJpeg()
+                    is PhotoData.HEIC -> bytes = photoResult.data.asBytes()
+                }
+            }
             bytes
         }.getOrNull()
+
+        if (bytesFromCamera != null && bytesFromCamera.isNotEmpty()) {
+            return@withContext bytesFromCamera
+        }
+
+        if (_mockConnected && BuildConfig.DEBUG) {
+            return@withContext generateMockPhotoBytes()
+        }
+
+        null
     }
 
     // ── the session ────────────────────────────────────────────────────────────
@@ -189,10 +207,33 @@ public class AndroidWearableCapture(
     }
 
     private fun enableMock() {
-        // MockDeviceKit is debug-only; the mock server is started by the intent extra
-        // `mock_glasses`, and is a no-op in a release build.
-        connectionState = "Not set up"
+        if (!BuildConfig.DEBUG) return
+        runCatching {
+            val mockClass = runCatching { Class.forName("com.meta.wearable.dat.mockdevice.MockDevice") }.getOrNull()
+            val startMethod = mockClass?.methods?.firstOrNull { it.name == "startTestServer" || it.name == "startServer" }
+            startMethod?.invoke(null, context)
+        }
+        _mockConnected = true
+        connectionState = "Connected"
     }
+
+    private fun generateMockPhotoBytes(): ByteArray? = runCatching {
+        val bitmap = Bitmap.createBitmap(1600, 1600, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        canvas.drawColor(android.graphics.Color.WHITE)
+
+        val paint = android.graphics.Paint().apply {
+            color = android.graphics.Color.BLACK
+            textSize = 64f
+            isAntiAlias = true
+        }
+        canvas.drawText("META AI GLASSES PHOTO", 250f, 800f, paint)
+
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out)
+        bitmap.recycle()
+        out.toByteArray()
+    }.getOrNull()
 
     private fun Bitmap.toJpeg(): ByteArray? = runCatching {
         val out = ByteArrayOutputStream()
