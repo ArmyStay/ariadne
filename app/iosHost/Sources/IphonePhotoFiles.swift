@@ -45,7 +45,7 @@ final class IphonePhotoFiles {
                   let final = safe(root.appendingPathComponent(relative).path),
                   !manager.fileExists(atPath: final.path) else { return nil }
             try manager.createDirectory(at: final.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let part = final.appendingPathExtension("part")
+            guard let part = safe(final.appendingPathExtension("part").path) else { return nil }
             try data.write(to: part, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             let handle = try FileHandle(forWritingTo: part)
             try handle.synchronize()
