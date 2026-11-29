@@ -17,7 +17,6 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.core.Preview as CameraXPreview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,8 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
@@ -64,167 +61,186 @@ public class AndroidCamera(
     private val context: Context,
     private val lifecycleOwner: LifecycleOwner,
 ) : CameraBinding {
-
-    override val available: Boolean
-        get() = hasPermission() && hasHardware()
+    private var permission by mutableStateOf(hasPermission())
+    private var ready by mutableStateOf(false)
+    override var capturing: Boolean by mutableStateOf(false)
+        private set
+    override var status: String by mutableStateOf("Camera access needed")
+        private set
+    override val available: Boolean get() = permission && ready
 
     private var imageCapture: ImageCapture? = null
     private var provider: ProcessCameraProvider? = null
-
-    /** Set by [Preview]; the shutter writes through this and cannot fire blind. */
     private var deliver: ((ByteArray) -> Unit)? = null
+    private class PreviewSession(var active: Boolean = true)
+    private var boundSession: PreviewSession? = null
+    private val preferences = context.getSharedPreferences("camera-permission", Context.MODE_PRIVATE)
 
     private fun hasPermission(): Boolean = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.CAMERA,
+        context, Manifest.permission.CAMERA,
     ) == PackageManager.PERMISSION_GRANTED
-
     private fun hasHardware(): Boolean =
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
 
-    public fun permissionGranted() {
-        // Nothing to do but let recomposition see it: `available` is read fresh.
-    }
+    public fun permissionGranted() { permission = hasPermission() }
 
     @Composable
     override fun Preview(paper: Paper, modifier: Modifier, onFrame: (ByteArray) -> Unit) {
-        val host = LocalContext.current
-        var permission by remember { mutableStateOf(hasPermission()) }
-        val ask = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission(),
-        ) { granted -> permission = granted }
-
-        LaunchedEffect(Unit) {
-            if (!hasPermission()) ask.launch(Manifest.permission.CAMERA)
+        val owner = LocalLifecycleOwner.current
+        var retry by remember { mutableStateOf(0) }
+        val frame = androidx.compose.runtime.rememberUpdatedState(onFrame)
+        val session = remember(permission, retry) { PreviewSession() }
+        val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            permission = granted
+            status = if (granted) "Starting camera…" else "Camera access declined"
         }
-
-        // The shutter callback is captured on every recomposition, so it always
-        // points at the current page's handler rather than a stale one.
-        remember(onFrame) { deliver = onFrame }
-
-        if (!permission || !hasHardware()) {
-            // Not an error state: the plate is drawn, and the caption explains it
-            // in the same voice the rest of the app uses for facts.
-            Box(modifier) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val step = 26f
-                    var y = step
-                    while (y < size.height) {
-                        drawLine(
-                            color = Color.Black.copy(alpha = 0.12f),
-                            start = androidx.compose.ui.geometry.Offset(0f, y),
-                            end = androidx.compose.ui.geometry.Offset(size.width, y),
-                            strokeWidth = 0.5f,
-                        )
-                        y += step
-                    }
-                }
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(Modifier.background(Color.Black.copy(alpha = 0.04f))) {
-                        Label(
-                            if (!hasHardware()) "No camera on this device" else "Camera permission declined",
-                            paper,
-                            color = paper.inkFaint,
-                        )
-                    }
+        fun requestAccess() {
+            preferences.edit().putBoolean("asked", true).apply()
+            ask.launch(Manifest.permission.CAMERA)
+        }
+        // First entry only, never at app launch. After denial the person chooses
+        // Retry or Settings; Library and manual entry remain available throughout.
+        LaunchedEffect(Unit) {
+            permission = hasPermission()
+            status = when {
+                !hasHardware() -> "No camera on this device"
+                permission -> "Starting camera…"
+                else -> "Camera access needed"
+            }
+            if (hasHardware() && !permission && !preferences.getBoolean("asked", false)) requestAccess()
+        }
+        DisposableEffect(owner) {
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) permission = hasPermission()
+            }
+            owner.lifecycle.addObserver(observer)
+            onDispose { owner.lifecycle.removeObserver(observer) }
+        }
+        DisposableEffect(session) {
+            onDispose {
+                session.active = false
+                if (boundSession === session) {
+                    provider?.unbindAll()
+                    imageCapture = null
+                    deliver = null
+                    ready = false
+                    capturing = false
+                    boundSession = null
                 }
             }
-            return
         }
-
-        AndroidView(
-            modifier = modifier,
-            factory = { ctx ->
-                val view = PreviewView(ctx).apply {
-                    scaleType = PreviewView.ScaleType.FILL_CENTER
-                    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+        Box(modifier) {
+            if (permission && hasHardware()) {
+                androidx.compose.runtime.key(session) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { ctx ->
+                            PreviewView(ctx).apply {
+                                scaleType = PreviewView.ScaleType.FILL_CENTER
+                                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                                bind(ctx, this, session) { bytes -> if (session.active) frame.value(bytes) }
+                            }
+                        },
+                    )
                 }
-                bind(ctx, view)
-                view
-            },
-        )
-
-        DisposableEffect(Unit) {
-            onDispose {
-                // Unbind explicitly: the lifecycle owner would release it at the
-                // activity's end, which is much later than the page's end.
-                provider?.unbindAll()
-                imageCapture = null
-                deliver = null
+            }
+            if (!available) {
+                androidx.compose.foundation.layout.Column(
+                    Modifier.align(Alignment.Center).background(paper.bg),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Label(status, paper, color = paper.inkSoft)
+                    if (hasHardware() && !permission) {
+                        com.ariadne.design.QuietAction("Allow camera", paper, { requestAccess() })
+                        com.ariadne.design.QuietAction("Permission settings", paper, {
+                            context.startActivity(android.content.Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:${context.packageName}"),
+                            ))
+                        })
+                    } else if (hasHardware()) {
+                        com.ariadne.design.QuietAction("Retry camera", paper, { retry++ })
+                    }
+                }
             }
         }
     }
 
-    private fun bind(context: Context, view: PreviewView) {
+    private fun bind(context: Context, view: PreviewView, session: PreviewSession, sink: (ByteArray) -> Unit) {
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
-            val cameraProvider = try {
-                future.get()
-            } catch (e: Exception) {
-                return@addListener
-            }
-            provider = cameraProvider
-
-            val preview = CameraXPreview.Builder().build().also {
-                it.setSurfaceProvider(view.surfaceProvider)
-            }
-            val capture = ImageCapture.Builder()
-                // A receipt is read, not printed: 1600px is comfortably more than
-                // the OCR needs and a tenth of the bytes. ResolutionSelector rather
-                // than the deprecated setTargetResolution, and a fallback rule so a
-                // sensor that cannot do exactly 1600 still gives us its nearest
-                // larger size instead of a postage stamp.
-                .setResolutionSelector(
-                    ResolutionSelector.Builder()
-                        .setResolutionStrategy(
-                            ResolutionStrategy(
-                                android.util.Size(1600, 1600),
-                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
-                            ),
-                        )
-                        .build(),
-                )
-                .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                .build()
-            imageCapture = capture
-
+            // Permission, skip, close, rotation, or leaving for manual entry can
+            // dispose this preview before CameraX finishes obtaining its provider.
+            if (!session.active) return@addListener
             try {
+                val cameraProvider = future.get()
+                val preview = CameraXPreview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
+                val capture = ImageCapture.Builder()
+                    .setResolutionSelector(
+                        ResolutionSelector.Builder().setResolutionStrategy(
+                            ResolutionStrategy(android.util.Size(1600, 1600),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
+                        ).build(),
+                    )
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                val selector = if (cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA))
+                    CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
                 cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(
-                    lifecycleOwner,
-                    CameraSelector.DEFAULT_BACK_CAMERA,
-                    preview,
-                    capture,
-                )
-            } catch (e: Exception) {
-                // Binding can fail on a device whose camera is held by another app.
-                // The page keeps drawing the plate; nothing crashes.
+                cameraProvider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
+                provider = cameraProvider
+                boundSession = session
+                imageCapture = capture
+                deliver = sink
+                ready = true
+                status = "Camera ready"
+            } catch (_: Exception) {
+                ready = false
                 imageCapture = null
+                status = "Camera unavailable — retry or use Library"
             }
         }, mainExecutor(context))
     }
 
     override fun capture() {
+        if (capturing) return
         val capture = imageCapture ?: return
+        val session = boundSession ?: return
         val sink = deliver ?: return
-        capture.takePicture(
-            directExecutor(),
-            object : ImageCapture.OnImageCapturedCallback() {
+        capturing = true
+        status = "Taking photo…"
+        try {
+            capture.takePicture(mainExecutor(context), object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
-                    try {
-                        val bytes = image.toJpeg(image.imageInfo.rotationDegrees)
-                        if (bytes != null) sink(bytes)
-                    } finally {
-                        image.close()
+                    if (!session.active) { image.close(); return }
+                    // Decoding/rotation stays off the UI thread; only delivery and
+                    // observable camera state are changed on the main executor.
+                    Thread {
+                        val bytes = try {
+                            image.toJpeg(image.imageInfo.rotationDegrees)
+                        } catch (_: Exception) { null }
+                        finally { image.close() }
+                        mainExecutor(context).execute {
+                            if (session.active) {
+                                capturing = false
+                                if (bytes != null && bytes.isNotEmpty()) {
+                                    status = "Camera ready"
+                                    sink(bytes)
+                                } else status = "Photo could not be read — try again"
+                            }
+                        }
+                    }.start()
+                }
+                override fun onError(exception: ImageCaptureException) {
+                    if (session.active) {
+                        capturing = false
+                        status = "Photo failed — try again"
                     }
                 }
-
-                override fun onError(exception: ImageCaptureException) {
-                    // A failed capture leaves no record and says nothing: the
-                    // shutter simply did not fire, which is what happened.
-                }
-            },
-        )
+            })
+        } catch (_: Exception) {
+            capturing = false
+            status = "Photo failed — try again"
+        }
     }
 }
 
@@ -278,5 +294,3 @@ internal fun scaleDown(bitmap: Bitmap, maxEdge: Int): Bitmap {
 
 private fun mainExecutor(context: Context): Executor =
     ContextCompat.getMainExecutor(context)
-
-private fun directExecutor(): Executor = Executor { it.run() }

@@ -33,7 +33,7 @@ import kotlinx.browser.window
  * entry, and the whole shared record; extraction simply never runs, and the app treats
  * that as it treats any extraction failure — the card waits at Close Day for a figure.
  */
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 fun main() {
     val graph = AppGraph(WasmServices(), SystemClock())
 
@@ -62,10 +62,17 @@ fun main() {
                 }
             }
         }
-        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed) {
-            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed)
+        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed, state.shutterOpen) {
+            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed, state.shutterOpen)
         }
         CompositionLocalProvider(
+            org.jetbrains.compose.resources.LocalResourceReader provides BrowserResources,
+            com.ariadne.app.ui.pages.LocalOnboardingBoundsObserver provides { bounds ->
+                reportOnboardingBounds(bounds.left, bounds.top, bounds.width, bounds.height)
+            },
+            com.ariadne.app.ui.LocalCaptureBoundsObserver provides { bounds ->
+                reportCaptureBounds(bounds.left, bounds.top, bounds.width, bounds.height)
+            },
             LocalTripCardImageExporter provides WasmTripCardImageExporter,
             LocalDataArchiveExporter provides WasmDataArchiveExporter,
             // The shutter is one way to put a receipt in; this is the other. Below it
@@ -91,7 +98,8 @@ private fun wantsDemoSeed(): Boolean = js("new URLSearchParams(window.location.s
 private fun requestedPage(): String = js("new URLSearchParams(window.location.search).get('page') || ''")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun browserReady(route: String, step: Int, confirmed: Boolean): Unit = js("""(() => {
+private fun browserReady(route: String, step: Int, confirmed: Boolean, shutterOpen: Boolean): Unit = js("""(() => {
+    document.documentElement.dataset.ariadneShutterOpen = String(shutterOpen);
     document.documentElement.dataset.ariadneRoute = route;
     document.documentElement.dataset.ariadneOnboardingStep = String(step);
     document.documentElement.dataset.ariadnePreferencesConfirmed = String(confirmed);
@@ -145,7 +153,9 @@ private class WasmServices : PlatformServices {
     override fun preferredLocales(): List<String> = browserLocaleTags().split(',')
 
     override val storageDisclosure: String =
-        "This browser build keeps trips, rates and receipt photos in memory; reloading the page clears them. Setup preferences are remembered in this browser when local storage is available. Trip Card PNGs download to your device."
+        "This browser build keeps trips, rates and receipt photos in memory; reloading the page clears them. " +
+            "Export the trip card or a ZIP before reloading; ZIPs cannot be restored in this build. " +
+            "Setup preferences are remembered in this browser when local storage is available. Trip Card PNGs download to your device."
 
     override val rateDisclosure: String =
         "This build does not fetch rates online. Rates you enter last only for this page session; the date shown is the saved rate's effective date."
@@ -304,3 +314,14 @@ private fun readSetupPreferences(): String = js("(() => { try { return localStor
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun writeSetupPreferences(value: String): Unit = js("(() => { try { localStorage.setItem('ariadne.setup.v1', value); } catch (_) { } })()")
+
+/** Observation only: the browser gate clicks the actual rendered button, never a hidden model hook. */
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun reportOnboardingBounds(x: Float, y: Float, width: Float, height: Float): Unit = js("""(() => {
+    document.documentElement.dataset.ariadnePrimary = JSON.stringify({x, y, width, height});
+})()""")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun reportCaptureBounds(x: Float, y: Float, width: Float, height: Float): Unit = js("""(() => {
+    document.documentElement.dataset.ariadneCapture = JSON.stringify({x, y, width, height});
+})()""")

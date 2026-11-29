@@ -35,6 +35,18 @@ class MainActivity : ComponentActivity() {
     private lateinit var voice: AndroidVoiceEntry
     private lateinit var wearable: AndroidWearableCapture
 
+    private var pendingGlassesPermission: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
+    private val glassesPermission = registerForActivityResult(Wearables.RequestPermissionContract()) { result ->
+        pendingGlassesPermission?.complete(
+            result.getOrDefault(com.meta.wearable.dat.core.types.PermissionStatus.Denied) ==
+                com.meta.wearable.dat.core.types.PermissionStatus.Granted,
+        )
+        pendingGlassesPermission = null
+    }
+    private val bluetoothPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (::wearable.isInitialized) wearable.onBluetoothPermissionResult(granted)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must be called before super.onCreate(); shows the system splash
         // (the activity theme is @style/Theme.App.Starting) until the app is up.
@@ -42,14 +54,39 @@ class MainActivity : ComponentActivity() {
         AppLogger.initialize(BuildConfig.DEBUG)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+<<<<<<< HEAD
         val startMock = (intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
                 || intent.getBooleanExtra("mwdat_ui_testing", false) || intent.hasExtra("mwdat_ui_testing"))
                 && BuildConfig.DEBUG
         // The DAT has to be initialized once, before any other call, and before the
         // glasses object can answer anything.
         runCatching { Wearables.initialize(applicationContext) }
+=======
+        val startMock = intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
+        // DAT initialization is deferred to Connect, after Bluetooth permission.
+>>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
         wearable = AndroidWearableCapture(this, startMockServer = startMock)
         wearable.attach(this)
+        wearable.requestBluetoothPermission = { bluetoothPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT) }
+        wearable.requestCameraPermission = {
+            if (pendingGlassesPermission != null) false else {
+                val answer = kotlinx.coroutines.CompletableDeferred<Boolean>()
+                pendingGlassesPermission = answer
+                try {
+                    try {
+                        glassesPermission.launch(com.meta.wearable.dat.core.types.Permission.CAMERA)
+                    } catch (failure: Exception) {
+                        pendingGlassesPermission = null
+                        throw failure
+                    }
+                    answer.await()
+                } finally {
+                    // Keep the slot until the activity result returns: cancelling a
+                    // connection must not let an old permission result grant a new one.
+                    answer.cancel()
+                }
+            }
+        }
         voice = AndroidVoiceEntry(this)
         val initialBytes = intent.getByteArrayExtra("glasses_capture_bytes")
         graph = AppGraph(AndroidServices(this), SystemClock(), initialCaptureBytes = initialBytes)
@@ -123,6 +160,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (::voice.isInitialized) voice.close()
+        if (::wearable.isInitialized) wearable.close()
+        pendingGlassesPermission?.cancel()
         graph.close()
         super.onDestroy()
     }
@@ -135,7 +174,9 @@ private class AndroidServices(
         androidx.core.os.ConfigurationCompat.getLocales(activity.resources.configuration).toLanguageTags().split(',')
 
     override val storageDisclosure: String =
-        "Trip records, receipt photographs, OCR text, merchant names, and notes stay in Ariadne's private app storage on this device. Nothing is synced."
+        "Trip records, receipt photographs, OCR text, merchant names, and notes stay in Ariadne's private app storage on this device. " +
+            "Nothing is synced. Uninstalling Ariadne removes this local data; export the trip card or a ZIP first. " +
+            "ZIPs cannot be restored in this build."
 
     override val rateDisclosure: String =
         "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
