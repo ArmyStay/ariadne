@@ -25,6 +25,21 @@ class ArtifactAdversarialTest {
         assertTrue(theme.contains("typography = typography"), "Material defaults must not reintroduce the Settings mismatch")
     }
 
+    @Test fun only_newsreader_and_required_script_fonts_are_packaged_with_licenses() {
+        val root = File("core/design/src/commonMain/composeResources")
+        val scripts = mapOf("arabic" to "notosansarabic", "chinese" to "notosanssc",
+            "devanagari" to "notosansdevanagari", "japanese" to "notosansjp",
+            "korean" to "notosanskr", "tamil" to "notosanstamil")
+        val expected = setOf("newsreader_regular.ttf", "newsreader_medium.ttf", "newsreader_semibold.ttf") +
+            scripts.keys.map { "onboarding_$it.ttf" }
+        assertEquals(expected, File(root, "font").listFiles()!!.filter { it.isFile }.map { it.name }.toSet())
+        scripts.values.forEach { family ->
+            assertTrue(File(root, "files/onboarding-fonts/$family-OFL.txt").readText().contains("SIL OPEN FONT LICENSE"))
+        }
+        val typeface = File("core/design/src/commonMain/kotlin/com/ariadne/design/OnboardingTypeface.kt").readText()
+        scripts.keys.forEach { assertTrue(typeface.contains("Res.font.onboarding_$it")) }
+    }
+
     @Test fun design_cleanup_keeps_camera_semantics_and_removes_decorative_heading_marks() {
         val nav = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/Nav.kt").readText()
         assertTrue(nav.contains("Icon(Glyph.Camera"))
