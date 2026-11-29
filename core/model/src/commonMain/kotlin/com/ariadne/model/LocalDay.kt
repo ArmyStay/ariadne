@@ -19,8 +19,11 @@ public value class LocalDay private constructor(public val iso: String) {
 
     public companion object {
         private const val UNIX_EPOCH_JULIAN_OFFSET = 719_468L
+        private const val MIN_EPOCH_DAY = -719_528L
+        private const val MAX_EPOCH_DAY = 2_932_896L
 
         public fun of(year: Int, month: Int, day: Int): LocalDay {
+            require(year in 0..9999) { "year out of range: $year" }
             require(month in 1..12) { "month out of range: $month" }
             require(day in 1..daysInMonth(year, month)) { "day out of range: $day for $year-$month" }
             val m = month.toString().padStart(2, '0')
@@ -65,6 +68,7 @@ public value class LocalDay private constructor(public val iso: String) {
 
         /** Inverse of [toEpochDay]. Howard Hinnant's `civil_from_days`. */
         public fun fromEpochDay(epochDay: Long): LocalDay {
+            require(epochDay in MIN_EPOCH_DAY..MAX_EPOCH_DAY) { "epoch day out of range: $epochDay" }
             var z = epochDay + UNIX_EPOCH_JULIAN_OFFSET
             val era = (if (z >= 0) z else z - 146_096) / 146_097
             val doe = z - era * 146_097
@@ -81,7 +85,7 @@ public value class LocalDay private constructor(public val iso: String) {
 
     public fun plusDays(count: Int): LocalDay = fromEpochDay(toEpochDay(this) + count)
 
-    public fun minusDays(count: Int): LocalDay = plusDays(-count)
+    public fun minusDays(count: Int): LocalDay = fromEpochDay(toEpochDay(this) - count.toLong())
 
     public operator fun compareTo(other: LocalDay): Int = iso.compareTo(other.iso)
 

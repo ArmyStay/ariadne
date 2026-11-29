@@ -1,9 +1,10 @@
 package com.ariadne.android
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.MediaStore
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import java.io.File
 
@@ -13,13 +14,24 @@ import java.io.File
  * file; we hand the bytes to the normal photo pipeline, which files it in the
  * waiting list without opening a sheet.
  */
-class WidgetCameraActivity : Activity() {
+class WidgetCameraActivity : ComponentActivity() {
     private var cameraOpened = false
     private var photoFile: File? = null
+    private val cameraLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        handleCameraResult(result.resultCode)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        launchCamera()
+        cameraOpened = savedInstanceState?.getBoolean(STATE_CAMERA_OPENED) == true
+        photoFile = savedInstanceState?.getString(STATE_PHOTO_PATH)?.let(::File)
+        if (!cameraOpened) launchCamera()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_CAMERA_OPENED, cameraOpened)
+        outState.putString(STATE_PHOTO_PATH, photoFile?.absolutePath)
+        super.onSaveInstanceState(outState)
     }
 
     private fun launchCamera() {
@@ -35,20 +47,18 @@ class WidgetCameraActivity : Activity() {
         photoFile = output
         intent.putExtra(MediaStore.EXTRA_OUTPUT, uri)
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        startActivityForResult(intent, REQUEST_CAPTURE)
+        cameraLauncher.launch(intent)
     }
 
-    @Deprecated("The platform camera intent uses the legacy activity result contract.")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
+    private fun handleCameraResult(resultCode: Int) {
         var handedOff = false
-        if (requestCode == REQUEST_CAPTURE && resultCode == RESULT_OK) {
+        if (resultCode == RESULT_OK) {
             val output = photoFile?.takeIf { it.isFile && it.length() > 0L }
             if (output != null) {
                 handedOff = true
                 startActivity(
                     Intent(this, MainActivity::class.java)
-                        .putExtra(MainActivity.EXTRA_CAPTURE_FILE, photoFile?.absolutePath)
+                        .putExtra(MainActivity.EXTRA_CAPTURE_FILE, output.absolutePath)
                         .putExtra(MainActivity.EXTRA_WAITING_LIST_CAPTURE, true)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 )
@@ -59,6 +69,7 @@ class WidgetCameraActivity : Activity() {
     }
 
     companion object {
-        private const val REQUEST_CAPTURE = 4201
+        private const val STATE_CAMERA_OPENED = "camera_opened"
+        private const val STATE_PHOTO_PATH = "photo_path"
     }
 }
