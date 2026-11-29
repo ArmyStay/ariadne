@@ -44,6 +44,120 @@ class ModelAdversarialTest {
         fun close() { extraction.close(); scope.cancel() }
     }
 
+    @Test fun opening_capture_preserves_the_page_and_creates_no_photo_until_the_user_shoots() = runBlocking {
+        val store = store()
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.go(Route.Home)
+            val before = rig.model.state.value
+            rig.model.openCapture()
+            assertTrue(rig.model.state.value.shutterOpen)
+            assertEquals(before.route, rig.model.state.value.route)
+            assertEquals(day, rig.model.state.value.shutterDay)
+            assertNull(rig.model.state.value.sheetCaptureId)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+            rig.model.closeShutter()
+            assertFalse(rig.model.state.value.shutterOpen)
+            assertEquals(before.route, rig.model.state.value.route)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+        } finally { rig.close() }
+    }
+
+    @Test fun skip_photo_carries_selected_day_to_manual_and_saves_without_image_or_ocr() = runBlocking {
+        val yesterday = LocalDay.of(2026, 11, 27)
+        val store = InMemoryStore().also {
+            it.createTrip(Trip("current", "Current", yesterday, day, currency, currency))
+        }
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.go(Route.Home)
+            rig.model.openCapture()
+            rig.model.chooseShutterDay(yesterday)
+            rig.model.skipPhotoAndEnterManually()
+            val state = rig.model.state.value
+            assertEquals(Route.ManualEntry, state.route)
+            assertFalse(state.shutterOpen)
+            assertNull(state.shutterDay)
+            assertEquals(yesterday.iso, state.manualDraft?.date)
+            assertEquals("INR", state.manualDraft?.currency)
+            assertTrue(store.capturesForTrip("current").isEmpty(), "Skipping must not create a placeholder")
+            assertNull(rig.model.saveManualEntry("25", "INR", state.manualDraft!!.date, "Cafe", null, "No receipt"))
+            val saved = store.capturesForTrip("current").single()
+            assertEquals(yesterday, saved.localDate)
+            assertEquals("", saved.photoPath)
+            assertEquals(CaptureState.CONFIRMED, saved.state)
+            assertEquals(0, rig.requests)
+        } finally { rig.close() }
+    }
+
+    @Test fun selected_filing_day_is_used_by_phone_single_import_and_batch_import() = runBlocking {
+        val yesterday = LocalDay.of(2026, 11, 27)
+        for (kind in listOf("camera", "single", "batch")) {
+            val root = Files.createTempDirectory("ariadne-capture-date-").toFile()
+            val store = InMemoryStore().also {
+                it.createTrip(Trip("current", "Current", yesterday, day, currency, currency))
+            }
+            val rig = Rig(store, DesktopFiles(root))
+            try {
+                rig.model.start()
+                withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+                rig.model.openCapture()
+                rig.model.chooseShutterDay(yesterday)
+                // Invalid choices do not silently change the chosen day.
+                rig.model.chooseShutterDay(LocalDay.of(2026, 11, 29))
+                rig.model.chooseShutterDay(LocalDay.of(2026, 11, 26))
+                assertEquals(yesterday, rig.model.state.value.shutterDay)
+                val photo = byteArrayOf(1, 2, 3)
+                when (kind) {
+                    "camera" -> rig.model.capturePhoto(photo) // glasses use this exact path too
+                    "single" -> rig.model.importPhotos(listOf(photo))
+                    else -> rig.model.importPhotos(listOf(photo, photo))
+                }
+                val count = if (kind == "batch") 2 else 1
+                withTimeout(3000) { while (store.capturesForTrip("current").size < count) delay(10) }
+                assertTrue(store.capturesForTrip("current").all { it.localDate == yesterday })
+                assertTrue(store.capturesForTrip("current").all { java.io.File(it.photoPath).isFile })
+                if (kind != "batch") assertNotNull(rig.model.state.value.sheetCaptureId)
+            } finally { rig.close(); root.deleteRecursively() }
+        }
+    }
+
+    @Test fun unavailable_camera_cancelled_import_and_close_leave_no_photo_or_stale_date() = runBlocking {
+        val store = store()
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.openCapture()
+            rig.model.photoCaptureUnavailable("No photo arrived from the glasses")
+            rig.model.importPhotos(emptyList())
+            assertTrue(rig.model.state.value.shutterOpen)
+            assertNotNull(rig.model.state.value.captureError)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+            rig.model.closeShutter()
+            assertNull(rig.model.state.value.shutterDay)
+            assertNull(rig.model.state.value.captureError)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+        } finally { rig.close() }
+    }
+
+    @Test fun skip_photo_retains_existing_manual_fields_but_uses_the_selected_date() = runBlocking {
+        val rig = Rig(store())
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            val draft = ManualExpenseDraft("current", "12.50", "EUR", "2026-11-27", "Cafe", "Note", null)
+            rig.model.keepManualDraft(draft)
+            rig.model.openCapture()
+            rig.model.skipPhotoAndEnterManually()
+            assertEquals(draft.copy(date = day.iso), rig.model.state.value.manualDraft)
+        } finally { rig.close() }
+    }
+
     @Test fun nightfall_is_trip_scoped_in_the_actual_model() = runBlocking {
         val store = store()
         for (trip in listOf("current", "old")) {

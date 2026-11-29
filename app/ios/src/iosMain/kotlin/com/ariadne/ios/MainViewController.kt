@@ -41,12 +41,25 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
-/** Swift calls this once: `MainViewControllerKt.MainViewController()`. */
-fun MainViewController(): UIViewController {
-    val graph = AppGraph(IosServices(), SystemClock())
+/** Swift installs the native bridges before constructing the shared UI. */
+fun MainViewController(): UIViewController = MainViewController(IosMediaBridge())
+
+fun MainViewController(media: IosMediaBridge): UIViewController {
+    val graph = AppGraph(IosServices(media), SystemClock())
+    val camera = IosCamera(media)
+    val picker = IosPhotoPicker(media)
+    val wearable = IosWearable(media)
+    val photos = IosPhotoRenderer(media)
     lateinit var host: UIViewController
     host = ComposeUIViewController {
+        androidx.compose.runtime.DisposableEffect(graph) {
+            onDispose { media.stopCamera?.invoke(); wearable.disconnect(); graph.close() }
+        }
         CompositionLocalProvider(
+            com.ariadne.app.ui.pages.LocalCamera provides camera.takeIf { media.makeCameraView != null },
+            com.ariadne.app.ui.pages.LocalPhotoPicker provides picker.takeIf { media.pickPhotos != null },
+            com.ariadne.app.ui.pages.LocalWearableCapture provides wearable.takeIf { it.available },
+            com.ariadne.app.ui.pages.LocalPhotoImageRenderer provides photos,
             LocalTripCardImageExporter provides IosTripCardImageExporter { host },
             LocalDataArchiveExporter provides IosDataArchiveExporter { host },
         ) {
@@ -56,12 +69,13 @@ fun MainViewController(): UIViewController {
     return host
 }
 
-private class IosServices : PlatformServices {
+private class IosServices(private val media: IosMediaBridge) : PlatformServices {
+    override fun files(): com.ariadne.app.PhotoFiles = IosPhotoFiles(media)
     @OptIn(ExperimentalForeignApi::class)
     override fun preferredLocales(): List<String> = platform.Foundation.NSLocale.preferredLanguages.mapNotNull { it as? String }
 
     override val storageDisclosure: String =
-        "Trip data is stored in this app's local database. Receipt-photo file storage is not yet available in this iOS build."
+        "Trip records stay in this app's local database. Receipt photos are stored in private Application Support, excluded from iCloud backup. Nothing is synced by Ariadne."
 
     override val rateDisclosure: String =
         "This build does not fetch rates online. Rates you enter are kept in the local database, and the date shown is the saved rate's effective date."
