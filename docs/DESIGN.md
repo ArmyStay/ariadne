@@ -1,5 +1,9 @@
 # Ariadne — design language
 
+**Current typography:** Newsreader with required non-Latin fallbacks. The
+[design audit](DESIGN-AUDIT.md) supersedes the historical decorative treatments
+below; [font cleanup](FONT-CLEANUP.md) lists the files and licenses still shipped.
+
 > For the current build's page-by-page inventory and flows, see
 > [`UI-AND-FLOW.md`](UI-AND-FLOW.md). This file is the rationale; that one is the
 > specification as built.
@@ -90,9 +94,10 @@ theme, and the app already has two of those.
 Medium` or `SemiBold` in the app silently resolved back to 400: the entire
 product rendered in one weight. That is the single most recognisable tell of
 generated UI, and it was invisible in review because the type looked "clean".
-Inter Tight is now bound at four static instances — Light 300, Regular 400,
-Medium 500, SemiBold 600 — instanced from the variable font with fontTools and
-committed under `core/design/src/commonMain/resources/fonts/`.
+Newsreader is now bound at three static instances — Regular 400, Medium 500 and
+SemiBold 600 — at optical size 16, instanced with fontTools and committed under
+`core/design/src/commonMain/composeResources/font/`. The former Instrument Serif
+and Inter Tight binaries were removed after a repository-wide reference check.
 
 ### Optical tracking
 
@@ -141,14 +146,14 @@ set of screens. Sections inside a page are numbered in roman (`SectionHead`).
 
 | Role | Family | Size | Notes |
 | --- | --- | --- | --- |
-| Display | Instrument Serif | 40 | Page headlines. Italic where a page wants to whisper. |
-| Title | Instrument Serif | 30 / 24 / 19 / 17 | Panels, rows, names. |
-| Body | Inter Tight | 15 | Line height 1.55. |
-| Numeral | Inter Tight, `tnum` | 44 / 40 / 17 / 15 | **Tabular**, so columns never shift. |
-| Label | Inter Tight Medium | 10, tracking 2.2 | Uppercase. Every field, tab and eyebrow. |
+| Display | Newsreader | 38–48 | Upright page headlines. |
+| Title | Newsreader | 30 / 24 / 19 / 17 | Panels, rows, names. |
+| Body | Newsreader | 15 | Line height 1.55. |
+| Numeral | Newsreader, `tnum` | 44 / 40 / 17 / 15 | **Tabular**, so columns never shift. |
+| Label | Newsreader Medium | At least 11, tracking at most 0.6 | Field and navigation labels. |
 
-Both faces are SIL OFL and vendored in `core/design/src/commonMain/resources/fonts`
-with their licences beside them.
+Newsreader and the six required script fonts are SIL OFL; their licenses ship in
+`core/design/src/commonMain/composeResources/files/`.
 
 The rule that matters: **a number is never a float and never shifts.** Every
 amount is `Long` minor units rendered through `Numeral`, and `tnum` keeps 1,200.00

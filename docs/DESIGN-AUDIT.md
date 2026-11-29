@@ -57,8 +57,8 @@ Source: <https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e25
 The upright `Newsreader[opsz,wght].ttf` was instantiated with fontTools at
 `opsz=16` and the three weights above. The three static files total about 347 KiB.
 SIL OFL 1.1 is bundled at `core/design/src/commonMain/composeResources/files/newsreader-OFL.txt`.
-Earlier font assets are retained to respect the separate cleanup policy, but no
-active font role references them. The superseded, untracked Cormorant trial files
+The later [font cleanup](FONT-CLEANUP.md) removes the six unused earlier font assets
+and their obsolete standalone licenses in a separate deletion-only commit. The superseded, untracked Cormorant trial files
 were discarded before staging.
 
 ## Verification and limits
