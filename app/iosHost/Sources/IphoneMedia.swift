@@ -37,7 +37,7 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             return KotlinUnit()
         }
-        bridge.pickPhotos = { [weak self] limit in self?.pickPhotos(limit.intValue); return KotlinUnit() }
+        bridge.pickPhotos = { [weak self] limit in self?.pickPhotos(Int(limit.intValue)); return KotlinUnit() }
         bridge.cancelPicker = { [weak self] in
             DispatchQueue.main.async { self?.cancelPicker() }
             return KotlinUnit()
@@ -142,6 +142,7 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
         cameraActive = false
         cameraReady = false
         takingPhoto = false
+        photoGenerations.removeAll()
         generation = UUID()
         let old = session
         session = nil
@@ -164,8 +165,15 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
             default: connection.videoOrientation = .portrait
             }
         }
-        photoGenerations[settings.uniqueID] = generation
+        let token = generation
+        let id = settings.uniqueID
+        photoGenerations[id] = token
         output.capturePhoto(with: settings, delegate: self)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in
+            guard let self, generation == token, photoGenerations.removeValue(forKey: id) != nil else { return }
+            takingPhoto = false
+            bridge.cameraChanged(state: "ready", message: "No photo arrived — try again or use Library")
+        }
     }
 
     nonisolated func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
