@@ -98,7 +98,9 @@ jobs:
           import os, pathlib
           p = pathlib.Path(os.environ['RUNNER_TEMP']) / 'browser-check.log'
           if p.exists():
-              text = p.read_text()[-14000:]
+              # Check annotations are byte-limited; download progress previously hid the actual failure.
+              lines = [line for line in p.read_text().splitlines() if not line.startswith('|')]
+              text = '\n'.join(lines)[-3000:]
               print('::error::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           PYBROWSER
 
