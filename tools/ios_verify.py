@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Boot/install/launch/screenshot an already-built native app; never fake iOS on Linux."""
+import argparse
+import hashlib
+import json
+import os
+import platform
+import plistlib
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BUNDLE = "com.ariadne.app"
+
+
+def version(value):
+    return tuple(int(n) for n in re.findall(r"\d+", value))
+
+
+def choose_device(runtimes, devices):
+    """Use an installed, available iOS >=17.2 runtime, preferring iPhone 16 within it."""
+    candidates = []
+    for runtime in runtimes.get("runtimes", []):
+        identifier = runtime.get("identifier", "")
+        if (not runtime.get("isAvailable") or ".iOS-" not in identifier
+                or version(runtime.get("version", "0")) < (17, 2)):
+            continue
+        for device in devices.get("devices", {}).get(identifier, []):
+            name = device.get("name", "")
+            if device.get("isAvailable") and name.startswith("iPhone") and device.get("udid"):
+                candidates.append((version(runtime["version"]), name == "iPhone 16", name,
+                                   {**device, "runtime": identifier, "runtime_version": runtime["version"]}))
+    if not candidates:
+        raise RuntimeError("No available iPhone simulator with iOS 17.2+. Install an iOS runtime in Xcode.")
+    return max(candidates, key=lambda item: item[:3])[3]
+
+
+class Commands:
+    def __init__(self, log):
+        self.log = log
+
+    def run(self, args, *, timeout=60, check=True):
+        with self.log.open("a") as log:
+            log.write("\n$ " + " ".join(args) + "\n")
+            log.flush()
+            try:
+                result = subprocess.run(args, text=True, stdout=subprocess.PIPE,
+                                        stderr=subprocess.STDOUT, timeout=timeout)
+            except subprocess.TimeoutExpired as error:
+                output = error.stdout or b""
+                if isinstance(output, bytes):
+                    output = output.decode(errors="replace")
+                log.write(output + f"\nTIMEOUT after {timeout}s\n")
+                if check:
+                    raise RuntimeError(f"Timed out after {timeout}s: {' '.join(args)}") from error
+                return subprocess.CompletedProcess(args, 124, output)
+            log.write(result.stdout)
+            log.write(f"\nexit={result.returncode}\n")
+        if check and result.returncode:
+            raise RuntimeError(f"Command failed ({result.returncode}): {' '.join(args)}\n{result.stdout[-3000:]}")
+        return result
+
+
+def create_device(commands, template):
+    # A disposable simulator avoids reusing old app data or erasing somebody's
+    # existing simulator when this script is run locally.
+    result = commands.run(["xcrun", "simctl", "create", "Ariadne launch verification",
+                           template.get("deviceTypeIdentifier") or template["name"], template["runtime"]])
+    udid = result.stdout.strip()
+    if not re.fullmatch(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", udid):
+        raise RuntimeError("simctl create did not return a simulator UDID")
+    return udid
+
+
+def boot_device(commands, udid, attempts=3, sleep=time.sleep):
+    for attempt in range(1, attempts + 1):
+        # Equivalent to boot || true ONLY here: already-booted and transient boot
+        # errors are tolerated, but readiness must succeed; failure is never green.
+        commands.run(["xcrun", "simctl", "boot", udid], timeout=60, check=False)
+        ready = commands.run(["xcrun", "simctl", "bootstatus", udid, "-b"], timeout=180, check=False)
+        if ready.returncode == 0:
+            return attempt
+        if attempt < attempts:
+            commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
+            sleep(3)
+    raise RuntimeError(f"Simulator {udid} did not become ready after {attempts} bounded attempts")
+
+
+def validate_app(app):
+    with (app / "Info.plist").open("rb") as file:
+        info = plistlib.load(file)
+    if info.get("CFBundleIdentifier") != BUNDLE:
+        raise RuntimeError("Refusing to install a different app bundle")
+    executable = info.get("CFBundleExecutable", "")
+    if not executable or Path(executable).name != executable or not (app / executable).is_file():
+        raise RuntimeError("Built app executable is missing")
+
+
+def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
+    commands.run(["xcrun", "simctl", "install", udid, str(app)], timeout=120)
+    launch = commands.run(["xcrun", "simctl", "launch", "--terminate-running-process", udid, BUNDLE])
+    match = re.search(re.escape(BUNDLE) + r":\s*(\d+)", launch.stdout)
+    if not match:
+        raise RuntimeError("simctl launch did not return an application PID")
+    pid = match.group(1)
+    sleep(6)  # real first-run UI, not a seeded/model-mutated screenshot route
+    running = commands.run(["xcrun", "simctl", "spawn", udid, "launchctl", "list"])
+    if not any(line.split() and line.split()[0] == pid and BUNDLE in line
+               for line in running.stdout.splitlines()):
+        raise RuntimeError("Ariadne exited during startup; refusing to label a SpringBoard screenshot as app evidence")
+    commands.run(["xcrun", "simctl", "io", udid, "screenshot", "--type=png", str(screenshot)])
+    data = screenshot.read_bytes()
+    if len(data) < 33 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise RuntimeError("simctl did not produce a PNG screenshot")
+    width, height = struct.unpack(">II", data[16:24])
+    if min(width, height) < 100:
+        raise RuntimeError("Simulator screenshot is unexpectedly small")
+    return {"pid": int(pid), "screenshot": screenshot.name, "width": width, "height": height,
+            "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def verify(app, output):
+    output.mkdir(parents=True, exist_ok=True)
+    log = output / "simulator.log"
+    log.write_text("")
+    screenshot = output / "ios-first-launch.png"
+    screenshot.unlink(missing_ok=True)  # never publish stale success from a previous attempt
+    evidence = {"status": "failed", "stage": "preflight", "bundle": BUNDLE,
+                "source_sha": os.environ.get("GITHUB_SHA", "local"),
+                "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
+                "runner_arch": platform.machine(), "app": str(app),
+                "scope": "First-launch smoke and screenshot; not hardware, interaction or visual correctness proof."}
+    commands = Commands(log)
+    started_at = time.time()
+    udid = None
+    try:
+        if platform.system() != "Darwin":
+            raise RuntimeError("iOS verification requires macOS with Xcode; Linux cannot run an iPhone simulator")
+        if platform.machine() != "arm64":
+            raise RuntimeError("This app currently targets the arm64 simulator. Select an Apple Silicon macOS runner.")
+        validate_app(app)
+        evidence["xcode"] = commands.run(["xcodebuild", "-version"]).stdout.strip()
+        evidence["stage"] = "select-simulator"
+        runtimes = json.loads(commands.run(["xcrun", "simctl", "list", "runtimes", "--json"]).stdout)
+        devices = json.loads(commands.run(["xcrun", "simctl", "list", "devices", "available", "--json"]).stdout)
+        device = choose_device(runtimes, devices)
+        evidence["device_template"] = device
+        evidence["stage"] = "create-simulator"
+        udid = create_device(commands, device)
+        evidence["simulator_udid"] = udid
+        evidence["stage"] = "boot"
+        evidence["boot_attempts"] = boot_device(commands, udid)
+        evidence["stage"] = "install-launch-screenshot"
+        evidence.update(launch_and_capture(commands, udid, app, screenshot))
+        evidence["stage"] = "complete"
+        evidence["status"] = "passed"
+        print(f"iOS launch smoke passed: {device['name']} / iOS {device['runtime_version']}; {screenshot}")
+        print("Inspect the screenshot before claiming the Compose screen rendered correctly.")
+    except Exception as error:
+        evidence["error"] = str(error)
+        print(f"ios-verify: {error}", file=sys.stderr)
+    finally:
+        if udid:
+            try:
+                # Bounded, app-scoped diagnostics on success and failure. Cleanup
+                # errors must not replace the actual launch/build failure.
+                diagnostics = commands.run([
+                    "xcrun", "simctl", "spawn", udid, "log", "show", "--last", "5m",
+                    "--style", "compact", "--predicate", 'process == "Ariadne"',
+                ], timeout=30, check=False)
+                (output / "app.log").write_text(diagnostics.stdout)
+                commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
+                commands.run(["xcrun", "simctl", "delete", udid], timeout=30, check=False)
+            except Exception as error:
+                evidence["cleanup_error"] = str(error)
+        # Copy only this app's new crash reports, not unrelated simulator/user logs.
+        try:
+            for report in (Path.home() / "Library/Logs/DiagnosticReports").glob("Ariadne*"):
+                if report.suffix in (".ips", ".crash") and report.stat().st_mtime >= started_at:
+                    (output / "crashes").mkdir(exist_ok=True)
+                    shutil.copy2(report, output / "crashes" / report.name)
+        except OSError as error:
+            evidence["crash_log_error"] = str(error)
+        (output / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    return 0 if evidence["status"] == "passed" else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app", type=Path, default=Path("build/ios-simulator/Build/Products/Debug-iphonesimulator/Ariadne.app"))
+    parser.add_argument("--output", type=Path, default=Path("build/ios-verify"))
+    args = parser.parse_args()
+    return verify(args.app.resolve(), args.output.resolve())
+
+
+if __name__ == "__main__":
+    sys.exit(main())
