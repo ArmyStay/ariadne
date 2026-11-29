@@ -195,7 +195,7 @@ It is set like a cover, not like a spinner:
 | `Record(day?)` | `RecordPage` | yes | Timeline plate, record's day tabs, Home **THE RECORD** row, Timeline **RECORD**, Search **RECORD**, Close day **BACK TO THE DAY**, Detail **LEAVE IT OPEN** |
 | `CloseDay(day)` | `CloseDayPage` | no | Home **CLOSE DAY**, Stats **CLOSE TODAY**, record **CLOSE DAY**, the shutter page's **TODAY** |
 | `Detail(captureId)` | `DetailPage` | no | any receipt line or photograph; Close day **EDIT**; sheet **OPEN THE WHOLE PAGE** |
-| `TripCard(tripId)` | `TripCardPage` | no | Trip **THE CARD** / **CLOSE THE TRIP INTO A CARD**; Home closed **SEE THE CARD**; Preferences **CLOSE THE TRIP INTO A CARD** / **SEE THE CARD** |
+| `TripCard(tripId)` | `TripCardPage` | no | Trip **THE CARD** / **CLOSE THE TRIP**; Home closed **SEE THE CARD**; Preferences **CLOSE THE TRIP** / **SEE THE CARD** |
 | `Trips` | `TripsPage` | yes | More **TRIPS**; register itself from `startRoute` |
 | `Search` | `SearchPage` | yes | Home **SEARCH WHAT YOU KEPT** row, record **SEARCH** |
 | `Preferences` | `PreferencesPage` | yes | More **SETTINGS & PROFILE** |
@@ -314,7 +314,7 @@ AMOUNT**; **CLOSE THE DAY** → the summary → **BACK TO THE DAY**.
 
 ### 3.5 The card
 
-`Trip` → **CLOSE THE TRIP INTO A CARD** (or **THE CARD**) → **COPY TEXT** or
+`Trip` → **CLOSE THE TRIP** (or **THE CARD**) → **COPY TEXT** or
 **SAVE PNG**. PNG export uses the platform's local save/share surface; no server is used.
 
 ### 3.6 Registers, settings, switching
@@ -920,19 +920,21 @@ wide windows retain a constrained reading width and draggable scroll gutter.
   action call `startNewTrip()`. Empty registers and empty filter results have explicit
   messages. No fake destination data is inserted in production.
 
-### 5.14 The card — `TripCardPage.kt`, no bar
+### 5.14 Trip summary — `TripCardPage.kt`, no bar
 
-A single column of type, with separate text-copy and PNG-export actions:
+“Close the trip” enters persisted **Closing**, opens this page and stops the shutter.
+It does not export or silently settle. The person settles the outstanding frames or
+explicitly closes with them marked unsettled. **Closed** is read-only; reopening
+requires a reason and appends a timestamped record line once per transition.
 
-- `A trip, kept`; the name; the dates; the days as rows with `closed`/`open`;
-- *"No figures recorded yet. The entries are still the record."* when nothing is
-  tallied, else the per-currency lines and `Total`;
-- the closing sentence — *"Every day closed. This is the whole of the trip: no account, no
-  sync, and nothing about it left this device."* or *"N of M days closed. The card keeps
-  filling itself in until the trip is done."*;
-- **COPY TEXT**, which becomes **TEXT COPIED** for a moment (`state.cardCopied`);
-- **SAVE PNG**, which exports the card locally using the platform's save/share surface;
-- a shell-level **BACK TO TRIP** action when this page has a route parent.
+The printed block holds one base-currency total, individually named unconvertible
+amounts, static Canvas day columns/category bars, Cash/Card/Unspecified, kept-frame,
+unsettled and tracked-deletion counts. Unsettled frames are named, not hidden.
+Traveller entries are quoted in a separate **THEIRS** block and never enter **YOURS**.
+
+Export controls are at the bottom: **Save CSV**, **Save text ledger**, **Copy text
+ledger**, and **Save card PNG** for a closed trip. They are user-initiated and do not
+upload. See `docs/SETTLING.md` for pure reducers, snapshots, CSV semantics and tests.
 
 ### 5.15 Search — `SearchPage.kt`, stacked
 
@@ -1005,7 +1007,7 @@ Notifications are listed in More under “your copy”; that row shows the eveni
 current time or off state and opens `openReminderSheet()`.
 
 **This trip.** The trip's name (or `No trip`), the place (or `no place set`), then
-icon rows: **SEE THE TRIP'S PAGE**; **CLOSE THE TRIP INTO A CARD** (`closeTripIntoCard()`)
+icon rows: **SEE THE TRIP'S PAGE**; **CLOSE THE TRIP** (`closeTripIntoCard()`)
 or **SEE THE CARD** when already closed; **DELETE THIS TRIP** (`armTripDeletion()`) with
 the paragraph *"Deletes its photographs and its record. Nothing is kept anywhere else, so
 this is the one action in the app you cannot take back."* Armed, the block becomes

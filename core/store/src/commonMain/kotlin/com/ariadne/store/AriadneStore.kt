@@ -153,6 +153,10 @@ public class AriadneStore(
                 }
             }
             q.recordTripPhase(result.phase.name, if (result.phase == TripPhase.CLOSED) at else null, id)
+            if (event == TripEvent.REOPEN) rows.filter { it.state == CaptureState.EXTRACTING }.forEach {
+                q.updateCaptureState(CaptureState.QUEUED.name, it.id)
+                q.updateCaptureRetry(0, null, it.id)
+            }
             val sequence = q.selectRecordLines(id).executeAsList().size
             q.insertRecordLine("$id:$sequence", id, at, event.name,
                 if (event == TripEvent.FINISH_UNSETTLED) "${rows.count(DayReconciliation::pending)} frames explicitly left unsettled" else reason.trim(), null)

@@ -60,7 +60,7 @@ public fun CloseDayPage(
         BatchReconciliationPage(state.reconcilePreview, model, paper, wide)
         return
     }
-    val capture = state.current
+    val capture = state.current.takeUnless { state.trip?.isClosed == true }
     val day = (state.route as? Route.CloseDay)?.day
     // Read here, once, and passed down as values. Everything below is boxed on
     // its own keys, so a keypress recomposes the amount and nothing else.

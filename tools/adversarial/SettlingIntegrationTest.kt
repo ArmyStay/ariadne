@@ -119,6 +119,9 @@ class SettlingIntegrationTest {
             })
             assertEquals(4500L, store.findById("weak")?.amountMinor)
             assertNull(rig.outbox.nextForExtraction())
+            store.transitionTrip("t", TripEvent.REOPEN, 3, "Finish the reading")
+            assertEquals(CaptureState.QUEUED, store.findById("weak")?.state)
+            assertEquals("weak", rig.outbox.nextForExtraction()?.id)
         } finally { rig.close() }
     }
 
@@ -149,6 +152,21 @@ class SettlingIntegrationTest {
             assertEquals("7", rig.model.state.value.detailAmount)
             assertEquals(4500L, store.findById("ocr")?.amountMinor)
             assertTrue(store.findById("ocr")!!.batchEligible)
+        } finally { rig.close() }
+    }
+
+    @Test fun ocr_respects_an_explicitly_cleared_field_and_chosen_currency() = runBlocking {
+        val store = InMemoryStore(); store.createTrip(trip)
+        store.insert(Capture("ocr", "t", day, "receipt.jpg", 1))
+        val rig = Rig(store, listOf("BLUE CAFE", "TOTAL USD 45.00"))
+        try {
+            rig.model.bindTrip(trip); rig.model.openDetail("ocr")
+            rig.model.editDetailAmount('7'); rig.model.clearDetailAmountDigit()
+            rig.model.changeDetailCurrency("EUR")
+            rig.service.extractOne("ocr", "receipt.jpg")
+            assertEquals("", rig.model.state.value.detailAmount)
+            assertEquals("EUR", rig.model.state.value.detail?.currency?.code)
+            assertEquals(4500L, store.findById("ocr")?.amountMinor)
         } finally { rig.close() }
     }
 

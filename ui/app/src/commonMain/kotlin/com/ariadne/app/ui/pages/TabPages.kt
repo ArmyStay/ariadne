@@ -1371,7 +1371,9 @@ public fun PreferencesPage(
                 model.go(Route.TripCard(state.trip.id))
             }
         } else {
-            IconAction(Glyph.Done, "Close the trip into a card", paper) { model.closeTripIntoCard() }
+            IconAction(Glyph.Done, if (state.trip?.phase == com.ariadne.model.TripPhase.CLOSING) "Continue closing" else "Close the trip", paper) {
+                if (state.trip?.phase == com.ariadne.model.TripPhase.CLOSING) model.go(Route.TripCard(state.trip.id)) else model.closeTripIntoCard()
+            }
         }
 
         Spacer(Modifier.height(22.dp))

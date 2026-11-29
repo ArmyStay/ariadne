@@ -303,6 +303,7 @@ public data class AppUiState(
     /** Where the detail page was opened from, so Back can return there. */
     public val detailOrigin: DetailOrigin = DetailOrigin.Record,
     public val detailAmount: String = "",
+    public val detailAmountEdited: Boolean = false,
     public val detailMerchant: String = "",
     public val detailNote: String = "",
     public val detailCategory: Category? = null,
