@@ -28,8 +28,15 @@ import com.ariadne.core.time.SystemClock
 import com.ariadne.extract.TextRecognizer
 import com.meta.wearable.dat.core.Wearables
 import com.google.android.play.core.review.ReviewManagerFactory
+import java.io.File
 
 class MainActivity : ComponentActivity() {
+
+    companion object {
+        const val EXTRA_CAPTURE_BYTES = "ariadne_capture_bytes"
+        const val EXTRA_CAPTURE_FILE = "ariadne_capture_file"
+        const val EXTRA_WAITING_LIST_CAPTURE = "ariadne_waiting_list_capture"
+    }
 
     private lateinit var graph: AppGraph
     private lateinit var voice: AndroidVoiceEntry
@@ -49,8 +56,15 @@ class MainActivity : ComponentActivity() {
         wearable = AndroidWearableCapture(this, startMockServer = startMock)
         wearable.attach(this)
         voice = AndroidVoiceEntry(this)
-        val initialBytes = intent.getByteArrayExtra("glasses_capture_bytes")
-        graph = AppGraph(AndroidServices(this), SystemClock(), initialCaptureBytes = initialBytes)
+        val initialBytes = consumeCaptureBytes(intent)
+            ?: intent.getByteArrayExtra("glasses_capture_bytes")
+        val waitingListCapture = intent.getBooleanExtra(EXTRA_WAITING_LIST_CAPTURE, false)
+        graph = AppGraph(
+            AndroidServices(this),
+            SystemClock(),
+            initialCaptureBytes = initialBytes,
+            initialCaptureOpenSheet = !waitingListCapture,
+        )
         val camera = AndroidCamera(this, this)
         setContent {
             val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -95,9 +109,24 @@ class MainActivity : ComponentActivity() {
         if (startMock && ::wearable.isInitialized) {
             wearable.enableMockServer()
         }
-        val incomingBytes = intent.getByteArrayExtra("glasses_capture_bytes")
+        val incomingBytes = consumeCaptureBytes(intent)
+            ?: intent.getByteArrayExtra("glasses_capture_bytes")
         if (incomingBytes != null && incomingBytes.isNotEmpty() && ::graph.isInitialized) {
-            graph.model.capturePhoto(incomingBytes)
+            graph.model.capturePhoto(
+                incomingBytes,
+                openSheet = !intent.getBooleanExtra(EXTRA_WAITING_LIST_CAPTURE, false),
+            )
+        }
+    }
+
+    /** Consume the widget camera's app-private file without putting image bytes in Binder. */
+    private fun consumeCaptureBytes(source: Intent): ByteArray? {
+        val path = source.getStringExtra(EXTRA_CAPTURE_FILE) ?: return source.getByteArrayExtra(EXTRA_CAPTURE_BYTES)
+        val file = File(path)
+        return try {
+            file.takeIf { it.isFile }?.readBytes()
+        } finally {
+            file.delete()
         }
     }
 

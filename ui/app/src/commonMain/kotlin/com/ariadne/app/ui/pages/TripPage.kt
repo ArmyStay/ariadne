@@ -126,6 +126,31 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.width(10.dp))
             Label("spent", paper, color = paper.inkFaint, size = 10.sp, tracking = 1.2.sp)
         }
+        val homeCurrency = CurrencyCode.of(state.homeCurrency)
+        if (homeCurrency != currency) {
+            Spacer(Modifier.height(5.dp))
+            Body(
+                if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
+                    "No home estimate yet"
+                } else {
+                    "≈ ${Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(homeCurrency)} ${homeCurrency.code} in your home currency"
+                },
+                paper,
+                color = paper.inkSoft,
+                size = 11.sp,
+                lineHeight = 16.sp,
+            )
+            if (state.tripHomeUnconvertedCount > 0) {
+                Spacer(Modifier.height(3.dp))
+                Body(
+                    "${state.tripHomeUnconvertedCount} ${if (state.tripHomeUnconvertedCount == 1) "amount has" else "amounts have"} no saved rate and are left out.",
+                    paper,
+                    color = paper.inkFaint,
+                    size = 10.sp,
+                    lineHeight = 15.sp,
+                )
+            }
+        }
 
         if (plan.hasBudget) {
             val left = plan.leftMinor ?: 0L
@@ -228,7 +253,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Label("currency", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(8.dp))
         Body(
-            "Base ${currency.code} · home ${trip.homeCurrency.code}. The original amount is never " +
+            "Base ${currency.code} · home ${state.homeCurrency}. The original amount is never " +
                 "converted away — it stays under the figure it became.",
             paper,
             color = paper.inkSoft,
