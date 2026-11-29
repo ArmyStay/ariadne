@@ -272,6 +272,9 @@ public class AriadneStore(
     // domain type is the one that should win.
 
     public suspend override fun travellers(tripId: String): List<Traveller> = withContext(io) {
+        val entriesByTraveller = q.selectTravellerEntriesForTrip(tripId)
+            .executeAsList()
+            .groupBy { it.travellerId }
         q.selectTravellers(tripId).executeAsList().map { row ->
             Traveller(
                 id = row.id,
@@ -279,7 +282,7 @@ public class AriadneStore(
                 name = row.name,
                 addedAt = row.addedAt,
                 codeFingerprint = row.codeFingerprint,
-                entries = q.selectTravellerEntries(row.id).executeAsList().map(::toTravellerEntry),
+                entries = entriesByTraveller[row.id].orEmpty().map(::toTravellerEntry),
             )
         }
     }
