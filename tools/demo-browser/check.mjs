@@ -47,6 +47,8 @@ try {
           await page.screenshot({path:path.join(output,`${label}-preferences.png`)});
           await clickOnboardingPrimary(page);
           await page.waitForFunction(() => document.documentElement.dataset.ariadneRoute === 'new-trip');
+          await page.waitForTimeout(700);
+          await page.screenshot({path:path.join(output,`${label}-first-trip.png`)});
           await page.goto(base, {waitUntil:'domcontentloaded'});
           await page.waitForFunction(() => document.documentElement.dataset.ariadneRoute === 'new-trip');
           if (errors.length) throw Error(errors.join('\n'));
