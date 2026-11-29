@@ -177,8 +177,12 @@ jobs:
 
   verify:
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
       - name: The public URL serves the app, logged out
         # The README's strongest claim is "open the app in your browser", and this is
         # that claim, checked: an unauthenticated GET of the deployed URL. Two things
@@ -232,3 +236,15 @@ jobs:
                   print('Waiting for the current deployment:', error)
                   time.sleep(5)
           PYVERIFY
+      - name: Deployed README doorway in a fresh private browser
+        run: |
+          set -euo pipefail
+          npm ci --prefix tools/demo-browser
+          (cd tools/demo-browser && npx playwright install chromium)
+          node tools/demo-browser/doorway.mjs
+      - name: Deployed doorway screenshots and results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: deployed-doorway-${{ github.sha }}
+          path: build/doorway/

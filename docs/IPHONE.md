@@ -173,3 +173,16 @@ suite and iPhone source checks. These are not simulator interaction tests. Nativ
 XCTest cases were built but **not executed**. Camera, picker, Meta, manual layout
 inspection, signed installation and physical-device behavior remain unverified.
 No README screenshot is included until a real successful capture can be inspected.
+
+**Subsequent successful runtime smoke:**
+[run 46276592860](https://github.com/ArmyStay/ariadne/actions/runs/46276592860),
+branch commit `76867f2`, tested merge SHA `78259dd91802b269d43d334e7b32804ab3fb4647`,
+passed the entire iOS job: framework link, simulator app/test build, simulator
+install/launch/process-liveness/PNG capture, and unsigned device build. The real
+screenshot and logs are in artifact
+[`ios-verification-78259dd91802b269d43d334e7b32804ab3fb4647`](https://github.com/ArmyStay/ariadne/actions/runs/46276592860/artifacts/15316981505).
+
+The screenshot has **not been visually inspected**: this sandbox cannot reach the
+artifact storage download host. Successful PNG capture is not layout approval or
+picker/camera/glasses verification. XCTest remains built, not executed. The overall
+workflow is red because the separate Android migration jobs failed; iOS itself is green.

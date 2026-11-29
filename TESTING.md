@@ -209,7 +209,7 @@ Human/device verification still required:
 | Wasm store is in-memory | `app/wasm` | A reload loses the trip. IndexedDB lands with the Pages deploy. |
 | No photo picker on desktop | `MediaPicker` | "From photos" jumps to the record. |
 | Home's "Start a trip" is unbound | `AppModel.startEmptyTrip` | Creates a trip with no demo roll, which is correct, but there is no date picker yet. |
-| iOS runtime unverified | `app/ios`, `app/iosHost` | macOS CI links/builds simulator and unsigned device apps; launch verification timed out. [Recorded evidence](docs/IPHONE.md#recorded-verification-evidence). |
+| iOS interactions unverified | `app/ios`, `app/iosHost` | macOS CI builds both hosts and passes simulator launch/PNG smoke; image unreviewed, XCTest not executed, picker/hardware untested. [Recorded evidence](docs/IPHONE.md#recorded-verification-evidence). |
 
 The design decisions behind all of this are in `docs/DESIGN.md`.
 
