@@ -1,4 +1,4 @@
-﻿package com.ariadne.app.ui.pages
+package com.ariadne.app.ui.pages
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +48,8 @@ import com.ariadne.model.LocalDay
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import com.ariadne.design.tap
 
 /**
@@ -79,25 +81,35 @@ public fun CaptureOverlay(
     paper: Paper,
     wide: Boolean,
     onFrame: (ByteArray) -> Unit,
+    onClose: () -> Unit = { model.closeShutter() },
 ) {
     val shoot = shutterAction()
     val scope = rememberCoroutineScope()
     val glasses = LocalWearableCapture.current
 
-    // The shutter takes the best camera that is actually there, in this order: the
-    // glasses you are wearing, the phone's own sensor, and finally a ruled plate —
-    // because a shutter that does nothing is not a shutter, and a photograph that
-    // never arrived must never be filed as one.
-    val glassesReady = glasses != null && glasses.connected
-    val fire: () -> Unit = when {
-        glassesReady && glasses != null -> ({
-            scope.launch {
-                val frame = glasses.capture()
-                if (frame != null) model.importPhotos(listOf(frame)) else model.capturePlaceholder()
+    val camera = LocalCamera.current
+    var glassesCapturing by remember { mutableStateOf(false) }
+    val glassesReady = glasses?.connected == true
+    val fire: () -> Unit = {
+        when {
+            glassesCapturing || camera?.capturing == true -> Unit
+            glassesReady && glasses != null -> {
+                glassesCapturing = true
+                scope.launch {
+                    try {
+                        val frame = withTimeoutOrNull(30_000) { glasses.capture() }
+                        if (frame != null && frame.isNotEmpty()) model.capturePhoto(frame)
+                        else model.photoCaptureUnavailable("No photo arrived from the glasses. Try again, use Library, or enter manually.")
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        model.photoCaptureUnavailable("The glasses could not take a photo. Try again or disconnect them to use the phone.")
+                    } finally { glassesCapturing = false }
+                }
             }
-        })
-        cameraAvailable() -> ({ shoot() })
-        else -> ({ model.capturePlaceholder() })
+            camera?.available == true -> shoot()
+            else -> model.photoCaptureUnavailable("Camera not ready. Allow camera access, use Library, or enter manually.")
+        }
     }
 
     // The library, on the same overlay: a receipt you already have is the same
@@ -108,10 +120,11 @@ public fun CaptureOverlay(
         onFailure = model::photoImportFailed,
     )
 
-    val hint = if (cameraAvailable()) {
-        "Tap the frame to keep it"
-    } else {
-        "No camera here — tap the frame for a plate"
+    val hint = when {
+        glassesCapturing || camera?.capturing == true -> "Taking photo…"
+        glassesReady -> "Take a photo with your glasses"
+        camera?.available == true -> camera.status.takeUnless { it == "Camera ready" } ?: "Tap the frame to keep it"
+        else -> camera?.status ?: "Use Library or enter manually"
     }
     val waiting = if (state.tripPending.isEmpty()) {
         "Nothing waiting"
@@ -142,7 +155,7 @@ public fun CaptureOverlay(
                 paper = paper,
                 glasses = glasses,
                 onOpenGlasses = { showGlasses = true },
-                onClose = { model.closeShutter() },
+                onClose = onClose,
             )
             Spacer(Modifier.height(12.dp))
 
@@ -156,7 +169,9 @@ public fun CaptureOverlay(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                         HintLine(hint, paper)
                         Spacer(Modifier.height(12.dp))
-                        DayLine(state.shutterDay, state.today, paper) { showDays = true }
+                        DayLine(state.shutterDay, state.calendarToday ?: state.today, paper) {
+                            if (!glassesCapturing && camera?.capturing != true) showDays = true
+                        }
                         Spacer(Modifier.height(22.dp))
                         ShutterRow(
                             paper = paper,
@@ -167,6 +182,8 @@ public fun CaptureOverlay(
                             onWaiting = onWaiting,
                         )
                         Spacer(Modifier.height(18.dp))
+                        QuietAction("Skip photo · enter manually", paper, model::skipPhotoAndEnterManually)
+                        Spacer(Modifier.height(12.dp))
                         FigureNote(paper, state.captureError)
                     }
                 }
@@ -175,7 +192,9 @@ public fun CaptureOverlay(
                 Spacer(Modifier.height(14.dp))
                 HintLine(hint, paper)
                 Spacer(Modifier.height(8.dp))
-                DayLine(state.shutterDay, state.today, paper) { showDays = true }
+                DayLine(state.shutterDay, state.calendarToday ?: state.today, paper) {
+                    if (!glassesCapturing && camera?.capturing != true) showDays = true
+                }
                 Spacer(Modifier.height(14.dp))
                 ShutterRow(
                     paper = paper,
@@ -186,6 +205,8 @@ public fun CaptureOverlay(
                     onWaiting = onWaiting,
                 )
                 Spacer(Modifier.height(14.dp))
+                QuietAction("Skip photo · enter manually", paper, model::skipPhotoAndEnterManually)
+                Spacer(Modifier.height(12.dp))
                 FigureNote(paper, state.captureError)
                 Spacer(Modifier.height(6.dp))
             }
@@ -198,7 +219,7 @@ public fun CaptureOverlay(
             DaySheet(
                 days = model.daysOpenForFiling(),
                 selected = state.shutterDay,
-                today = state.today,
+                today = state.calendarToday ?: state.today,
                 paper = paper,
                 onChoose = { day ->
                     model.chooseShutterDay(day)
@@ -234,7 +255,7 @@ private fun OverlayHead(
             Spacer(Modifier.height(5.dp))
             Box(Modifier.width(44.dp).height(1.dp).background(paper.blueEdge))
         }
-        if (glasses != null) {
+        if (glasses?.available == true) {
             Spacer(Modifier.width(10.dp))
             GlassesButton(glasses, paper, onOpenGlasses)
         }
@@ -312,10 +333,10 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
             Spacer(Modifier.height(12.dp))
             Label(state, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
             Spacer(Modifier.height(16.dp))
-            if (wearable != null) {
-                if (connected) {
+            if (wearable?.available == true) {
+                if (connected || wearable.connecting) {
                     Action(
-                        "Disconnect",
+                        if (connected) "Disconnect" else "Cancel connection",
                         paper,
                         { wearable.disconnect() },
                         fill = false,
