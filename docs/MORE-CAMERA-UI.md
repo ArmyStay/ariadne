@@ -1,5 +1,8 @@
 # More and camera reference refresh
 
+Historical reference pass. The later [design audit](DESIGN-AUDIT.md) supersedes
+its italic type, decorative bars, card treatment and artwork.
+
 Presentation-only update to the shared Compose More page and capture overlay.
 
 - More: travel-paper backdrop, italic serif heading, existing preferences shortcut,

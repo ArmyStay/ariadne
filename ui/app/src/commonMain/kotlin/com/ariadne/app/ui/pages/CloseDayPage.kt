@@ -98,7 +98,7 @@ public fun CloseDayPage(
             }
         }
 
-        if (state.trip?.isClosed == false) QuietAction("Reconcile day · preview all frames", paper, { model.previewDayReconciliation() })
+        if (state.trip?.isClosed == false) QuietAction("Reconcile day — preview all frames", paper, { model.previewDayReconciliation() })
         Spacer(Modifier.height(20.dp))
 
         if (capture == null) {

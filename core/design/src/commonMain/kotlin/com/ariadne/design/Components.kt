@@ -92,10 +92,10 @@ public fun Label(
         text = text.uppercase(),
         style = TextStyle(
             fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-            fontSize = size,
-            letterSpacing = tracking,
+            fontSize = maxOf(size.value, 11f).sp,
+            letterSpacing = minOf(tracking.value, 0.6f).sp,
             fontWeight = FontWeight.Medium,
-            lineHeight = size * 1.4f,
+            lineHeight = (maxOf(size.value, 11f) * 1.4f).sp,
         ),
         color = color,
         maxLines = 1,
@@ -124,7 +124,7 @@ public fun Body(
             fontSize = size,
             lineHeight = lineHeight,
             fontWeight = FontWeight.Normal,
-            fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+            fontStyle = FontStyle.Normal,
             letterSpacing = if (serif) Optical.headingTracking else Optical.bodyTracking,
         ),
         color = color,
@@ -134,7 +134,7 @@ public fun Body(
 }
 
 /**
- * A headline. Instrument Serif, set large, tracked tight. This is the element
+ * A heading in the same bundled family as body copy. This is the element
  * that carries every page — if a page has no headline it has no voice.
  */
 @Composable
@@ -151,11 +151,11 @@ public fun Title(
     Text(
         text = text,
         style = TextStyle(
-            fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
+            fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
             fontSize = size,
-            lineHeight = lineHeight,
-            fontWeight = FontWeight.Normal,
-            fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+            lineHeight = maxOf(lineHeight.value, size.value * 1.15f).sp,
+            fontWeight = FontWeight.SemiBold,
+            fontStyle = FontStyle.Normal,
             // Optical: the bigger the serif, the tighter it must be tracked. One
             // tracking value for every size is what makes a headline look set by
             // a machine rather than by an editor.
@@ -167,7 +167,7 @@ public fun Title(
     )
 }
 
-/** A tracked-out italic headline, used where a page wants to whisper grandly. */
+/** Display heading, using the same upright family as other headings. */
 @Composable
 public fun Display(
     text: String,
@@ -286,16 +286,15 @@ public fun Action(
     ) {
         if (icon == null) {
             Text(
-                text = text.uppercase(),
+                text = text,
                 style = TextStyle(
                     fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                    fontSize = 11.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 2.sp,
+                    letterSpacing = 0.sp,
                 ),
                 color = fg,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
             )
         } else {
             androidx.compose.foundation.layout.Row(
@@ -304,16 +303,15 @@ public fun Action(
                 Icon(icon, paper, size = 17.dp, color = fg)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = text.uppercase(),
+                    text = text,
                     style = TextStyle(
                         fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                        fontSize = 11.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 2.sp,
+                        letterSpacing = 0.sp,
                     ),
                     color = fg,
-                    maxLines = 1,
-                )
+                    )
             }
         }
     }
@@ -339,16 +337,15 @@ public fun OutlineAction(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text.uppercase(),
+            text = text,
             style = TextStyle(
                 fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                fontSize = 11.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                letterSpacing = 2.sp,
+                letterSpacing = 0.sp,
             ),
             color = if (enabled) paper.ink else paper.inkFaint,
             textAlign = TextAlign.Center,
-            maxLines = 1,
         )
     }
 }
@@ -652,26 +649,12 @@ public fun PageHeader(
     italicTitle: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (leading != null) {
-                Box(Modifier.weight(1f)) { leading() }
-            } else {
-                Label(eyebrow, paper, color = paper.inkSoft, modifier = Modifier.weight(1f))
-            }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (leading != null) leading()
+            Title(title, paper, size = Bone.display, modifier = Modifier.weight(1f))
             if (trailing != null) trailing()
         }
-        Spacer(Modifier.height(14.dp))
-        Title(
-            title,
-            paper,
-            size = Bone.display,
-            italic = italicTitle,
-            lineHeight = Bone.display * 1.02f,
-        )
         Spacer(Modifier.height(16.dp))
         Rule(paper, color = paper.edgeStrong)
     }

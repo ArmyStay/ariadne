@@ -65,30 +65,18 @@ public fun Leaf(
     edge: Color = paper.edge,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(radius)
-    Column(
-        modifier
-            .fillMaxWidth()
-            .then(
-                // A shadow on night stock is a smudge; the hairline does the work there.
-                if (paper.isNight || tint != null) {
-                    Modifier
-                } else {
-                    Modifier.shadow(
-                        elevation = 6.dp,
-                        shape = shape,
-                        clip = false,
-                        ambientColor = paper.ink.copy(alpha = 0.035f),
-                        spotColor = paper.ink.copy(alpha = 0.06f),
-                    )
-                }
-            )
-            .clip(shape)
-            .background(tint ?: paper.raised)
-            .border(Bone.Hairline, edge, shape)
-            .padding(inset),
-        content = content,
-    )
+    // Unrelated content no longer gets its own elevated card. Explicitly tinted
+    // summaries and forms retain grouping; ordinary sections align to the page edge.
+    Column(modifier.fillMaxWidth().then(
+        if (tint != null) Modifier.background(tint, RoundedCornerShape(radius)).padding(inset)
+        else Modifier.padding(vertical = inset)
+    )) {
+        content()
+        if (tint == null) {
+            Spacer(Modifier.height(16.dp))
+            Rule(paper, color = edge)
+        }
+    }
 }
 
 /** A disc of wash with a glyph or a code inside it: the card's one mark. */
@@ -153,9 +141,7 @@ public fun Note(text: String, paper: Paper, modifier: Modifier = Modifier) {
 @Composable
 public fun SectionMark(label: String, paper: Paper, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(3.dp).height(13.dp).background(paper.navy, RoundedCornerShape(2.dp)))
-        Spacer(Modifier.width(10.dp))
-        Label(label, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+        Title(label, paper, size = 18.sp, lineHeight = 24.sp)
     }
 }
 
