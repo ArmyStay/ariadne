@@ -21,7 +21,7 @@ class ModelAdversarialTest {
         it.createTrip(Trip("old", "Old", day, day, currency, currency, closedAt = 1))
     }
     private inner class Rig(val store: Store, files: PhotoFiles? = null, clipboard: Clipboard? = null,
-        locales: List<String> = emptyList()) {
+        locales: List<String> = emptyList(), rateSource: RateSource? = null) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val outbox = Outbox(store) { 1000 }
         val extraction = ExtractionService(object : TextRecognizer {
@@ -38,10 +38,159 @@ class ModelAdversarialTest {
                 override fun hourOf(millis: Long) = 12
                 override fun minuteOf(millis: Long) = 0
             }, scope = scope, newId = { "c${sequence++}" },
-            rateSource = object : RateSource {
+            rateSource = rateSource ?: object : RateSource {
                 override suspend fun get(url: String): String? { requests++; error("network disabled") }
             })
         fun close() { extraction.close(); scope.cancel() }
+    }
+
+    @Test fun opening_capture_preserves_the_page_and_creates_no_photo_until_the_user_shoots() = runBlocking {
+        val store = store()
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.go(Route.Home)
+            val before = rig.model.state.value
+            rig.model.openCapture()
+            assertTrue(rig.model.state.value.shutterOpen)
+            assertEquals(before.route, rig.model.state.value.route)
+            assertEquals(day, rig.model.state.value.shutterDay)
+            assertNull(rig.model.state.value.sheetCaptureId)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+            rig.model.closeShutter()
+            assertFalse(rig.model.state.value.shutterOpen)
+            assertEquals(before.route, rig.model.state.value.route)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+        } finally { rig.close() }
+    }
+
+    @Test fun skip_photo_carries_selected_day_to_manual_and_saves_without_image_or_ocr() = runBlocking {
+        val yesterday = LocalDay.of(2026, 11, 27)
+        val store = InMemoryStore().also {
+            it.createTrip(Trip("current", "Current", yesterday, day, currency, currency))
+        }
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.go(Route.Home)
+            rig.model.openCapture()
+            rig.model.chooseShutterDay(yesterday)
+            rig.model.skipPhotoAndEnterManually()
+            val state = rig.model.state.value
+            assertEquals(Route.ManualEntry, state.route)
+            assertFalse(state.shutterOpen)
+            assertNull(state.shutterDay)
+            assertEquals(yesterday.iso, state.manualDraft?.date)
+            assertEquals("INR", state.manualDraft?.currency)
+            assertTrue(store.capturesForTrip("current").isEmpty(), "Skipping must not create a placeholder")
+            assertNull(rig.model.saveManualEntry("25", "INR", state.manualDraft!!.date, "Cafe", null, "No receipt"))
+            val saved = store.capturesForTrip("current").single()
+            assertEquals(yesterday, saved.localDate)
+            assertEquals("", saved.photoPath)
+            assertEquals(CaptureState.CONFIRMED, saved.state)
+            assertEquals(0, rig.requests)
+        } finally { rig.close() }
+    }
+
+    @Test fun selected_filing_day_is_used_by_phone_single_import_and_batch_import() = runBlocking {
+        val yesterday = LocalDay.of(2026, 11, 27)
+        for (kind in listOf("camera", "single", "batch")) {
+            val root = Files.createTempDirectory("ariadne-capture-date-").toFile()
+            val store = InMemoryStore().also {
+                it.createTrip(Trip("current", "Current", yesterday, day, currency, currency))
+            }
+            val rig = Rig(store, DesktopFiles(root))
+            try {
+                rig.model.start()
+                withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+                rig.model.openCapture()
+                rig.model.chooseShutterDay(yesterday)
+                // Invalid choices do not silently change the chosen day.
+                rig.model.chooseShutterDay(LocalDay.of(2026, 11, 29))
+                rig.model.chooseShutterDay(LocalDay.of(2026, 11, 26))
+                assertEquals(yesterday, rig.model.state.value.shutterDay)
+                val photo = byteArrayOf(1, 2, 3)
+                when (kind) {
+                    "camera" -> rig.model.capturePhoto(photo) // glasses use this exact path too
+                    "single" -> rig.model.importPhotos(listOf(photo))
+                    else -> rig.model.importPhotos(listOf(photo, photo))
+                }
+                val count = if (kind == "batch") 2 else 1
+                withTimeout(3000) { while (store.capturesForTrip("current").size < count) delay(10) }
+                assertTrue(store.capturesForTrip("current").all { it.localDate == yesterday })
+                assertTrue(store.capturesForTrip("current").all { java.io.File(it.photoPath).isFile })
+                if (kind != "batch") assertNotNull(rig.model.state.value.sheetCaptureId)
+            } finally { rig.close(); root.deleteRecursively() }
+        }
+    }
+
+    @Test fun unavailable_camera_cancelled_import_and_close_leave_no_photo_or_stale_date() = runBlocking {
+        val store = store()
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            rig.model.openCapture()
+            rig.model.photoCaptureUnavailable("No photo arrived from the glasses")
+            rig.model.importPhotos(emptyList())
+            assertTrue(rig.model.state.value.shutterOpen)
+            assertNotNull(rig.model.state.value.captureError)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+            rig.model.closeShutter()
+            assertNull(rig.model.state.value.shutterDay)
+            assertNull(rig.model.state.value.captureError)
+            assertTrue(store.capturesForTrip("current").isEmpty())
+        } finally { rig.close() }
+    }
+
+    @Test fun skip_photo_retains_existing_manual_fields_but_uses_the_selected_date() = runBlocking {
+        val rig = Rig(store())
+        try {
+            rig.model.start()
+            withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
+            val draft = ManualExpenseDraft("current", "12.50", "EUR", "2026-11-27", "Cafe", "Note", null)
+            rig.model.keepManualDraft(draft)
+            rig.model.openCapture()
+            rig.model.skipPhotoAndEnterManually()
+            assertEquals(draft.copy(date = day.iso), rig.model.state.value.manualDraft)
+        } finally { rig.close() }
+    }
+
+    @Test fun rapid_rate_refreshes_do_not_duplicate_an_in_flight_request() = runBlocking {
+        val actual = store()
+        actual.insert(
+            Capture(
+                id = "foreign",
+                tripId = "current",
+                localDate = day,
+                photoPath = "demo:foreign",
+                createdAt = 1L,
+                state = CaptureState.CONFIRMED,
+                amountMinor = 250L,
+                currency = CurrencyCode.of("THB"),
+                confirmedAt = 2L,
+            ),
+        )
+        val response = CompletableDeferred<String?>()
+        var networkCalls = 0
+        val source = object : RateSource {
+            override suspend fun get(url: String): String? {
+                networkCalls++
+                return response.await()
+            }
+        }
+        val rig = Rig(actual, rateSource = source)
+        try {
+            rig.model.start()
+            rig.model.refreshRates()
+            rig.model.refreshRates()
+            assertEquals(1, networkCalls)
+            response.complete("""{"date":"2026-11-28","rates":{"THB":0.25}}""")
+            assertEquals("Rates updated.", rig.model.state.value.rateError)
+            assertEquals(1, networkCalls)
+        } finally { rig.close() }
     }
 
     @Test fun nightfall_is_trip_scoped_in_the_actual_model() = runBlocking {
@@ -360,7 +509,7 @@ class ModelAdversarialTest {
         } finally { rig.close() }
     }
 
-    @Test fun first_run_requires_confirmed_preferences_before_tour_and_trip() = runBlocking {
+    @Test fun first_run_allows_reference_tour_but_requires_confirmed_preferences_before_trip() = runBlocking {
         val store = InMemoryStore()
         val rig = Rig(store, locales = listOf("pl-PL"))
         try {
@@ -374,15 +523,15 @@ class ModelAdversarialTest {
             rig.model.go(Route.NewTrip)
             rig.model.editDraft(name = "Must not be saved")
             rig.model.commitDraft()
-            assertEquals(0, rig.model.state.value.onboardingStep)
+            assertEquals(2, rig.model.state.value.onboardingStep)
             assertEquals(Route.Onboarding, rig.model.state.value.route)
             assertTrue(store.trips().isEmpty())
             rig.model.confirmSetup("pl", "USD")
-            assertEquals(1, rig.model.state.value.onboardingStep)
+            assertEquals(2, rig.model.state.value.onboardingStep)
             assertEquals("USD", store.settings().homeCurrency.code)
             assertFalse(store.settings().introCompleted)
             assertTrue(store.trips().isEmpty())
-            rig.model.finishIntro() // Skip and the last page use the same completion path.
+            rig.model.finishIntro() // Completion still requires saved preferences.
             assertTrue(store.settings().introCompleted)
             assertEquals(Route.NewTrip, rig.model.state.value.route)
             assertEquals("USD", rig.model.state.value.draft.currency)
@@ -404,7 +553,7 @@ class ModelAdversarialTest {
             resumed.model.start()
             assertEquals("ja", resumed.model.state.value.appLanguage)
             assertEquals("JPY", resumed.model.state.value.homeCurrency)
-            assertEquals(1, resumed.model.state.value.onboardingStep)
+            assertEquals(2, resumed.model.state.value.onboardingStep)
             resumed.model.finishIntro()
         } finally { resumed.close() }
         val done = Rig(store)
@@ -432,7 +581,7 @@ class ModelAdversarialTest {
             assertEquals(0, rig.model.state.value.onboardingStep)
             reject = false
             rig.model.confirmSetup("fr", "EUR")
-            assertEquals(1, rig.model.state.value.onboardingStep)
+            assertEquals(2, rig.model.state.value.onboardingStep)
             reject = true
             rig.model.finishIntro()
             assertTrue(rig.model.state.value.onboardingError)
@@ -451,7 +600,7 @@ class ModelAdversarialTest {
             rig.model.confirmSetup("ar", "AED", fromSettings = true)
             assertEquals(trip, store.trips().first())
             rig.model.replayIntro()
-            assertEquals(1, rig.model.state.value.onboardingStep)
+            assertEquals(0, rig.model.state.value.onboardingStep)
             rig.model.onboardingPage(2)
             assertTrue(rig.model.back())
             assertEquals(1, rig.model.state.value.onboardingStep)
@@ -469,6 +618,55 @@ class ModelAdversarialTest {
             rig.model.confirmSetup("en", "ABC")
             assertEquals(0, rig.model.state.value.onboardingStep)
             assertFalse(rig.model.state.value.preferencesConfirmed)
+        } finally { rig.close() }
+    }
+
+    @Test fun reference_skip_goes_to_preferences_and_final_confirmation_is_atomic() = runBlocking {
+        val store = InMemoryStore()
+        var fail = true
+        val rig = Rig(object : Store by store {
+            override suspend fun saveSettings(settings: Settings) {
+                if (fail) error("disk full")
+                store.saveSettings(settings)
+            }
+        })
+        try {
+            rig.model.start()
+            assertEquals(0, rig.model.state.value.onboardingStep)
+            rig.model.onboardingPage(1)
+            assertTrue(rig.model.state.value.canGoBack)
+            assertTrue(rig.model.back())
+            assertEquals(0, rig.model.state.value.onboardingStep)
+            rig.model.onboardingPage(2) // Skip for now skips explanation, not preference confirmation.
+            rig.model.finishIntro()
+            assertEquals(Route.Onboarding, rig.model.state.value.route)
+            assertFalse(store.settings().preferencesConfirmed)
+            assertTrue(store.trips().isEmpty())
+            rig.model.confirmSetup("pl", "PLN", completeOnboarding = true)
+            assertEquals(Route.Onboarding, rig.model.state.value.route)
+            assertTrue(rig.model.state.value.onboardingError)
+            assertFalse(store.settings().preferencesConfirmed)
+            assertFalse(store.settings().introCompleted)
+            fail = false
+            rig.model.confirmSetup("pl", "PLN", completeOnboarding = true)
+            assertEquals(Route.NewTrip, rig.model.state.value.route)
+            assertTrue(store.settings().preferencesConfirmed)
+            assertTrue(store.settings().introCompleted)
+            assertTrue(store.trips().isEmpty())
+        } finally { rig.close() }
+    }
+
+    @Test fun explicit_sample_trip_can_boot_a_fresh_reviewer_session_without_marking_setup_done() = runBlocking {
+        val store = InMemoryStore()
+        val rig = Rig(store)
+        try {
+            rig.model.start()
+            rig.model.startTripDemo()
+            assertEquals(Route.Home, rig.model.state.value.route)
+            assertEquals(1, store.trips().size)
+            assertTrue(rig.model.state.value.dayCaptures.isNotEmpty())
+            assertFalse(store.settings().preferencesConfirmed)
+            assertFalse(store.settings().introCompleted)
         } finally { rig.close() }
     }
 
