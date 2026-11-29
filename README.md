@@ -201,6 +201,8 @@ adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock
 **From source** — every version, and the SDK path, is in
 [`docs/SDK-SETUP.md`](docs/SDK-SETUP.md). How the demo is published, and everything else
 that happened to get here, is in [`docs/TIMELINE.md`](docs/TIMELINE.md).
+For Windows Android builds, see the [build-log audit and verification commands](docs/ANDROID-BUILD-AUDIT.md):
+AGP migration, host tests, each compiler warning, and native-stripping diagnostics.
 
 ```bash
 # The app, in a desktop window, from the shared UI

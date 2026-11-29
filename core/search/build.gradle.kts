@@ -1,11 +1,17 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.android.kmp.library)
 }
 
 kotlin {
     jvm()
-    androidTarget()
+    android {
+        namespace = "com.ariadne.core.search"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+        withHostTest {}
+    }
     iosArm64()
     iosSimulatorArm64()
     wasmJs { browser(); nodejs() }
@@ -13,15 +19,5 @@ kotlin {
     sourceSets {
         commonTest.dependencies { implementation(libs.kotlin.test) }
         commonMain.dependencies { implementation(project(":core:model")) }
-    }
-}
-
-android {
-    namespace = "com.ariadne.core.search"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-    defaultConfig.minSdk = libs.versions.android.minSdk.get().toInt()
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
 }

@@ -105,7 +105,7 @@ private fun ExpenseDrawing(kind: Int, paper: Paper, modifier: Modifier) {
             else -> {
                 for(x in listOf(.18f,.29f,.4f)) line(x,.05f,x,.37f)
                 line(.18f,.37f,.4f,.37f);line(.29f,.37f,.29f,.94f)
-                drawPath(Path().apply { moveTo(w*.76f,h*.06f);quadraticBezierTo(w*.47f,h*.2f,w*.57f,h*.52f);lineTo(w*.76f,h*.52f);lineTo(w*.76f,h*.06f) },color,style=stroke)
+                drawPath(Path().apply { moveTo(w*.76f,h*.06f);quadraticTo(w*.47f,h*.2f,w*.57f,h*.52f);lineTo(w*.76f,h*.52f);lineTo(w*.76f,h*.06f) },color,style=stroke)
                 line(.76f,.5f,.76f,.94f)
             }
         }

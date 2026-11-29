@@ -48,7 +48,7 @@ public fun openOrMigrate(
     driver: SqlDriver,
     schema: SqlSchema<QueryResult.Value<Unit>> = AriadneDb.Schema,
 ): SqlDriver {
-    val current = schema.version.toLong()
+    val current = schema.version
     val reported = driver.userVersion()
 
     // Two independent facts. On a file that has never been touched both are
@@ -267,5 +267,5 @@ public fun SqlDriver.dropAll(schema: SqlSchema<QueryResult.Value<Unit>> = Ariadn
         execute(identifier = null, sql = "DROP TABLE IF EXISTS $table", parameters = 0)
     }
     schema.create(this)
-    setUserVersion(schema.version.toLong())
+    setUserVersion(schema.version)
 }
