@@ -54,7 +54,9 @@ private class DesktopServices : PlatformServices {
     private val photosDirectory = File(dbFile.parentFile, "photographs")
 
     override val storageDisclosure: String =
-        "Trips and rates are stored in the local database under .ariadne; receipt photographs are kept beside it on this device. Nothing is synced."
+        "Trips and rates are stored in the local database under .ariadne; receipt photographs are kept beside it on this device. " +
+            "Nothing is synced. The .ariadne folder can remain after uninstalling the app; deleting that folder removes " +
+            "this local data. Export the trip card or a ZIP first. ZIPs cannot be restored in this build."
 
     override val rateDisclosure: String =
         "This build does not fetch rates online. Rates you enter are kept locally, and the date shown is the saved rate's effective date."

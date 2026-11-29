@@ -162,6 +162,11 @@ recognition works in a shop with no signal:
 adb install -r ariadne.apk
 ```
 
+`-r` updates an installed app and preserves its data only when the package name and
+signing key match. A signature mismatch is rejected; uninstalling first makes a clean
+install but removes local trips and photos. Export the trip card or ZIP before uninstalling;
+ZIP export is a copy, not an in-app restore.
+
 Debug builds are the ones that can drive the glasses path without glasses:
 
 ```bash
