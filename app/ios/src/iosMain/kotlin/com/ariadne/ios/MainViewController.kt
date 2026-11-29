@@ -57,11 +57,15 @@ fun MainViewController(): UIViewController {
 }
 
 private class IosServices : PlatformServices {
-    @OptIn(ExperimentalForeignApi::class)
-    override fun preferredLocales(): List<String> = platform.Foundation.NSLocale.preferredLanguages.mapNotNull { it as? String }
+    // NSLocale.preferredLanguages is not exposed by the Kotlin/Native SDK bindings
+    // used by the CI toolchain. Keep iOS on the shared English fallback until a
+    // supported locale bridge is available rather than breaking the iOS framework build.
+    override fun preferredLocales(): List<String> = emptyList()
 
     override val storageDisclosure: String =
-        "Trip data is stored in this app's local database. Receipt-photo file storage is not yet available in this iOS build."
+        "Trip data is stored in this app's local database. Receipt-photo file storage is not yet available in this iOS build. " +
+            "Uninstalling Ariadne removes this local data; export the trip card or a ZIP first. " +
+            "ZIPs cannot be restored in this build."
 
     override val rateDisclosure: String =
         "This build does not fetch rates online. Rates you enter are kept in the local database, and the date shown is the saved rate's effective date."
