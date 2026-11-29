@@ -57,17 +57,21 @@ fun main(args: Array<String>) {
         Shot("01-new-trip", 440, 900, seed = false, route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.finishIntro() }, settle = 2),
         Shot("01-new-trip-desktop", 1200, 800, seed = false, route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.finishIntro() }, settle = 2),
         Shot("01-onboarding", 440, 900, seed = false),
+        Shot("01-welcome-reference", 393, 852, seed = false),
+        Shot("01-first-trip-reference", 393, 852, seed = false, settle = 2, route = {
+            if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "GBP", completeOnboarding = true)
+            else it.editDraft(name = "Weekend in Warsaw", place = "Warsaw, Poland", startIso = "2026-11-29", endIso = "2026-12-05", budget = "25000")
+        }),
         Shot("01-onboarding-small", 320, 640, seed = false),
         Shot("01-onboarding-wide", 1280, 900, seed = false),
-        Shot("01-onboarding-expenses", 393, 852, seed = false, route = { it.confirmSetup("en", "INR") }, settle = 1),
-        Shot("01-onboarding-summary", 393, 852, seed = false,
-            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.onboardingPage(2) }, settle = 2),
+        Shot("01-onboarding-expenses", 393, 852, seed = false, route = { it.onboardingPage(1) }, settle = 1),
+        Shot("01-onboarding-preferences", 393, 852, seed = false, route = { it.onboardingPage(2) }, settle = 1),
         Shot("01-onboarding-arabic", 393, 852, seed = false,
-            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ar", "AED") else it.onboardingPage(0) }, settle = 2),
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ar", "AED") else it.onboardingPage(2) }, settle = 2),
         Shot("01-onboarding-tamil", 393, 852, seed = false,
-            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ta", "INR") else it.onboardingPage(0) }, settle = 2),
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ta", "INR") else it.onboardingPage(2) }, settle = 2),
         Shot("01-onboarding-polish-200", 393, 852, seed = false, fontScale = 2f,
-            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("pl", "PLN") else it.onboardingPage(0) }, settle = 2),
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("pl", "PLN") else it.onboardingPage(2) }, settle = 2),
         Shot("02-today", 440, 900, route = { it.go(Route.Home) }),
         Shot("02-today-desktop", 1200, 800, route = { it.go(Route.Home) }),
         // Part-scrolled, so the still shows the scroll rail half way down and not

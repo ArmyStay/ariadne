@@ -216,7 +216,7 @@ public class AppModel(
                     suggestedCurrency = suggestion.currency,
                     preferencesConfirmed = settings.preferencesConfirmed,
                     introCompleted = settings.introCompleted,
-                    onboardingStep = if (settings.preferencesConfirmed) 1 else 0,
+                    onboardingStep = if (settings.preferencesConfirmed) 2 else 0,
                 )
                 // The stock the book is printed on comes from the store, not from a
                 // default: a person who chose night paper gets it back before the
@@ -386,6 +386,28 @@ public class AppModel(
     public fun openManualEntryWithVoice() {
         _state.value = _state.value.copy(manualVoiceRequested = true)
         go(Route.ManualEntry)
+    }
+
+    /** Skip only the photograph, carrying the filing date into the shared manual editor. */
+    public fun skipPhotoAndEnterManually() {
+        val state = _state.value
+        val trip = state.trip ?: return
+        if (trip.isClosed) return
+        val day = RecordDates.chosenOrFiling(
+            chosen = state.shutterDay, today = clock.today(), start = trip.startDate, end = trip.endDate,
+        ) ?: return
+        val draft = state.manualDraft?.takeIf { it.tripId == trip.id }
+            ?: ManualExpenseDraft(trip.id, "", trip.baseCurrency.code, day.iso, "", "", null)
+        _state.value = state.copy(
+            manualDraft = draft.copy(date = day.iso), manualVoiceRequested = false,
+            shutterOpen = false, shutterDay = null, captureError = null,
+        )
+        go(Route.ManualEntry)
+    }
+
+    /** A failed/unavailable sensor is not a photograph and must not create a record. */
+    public fun photoCaptureUnavailable(message: String) {
+        _state.value = _state.value.copy(captureError = message)
     }
 
     public fun consumeManualVoiceRequest() {
@@ -563,7 +585,7 @@ public class AppModel(
      * without installing anything or being asked to invent a trip.
      */
     /** Saves only preferences. Never creates a trip or requests a permission. */
-    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false) {
+    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false, completeOnboarding: Boolean = false) {
         if (_state.value.busy || SetupLanguage.of(language) == null || com.ariadne.model.CurrencyCatalog.of(currency) == null) return
         _state.value = _state.value.copy(busy = true, onboardingError = false)
         scope.launch {
@@ -571,19 +593,26 @@ public class AppModel(
                 val chosenCurrency = CurrencyCode.of(currency)
                 val updated = settings.copy(
                     appLanguage = language,
-                    // The landing choice is the traveller's home currency and the
-                    // default for new trips. Existing trips keep their own trip
-                    // currency, but share this home currency for converted totals.
-                    baseCurrency = chosenCurrency,
+                    // The landing choice is the traveller's home currency. It is
+                    // the default base for a first trip; existing trips retain
+                    // their own base while sharing the home-currency target.
+                    baseCurrency = if (_state.value.trips.isEmpty() && !fromSettings) chosenCurrency else settings.baseCurrency,
                     homeCurrency = chosenCurrency,
                     preferencesConfirmed = true,
+                    introCompleted = settings.introCompleted || (completeOnboarding && !fromSettings),
                 )
                 persistHomeCurrency(chosenCurrency, updated)
                 _state.value = _state.value.copy(
                     appLanguage = language,
                     preferencesConfirmed = true,
-                    onboardingStep = if (fromSettings) _state.value.onboardingStep else 1,
+                    introCompleted = updated.introCompleted,
+                    onboardingStep = if (fromSettings) _state.value.onboardingStep else 2,
                 )
+                if (completeOnboarding && !fromSettings) {
+                    val returning = _state.value.onboardingReturnToSettings
+                    _state.value = _state.value.copy(onboardingReturnToSettings = false)
+                    if (returning) go(Route.Preferences) else startNewTrip()
+                }
             } catch (cancel: CancellationException) { throw cancel
             } catch (error: Exception) {
                 report(error)
@@ -594,8 +623,7 @@ public class AppModel(
 
     public fun onboardingPage(step: Int) {
         if (_state.value.busy) return
-        if (step == 0 || _state.value.preferencesConfirmed)
-            _state.value = _state.value.copy(onboardingStep = step.coerceIn(0, 2), onboardingError = false)
+        _state.value = _state.value.copy(onboardingStep = step.coerceIn(0, 2), onboardingError = false)
     }
 
     public fun finishIntro() {
@@ -619,7 +647,7 @@ public class AppModel(
 
     public fun replayIntro() {
         _state.value = _state.value.copy(route = Route.Onboarding, onboardingReturnToSettings = true,
-            onboardingStep = if (_state.value.preferencesConfirmed) 1 else 0)
+            onboardingStep = 0)
     }
 
     public fun startTrip(
@@ -1082,7 +1110,7 @@ public class AppModel(
      */
     public fun commitDraft(withDemoRoll: Boolean = false) {
         if (_state.value.busy) return
-        if (_state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
+        if (!withDemoRoll && _state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
             _state.value = _state.value.copy(route = Route.Onboarding)
             return
         }
@@ -2052,8 +2080,8 @@ public class AppModel(
         if (current == route) return
         // Moving between pages closes whatever is open over them: an overlay belongs
         // to the page it was raised from, not to the app.
-        if (_state.value.shutterOpen || _state.value.sheetCaptureId != null) {
-            _state.value = _state.value.copy(shutterOpen = false, sheetCaptureId = null)
+        if (_state.value.shutterOpen || _state.value.sheetCaptureId != null || _state.value.shutterDay != null) {
+            _state.value = _state.value.copy(shutterOpen = false, shutterDay = null, sheetCaptureId = null)
         }
         // An armed delete is about one photograph. Carried to the next page it would
         // be one tap from deleting the wrong one, so travel disarms it — the same
@@ -2130,7 +2158,7 @@ public class AppModel(
             return true
         }
         val target = state.history.lastOrNull() ?: return false
-        _state.value = state.copy(route = target, history = state.history.dropLast(1))
+        _state.value = state.copy(route = target, history = state.history.dropLast(1), shutterDay = null)
         // The place being returned to owns its own figures; re-read them rather
         // than showing what it looked like before the page that was open on top.
         val trip = state.trip
@@ -2277,7 +2305,7 @@ public class AppModel(
 
     /** Put the camera away without taking anything. */
     public fun closeShutter() {
-        _state.value = _state.value.copy(shutterOpen = false, captureError = null)
+        _state.value = _state.value.copy(shutterOpen = false, shutterDay = null, captureError = null)
     }
 
     /** Put the sheet away. The photograph stays in the record, where it was filed. */
