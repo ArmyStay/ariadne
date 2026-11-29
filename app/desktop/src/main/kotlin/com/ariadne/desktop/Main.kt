@@ -49,6 +49,7 @@ fun main() {
 }
 
 private class DesktopServices : PlatformServices {
+    override fun preferredLocales(): List<String> = listOf(java.util.Locale.getDefault().toLanguageTag())
     private val dbFile = File(System.getProperty("user.home"), ".ariadne/ariadne.db")
     private val photosDirectory = File(dbFile.parentFile, "photographs")
 

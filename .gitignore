@@ -21,3 +21,8 @@ local.properties
 /build/
 /tools/storecheck/build/
 /tools/storecheck/.gradle/
+
+# Local demo/browser verification dependencies and Python bytecode
+node_modules/
+__pycache__/
+*.pyc

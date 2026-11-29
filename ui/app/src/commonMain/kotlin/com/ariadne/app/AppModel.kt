@@ -55,6 +55,7 @@ public class AppModel(
     private val storageDisclosure: String = "This preview keeps data in memory for this session only.",
     private val rateDisclosure: String = "Rates are entered manually and kept in the current preview session.",
     private val initialCaptureBytes: ByteArray? = null,
+    private val preferredLocales: List<String> = emptyList(),
 ) {
     private val photoLifecycle = PhotoLifecycle(store, files, outbox)
 
@@ -63,6 +64,7 @@ public class AppModel(
             storageDisclosure = storageDisclosure,
             rateDisclosure = rateDisclosure,
             canFetchRates = rateSource != null,
+            calendarToday = clock.today(),
         ),
     )
 
@@ -192,6 +194,15 @@ public class AppModel(
                     fx = FxTable(fxRates)
                 }.onFailure(::report)
                 runCatching { settings = store.settings() }.onFailure(::report)
+                val suggestion = OnboardingPreferences.suggest(preferredLocales)
+                _state.value = _state.value.copy(
+                    appLanguage = SetupLanguage.of(settings.appLanguage)?.tag ?: suggestion.language,
+                    homeCurrency = settings.homeCurrency.code,
+                    suggestedCurrency = suggestion.currency,
+                    preferencesConfirmed = settings.preferencesConfirmed,
+                    introCompleted = settings.introCompleted,
+                    onboardingStep = if (settings.preferencesConfirmed) 1 else 0,
+                )
                 // The stock the book is printed on comes from the store, not from a
                 // default: a person who chose night paper gets it back before the
                 // first page is drawn, so the app never flashes white at launch.
@@ -274,7 +285,8 @@ public class AppModel(
                     // opens on the welcome page; if every trip on disk is closed,
                     // the register is the right page - it is where those trips remain readable.
                     _state.value = _state.value.copy(
-                        route = startRoute(hasAnyTrip = trips.isNotEmpty(), hasOpenTrip = false),
+                        route = if (trips.isEmpty() && settings.preferencesConfirmed && settings.introCompleted)
+                            Route.NewTrip else startRoute(hasAnyTrip = trips.isNotEmpty(), hasOpenTrip = false),
                         trips = trips,
                         today = today,
                         draft = draft,
@@ -299,6 +311,7 @@ public class AppModel(
                 }
                 // Routes and the saved theme are now ready to appear together.
                 _state.value = _state.value.copy(isStartingUp = false)
+                refreshCalendar()
                 startReminderLoop()
                 offerReminderOnce()
                 onStartedAction?.invoke()
@@ -355,6 +368,19 @@ public class AppModel(
      * Saves a photo-free expense as already confirmed. It never enters the OCR
      * outbox, and its empty photo path is rendered as a manual record marker.
      */
+    public fun openManualEntryWithVoice() {
+        _state.value = _state.value.copy(manualVoiceRequested = true)
+        go(Route.ManualEntry)
+    }
+
+    public fun consumeManualVoiceRequest() {
+        _state.value = _state.value.copy(manualVoiceRequested = false)
+    }
+
+    public fun keepManualDraft(draft: ManualExpenseDraft) {
+        _state.value = _state.value.copy(manualDraft = draft)
+    }
+
     public fun saveManualEntry(
         amountText: String,
         currencyCode: String,
@@ -381,6 +407,7 @@ public class AppModel(
         if (!RecordDates.isFiled(day, clock.today())) {
             return "That day hasn't happened yet. Add it on the day, or choose today or an earlier day."
         }
+        if (note.length > ExpenseNotes.Limit) return "Keep the note within ${ExpenseNotes.Limit} characters."
         scope.launch {
             _state.value = _state.value.copy(busy = true)
             val createdAt = clock.nowMillis()
@@ -397,7 +424,7 @@ public class AppModel(
                     merchant = merchant.trim().take(60).ifBlank { null },
                     confirmedAt = createdAt,
                     category = category,
-                    note = note.trim().take(140).ifBlank { null },
+                    note = note.trim().ifBlank { null },
                 )
                 store.insert(capture)
                 pinRate(capture, capture.amountMinor, currency)
@@ -406,6 +433,7 @@ public class AppModel(
                 loadTripDays(trip)
                 _state.value = _state.value.copy(busy = false)
                 go(Route.Home)
+                _state.value = _state.value.copy(manualDraft = null)
                 say("Manual expense saved.")
             } catch (failure: CancellationException) {
                 throw failure
@@ -519,6 +547,58 @@ public class AppModel(
      * two currencies and a non-zero total inside the first thirty seconds
      * without installing anything or being asked to invent a trip.
      */
+    /** Saves only preferences. Never creates a trip or requests a permission. */
+    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false) {
+        if (_state.value.busy || SetupLanguage.of(language) == null || com.ariadne.model.CurrencyCatalog.of(currency) == null) return
+        _state.value = _state.value.copy(busy = true, onboardingError = false)
+        scope.launch {
+            try {
+                val chosenCurrency = CurrencyCode.of(currency)
+                val updated = settings.copy(appLanguage = language,
+                    baseCurrency = if (_state.value.trips.isEmpty() && !fromSettings) chosenCurrency else settings.baseCurrency,
+                    homeCurrency = chosenCurrency, preferencesConfirmed = true)
+                store.saveSettings(updated)
+                settings = updated
+                _state.value = _state.value.copy(appLanguage = language, homeCurrency = currency,
+                    preferencesConfirmed = true, onboardingStep = if (fromSettings) _state.value.onboardingStep else 1)
+            } catch (cancel: CancellationException) { throw cancel
+            } catch (error: Exception) {
+                report(error)
+                _state.value = _state.value.copy(onboardingError = true)
+            } finally { _state.value = _state.value.copy(busy = false) }
+        }
+    }
+
+    public fun onboardingPage(step: Int) {
+        if (_state.value.busy) return
+        if (step == 0 || _state.value.preferencesConfirmed)
+            _state.value = _state.value.copy(onboardingStep = step.coerceIn(0, 2), onboardingError = false)
+    }
+
+    public fun finishIntro() {
+        if (!_state.value.preferencesConfirmed || _state.value.busy) return
+        _state.value = _state.value.copy(busy = true, onboardingError = false)
+        scope.launch {
+            try {
+                val updated = settings.copy(introCompleted = true)
+                store.saveSettings(updated)
+                settings = updated
+                val returnToSettings = _state.value.onboardingReturnToSettings
+                _state.value = _state.value.copy(introCompleted = true, onboardingReturnToSettings = false)
+                if (returnToSettings) go(Route.Preferences) else startNewTrip()
+            } catch (cancel: CancellationException) { throw cancel
+            } catch (error: Exception) {
+                report(error)
+                _state.value = _state.value.copy(onboardingError = true)
+            } finally { _state.value = _state.value.copy(busy = false) }
+        }
+    }
+
+    public fun replayIntro() {
+        _state.value = _state.value.copy(route = Route.Onboarding, onboardingReturnToSettings = true,
+            onboardingStep = if (_state.value.preferencesConfirmed) 1 else 0)
+    }
+
     public fun startTrip(
         name: String,
         start: LocalDay,
@@ -809,6 +889,10 @@ public class AppModel(
                 // Deleting a trip must not reprint the book: the stock is a
                 // preference of the person, not of the record.
                 theme = settings.theme,
+                appLanguage = _state.value.appLanguage,
+                homeCurrency = settings.homeCurrency.code,
+                preferencesConfirmed = settings.preferencesConfirmed,
+                introCompleted = settings.introCompleted,
                 today = clock.today(),
                 draft = TripDraft(
                     startIso = clock.today().iso,
@@ -817,6 +901,23 @@ public class AppModel(
                 ),
             )
         }
+    }
+
+    /** Reset the clipboard confirmation when the person edits or reopens their report. */
+    public fun clearFeedbackCopy() {
+        _state.value = _state.value.copy(feedbackCopied = false, feedbackCopyError = null)
+    }
+
+    /** Copies only what the person writes: no automatic trip, receipt or financial metadata. */
+    public fun copyFeedbackNote(message: String = "", topic: String = "General") {
+        val note = buildString {
+            appendLine("Ariadne — ${topic.take(40)} feedback")
+            appendLine()
+            appendLine(message.trim().take(2000).ifBlank { "What I was doing:\nWhat happened:\nWhat I expected:" })
+        }
+        val copied = runCatching { clipboard?.copy(note) == true }.getOrDefault(false)
+        _state.value = _state.value.copy(feedbackCopied = copied,
+            feedbackCopyError = if (copied) null else "Clipboard unavailable. You can select and copy your note below.")
     }
 
     /**
@@ -833,31 +934,6 @@ public class AppModel(
      * interface as the camera and the file system. With no implementation the
      * label simply never flips, which is honest: nothing was copied.
      */
-    /**
-     * Puts a feedback note on the clipboard.
-     *
-     * No request, no address, no account: this build has nowhere to send a report
-     * to, and a "send" that quietly does nothing is worse than a copy that says what
-     * it did. The note carries the shape of the answer we need — what were you
-     * doing, what happened — and the two facts that make a report actionable, the
-     * trip and the size of the record.
-     */
-    public fun copyFeedbackNote() {
-        val state = _state.value
-        val note = buildString {
-            appendLine("Ariadne — feedback")
-            appendLine()
-            appendLine("What I was doing:")
-            appendLine("What happened:")
-            appendLine()
-            appendLine("Trip: ${state.trip?.name ?: "none"}")
-            appendLine("Days: ${state.dayCards.size} · entries: ${state.categoryTotals.sumOf { it.captures }}")
-            appendLine("Base currency: ${state.trip?.baseCurrency?.code ?: state.dayCurrency}")
-        }
-        val copied = clipboard?.copy(note) == true
-        _state.value = _state.value.copy(feedbackCopied = copied)
-    }
-
     public fun copyCardToClipboard() {
         val text = tripCardText()
         if (text.isEmpty()) return
@@ -922,6 +998,10 @@ public class AppModel(
         MerchantName.receiptTitle(capture.merchant, clockTimeOf(capture.createdAt))
 
     public fun startNewTrip() {
+        if (_state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
+            _state.value = _state.value.copy(route = Route.Onboarding)
+            return
+        }
         val today = clock.today()
         _state.value = _state.value.copy(
             route = Route.NewTrip,
@@ -978,6 +1058,11 @@ public class AppModel(
      * tell which field was wrong.
      */
     public fun commitDraft(withDemoRoll: Boolean = false) {
+        if (_state.value.busy) return
+        if (_state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
+            _state.value = _state.value.copy(route = Route.Onboarding)
+            return
+        }
         val d = _state.value.draft
         val start = LocalDay.parseOrNull(d.startIso.trim())
         val end = LocalDay.parseOrNull(d.endIso.trim())
@@ -1012,7 +1097,8 @@ public class AppModel(
             // nothing, which reads as a dead button rather than as an error.
             val failure = runCatching {
                 store.createTrip(trip)
-                store.saveSettings(settings.copy(baseCurrency = currency))
+                settings = settings.copy(baseCurrency = currency)
+                store.saveSettings(settings)
                 if (withDemoRoll) seedDemoRoll(trip)
                 bindTrip(trip)
             }.exceptionOrNull()
@@ -1554,7 +1640,7 @@ public class AppModel(
     }
 
     public fun editDetailNote(text: String) {
-        _state.value = _state.value.copy(detailNote = text.take(140))
+        _state.value = _state.value.copy(detailNote = text.take(ExpenseNotes.Limit))
     }
 
     /** Tapping the chosen category again clears it: a category is never required. */
@@ -1899,6 +1985,12 @@ public class AppModel(
     // -- navigation --------------------------------------------------------
 
     public fun go(route: Route) {
+        if (route == Route.NewTrip && _state.value.trips.isEmpty() &&
+            (!settings.preferencesConfirmed || !settings.introCompleted)) {
+            _state.value = _state.value.copy(route = Route.Onboarding)
+            return
+        }
+        refreshCalendar()
         val current = _state.value.route
         if (current == route) return
         // Moving between pages closes whatever is open over them: an overlay belongs
@@ -1933,6 +2025,7 @@ public class AppModel(
                     .takeLast(MAX_HISTORY)
             },
         )
+        if (route == Route.Trips) refreshTrips()
         if (route == Route.Stats) {
             _state.value = _state.value.copy(spendingLoaded = false)
             scope.launch { runCatching { loadSpendingRecords() }.onFailure(::report) }
@@ -1947,6 +2040,18 @@ public class AppModel(
      * to do nothing is how an app gets a reputation for ignoring the gesture.
      */
     public fun back(): Boolean {
+        if (_state.value.route == Route.Onboarding) {
+            if (_state.value.busy) return true
+            if (_state.value.onboardingStep > 0) {
+                onboardingPage(_state.value.onboardingStep - 1)
+                return true
+            }
+            if (_state.value.onboardingReturnToSettings) {
+                _state.value = _state.value.copy(route = Route.Preferences, onboardingReturnToSettings = false)
+                return true
+            }
+        }
+        refreshCalendar()
         val state = _state.value
         // Whatever is open over the page is what Back closes first. That is the
         // platform's own expectation, and it is also the reason the overlays are
@@ -2017,8 +2122,14 @@ public class AppModel(
     /** Re-read the register: after a trip is created, closed or deleted. */
     public fun refreshTrips() {
         scope.launch {
-            val register = runCatching { store.trips() }.getOrDefault(emptyList())
-            _state.value = _state.value.copy(trips = register)
+            runCatching {
+                val register = store.trips()
+                val metrics = register.associate { trip ->
+                    val cards = store.dayCards(trip.id)
+                    trip.id to TripRegisterMetrics(cards.size, cards.count { !it.isClosed })
+                }
+                _state.value = _state.value.copy(trips = register, tripRegisterMetrics = metrics)
+            }.onFailure(::report)
         }
     }
 
@@ -2309,6 +2420,12 @@ public class AppModel(
         return null
     }
 
+    /** Refresh presentation without changing the selected record or settling any entries. */
+    public fun refreshCalendar() {
+        val day = clock.today()
+        if (_state.value.calendarToday != day) _state.value = _state.value.copy(calendarToday = day)
+    }
+
     /**
      * The fallback every target shares: once a day, after the chosen time, say it.
      *
@@ -2322,7 +2439,7 @@ public class AppModel(
         scope.launch {
             while (true) {
                 kotlinx.coroutines.delay(30_000)
-                runCatching { tickReminder() }.onFailure(::report)
+                runCatching { refreshCalendar(); tickReminder() }.onFailure(::report)
             }
         }
     }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -122,6 +121,9 @@ public fun FramePage(
     // the entry is still open, and never guessed: a sentence that is not a figure is
     // simply not a figure.
     val voice = LocalVoiceEntry.current
+    androidx.compose.runtime.DisposableEffect(voice, capture.id) {
+        onDispose { voice?.cancel() }
+    }
     var listening by remember { mutableStateOf(false) }
     val say: () -> Unit = {
         val entry = voice

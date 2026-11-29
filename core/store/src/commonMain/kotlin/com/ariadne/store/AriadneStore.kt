@@ -358,6 +358,9 @@ public class AriadneStore(
                     minute = row.reminderMinute.toInt(),
                 ).normalised(),
                 reminderAsked = row.reminderAsked != 0L,
+                appLanguage = row.appLanguage,
+                preferencesConfirmed = row.preferencesConfirmed != 0L,
+                introCompleted = row.introCompleted != 0L,
             )
         } ?: Settings()
     }
@@ -373,6 +376,9 @@ public class AriadneStore(
             reminderHour = settings.reminder.hour.toLong(),
             reminderMinute = settings.reminder.minute.toLong(),
             reminderAsked = if (settings.reminderAsked) 1L else 0L,
+            appLanguage = settings.appLanguage,
+            preferencesConfirmed = if (settings.preferencesConfirmed) 1L else 0L,
+            introCompleted = if (settings.introCompleted) 1L else 0L,
         )
         bump()
     }
