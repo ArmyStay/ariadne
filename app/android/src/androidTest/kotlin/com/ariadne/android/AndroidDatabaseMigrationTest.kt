@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.cash.sqldelight.db.QueryResult
 import com.ariadne.store.db.AriadneDb
 import org.junit.After
@@ -32,7 +33,10 @@ class AndroidDatabaseMigrationTest {
         val file = context.getDatabasePath(name)
         file.parentFile?.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
-            val sql = context.assets.open("migration/baseline-v1.sql").bufferedReader().use { it.readText() }
+            // The database belongs to the target app; the baseline fixture is
+            // packaged in androidTest's separate APK, not the target app's assets.
+            val assets = InstrumentationRegistry.getInstrumentation().context.assets
+            val sql = assets.open("migration/baseline-v1.sql").bufferedReader().use { it.readText() }
             // The fixture's comments contain semicolons, so discard comments first.
             val statements = sql.lineSequence().filterNot { it.trimStart().startsWith("--") }
                 .joinToString("\n").split(';')
