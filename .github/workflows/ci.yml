@@ -116,14 +116,30 @@ jobs:
         if: failure()
         run: |
           python3 - <<'PY'
-          import os, pathlib
+          import os, pathlib, re
           log = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'migration-test.log'
           if not log.exists():
               print('::error::The emulator runner failed before writing migration-test.log.')
           else:
-              text = '\n'.join(log.read_text(errors='replace').splitlines()[-70:])
-              print('::error::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+              lines = log.read_text(errors='replace').splitlines()
+              # A stacktrace tail hides the compiler/manifest/dependency error.
+              selected = [line for line in lines if re.search(
+                  r'^e: |error:|FAILED|What went wrong|Execution failed|^> |Caused by:|AssertionError|tests? failed', line)]
+              text = '\n'.join(selected or lines[-20:])[:12000]
+              for start in range(0, len(text), 3000):
+                  part = text[start:start + 3000]
+                  print('::error::' + part.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
           PY
+      - name: Preserve migration logs and test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-migration-${{ matrix.api }}-${{ github.sha }}
+          path: |
+            migration-test.log
+            app/android/build/outputs/androidTest-results/
+            app/android/build/reports/androidTests/
+          if-no-files-found: warn
 
   desktop:
     name: desktop
