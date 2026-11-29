@@ -65,6 +65,20 @@ class ArtifactAdversarialTest {
         assertTrue(ci.contains("build-for-testing"), "Framework compilation alone does not build the native host")
     }
 
+    @Test fun ios_verification_harness_handles_boot_failures_and_does_not_fake_launch_evidence() {
+        val log = Files.createTempFile("ariadne-ios-harness-", ".log").toFile()
+        val child = ProcessBuilder("python3", "-m", "unittest", "discover", "-s", "tools", "-p", "ios_verify_test.py")
+            .redirectErrorStream(true).redirectOutput(log).start()
+        try {
+            assertTrue(child.waitFor(30, TimeUnit.SECONDS), "iOS harness tests timed out")
+            assertEquals(0, child.exitValue(), log.readText())
+        } finally { child.destroyForcibly(); log.delete() }
+        val ci = File(".github/workflows/ci.yml").readText()
+        assertTrue(ci.contains(":app:ios:linkDebugFrameworkIosSimulatorArm64"))
+        assertTrue(ci.contains("run: bash tools/ios-verify.sh"))
+        assertTrue(ci.contains("name: Upload iOS screenshots and verification logs even on failure\n        if: always()"))
+    }
+
     @Test fun responsive_policy_follows_window_width_not_device_name() {
         for (width in listOf(320f, 390f, 600f, 820f, 900f)) {
             assertFalse(com.ariadne.app.ViewportPolicy.useWide(width))
