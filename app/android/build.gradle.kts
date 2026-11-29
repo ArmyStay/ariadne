@@ -124,6 +124,8 @@ dependencies {
 
     androidTestImplementation(project(":core:extract"))
     androidTestImplementation(project(":core:model"))
+    // The real-store reopen test calls AriadneStore's CaptureRepository surface.
+    androidTestImplementation(project(":core:queue"))
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
