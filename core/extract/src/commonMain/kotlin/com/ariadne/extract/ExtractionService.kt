@@ -20,6 +20,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -40,6 +41,7 @@ public class ExtractionService(
     private val retryDelayMillis: (attempt: Int) -> Long = { com.ariadne.queue.Backoff.delayMillis(it) },
     private val onSettled: suspend () -> Unit = {},
     parentScope: CoroutineScope? = null,
+    private val rememberedCategory: suspend (String) -> com.ariadne.model.Category? = { null },
 ) {
     private val scope = CoroutineScope(
         (parentScope?.coroutineContext ?: extractionDispatcher) +
@@ -47,6 +49,11 @@ public class ExtractionService(
     )
     private val _lastOutcome = MutableStateFlow<ExtractionOutcome?>(null)
     public val lastOutcome: StateFlow<ExtractionOutcome?> = _lastOutcome
+
+    // OCR alternatives are a bounded session cache, not a second receipt database.
+    // After restart the persisted top suggestion remains; explicit reread restores alternatives.
+    private val choices = MutableStateFlow<Map<String, List<com.ariadne.model.AmountCandidate>>>(emptyMap())
+    public fun candidatesFor(id: String): List<com.ariadne.model.AmountCandidate> = choices.value[id].orEmpty()
 
     private val requests = Channel<Unit>(Channel.CONFLATED)
     // One owner, not a volatile check-then-set. A request arriving during an empty
@@ -82,6 +89,7 @@ public class ExtractionService(
     public fun close() {
         requests.close()
         scope.cancel()
+        choices.value = emptyMap()
     }
 
     /** Manual reread must explicitly requeue an editable row, never bypass the claim. */
@@ -104,14 +112,20 @@ public class ExtractionService(
             }
             currentCoroutineContext().ensureActive()
             _lastOutcome.value = outcome
-            when (outcome) {
+            val committed = when (outcome) {
                 is ExtractionOutcome.Failed -> outbox.completeExtraction(
                     id, QueueEvent.ExtractionFailed(outcome.reason),
                     retryDelay = retryDelayMillis(outbox.failuresFor(id) + 1),
                 )
                 is ExtractionOutcome.Nothing -> outbox.completeExtraction(
                     id, QueueEvent.ExtractionFoundAmount(confident = false),
-                )
+                ) { current ->
+                    outcome.merchant?.let { merchant ->
+                        val category = current.category ?: rememberedCategoryOrNull(merchant)
+                        repository.updateDetail(id, current.amountMinor, current.currency?.code,
+                            merchant, category?.name, current.note)
+                    }
+                }
                 is ExtractionOutcome.AmountOnly, is ExtractionOutcome.AmountAndMerchant -> {
                     val merchant = outcome.merchantOrNull
                     outbox.completeExtraction(id, QueueEvent.ExtractionFoundAmount(
@@ -119,13 +133,19 @@ public class ExtractionService(
                     )) { current ->
                         repository.updateDetails(id, outcome.amountMinorOrNull, outcome.currencyOrNull?.code,
                             merchant, markedNoAmount = false, confirmedAt = null)
-                        val suggested = merchant?.let(MerchantRules::suggestCategory)
+                        val suggested = if (merchant != null && current.category == null)
+                            rememberedCategoryOrNull(merchant) else null
                         if (current.category == null && suggested != null) {
                             repository.updateDetail(id, outcome.amountMinorOrNull, outcome.currencyOrNull?.code,
                                 merchant, suggested.name, current.note)
                         }
                     }
                 }
+            }
+            if (committed) choices.update { previous ->
+                val next = previous - id
+                if (outcome.candidates.isEmpty()) next else
+                    (next.entries.toList().takeLast(63).associate { it.key to it.value } + (id to outcome.candidates))
             }
         } finally {
             // Cancellation is lifecycle control, never an OCR failure or a disposed-UI refresh.
@@ -135,6 +155,11 @@ public class ExtractionService(
             }
         }
     }
+
+    private suspend fun rememberedCategoryOrNull(merchant: String): com.ariadne.model.Category? = try {
+        rememberedCategory(merchant)
+    } catch (cancelled: CancellationException) { throw cancelled }
+    catch (_: Exception) { null } // Memory lookup must not turn otherwise readable OCR into failure.
 
     private suspend fun extract(photoPath: String): ExtractionOutcome = withContext(extractionDispatcher) {
         when (val result = recognizer.recognize(photoPath)) {

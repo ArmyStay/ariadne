@@ -73,6 +73,10 @@ public class AppGraph(
             extractionDispatcher = Dispatchers.Default,
             onSettled = { model.refreshAfterExtraction() },
             parentScope = scope,
+            rememberedCategory = { merchant ->
+                com.ariadne.model.MerchantMemory.categoryFor(merchant,
+                    store.trips().flatMap { store.confirmedForTrip(it.id) })
+            },
         )
         model = AppModel(
             store = store,
