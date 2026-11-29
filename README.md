@@ -31,7 +31,7 @@ what it does not have:**
 
 The iPhone host is in `app/iosHost`, with AVFoundation camera access, PhotosUI selection,
 private receipt storage and the iOS Meta DAT SDK. See [iPhone build and test steps](docs/IPHONE.md).
-CI now builds the Swift app and simulator tests, not only the Kotlin framework. Hardware
+CI is configured to build the Swift app and simulator tests, not only the Kotlin framework. Hardware
 verification and signing are separate from a successful build.
 
 ## The promise this repo keeps in code, not in slides
