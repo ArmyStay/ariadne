@@ -58,7 +58,7 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             Spacer(Modifier.height(22.dp))
             Label("YOURS", paper, color = paper.ink)
             FigureRow("Total · ${trip.baseCurrency.code}", money(summary.total), paper, emphasised = true)
-            Body("${summary.frames} frames kept · ${summary.unsettled.size} unsettled · ${summary.deleted} deleted", paper)
+            Body("${summary.frames} frames kept · ${summary.unsettled.size} unsettled · ${summary.deleted} deleted (tracked)", paper)
             if (summary.unconverted.isNotEmpty()) {
                 Label("Not converted · outside the total", paper)
                 summary.unconverted.forEach { row ->
