@@ -158,6 +158,31 @@ jobs:
           set -o pipefail
           ./gradlew :app:ios:compileKotlinIosSimulatorArm64 :app:ios:compileKotlinIosArm64 --console=plain --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
 
+      - name: Generate runnable iPhone host
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec app/iosHost/project.yml
+      - name: Build iPhone simulator app and native tests (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project app/iosHost/Ariadne.xcodeproj -scheme Ariadne \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios-simulator ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+      - name: Build iPhone device app (unsigned; signing required for installation)
+        run: |
+          set -o pipefail
+          xcodebuild -project app/iosHost/Ariadne.xcodeproj -scheme Ariadne \
+            -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios-device ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build \
+            2>&1 | tee -a "$RUNNER_TEMP/build.log"
+      - name: Upload simulator app for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ariadne-iphone-simulator
+          path: build/ios-simulator/Build/Products/Debug-iphonesimulator/
+          if-no-files-found: error
+
       - name: what failed, in one annotation
         # Same reason as the shared job: the log is not always reachable, and a single
         # annotation with encoded newlines cannot be crowded out by warnings.

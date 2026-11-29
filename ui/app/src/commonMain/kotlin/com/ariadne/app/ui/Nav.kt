@@ -20,6 +20,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +53,11 @@ public enum class Tab(public val label: String) {
     More("More"),
 }
 
+/** Read-only geometry for browser pointer checks; never exposes a model action. */
+public val LocalCaptureBoundsObserver = androidx.compose.runtime.staticCompositionLocalOf<
+    ((androidx.compose.ui.geometry.Rect) -> Unit)?
+> { null }
+
 @Composable
 public fun AriadneBar(
     paper: Paper,
@@ -65,6 +72,7 @@ public fun AriadneBar(
     captureEnabled: Boolean = true,
 ) {
     val described = barDescription
+    val observeCaptureBounds = LocalCaptureBoundsObserver.current
     Box(
         modifier
             .fillMaxWidth()
@@ -94,6 +102,7 @@ public fun AriadneBar(
                 .align(Alignment.TopCenter)
                 .offset(y = (-20).dp)
                 .size(56.dp)
+                .onGloballyPositioned { observeCaptureBounds?.invoke(it.boundsInWindow()) }
                 // Not `clearAndSetSemantics`: the FAB's role and click action are
                 // what make it usable with a screen reader. Only the words change.
                 .semantics {

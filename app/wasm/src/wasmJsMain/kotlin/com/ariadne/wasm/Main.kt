@@ -62,13 +62,16 @@ fun main() {
                 }
             }
         }
-        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed) {
-            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed)
+        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed, state.shutterOpen) {
+            if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed, state.shutterOpen)
         }
         CompositionLocalProvider(
             org.jetbrains.compose.resources.LocalResourceReader provides BrowserResources,
             com.ariadne.app.ui.pages.LocalOnboardingBoundsObserver provides { bounds ->
                 reportOnboardingBounds(bounds.left, bounds.top, bounds.width, bounds.height)
+            },
+            com.ariadne.app.ui.LocalCaptureBoundsObserver provides { bounds ->
+                reportCaptureBounds(bounds.left, bounds.top, bounds.width, bounds.height)
             },
             LocalTripCardImageExporter provides WasmTripCardImageExporter,
             LocalDataArchiveExporter provides WasmDataArchiveExporter,
@@ -95,7 +98,8 @@ private fun wantsDemoSeed(): Boolean = js("new URLSearchParams(window.location.s
 private fun requestedPage(): String = js("new URLSearchParams(window.location.search).get('page') || ''")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun browserReady(route: String, step: Int, confirmed: Boolean): Unit = js("""(() => {
+private fun browserReady(route: String, step: Int, confirmed: Boolean, shutterOpen: Boolean): Unit = js("""(() => {
+    document.documentElement.dataset.ariadneShutterOpen = String(shutterOpen);
     document.documentElement.dataset.ariadneRoute = route;
     document.documentElement.dataset.ariadneOnboardingStep = String(step);
     document.documentElement.dataset.ariadnePreferencesConfirmed = String(confirmed);
@@ -313,4 +317,9 @@ private fun writeSetupPreferences(value: String): Unit = js("(() => { try { loca
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun reportOnboardingBounds(x: Float, y: Float, width: Float, height: Float): Unit = js("""(() => {
     document.documentElement.dataset.ariadnePrimary = JSON.stringify({x, y, width, height});
+})()""")
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun reportCaptureBounds(x: Float, y: Float, width: Float, height: Float): Unit = js("""(() => {
+    document.documentElement.dataset.ariadneCapture = JSON.stringify({x, y, width, height});
 })()""")
