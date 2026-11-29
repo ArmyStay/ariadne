@@ -6,8 +6,11 @@ import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
+import android.view.View
+import android.widget.ProgressBar
 import androidx.core.content.ContextCompat
 import com.ariadne.app.ui.pages.VoiceEntry
+import com.ariadne.app.ui.pages.VoiceEntryPhase
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
@@ -23,17 +26,23 @@ public class AndroidVoiceEntry(private val activity: Activity) : VoiceEntry {
     private var generation = 0
     private var destroyed = false
     private var pending: ((String?) -> Unit)? = null
+    private var phaseChanged: ((VoiceEntryPhase) -> Unit)? = null
     private var dialog: AlertDialog? = null
+    private var modelProgress: ProgressBar? = null
     private var service: SpeechService? = null
     private var recognizer: Recognizer? = null
     private var model: Model? = null
     private val words = mutableListOf<String>()
     override val available: Boolean get() = !destroyed && requestPermission != null
 
-    override fun listen(onHeard: (String?) -> Unit) {
+    override fun listen(onHeard: (String?) -> Unit) = listen({}, onHeard)
+
+    override fun listen(onPhaseChanged: (VoiceEntryPhase) -> Unit, onHeard: (String?) -> Unit) {
         if (!available) { onHeard(null); return }
         cancel()
         pending = onHeard
+        phaseChanged = onPhaseChanged
+        onPhaseChanged(VoiceEntryPhase.PREPARING)
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermission?.invoke()
         } else prepare()
@@ -47,11 +56,14 @@ public class AndroidVoiceEntry(private val activity: Activity) : VoiceEntry {
     private fun prepare() {
         val token = ++generation
         words.clear()
+        val progress = ProgressBar(activity).apply { isIndeterminate = true }
+        modelProgress = progress
         dialog = AlertDialog.Builder(activity)
-            .setTitle("Offline voice note · English")
-            .setMessage("Preparing the bundled model on this device… No audio is uploaded.")
+            .setTitle("Offline voice · English")
+            .setMessage("Warming the bundled model on this device. First use may take a moment; no audio is uploaded.")
+            .setView(progress)
             .setNegativeButton("Cancel") { _, _ -> cancel() }
-            .setPositiveButton("Use note", null)
+            .setPositiveButton("Finish", null)
             .setOnCancelListener { cancel() }
             .create().also { alert ->
                 alert.show()
@@ -81,10 +93,13 @@ public class AndroidVoiceEntry(private val activity: Activity) : VoiceEntry {
 
     private fun begin(token: Int, ready: Model) {
         model = ready
+        phaseChanged?.invoke(VoiceEntryPhase.LISTENING)
+        modelProgress?.visibility = View.GONE
+        dialog?.setMessage("Listening locally. Speak an amount, then tap Finish. Your words stay on this device.")
         try {
             val recognizer = Recognizer(ready, 16000f).also { this.recognizer = it }
             val speech = SpeechService(recognizer, 16000f).also { service = it }
-            dialog?.setMessage("Listening locally. Speak in English, then tap Use note. Stops after 60 seconds. Review the text before saving.")
+            dialog?.setMessage("Listening locally. Speak an amount or a short note, then tap Finish. Stops after 60 seconds; review before saving.")
             dialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = true
             check(speech.startListening(object : RecognitionListener {
                 override fun onPartialResult(hypothesis: String) {
@@ -120,6 +135,8 @@ public class AndroidVoiceEntry(private val activity: Activity) : VoiceEntry {
     private fun finish(text: String?) {
         ++generation
         val callback = pending; pending = null
+        phaseChanged = null
+        modelProgress = null
         dialog?.dismiss(); dialog = null
         val oldService = service; service = null
         val oldRecognizer = recognizer; recognizer = null
