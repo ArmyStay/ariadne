@@ -201,7 +201,7 @@ public class AppModel(
                     suggestedCurrency = suggestion.currency,
                     preferencesConfirmed = settings.preferencesConfirmed,
                     introCompleted = settings.introCompleted,
-                    onboardingStep = if (settings.preferencesConfirmed) 1 else 0,
+                    onboardingStep = if (settings.preferencesConfirmed) 2 else 0,
                 )
                 // The stock the book is printed on comes from the store, not from a
                 // default: a person who chose night paper gets it back before the
@@ -548,7 +548,7 @@ public class AppModel(
      * without installing anything or being asked to invent a trip.
      */
     /** Saves only preferences. Never creates a trip or requests a permission. */
-    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false) {
+    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false, completeOnboarding: Boolean = false) {
         if (_state.value.busy || SetupLanguage.of(language) == null || com.ariadne.model.CurrencyCatalog.of(currency) == null) return
         _state.value = _state.value.copy(busy = true, onboardingError = false)
         scope.launch {
@@ -556,11 +556,18 @@ public class AppModel(
                 val chosenCurrency = CurrencyCode.of(currency)
                 val updated = settings.copy(appLanguage = language,
                     baseCurrency = if (_state.value.trips.isEmpty() && !fromSettings) chosenCurrency else settings.baseCurrency,
-                    homeCurrency = chosenCurrency, preferencesConfirmed = true)
+                    homeCurrency = chosenCurrency, preferencesConfirmed = true,
+                    introCompleted = settings.introCompleted || (completeOnboarding && !fromSettings))
                 store.saveSettings(updated)
                 settings = updated
                 _state.value = _state.value.copy(appLanguage = language, homeCurrency = currency,
-                    preferencesConfirmed = true, onboardingStep = if (fromSettings) _state.value.onboardingStep else 1)
+                    preferencesConfirmed = true, introCompleted = updated.introCompleted,
+                    onboardingStep = if (fromSettings) _state.value.onboardingStep else 2)
+                if (completeOnboarding && !fromSettings) {
+                    val returning = _state.value.onboardingReturnToSettings
+                    _state.value = _state.value.copy(onboardingReturnToSettings = false)
+                    if (returning) go(Route.Preferences) else startNewTrip()
+                }
             } catch (cancel: CancellationException) { throw cancel
             } catch (error: Exception) {
                 report(error)
@@ -571,8 +578,7 @@ public class AppModel(
 
     public fun onboardingPage(step: Int) {
         if (_state.value.busy) return
-        if (step == 0 || _state.value.preferencesConfirmed)
-            _state.value = _state.value.copy(onboardingStep = step.coerceIn(0, 2), onboardingError = false)
+        _state.value = _state.value.copy(onboardingStep = step.coerceIn(0, 2), onboardingError = false)
     }
 
     public fun finishIntro() {
@@ -596,7 +602,7 @@ public class AppModel(
 
     public fun replayIntro() {
         _state.value = _state.value.copy(route = Route.Onboarding, onboardingReturnToSettings = true,
-            onboardingStep = if (_state.value.preferencesConfirmed) 1 else 0)
+            onboardingStep = 0)
     }
 
     public fun startTrip(
