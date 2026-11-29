@@ -95,9 +95,9 @@ public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
                                 Spacer(Modifier.height(28.dp))
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                     listOf(Triple(Glyph.Ledger, SetupText.TrackSpending, true),
-                                        Triple(Glyph.Budget, SetupText.SetBudget, true), Triple(Glyph.Stats, SetupText.ViewInsights, false)).forEach { (glyph, key, divider) ->
+                                        Triple(Glyph.Budget, SetupText.SetBudget, true), Triple(Glyph.Stats, SetupText.ViewInsights, false)).forEachIndexed { index, (_, key, divider) ->
                                         Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Icon(glyph, stock, size = 24.dp, color = stock.blue)
+                                            OnboardingBenefitIcon(index, stock, Modifier.size(24.dp))
                                             Spacer(Modifier.height(10.dp))
                                             Text(copy(key), color = stock.inkSoft, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                                                 fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
