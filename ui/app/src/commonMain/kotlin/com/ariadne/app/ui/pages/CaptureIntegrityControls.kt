@@ -40,6 +40,14 @@ internal fun CaptureIntegrityControls(capture: Capture, model: AppModel, paper: 
         }
         Spacer(Modifier.height(8.dp))
         PaymentChoices(capture.paymentMethod, paper, !readOnly) { model.choosePayment(it, capture.id) }
+        if (attach) {
+            Label("Reimbursable · ${capture.reimbursable?.let { if (it) "yes" else "no" } ?: "unspecified"}", paper)
+            if (!readOnly) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuietAction("Yes", paper, { model.setReimbursable(capture.id, true) })
+                QuietAction("No", paper, { model.setReimbursable(capture.id, false) })
+                QuietAction("Unspecified", paper, { model.setReimbursable(capture.id, null) })
+            }
+        }
         Spacer(Modifier.height(8.dp))
     }
 }
