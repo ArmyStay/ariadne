@@ -85,9 +85,6 @@ import com.ariadne.app.ui.pages.DataExportPage
 import com.ariadne.app.ui.pages.HandoffPage
 import com.ariadne.app.ui.pages.JoinPage
 import com.ariadne.app.ui.pages.LegalPage
-import com.ariadne.app.ui.pages.cameraAvailable
-import com.ariadne.app.ui.pages.pickerAvailable
-import com.ariadne.app.ui.pages.rememberPhotoImport
 import com.ariadne.design.AriadneTheme
 import com.ariadne.design.LocalAccentBudget
 import com.ariadne.design.LocalMotionPreference
@@ -270,20 +267,10 @@ private fun AriadneContent(
                     )
                 }
 
-                // The dock's shutter, on a target that has no camera.
-                //
-                // On a phone this is one tap to a viewfinder, which is the product. In
-                // a browser there is no viewfinder, so the same tap used to open a
-                // page whose frame then had to be pressed to reach the same file
-                // dialog: two taps to say "here is the photograph I already took".
-                // Where a picker exists, the dock goes straight to it.
-                val cameraHere = cameraAvailable()
-                val pickerHere = pickerAvailable()
-                val bringOneIn = rememberPhotoImport(
-                    onBytes = { model.importPhoto(it) },
-                    onUnavailable = { model.openCapture() },
-                    onFailure = model::photoImportFailed,
-                )
+                // Always enter the capture surface; Library is a separate action there.
+                // Android reports no camera before permission is granted, and the
+                // overlay's preview owns that permission request. A picker shortcut
+                // would bypass both the request and the Meta glasses controls.
                 if (route.showsTabBar() && !state.shutterOpen && state.sheetCaptureId == null) {
                     AriadneBar(
                         paper = paper,
@@ -292,9 +279,7 @@ private fun AriadneContent(
                         // as though the underlying destination were selected.
                         barDescription = route.stackedFrom(state.history.lastOrNull()),
                         onSelect = { tab -> model.go(tab.route()) },
-                        onCapture = {
-                            if (!cameraHere && pickerHere) bringOneIn() else model.openCapture()
-                        },
+                        onCapture = { model.openCapture() },
                         waiting = state.tripPending.size,
                         captureEnabled = state.trip?.isClosed == false,
                     )

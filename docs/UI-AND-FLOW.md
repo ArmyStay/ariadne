@@ -257,15 +257,17 @@ No other page responds to keys.
 
 ### 3.1 First run
 
-`Onboarding` starts with language and home-currency confirmation (`confirmSetup`).
-Only a successful save advances to the first of two short intro pages. Swiping, **Next**,
-**Back**, and the progress dots move between them. **Skip intro** and **Create my first trip**
-use `finishIntro()` and open `NewTrip`; no trip exists until **Create trip** (`commitDraft()`).
-The landing choice is the traveller's shared home currency and the default for new trips. Existing trips keep their own base currency; changing home currency updates their conversion target without rewriting expense amounts.
+`Onboarding` now follows the user-approved references: welcome **1/3**, expenses **2/3**,
+then language and home currency **3/3**. **Skip for now** goes to preferences, not the trip form.
+Only a successful final preference/completion save opens `NewTrip`; **Create trip** remains
+an explicit action and is the first operation that creates a real trip. The landing choice
+is the traveller's shared home currency and the default for new trips. Existing trips keep
+their own base currency; changing home currency updates their conversion target without
+rewriting expense amounts.
 
 **Try a sample trip** and **Join with a code** remain secondary actions on the first-trip
 form. The explicit browser reviewer link `?seed=demo` can still open sample data directly.
-Existing users with trips are not forced through setup again. See [ONBOARDING.md](ONBOARDING.md).
+Existing users with trips are not forced through setup again. See [ONBOARDING-REFERENCES.md](ONBOARDING-REFERENCES.md).
 
 ### 3.1b Two phones, one ledger
 
@@ -285,14 +287,18 @@ Existing users with trips are not forced through setup again. See [ONBOARDING.md
    from the dock, it files into today. Under the frame it says which:
    `THIS GOES ON TODAY, 27 NOV`, or `THIS GOES ON 24 NOV`.
 2. **LIBRARY** instead of the plate → the system picker, the desktop's file dialog, or
-   the browser's file chooser → `importPhotos()` → filed on the same day, no sheet.
+   the browser's file chooser → `importPhotos()` → filed on the selected day. A single image opens its review sheet; a batch goes to the waiting stack.
 3. Tap the plate → `capturePhoto()` → the saved photograph appears in the sheet over the
    same page.
 4. **KEEP FOR LATER** is the primary action; **OPEN THE FULL EDITOR** is secondary.
    The amount is not required on the post-capture path. OCR remains unconfirmed until
    Close Day.
 
-Nothing navigates.
+Camera permission is requested on first entry on Android, not at app launch. Denial
+leaves Library and **Skip photo · enter manually** usable; the latter opens the shared
+manual editor with the selected date and creates no record until Save. The date sheet
+only offers elapsed days within the trip. Failed sensor/glasses captures create no
+placeholder expense. See `docs/CAPTURE-VERIFICATION.md` for verification limits.
 
 ### 3.3 Settling a day
 
@@ -400,20 +406,18 @@ last row. Non-tab pages use `ScrollingMargin` or a bare column.
 
 ### 5.1 Onboarding — `OnboardingPage.kt`, no bar
 
-A single column, capped at 560dp, with the primary action below a separately scrollable
-content area. Navy/off-white, straightforward sans-serif headings, a short bundled travel
-photo crop and real shared ReceiptLine/SpendingAmount components with labelled sample data.
+The three user-supplied visual references define this flow. Onboarding is capped at
+520dp on larger windows, with scrollable content and a reachable primary action. The
+welcome uses the original wing/cloud image, curved image edge, italic serif heading
+**Every journey, remembered.**, progress pills and **Get started**. The expenses page
+uses **Track your expenses effortlessly.**, a tilted illustrative card, three benefits,
+**Next**, and **Skip for now**. The third page confirms language and home currency in
+the same travel style. All three retain actual text, semantic actions and RTL support.
 
-1. **Before your first trip**: language and home currency, then **Continue**. Device locale
-   suggests a supported language; only an explicit primary-locale region suggests currency.
-   No location/network permissions. Unknown currency requires a choice, not an assumed USD.
-2. **Coffee, trains, dinner.**: add an expense now, or keep a receipt photo for later.
-3. **See what the trip cost.**: sample total, category bars, then **Create my first trip**.
-
-The tour is optional, not timed, and never saves the example rows. Settings offers replay.
-The 11 setup catalogues and six script-font subsets are bundled; non-English setup explicitly
-states that other app screens are still being translated. Arabic setup uses RTL layout.
-This is not a claim of full-app translation or completed native/browser visual review.
+Currency suggestions still require an explicit primary-locale region. User preferences
+are saved before opening the first-trip form, without creating records. The 11 setup
+catalogues and script-font subsets are bundled. Full-app translations remain unfinished.
+Exact rendered fidelity must be reviewed against the new screenshots, not older checks.
 
 ### 5.1b Join a trip — `JoinPage.kt`, no bar
 
@@ -436,15 +440,14 @@ carry one (§9).
 
 ### 5.2 New trip — `NewTripPage.kt`, no bar
 
-The compact heading is **Your first trip** (or **Create a trip** for another trip).
-Fields: **Trip name**, **Destination (optional)**, **Start date**, **End date**,
-**Trip currency**, **Budget (optional)**. The currency field states the saved home currency
-and makes clear that this trip can use a different one. The first trip defaults to the
-currency confirmed in setup. Existing trip creation and validation are reused.
+The reference heading is **Your first trip** (or **Your next trip**), with *Plan. Track.
+Spend.*, an airplane-window crop and a landmark footer. Three rounded panels group:
+(1) trip name/destination, (2) dates, (3) currency/budget. Dates are real calendar controls;
+currency opens a searchable chooser. All draft data and validation remain in AppModel.
+Reference names/budget are placeholders; real dates and currencies are not hardcoded.
 
-**Create trip** saves the form; **Go back** remains available when a trip already exists.
-For a first trip, **Try a sample trip** and **Join with a code** are quiet alternatives.
-No privacy slogan or long manifesto is appended to the form.
+**Create trip** is a navy pill action. **Try a sample trip** and **Join with a code** remain
+secondary first-trip paths. The Back control returns a first-time user to preferences.
 
 ### 5.3 Home — `HomePage` in `TabPages.kt`, Today tab
 
@@ -768,12 +771,13 @@ the same page composed twice. Nothing is a bitmap and nothing is cropped.
 | top-left | **CLOSE** | `closeShutter()` |
 | top-right | the trip's name, or `Ariadne`, under a 44dp hairline | — |
 | the frame | dark, 22dp corners, four crop marks 12dp in from its corners (20dp arms, 2dp); `contentDescription = "Viewfinder. Tap to keep the photograph."` | tap fires the camera |
-| hint | `Tap the frame to keep it` — or `No camera here — tap the frame for a plate` — on one line between two hairlines | — |
+| hint | `Tap the frame to keep it`, the platform permission/error status, or `Use Library or enter manually` — on one line between two hairlines | — |
 | the day | under the hint, a 12dp calendar mark and `This goes on today, 27 Nov`, or `This goes on 24 Nov`, in tracked capitals with a rule under it; `No day to file into yet` when there is none | opens the day sheet |
 | glasses | a 38dp mark in the corner, right of the journey's name: rims in `inkSoft`, or in `blue` on a `blueWash` disc once paired; `contentDescription = "Meta AI glasses: <status>"` | opens the glasses panel |
-| left of the shutter | **LIBRARY**, shown only where a picker exists — Android, desktop, and the browser; not on iOS | `rememberPhotoImportMany` → `importPhotos`, up to twelve at once |
-| the shutter | an 88dp paper ring holding a 68dp disc in `blue` with a camera mark in `onBlue`; `contentDescription = "Shutter"` | the glasses when they are paired, else the phone's camera, else a plate |
+| left of the shutter | **LIBRARY**, shown only where a picker exists — Android, desktop, and the browser; also in the native iPhone host | `rememberPhotoImportMany` → `importPhotos`, up to twelve at once |
+| the shutter | an 88dp paper ring holding a 68dp disc in `blue` with a camera mark in `onBlue`; `contentDescription = "Shutter"` | the connected glasses, else the ready phone camera; unavailable/failed capture shows an explanation and creates no record |
 | right of the shutter | `Nothing waiting` / `N waiting` | `closeShutter()`, then `openCloseDay(today)` |
+| skip photo | **Skip photo · enter manually** | opens the shared manual editor with the selected filing date |
 | the foot | `no figure here · the amount comes after`, in a `blueWash` capsule with the budget mark; a failed capture prints its own line above it | — |
 
 The arrangement follows the window, not a flag. Anything wider than it is tall — a
@@ -794,11 +798,11 @@ closes it. A card in `paper.raised` with a hairline and 20dp corners:
 - a rule, then the raw state word from the platform (`Not set up`, `Pairing in Meta AI`,
   `Connecting`, `Connected`, `Not paired`, `Bluetooth permission needed`, `No glasses
   answered`, …) in 9sp `inkFaint`;
-- **CONNECT** (or **DISCONNECT** once paired) as an ink block, and **DONE** as a quiet
+- **CONNECT**, **Cancel connection** while connecting, or **DISCONNECT** once connected as an ink block, and **DONE** as a quiet
   action.
 
 The mark itself appears only where the platform provides `LocalWearableCapture` — the
-Android target, through `AndroidWearableCapture`. Where there is none, the corner is
+Android and iPhone hosts, through their native DAT bindings. Where there is none, the corner is
 the journey's name and nothing else.
 
 **The day sheet.** Opened by the day line, over the same 45 % scrim and in the same
@@ -842,13 +846,10 @@ Three parts, all drawn, none a resource:
 
 ### 5.10 The viewfinder page — `CapturePage.kt`, no bar (legacy, §9)
 
-Top row: **HOME** (`Route.Home`), the trip's name or `Ariadne`, **TODAY**
-(`openCloseDay(today)`). Same weather behind it (`ScannerBackdrop`), same shutter (the
-88dp ring and 68dp blue disc, `contentDescription = "Shutter"`), same plate, hint `Tap
-the frame to keep it` / `No camera here — tap for a plate`, **FROM THE LIBRARY**,
-`Nothing waiting` / `N waiting`, and `no figure here · settle it later`. The glasses line
-here is the older one: `Meta AI Glasses: Connected` or `Meta AI Glasses: Discoverable`
-with **CONNECT** / **DISCONNECT** beside it.
+For an open, started trip this route delegates to the same `CaptureOverlay` as the
+dock, including Library, manual entry, Meta controls and the filing date. Close returns
+to the previous page. A future trip has an explanation instead of an unusable sensor.
+The old viewfinder implementation remains in source but is not used for active trips.
 
 No trip: *"No trip is open. A photograph needs a journey to belong to."* + **THE
 REGISTER**. Closed: *"This trip is closed. Its photographs are still here, and its card is
@@ -1180,13 +1181,14 @@ no surface has been read at 200% text. Two screens have been seen on a phone
 | **Android** | CameraX binding via `LocalCamera` | `PickMultipleVisualMedia(12)` | ML Kit on-device | `HttpURLConnection` → frankfurter.app, 5s timeouts | SQLDelight + private files | none |
 | **Desktop** | none — the engraved plate | system file dialog | Tess4J | none | SQLDelight (`~/.ariadne/ariadne.db`) | none |
 | **Wasm** | none | `BrowserPhotoPicker` — an `<input type="file" accept="image/*">` built by a `@JsFun`, read as data URLs, rescaled to 1600px on a canvas, up to twelve | **none** — `WasmBrowserRecognizer` returns a failure by design, so a card waits for a figure at Close Day | none | in memory, photographs included (`BrowserPhotoFiles`; `BrowserPhotoImageRenderer` draws them) | none |
-| **iOS** | none | **none** — no picker is provided, so **LIBRARY** is not drawn | Vision | none | native SQLite (no photo file storage) | StoreKit |
+| **iOS native host** | AVFoundation | PHPickerViewController | Vision | none | native SQLite + private Application Support photo files | StoreKit |
 
-Visible consequences. Where no camera is bound but a picker is, the frame reads **No camera
-here — tap to bring a photograph in** and opens the file dialog, and the dock's round button
-goes straight to it; where neither is bound the plate reads **No camera here — tap for a
-plate** and the drawn plate is what you get (iOS). Where no picker is bound **LIBRARY** is
-absent (iOS). On Wasm nothing — photographs included — survives a reload, which is what
+Visible consequences. The centre dock always opens the capture surface, never a file
+dialog. Library is a separate action wherever a picker is supplied; manual entry remains
+available without a camera or picker. Android asks for camera access at first entry and
+offers Allow camera / Permission settings after denial. Browser/desktop still have
+no live camera binding. The native iPhone host supplies camera, picker and Meta SDK bindings;
+see `docs/IPHONE.md` for build/device verification limits. On Wasm nothing — photographs included — survives a reload, which is what
 Preferences says. Only Android fetches a rate. Every target now has a clipboard
 (`UIPasteboard`, AWT, `execCommand('copy')`, Android's `ClipboardManager`), which is what the
 trip and ledger codes are copied with.

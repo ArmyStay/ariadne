@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleDisplayName</key><string>Ariadne</string>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>NSCameraUsageDescription</key><string>Photograph receipts to attach them to expenses in your trip. You can use Library or enter manually instead.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Connect to your Meta glasses when you choose Connect in the glasses panel.</string>
+    <key>NSBluetoothPeripheralUsageDescription</key><string>Connect to your Meta glasses to capture a receipt.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Connect to your Meta glasses over Wi-Fi to receive a photograph.</string>
+    <key>NSBonjourServices</key><array><string>_bonjour._tcp</string></array>
+    <key>CFBundleURLTypes</key><array><dict>
+        <key>CFBundleURLName</key><string>com.ariadne.app.meta</string>
+        <key>CFBundleURLSchemes</key><array><string>ariadne</string></array>
+    </dict></array>
+    <key>MWDAT</key><dict>
+        <key>AppLinkURLScheme</key><string>ariadne://</string>
+        <key>MetaAppID</key><string>$(META_APP_ID)</string>
+        <key>ClientToken</key><string>$(META_CLIENT_TOKEN)</string>
+        <key>TeamID</key><string>$(DEVELOPMENT_TEAM)</string>
+        <key>Analytics</key><dict><key>OptOut</key><true/></dict>
+    </dict>
+    <key>UILaunchScreen</key><dict/>
+    <key>UIApplicationSupportsIndirectInputEvents</key><true/>
+    <key>UISupportedInterfaceOrientations</key><array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key><array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+</dict></plist>
