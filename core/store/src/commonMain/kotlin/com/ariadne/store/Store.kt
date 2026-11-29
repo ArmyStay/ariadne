@@ -30,7 +30,7 @@ public interface Store : CaptureRepository {
     public suspend fun deleteTrip(id: String)
 
     public suspend fun capturesReadyForExtraction(nowMillis: Long): List<Capture>
-    public suspend fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?)
+    public override suspend fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?)
     public suspend fun staleExtractions(): List<Capture>
     public suspend fun confirmedForTrip(tripId: String): List<Capture>
 

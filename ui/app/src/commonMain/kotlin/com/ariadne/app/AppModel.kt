@@ -55,12 +55,16 @@ public class AppModel(
     private val storageDisclosure: String = "This preview keeps data in memory for this session only.",
     private val rateDisclosure: String = "Rates are entered manually and kept in the current preview session.",
     private val initialCaptureBytes: ByteArray? = null,
+    private val preferredLocales: List<String> = emptyList(),
 ) {
+    private val photoLifecycle = PhotoLifecycle(store, files, outbox)
+
     private val _state = MutableStateFlow(
         AppUiState(
             storageDisclosure = storageDisclosure,
             rateDisclosure = rateDisclosure,
             canFetchRates = rateSource != null,
+            calendarToday = clock.today(),
         ),
     )
 
@@ -190,6 +194,15 @@ public class AppModel(
                     fx = FxTable(fxRates)
                 }.onFailure(::report)
                 runCatching { settings = store.settings() }.onFailure(::report)
+                val suggestion = OnboardingPreferences.suggest(preferredLocales)
+                _state.value = _state.value.copy(
+                    appLanguage = SetupLanguage.of(settings.appLanguage)?.tag ?: suggestion.language,
+                    homeCurrency = settings.homeCurrency.code,
+                    suggestedCurrency = suggestion.currency,
+                    preferencesConfirmed = settings.preferencesConfirmed,
+                    introCompleted = settings.introCompleted,
+                    onboardingStep = if (settings.preferencesConfirmed) 1 else 0,
+                )
                 // The stock the book is printed on comes from the store, not from a
                 // default: a person who chose night paper gets it back before the
                 // first page is drawn, so the app never flashes white at launch.
@@ -210,8 +223,11 @@ public class AppModel(
                     // caveat about the wrong moment.
                     _state.value = _state.value.copy(reminderNote = currentReminderNote())
                 }
-                runCatching { outbox.resume() }.onFailure(::report)
-                runCatching { extraction.drain() }.onFailure(::report)
+                // Recovery precedes queue resume: complete orphan photos become rows,
+                // and durable deletion markers must be replayed before any OCR writes.
+                val recovery = runCatching { photoLifecycle.recover() }.onFailure(::report)
+                if (recovery.isSuccess) runCatching { outbox.resume() }.onFailure(::report)
+                if (recovery.isSuccess) runCatching { extraction.drain() }.onFailure(::report)
                 val trips = runCatching { store.trips() }.getOrElse {
                     report(it)
                     emptyList()
@@ -269,7 +285,8 @@ public class AppModel(
                     // opens on the welcome page; if every trip on disk is closed,
                     // the register is the right page - it is where those trips remain readable.
                     _state.value = _state.value.copy(
-                        route = startRoute(hasAnyTrip = trips.isNotEmpty(), hasOpenTrip = false),
+                        route = if (trips.isEmpty() && settings.preferencesConfirmed && settings.introCompleted)
+                            Route.NewTrip else startRoute(hasAnyTrip = trips.isNotEmpty(), hasOpenTrip = false),
                         trips = trips,
                         today = today,
                         draft = draft,
@@ -294,6 +311,7 @@ public class AppModel(
                 }
                 // Routes and the saved theme are now ready to appear together.
                 _state.value = _state.value.copy(isStartingUp = false)
+                refreshCalendar()
                 startReminderLoop()
                 offerReminderOnce()
                 onStartedAction?.invoke()
@@ -350,6 +368,19 @@ public class AppModel(
      * Saves a photo-free expense as already confirmed. It never enters the OCR
      * outbox, and its empty photo path is rendered as a manual record marker.
      */
+    public fun openManualEntryWithVoice() {
+        _state.value = _state.value.copy(manualVoiceRequested = true)
+        go(Route.ManualEntry)
+    }
+
+    public fun consumeManualVoiceRequest() {
+        _state.value = _state.value.copy(manualVoiceRequested = false)
+    }
+
+    public fun keepManualDraft(draft: ManualExpenseDraft) {
+        _state.value = _state.value.copy(manualDraft = draft)
+    }
+
     public fun saveManualEntry(
         amountText: String,
         currencyCode: String,
@@ -376,6 +407,7 @@ public class AppModel(
         if (!RecordDates.isFiled(day, clock.today())) {
             return "That day hasn't happened yet. Add it on the day, or choose today or an earlier day."
         }
+        if (note.length > ExpenseNotes.Limit) return "Keep the note within ${ExpenseNotes.Limit} characters."
         scope.launch {
             _state.value = _state.value.copy(busy = true)
             val createdAt = clock.nowMillis()
@@ -392,7 +424,7 @@ public class AppModel(
                     merchant = merchant.trim().take(60).ifBlank { null },
                     confirmedAt = createdAt,
                     category = category,
-                    note = note.trim().take(140).ifBlank { null },
+                    note = note.trim().ifBlank { null },
                 )
                 store.insert(capture)
                 pinRate(capture, capture.amountMinor, currency)
@@ -401,6 +433,7 @@ public class AppModel(
                 loadTripDays(trip)
                 _state.value = _state.value.copy(busy = false)
                 go(Route.Home)
+                _state.value = _state.value.copy(manualDraft = null)
                 say("Manual expense saved.")
             } catch (failure: CancellationException) {
                 throw failure
@@ -514,6 +547,58 @@ public class AppModel(
      * two currencies and a non-zero total inside the first thirty seconds
      * without installing anything or being asked to invent a trip.
      */
+    /** Saves only preferences. Never creates a trip or requests a permission. */
+    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false) {
+        if (_state.value.busy || SetupLanguage.of(language) == null || com.ariadne.model.CurrencyCatalog.of(currency) == null) return
+        _state.value = _state.value.copy(busy = true, onboardingError = false)
+        scope.launch {
+            try {
+                val chosenCurrency = CurrencyCode.of(currency)
+                val updated = settings.copy(appLanguage = language,
+                    baseCurrency = if (_state.value.trips.isEmpty() && !fromSettings) chosenCurrency else settings.baseCurrency,
+                    homeCurrency = chosenCurrency, preferencesConfirmed = true)
+                store.saveSettings(updated)
+                settings = updated
+                _state.value = _state.value.copy(appLanguage = language, homeCurrency = currency,
+                    preferencesConfirmed = true, onboardingStep = if (fromSettings) _state.value.onboardingStep else 1)
+            } catch (cancel: CancellationException) { throw cancel
+            } catch (error: Exception) {
+                report(error)
+                _state.value = _state.value.copy(onboardingError = true)
+            } finally { _state.value = _state.value.copy(busy = false) }
+        }
+    }
+
+    public fun onboardingPage(step: Int) {
+        if (_state.value.busy) return
+        if (step == 0 || _state.value.preferencesConfirmed)
+            _state.value = _state.value.copy(onboardingStep = step.coerceIn(0, 2), onboardingError = false)
+    }
+
+    public fun finishIntro() {
+        if (!_state.value.preferencesConfirmed || _state.value.busy) return
+        _state.value = _state.value.copy(busy = true, onboardingError = false)
+        scope.launch {
+            try {
+                val updated = settings.copy(introCompleted = true)
+                store.saveSettings(updated)
+                settings = updated
+                val returnToSettings = _state.value.onboardingReturnToSettings
+                _state.value = _state.value.copy(introCompleted = true, onboardingReturnToSettings = false)
+                if (returnToSettings) go(Route.Preferences) else startNewTrip()
+            } catch (cancel: CancellationException) { throw cancel
+            } catch (error: Exception) {
+                report(error)
+                _state.value = _state.value.copy(onboardingError = true)
+            } finally { _state.value = _state.value.copy(busy = false) }
+        }
+    }
+
+    public fun replayIntro() {
+        _state.value = _state.value.copy(route = Route.Onboarding, onboardingReturnToSettings = true,
+            onboardingStep = if (_state.value.preferencesConfirmed) 1 else 0)
+    }
+
     public fun startTrip(
         name: String,
         start: LocalDay,
@@ -631,40 +716,14 @@ public class AppModel(
     }
 
     private suspend fun persistPhotograph(trip: Trip, day: LocalDay, bytes: ByteArray): Capture {
-        val id = newId()
-        val path = if (bytes.isEmpty()) {
-            com.ariadne.store.PhotoPaths.capturePath(trip.id, day, id)
-        } else {
-            val photoFiles = files
-                ?: throw IllegalStateException("Photo storage is unavailable on this platform.")
-            photoFiles.write(trip.id, day, id, bytes)
-        }
-        val capture = Capture(
-            id = id,
-            tripId = trip.id,
-            localDate = day,
-            photoPath = path,
-            createdAt = clock.nowMillis(),
-            state = CaptureState.QUEUED,
-        )
-        try {
-            store.insert(capture)
-        } catch (failure: Exception) {
-            if (bytes.isNotEmpty()) {
-                try {
-                    files?.delete(path)
-                } catch (cleanupFailure: Exception) {
-                    report(cleanupFailure)
-                }
-            }
-            throw failure
-        }
-        return capture
+        return photoLifecycle.persist(trip.id, day, newId(), clock.nowMillis(), bytes)
     }
 
     private fun captureFailed(failure: Exception) {
         report(failure)
-        val message = "The photograph could not be kept. Try again."
+        val message = if (failure is PendingPhotoException)
+            "The photograph is saved, but its record could not be written. Restart to recover it."
+        else "The photograph could not be kept. Try again."
         _state.value = _state.value.copy(captureError = message)
         say(message)
     }
@@ -813,18 +872,16 @@ public class AppModel(
         if (!_state.value.deleteArmed) return
         scope.launch {
             _state.value = _state.value.copy(busy = true)
-            if (files != null) {
-                runCatching {
-                    // Every capture, not only the finished ones: a photo whose
-                    // row goes with the trip would otherwise sit in the folder forever.
-                    store.capturesForTrip(trip.id).forEach { capture ->
-                        if (capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")) {
-                            files.delete(capture.photoPath)
-                        }
-                    }
-                }
+            try {
+                photoLifecycle.deleteTrip(trip.id)
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (failure: Exception) {
+                report(failure)
+                _state.value = _state.value.copy(busy = false)
+                say("The trip could not be fully deleted. Its remaining photographs are kept for retry.")
+                return@launch
             }
-            store.deleteTrip(trip.id)
             index.rebuild(emptyList())
             _state.value = AppUiState(
                 route = Route.NewTrip,
@@ -832,6 +889,10 @@ public class AppModel(
                 // Deleting a trip must not reprint the book: the stock is a
                 // preference of the person, not of the record.
                 theme = settings.theme,
+                appLanguage = _state.value.appLanguage,
+                homeCurrency = settings.homeCurrency.code,
+                preferencesConfirmed = settings.preferencesConfirmed,
+                introCompleted = settings.introCompleted,
                 today = clock.today(),
                 draft = TripDraft(
                     startIso = clock.today().iso,
@@ -840,6 +901,23 @@ public class AppModel(
                 ),
             )
         }
+    }
+
+    /** Reset the clipboard confirmation when the person edits or reopens their report. */
+    public fun clearFeedbackCopy() {
+        _state.value = _state.value.copy(feedbackCopied = false, feedbackCopyError = null)
+    }
+
+    /** Copies only what the person writes: no automatic trip, receipt or financial metadata. */
+    public fun copyFeedbackNote(message: String = "", topic: String = "General") {
+        val note = buildString {
+            appendLine("Ariadne — ${topic.take(40)} feedback")
+            appendLine()
+            appendLine(message.trim().take(2000).ifBlank { "What I was doing:\nWhat happened:\nWhat I expected:" })
+        }
+        val copied = runCatching { clipboard?.copy(note) == true }.getOrDefault(false)
+        _state.value = _state.value.copy(feedbackCopied = copied,
+            feedbackCopyError = if (copied) null else "Clipboard unavailable. You can select and copy your note below.")
     }
 
     /**
@@ -856,31 +934,6 @@ public class AppModel(
      * interface as the camera and the file system. With no implementation the
      * label simply never flips, which is honest: nothing was copied.
      */
-    /**
-     * Puts a feedback note on the clipboard.
-     *
-     * No request, no address, no account: this build has nowhere to send a report
-     * to, and a "send" that quietly does nothing is worse than a copy that says what
-     * it did. The note carries the shape of the answer we need — what were you
-     * doing, what happened — and the two facts that make a report actionable, the
-     * trip and the size of the record.
-     */
-    public fun copyFeedbackNote() {
-        val state = _state.value
-        val note = buildString {
-            appendLine("Ariadne — feedback")
-            appendLine()
-            appendLine("What I was doing:")
-            appendLine("What happened:")
-            appendLine()
-            appendLine("Trip: ${state.trip?.name ?: "none"}")
-            appendLine("Days: ${state.dayCards.size} · entries: ${state.categoryTotals.sumOf { it.captures }}")
-            appendLine("Base currency: ${state.trip?.baseCurrency?.code ?: state.dayCurrency}")
-        }
-        val copied = clipboard?.copy(note) == true
-        _state.value = _state.value.copy(feedbackCopied = copied)
-    }
-
     public fun copyCardToClipboard() {
         val text = tripCardText()
         if (text.isEmpty()) return
@@ -945,6 +998,10 @@ public class AppModel(
         MerchantName.receiptTitle(capture.merchant, clockTimeOf(capture.createdAt))
 
     public fun startNewTrip() {
+        if (_state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
+            _state.value = _state.value.copy(route = Route.Onboarding)
+            return
+        }
         val today = clock.today()
         _state.value = _state.value.copy(
             route = Route.NewTrip,
@@ -1001,6 +1058,11 @@ public class AppModel(
      * tell which field was wrong.
      */
     public fun commitDraft(withDemoRoll: Boolean = false) {
+        if (_state.value.busy) return
+        if (_state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
+            _state.value = _state.value.copy(route = Route.Onboarding)
+            return
+        }
         val d = _state.value.draft
         val start = LocalDay.parseOrNull(d.startIso.trim())
         val end = LocalDay.parseOrNull(d.endIso.trim())
@@ -1035,7 +1097,8 @@ public class AppModel(
             // nothing, which reads as a dead button rather than as an error.
             val failure = runCatching {
                 store.createTrip(trip)
-                store.saveSettings(settings.copy(baseCurrency = currency))
+                settings = settings.copy(baseCurrency = currency)
+                store.saveSettings(settings)
                 if (withDemoRoll) seedDemoRoll(trip)
                 bindTrip(trip)
             }.exceptionOrNull()
@@ -1316,17 +1379,17 @@ public class AppModel(
         val currency = capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
         val parsed = if (noAmount) null else Money.parseOrNull(_state.value.amountInput, currency)
         scope.launch {
-            store.updateDetails(
-                id = capture.id,
-                amountMinor = parsed?.minorUnits,
-                currencyCode = if (noAmount) null else currency.code,
-                merchant = capture.merchant,
-                markedNoAmount = noAmount,
-                confirmedAt = clock.nowMillis(),
-            )
-            pinRate(capture, parsed?.minorUnits, currency)
-            outbox.apply(capture.id, if (noAmount) QueueEvent.MarkedNoAmount else QueueEvent.AmountEntered)
-            outbox.apply(capture.id, QueueEvent.Confirmed)
+            if (!outbox.editCapture(capture.id, confirm = true, noAmount = noAmount) {
+                store.updateDetails(
+                    id = capture.id,
+                    amountMinor = parsed?.minorUnits,
+                    currencyCode = if (noAmount) null else currency.code,
+                    merchant = capture.merchant,
+                    markedNoAmount = noAmount,
+                    confirmedAt = clock.nowMillis(),
+                )
+                pinRate(capture, parsed?.minorUnits, currency)
+            }) return@launch
             val day = capture.localDate
             refreshDay(day)
             val remaining = _state.value.stack.filter { it.id != capture.id }
@@ -1373,20 +1436,9 @@ public class AppModel(
         val day = (state.value.route as? Route.CloseDay)?.day ?: state.value.today ?: stack.first().localDate
         scope.launch {
             stack.forEach { capture ->
-                store.updateDetails(
-                    id = capture.id,
-                    amountMinor = null,
-                    currencyCode = null,
-                    merchant = capture.merchant,
-                    markedNoAmount = true,
-                    confirmedAt = now,
-                )
-                when (capture.state) {
-                    CaptureState.CONFIRMED, CaptureState.ARCHIVED -> Unit
-                    CaptureState.NEEDS_CONFIRMATION -> Unit
-                    else -> outbox.apply(capture.id, QueueEvent.MarkedNoAmount)
+                outbox.editCapture(capture.id, confirm = true, noAmount = true) { current ->
+                    store.updateDetails(current.id, null, null, current.merchant, true, now)
                 }
-                runCatching { outbox.apply(capture.id, QueueEvent.Confirmed) }
             }
             refreshDay(day)
             _state.value = _state.value.copy(stack = emptyList(), stackIndex = 0, amountInput = "", route = Route.Record(day))
@@ -1410,22 +1462,11 @@ public class AppModel(
         scope.launch {
             ready.forEach { capture ->
                 val currency = capture.currency ?: trip.baseCurrency
-                store.updateDetails(
-                    id = capture.id,
-                    amountMinor = capture.amountMinor,
-                    currencyCode = currency.code,
-                    merchant = capture.merchant,
-                    markedNoAmount = false,
-                    confirmedAt = clock.nowMillis(),
-                )
-                pinRate(capture, capture.amountMinor, currency)
-                when (capture.state) {
-                    CaptureState.NEEDS_CONFIRMATION -> Unit
-                    CaptureState.NEEDS_AMOUNT, CaptureState.FAILED -> outbox.apply(capture.id, QueueEvent.AmountEntered)
-                    CaptureState.QUEUED, CaptureState.EXTRACTING -> return@forEach
-                    CaptureState.CONFIRMED, CaptureState.ARCHIVED -> Unit
+                outbox.editCapture(capture.id, confirm = true) {
+                    store.updateDetails(capture.id, capture.amountMinor, currency.code, capture.merchant,
+                        false, clock.nowMillis())
+                    pinRate(capture, capture.amountMinor, currency)
                 }
-                outbox.apply(capture.id, QueueEvent.Confirmed)
             }
             val day = (state.value.route as? Route.CloseDay)?.day ?: state.value.today ?: ready.first().localDate
             refreshDay(day)
@@ -1572,17 +1613,17 @@ public class AppModel(
             ?: return
         val code = currency ?: capture.currency ?: state.trip?.baseCurrency ?: CurrencyCode.of("INR")
         scope.launch {
-            store.updateDetails(
-                id = capture.id,
-                amountMinor = minor,
-                currencyCode = code.code,
-                merchant = capture.merchant,
-                markedNoAmount = false,
-                confirmedAt = clock.nowMillis(),
-            )
-            pinRate(capture, minor, code)
-            outbox.apply(capture.id, QueueEvent.AmountEntered)
-            outbox.apply(capture.id, QueueEvent.Confirmed)
+            if (!outbox.editCapture(capture.id, confirm = true) {
+                store.updateDetails(
+                    id = capture.id,
+                    amountMinor = minor,
+                    currencyCode = code.code,
+                    merchant = capture.merchant,
+                    markedNoAmount = false,
+                    confirmedAt = clock.nowMillis(),
+                )
+                pinRate(capture, minor, code)
+            }) return@launch
             refreshDay(capture.localDate)
             val fresh = _state.value.dayCapturesAll.values.asSequence()
                 .flatten().firstOrNull { it.id == capture.id }
@@ -1599,7 +1640,7 @@ public class AppModel(
     }
 
     public fun editDetailNote(text: String) {
-        _state.value = _state.value.copy(detailNote = text.take(140))
+        _state.value = _state.value.copy(detailNote = text.take(ExpenseNotes.Limit))
     }
 
     /** Tapping the chosen category again clears it: a category is never required. */
@@ -1675,7 +1716,11 @@ public class AppModel(
         if (_state.value.busy) return
         scope.launch {
             _state.value = _state.value.copy(busy = true)
-            runCatching { extraction.extractOne(capture.id, capture.photoPath) }.onFailure(::report)
+            runCatching {
+                if (!extraction.reread(capture.id, capture.photoPath)) {
+                    say("This photograph is already being read or has been settled.")
+                }
+            }.onFailure(::report)
             val fresh = runCatching { store.findById(capture.id) }.getOrNull()
             runCatching { refreshDay(capture.localDate) }
             _state.value.trip?.let { loadTripDays(it) }
@@ -1689,50 +1734,74 @@ public class AppModel(
         }
     }
 
-    /** Opens the explicit confirmation for deleting this photograph. */
+    /** The delete control opens a warning; closing the page never calls this. */
     public fun armEntryDeletion() {
-        _state.value = _state.value.copy(entryDeleteArmed = true)
+        if (_state.value.busy || _state.value.trip?.isClosed != false) return
+        _state.value = _state.value.copy(entryDeleteArmed = !_state.value.entryDeleteArmed)
     }
-
-    /** Closes the delete confirmation without changing the record. */
-    public fun cancelEntryDeletion() = entryDeleteArmedOff()
 
     private fun entryDeleteArmedOff() {
         _state.value = _state.value.copy(entryDeleteArmed = false)
     }
 
+    private var lastDeleted: DeletedPhoto? = null
+
     public fun deleteEntryNow() {
         val capture = _state.value.detail ?: return
-        if (!_state.value.entryDeleteArmed) return
-        val day = capture.localDate
+        if (!_state.value.entryDeleteArmed || _state.value.busy || _state.value.trip?.isClosed != false) return
+        _state.value = _state.value.copy(busy = true)
         scope.launch {
-            _state.value = _state.value.copy(busy = true)
+            try {
+                val deleted = photoLifecycle.deleteForRestore(capture.id)
+                lastDeleted = deleted
+                _state.value = _state.value.copy(detail = null,
+                    sheetCaptureId = null, entryDeleteArmed = false)
+                refreshAfterDeletion(capture.localDate)
+                if (!back()) openRecord(capture.localDate)
+                _state.value = _state.value.copy(busy = false)
+                say("Photograph deleted.", actionLabel = "Restore", kind = NoticeKind.RESTORE, millis = 15_000)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                _state.value = _state.value.copy(busy = false, entryDeleteArmed = false)
+                report(failure)
+                say("The photograph could not be deleted. Please try again.")
+            }
+        }
+    }
+
+    private suspend fun refreshAfterDeletion(day: LocalDay) {
+        // Refresh failures cannot change a successful delete/restore into a false failure.
+        _state.value.trip?.let { trip ->
             runCatching {
-                // A short restore offer needs the original bytes to remain available.
-                // They are removed when the offer expires or is dismissed.
-                if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY) dismissNotice()
-                store.delete(capture.id)
-                lastDeletedEntry = capture
-                _state.value = _state.value.copy(
-                    busy = false,
-                    detail = null,
-                    sheetCaptureId = null,
-                    entryDeleteArmed = false,
-                )
-                _state.value.trip?.let { trip ->
-                    runCatching { index.rebuild(store.confirmedForTrip(trip.id)) }
-                    runCatching { refreshDay(day) }
-                    runCatching { loadTripDays(trip) }
-                }
-                if (back()) {
-                    say("Photograph deleted", "Restore", NoticeKind.RESTORE_ENTRY)
-                } else {
-                    go(Route.Home)
-                    say("Photograph deleted", "Restore", NoticeKind.RESTORE_ENTRY)
-                }
-            }.onFailure { failure ->
+                index.rebuild(store.confirmedForTrip(trip.id))
+                search(_state.value.searchQuery)
+            }.onFailure(::report)
+            runCatching { refreshDay(day) }.onFailure(::report)
+            runCatching { loadTripDays(trip) }.onFailure(::report)
+        }
+    }
+
+    private fun restoreDeletedEntry() {
+        val deleted = lastDeleted ?: return
+        if (_state.value.busy) return
+        _state.value = _state.value.copy(busy = true)
+        scope.launch {
+            try {
+                val restored = photoLifecycle.restore(deleted)
+                lastDeleted = null
+                refreshAfterDeletion(restored.localDate)
+                _state.value = _state.value.copy(busy = false)
+                extraction.drain()
+                say("Photograph restored.")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
                 _state.value = _state.value.copy(busy = false)
                 report(failure)
+                // Keep the same snapshot available for a transient storage failure.
+                lastDeleted = deleted
+                say("Could not restore. Try again before leaving the app.", "Restore", NoticeKind.RESTORE, 15_000)
             }
         }
     }
@@ -1769,7 +1838,6 @@ public class AppModel(
     )
 
     private var lastEdit: EditSnapshot? = null
-    private var lastDeletedEntry: Capture? = null
     private var noticeSeq = 0L
 
     /** Say the last thing that happened, and forget it after long enough to act. */
@@ -1782,63 +1850,24 @@ public class AppModel(
         // offer about the last tap, so it is allowed to sit a little longer.
         millis: Long = 9_000,
     ) {
-        if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY && kind != NoticeKind.RESTORE_ENTRY) {
-            discardPendingEntryRestore()
-        }
+        if (kind != NoticeKind.RESTORE) lastDeleted = null
         noticeSeq += 1
         val id = noticeSeq
         _state.value = _state.value.copy(notice = Notice(text, actionLabel, id, kind))
         scope.launch {
             kotlinx.coroutines.delay(millis)
             if (_state.value.notice?.id == id) {
-                if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY) discardPendingEntryRestore()
                 _state.value = _state.value.copy(notice = null)
+                lastDeleted = null
             }
         }
     }
 
     /** Put the notice away. The offer goes with it: no undo for a notice you closed. */
     public fun dismissNotice() {
-        if (_state.value.notice?.kind == NoticeKind.RESTORE_ENTRY) discardPendingEntryRestore()
+        lastDeleted = null
         _state.value = _state.value.copy(notice = null)
         lastEdit = null
-    }
-
-    /** The deleted row is removed immediately; this offer restores its row and pinned rate. */
-    public fun restoreDeletedEntry() {
-        val capture = lastDeletedEntry ?: return
-        if (_state.value.notice?.kind != NoticeKind.RESTORE_ENTRY) return
-        lastDeletedEntry = null
-        _state.value = _state.value.copy(notice = null, busy = true)
-        scope.launch {
-            runCatching {
-                if (store.findById(capture.id) == null) store.insert(capture)
-                store.recordRate(capture.id, capture.rateScaled, capture.rateDate?.iso)
-                val trip = store.trip(capture.tripId)
-                if (trip != null && _state.value.trip?.id == trip.id) {
-                    index.rebuild(store.confirmedForTrip(trip.id))
-                    refreshDay(capture.localDate)
-                    loadTripDays(trip)
-                }
-                if (_state.value.route == Route.Stats) loadSpendingRecords()
-                _state.value = _state.value.copy(busy = false)
-                say("Photograph restored")
-            }.onFailure { failure ->
-                lastDeletedEntry = capture
-                _state.value = _state.value.copy(busy = false)
-                say("Couldn't restore the photograph", "Try again", NoticeKind.RESTORE_ENTRY)
-                report(failure)
-            }
-        }
-    }
-
-    /** Permanently removes the bytes after the time-limited restore offer ends. */
-    private fun discardPendingEntryRestore() {
-        val capture = lastDeletedEntry ?: return
-        lastDeletedEntry = null
-        if (files != null && capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")) {
-            scope.launch { runCatching { files.delete(capture.photoPath) } }
-        }
     }
 
     /**
@@ -1906,23 +1935,20 @@ public class AppModel(
             state = capture.state,
         )
         scope.launch {
-            store.updateDetail(
-                id = capture.id,
-                amountMinor = parsed?.minorUnits,
-                currencyCode = if (parsed == null) null else currency.code,
-                merchant = _state.value.detailMerchant.trim().ifBlank { null },
-                category = _state.value.detailCategory?.name,
-                note = _state.value.detailNote.trim().ifBlank { null },
-            )
-            // Same rule as the stack: the figure someone just saved is converted at
-            // the rate of that capture's day, and pinned there.
-            pinRate(capture, parsed?.minorUnits, currency)
-            if (parsed != null || keepWithoutAmount) {
-                // A figure entered here is a decided figure, so the card leaves the
-                // close-day stack through the same door the pager uses.
-                outbox.apply(capture.id, if (keepWithoutAmount) QueueEvent.MarkedNoAmount else QueueEvent.AmountEntered)
-                outbox.apply(capture.id, QueueEvent.Confirmed)
-            }
+            if (!outbox.editCapture(capture.id, confirm = parsed != null || keepWithoutAmount,
+                    noAmount = keepWithoutAmount) {
+                store.updateDetail(
+                    id = capture.id,
+                    amountMinor = parsed?.minorUnits,
+                    currencyCode = if (parsed == null) null else currency.code,
+                    merchant = _state.value.detailMerchant.trim().ifBlank { null },
+                    category = _state.value.detailCategory?.name,
+                    note = _state.value.detailNote.trim().ifBlank { null },
+                )
+                // Same rule as the stack: the figure someone just saved is converted at
+                // the rate of that capture's day, and pinned there.
+                pinRate(capture, parsed?.minorUnits, currency)
+            }) return@launch
             val saved = store.findById(capture.id)
             index.rebuild(store.confirmedForTrip(capture.tripId))
             refreshDay(capture.localDate)
@@ -1959,6 +1985,12 @@ public class AppModel(
     // -- navigation --------------------------------------------------------
 
     public fun go(route: Route) {
+        if (route == Route.NewTrip && _state.value.trips.isEmpty() &&
+            (!settings.preferencesConfirmed || !settings.introCompleted)) {
+            _state.value = _state.value.copy(route = Route.Onboarding)
+            return
+        }
+        refreshCalendar()
         val current = _state.value.route
         if (current == route) return
         // Moving between pages closes whatever is open over them: an overlay belongs
@@ -1993,6 +2025,7 @@ public class AppModel(
                     .takeLast(MAX_HISTORY)
             },
         )
+        if (route == Route.Trips) refreshTrips()
         if (route == Route.Stats) {
             _state.value = _state.value.copy(spendingLoaded = false)
             scope.launch { runCatching { loadSpendingRecords() }.onFailure(::report) }
@@ -2007,6 +2040,18 @@ public class AppModel(
      * to do nothing is how an app gets a reputation for ignoring the gesture.
      */
     public fun back(): Boolean {
+        if (_state.value.route == Route.Onboarding) {
+            if (_state.value.busy) return true
+            if (_state.value.onboardingStep > 0) {
+                onboardingPage(_state.value.onboardingStep - 1)
+                return true
+            }
+            if (_state.value.onboardingReturnToSettings) {
+                _state.value = _state.value.copy(route = Route.Preferences, onboardingReturnToSettings = false)
+                return true
+            }
+        }
+        refreshCalendar()
         val state = _state.value
         // Whatever is open over the page is what Back closes first. That is the
         // platform's own expectation, and it is also the reason the overlays are
@@ -2077,8 +2122,14 @@ public class AppModel(
     /** Re-read the register: after a trip is created, closed or deleted. */
     public fun refreshTrips() {
         scope.launch {
-            val register = runCatching { store.trips() }.getOrDefault(emptyList())
-            _state.value = _state.value.copy(trips = register)
+            runCatching {
+                val register = store.trips()
+                val metrics = register.associate { trip ->
+                    val cards = store.dayCards(trip.id)
+                    trip.id to TripRegisterMetrics(cards.size, cards.count { !it.isClosed })
+                }
+                _state.value = _state.value.copy(trips = register, tripRegisterMetrics = metrics)
+            }.onFailure(::report)
         }
     }
 
@@ -2369,6 +2420,12 @@ public class AppModel(
         return null
     }
 
+    /** Refresh presentation without changing the selected record or settling any entries. */
+    public fun refreshCalendar() {
+        val day = clock.today()
+        if (_state.value.calendarToday != day) _state.value = _state.value.copy(calendarToday = day)
+    }
+
     /**
      * The fallback every target shares: once a day, after the chosen time, say it.
      *
@@ -2382,7 +2439,7 @@ public class AppModel(
         scope.launch {
             while (true) {
                 kotlinx.coroutines.delay(30_000)
-                runCatching { tickReminder() }.onFailure(::report)
+                runCatching { refreshCalendar(); tickReminder() }.onFailure(::report)
             }
         }
     }
@@ -2424,14 +2481,14 @@ public class AppModel(
 
     /** What the notice bar's action does, by kind. */
     public fun noticeAction() {
+        if (_state.value.notice?.actionLabel == null) return
         when (_state.value.notice?.kind) {
             NoticeKind.CLOSE_DAY -> {
                 dismissNotice()
                 openCloseDay(_state.value.today)
             }
 
-            NoticeKind.RESTORE_ENTRY -> restoreDeletedEntry()
-
+            NoticeKind.RESTORE -> restoreDeletedEntry()
             NoticeKind.UNDO, null -> undoLastEdit()
         }
     }
