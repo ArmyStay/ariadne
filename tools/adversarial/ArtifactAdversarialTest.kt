@@ -79,6 +79,22 @@ class ArtifactAdversarialTest {
         assertTrue(ci.contains("name: Upload iOS screenshots and verification logs even on failure\n        if: always()"))
     }
 
+    @Test fun platform_sources_have_no_committed_merge_markers_and_android_mock_is_explicit() {
+        val marker = Regex("(?m)^(<{7}|={7}|>{7})(?: |$)")
+        for (root in listOf("app", "ui", "core", "tools")) {
+            File(root).walkTopDown().onEnter { it.name !in setOf("build", "node_modules", ".gradle", "__pycache__") }
+                .filter { it.extension in setOf("kt", "kts", "swift", "py", "sh") }.forEach { file ->
+                    assertFalse(marker.containsMatchIn(file.readText()), "Committed merge marker in ${file.path}")
+                }
+        }
+        val wearable = File("app/android/src/main/kotlin/com/ariadne/android/AndroidWearableCapture.kt").readText()
+        assertTrue(wearable.contains("if (_mockConnected && BuildConfig.DEBUG)"))
+        assertTrue(wearable.contains("Mock connected — debug only"))
+        assertTrue(wearable.contains("stream.capturePhoto().fold("), "Real capture must use the typed DAT result")
+        val activity = File("app/android/src/main/kotlin/com/ariadne/android/MainActivity.kt").readText()
+        assertTrue(activity.contains("mwdat_ui_testing"), "Keep main's explicit debug intent")
+    }
+
     @Test fun responsive_policy_follows_window_width_not_device_name() {
         for (width in listOf(320f, 390f, 600f, 820f, 900f)) {
             assertFalse(com.ariadne.app.ViewportPolicy.useWide(width))
