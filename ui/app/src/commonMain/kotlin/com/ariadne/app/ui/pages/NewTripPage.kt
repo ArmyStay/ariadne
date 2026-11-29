@@ -184,7 +184,7 @@ private fun TripCurrencyDialog(code: String, paper: Paper, dismiss: () -> Unit, 
                     matches.forEach { option ->
                         Row(Modifier.fillMaxWidth().heightIn(min=48.dp).tap("Choose ${option.code}") { choose(option.code) }
                             .padding(vertical=10.dp)) {
-                            Body("${option.code} — ${option.name}",paper,size=14.sp,modifier=Modifier.weight(1f))
+                            Body("${option.code} · ${option.name}",paper,size=14.sp,modifier=Modifier.weight(1f))
                             if(option.code==code) Text("✓",color=paper.blue)
                         }
                     }

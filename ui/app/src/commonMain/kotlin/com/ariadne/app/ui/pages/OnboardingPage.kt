@@ -93,14 +93,16 @@ public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
                                 Spacer(Modifier.height(30.dp))
                                 ReferenceExpenseIllustration(language, stock)
                                 Spacer(Modifier.height(28.dp))
-                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    listOf(Glyph.Ledger to SetupText.TrackSpending,
-                                        Glyph.Budget to SetupText.SetBudget, Glyph.Stats to SetupText.ViewInsights).forEach { (glyph, key) ->
-                                        Row(verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            Icon(glyph, stock, size = 20.dp)
-                                            Body(copy(key), stock, size = 14.sp, modifier = Modifier.weight(1f))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                    listOf(Triple(Glyph.Ledger, SetupText.TrackSpending, true),
+                                        Triple(Glyph.Budget, SetupText.SetBudget, true), Triple(Glyph.Stats, SetupText.ViewInsights, false)).forEachIndexed { index, (_, key, divider) ->
+                                        Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            OnboardingBenefitIcon(index, stock, Modifier.size(24.dp))
+                                            Spacer(Modifier.height(10.dp))
+                                            Text(copy(key), color = stock.inkSoft, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
+                                                fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
                                         }
+                                        if (divider) Box(Modifier.width(1.dp).height(58.dp).background(stock.edge))
                                     }
                                 }
                                 Spacer(Modifier.height(16.dp))
@@ -182,7 +184,7 @@ internal fun SetupPreferenceFields(
             Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(8.dp)).padding(14.dp)) {
                 if (query.isEmpty()) Body(copy(SetupText.SearchCurrency), paper, size = 14.sp, color = paper.inkFaint)
                 BasicTextField(query, { query = it.take(12) }, enabled = enabled, singleLine = true,
-                    textStyle = TextStyle(color = paper.ink, fontSize = 16.sp, fontFamily = LocalReadingTypeface.current ?: Bone.Sans), cursorBrush = SolidColor(paper.blue),
+                    textStyle = TextStyle(color = paper.ink, fontSize = 16.sp), cursorBrush = SolidColor(paper.blue),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = copy(SetupText.SearchCurrency) })
             }
             val results = CurrencyCatalog.all.filter { it.code.contains(query.trim(), ignoreCase = true) }
@@ -192,7 +194,7 @@ internal fun SetupPreferenceFields(
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .tap(option.code, enabled = enabled) { onCurrency(option.code); currenciesOpen = false; query = "" }
                         .semantics { selected = option.code == currency }.padding(12.dp)) {
-                        Text("${option.symbol}  ${option.code}", color = paper.ink, fontFamily = LocalReadingTypeface.current ?: Bone.Sans, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text("${option.symbol}  ${option.code}", color = paper.ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
                         if (option.code == currency) Text("✓", color = paper.blue)
                     }
                 }
@@ -240,7 +242,7 @@ internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: 
     CompositionLocalProvider(LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalReadingTypeface provides OnboardingTypeface(language)) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Title(copy(SetupText.Preferences), paper, size = 18.sp, lineHeight = 24.sp)
+            Body(copy(SetupText.Preferences), paper, size = 18.sp)
             SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
                 onLanguage = { language = it }, onCurrency = { currency = it })
             SetupButton(copy(SetupText.Save), paper, !state.busy &&

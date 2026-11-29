@@ -112,7 +112,7 @@ public fun JoinPage(
                         buildString {
                             append(plan.baseCurrency.code)
                             plan.budgetMinor?.let { budget ->
-                                append(" — budget ")
+                                append(" · budget ")
                                 append(com.ariadne.model.Money.ofMinor(budget).format(plan.baseCurrency))
                             }
                         },

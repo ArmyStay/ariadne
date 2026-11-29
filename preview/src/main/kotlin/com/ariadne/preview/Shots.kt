@@ -198,9 +198,6 @@ fun main(args: Array<String>) {
         // rather than clips" can be checked by looking at a file.
         Shot("02-today-200", 440, 900, fontScale = 2f, route = { it.go(Route.Home) }),
         Shot("05-close-day-200", 440, 900, fontScale = 2f, route = { it.openCloseDay(null) }),
-        Shot("02d-prefs-small", 320, 640, route = { it.go(Route.Preferences) }),
-        Shot("02d-prefs-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.Preferences) }),
-        Shot("02d-prefs-landscape", 852, 393, route = { it.go(Route.Preferences) }),
         Shot("02d-prefs-200", 440, 900, fontScale = 2f, route = { it.go(Route.Preferences) }),
         // The rest of the 200% audit. Every surface the review asked about gets a
         // still at twice the system text size, because "it reflows" is a claim a

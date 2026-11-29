@@ -31,42 +31,52 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 13.dp)
         .clearAndSetSemantics { contentDescription = copy(SetupText.Sample) + ". " + copy(SetupText.TripExpenses) }) {
-        Column(Modifier.fillMaxWidth()
+        Canvas(Modifier.align(Alignment.TopStart).offset(x = (-14).dp, y = 3.dp).size(24.dp)) {
+            val ink = paper.blue; val weight = 2.5.dp.toPx()
+            drawLine(ink, Offset(size.width*.1f,size.height*.8f),Offset(size.width*.37f,size.height*.77f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(ink, Offset(size.width*.2f,size.height*.3f),Offset(size.width*.49f,size.height*.48f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(ink, Offset(size.width*.65f,size.height*.02f),Offset(size.width*.77f,size.height*.3f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+        Column(Modifier.fillMaxWidth().rotate(7f).shadow(18.dp, RoundedCornerShape(23.dp),
+            ambientColor = paper.blue.copy(alpha = .18f), spotColor = paper.blue.copy(alpha = .18f))
             .background(paper.raised, RoundedCornerShape(23.dp)).padding(17.dp)) {
-            Body(copy(SetupText.Sample), paper, size = 12.sp, color = paper.inkSoft)
-            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Glyph.Trip, paper, size = 17.dp, color = paper.blue)
                 Spacer(Modifier.width(8.dp))
-                Body(copy(SetupText.TripExpenses), paper, size = 14.sp, color = paper.blue)
+                Body(copy(SetupText.TripExpenses) + " ⌄", paper, size = 14.sp, color = paper.blue)
             }
             Spacer(Modifier.height(11.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("—", color = paper.blue, fontFamily = Bone.Sans, fontSize = 25.sp)
+                    Text("₹18,450", color = paper.blue, fontFamily = Bone.Sans, fontSize = 25.sp)
                     Body(copy(SetupText.TotalSpent), paper, size = 12.sp, color = paper.inkSoft)
                 }
                 Box(Modifier.background(paper.blue.copy(alpha = .055f), CircleShape).padding(horizontal = 10.dp, vertical = 7.dp)) {
-                    Body(copy(SetupText.ThisTrip), paper, size = 11.sp, color = paper.blue)
+                    Body(copy(SetupText.ThisTrip) + " ⌄", paper, size = 11.sp, color = paper.blue)
                 }
             }
             Spacer(Modifier.height(17.dp))
-            listOf(Triple(SetupText.Coffee, "", "—"),
-                Triple(SetupText.Train, "", "—"),
-                Triple(SetupText.Dinner, "", "—")).forEachIndexed { i, (label, date, amount) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            listOf(Triple(SetupText.Coffee, "12 Nov · Warsaw", "£4.00"),
+                Triple(SetupText.Train, "12 Nov · Warsaw", "£12.00"),
+                Triple(SetupText.Dinner, "11 Nov · Warsaw", "£24.00")).forEachIndexed { i, (label, date, amount) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(.6.dp, paper.edge.copy(alpha = .45f), RoundedCornerShape(14.dp))
+                    .padding(7.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(38.dp).background(paper.blue.copy(alpha = .05f), CircleShape), contentAlignment = Alignment.Center) {
                         ExpenseDrawing(i, paper, Modifier.size(24.dp))
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Body(copy(label), paper, color = paper.ink, size = 13.sp)
+                        Body(date, paper, size = 9.sp, color = paper.inkFaint)
                     }
                     Text(amount, color = paper.blue, fontFamily = Bone.Sans, fontSize = 15.sp)
                 }
             }
         }
-
+        Box(Modifier.align(Alignment.BottomEnd).offset(x = 12.dp, y = 20.dp).size(53.dp)
+            .shadow(10.dp, CircleShape).background(paper.blue, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Glyph.Stats, paper, size = 26.dp, color = paper.onBlue)
+        }
     }
 }
 

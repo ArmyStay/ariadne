@@ -109,7 +109,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         Title("Spending", paper, size = if (wide) 46.sp else 38.sp, italic = true)
         Spacer(Modifier.height(4.dp))
         Body(
-            "Across all trips — ${state.spendingHomeCurrency.code}",
+            "Across all trips · ${state.spendingHomeCurrency.code}",
             paper,
             color = paper.inkSoft,
             size = 12.sp,
@@ -210,7 +210,7 @@ private fun SpendingSummary(
         Spacer(Modifier.height(12.dp))
         Rule(paper, color = paper.edge)
         Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Body("All-time total — all trips", paper, color = paper.inkSoft, size = 12.sp)
+            Body("All-time total · all trips", paper, color = paper.inkSoft, size = 12.sp)
             Numeral(Money.ofMinor(appTotal).formatWithSymbol(currency), paper, color = paper.inkMid, size = 14.sp)
         }
         if (allTimeUnconvertedCount > 0) {
@@ -284,7 +284,7 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Title("${trip.name} budget", paper, size = 17.sp)
-                Label("current trip — ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp)
+                Label("current trip · ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp)
             }
             Numeral(
                 if (spent > 0L && progress < 0.01f) "<1%" else "${(progress * 100).toInt()}%",
@@ -325,7 +325,7 @@ private fun WhereMoneyWent(
 ) {
     Title("Where it went", paper, size = 23.sp)
     Spacer(Modifier.height(4.dp))
-    Body("By category — ${currency.code} — selected period", paper, color = paper.inkFaint, size = 11.sp)
+    Body("By category · ${currency.code} · selected period", paper, color = paper.inkFaint, size = 11.sp)
     Spacer(Modifier.height(12.dp))
     Rule(paper, color = paper.edge)
     Spacer(Modifier.height(12.dp))
@@ -454,7 +454,7 @@ private fun CategoryRows(totals: List<CategorySpend>, total: Long, currency: Cur
             Column(Modifier.weight(1f)) {
                 Title(row.category?.label ?: "Uncategorised", paper, size = 15.sp, italic = row.category == null)
                 Label(
-                    "${row.entries} ${if (row.entries == 1) "entry" else "entries"} — ${shareLabel(row.amount, total)}",
+                    "${row.entries} ${if (row.entries == 1) "entry" else "entries"} · ${shareLabel(row.amount, total)}",
                     paper,
                     color = paper.inkFaint,
                     size = 9.sp,
@@ -480,7 +480,7 @@ private fun CurrencyBreakdown(
 ) {
     Title("By currency", paper, size = 23.sp)
     Spacer(Modifier.height(4.dp))
-    Body("Amounts as paid — kept in their original currencies", paper, color = paper.inkFaint, size = 11.sp)
+    Body("Amounts as paid · kept in their original currencies", paper, color = paper.inkFaint, size = 11.sp)
     Spacer(Modifier.height(12.dp))
     Rule(paper, color = paper.edge)
     totals.forEachIndexed { index, (currency, values) ->
@@ -505,8 +505,8 @@ private fun DailySpending(values: List<Pair<String, Long>>, currency: CurrencyCo
     Spacer(Modifier.height(4.dp))
     Body(
         when (window) {
-            StatsWindow.ALL -> "Monthly — most recent 12 months — ${currency.code}"
-            else -> "Daily — ${currency.code}"
+            StatsWindow.ALL -> "Monthly · most recent 12 months · ${currency.code}"
+            else -> "Daily · ${currency.code}"
         },
         paper, color = paper.inkFaint, size = 11.sp,
     )

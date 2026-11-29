@@ -153,7 +153,7 @@ before their saved destination appears.
 
 It is set like a cover, not like a spinner:
 
-- `Ariadne` in Newsreader at 62sp, centred, then a 62×2dp rule in `paper.blue`;
+- `Ariadne` in Instrument Serif at 62sp, centred, then a 62×2dp rule in `paper.blue`;
 - **OPENING YOUR RECORD** — a `Label` at 9sp, tracking 2.6sp, `paper.inkSoft`;
 - a serif italic line, centred, 17sp: *“Every journey / leaves a trace”*;
 - the globe-and-flight artwork hanging off the bottom edge — `TravelGlobeArtwork` at
@@ -1143,10 +1143,9 @@ parent, such as `"Preferences, stacked over More"`. Settings is reached from Mor
 
 ## 7. Cross-cutting behaviour
 
-**Type.** Newsreader for headings, labels, running text and amounts; required
-non-Latin script fonts remain bundled for setup. Labels have an 11sp floor and
-reduced tracking; amounts retain tabular figures. Money never passes through
-`Label`, which ellipsises. See [font cleanup](FONT-CLEANUP.md) for the shipped inventory.
+**Type.** Instrument Serif for titles (sentence case, tight tracking above 36sp); sans
+for labels (tracked uppercase, 8–11sp) and running text; mono with tabular figures for
+money. Money never passes through `Label`, which ellipsises.
 
 **Colour.** Paper, ink (a five-step ladder `ink` → `inkGhost`) and exactly one blue per
 surface: the primary action (`ClaimAccent` records the claim), the waiting badge, the

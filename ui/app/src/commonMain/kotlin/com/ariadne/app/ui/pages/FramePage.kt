@@ -165,7 +165,7 @@ public fun FramePage(
     Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = if (wide) 1180.dp else Dp.Unspecified).fillMaxSize()) {
             SheetHead(
-                title = model.titleOf(capture).substringBefore(" — "),
+                title = model.titleOf(capture).substringBefore(" · "),
                 status = status.label,
                 paper = paper,
             ) { model.keepFrameForLater() }
@@ -342,6 +342,13 @@ private fun SheetReadout(headline: String, subline: String, paper: Paper) {
             .padding(horizontal = 16.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .height(42.dp)
+                .background(paper.inkGhost, RoundedCornerShape(2.dp)),
+        )
+        Spacer(Modifier.width(13.dp))
         Column {
             Label("PHOTOGRAPH KEPT", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.1.sp)
             Spacer(Modifier.height(4.dp))

@@ -20,10 +20,10 @@ internal fun BatchReconciliationPage(rows: List<Capture>, model: AppModel, paper
             val amount = row.amountMinor?.let { minor -> row.currency?.let { Money.ofMinor(minor).format(it, false) + " " + it.code } } ?: "No amount read"
             Body(amount, paper)
             Body(when {
-                row.integrityIssues.isNotEmpty() -> "Needs integrity review — not in this batch"
+                row.integrityIssues.isNotEmpty() -> "Needs integrity review · not in this batch"
                 DayReconciliation.ready(row) -> "Proposed for confirmation"
-                row.state == CaptureState.EXTRACTING || row.state == CaptureState.QUEUED -> "Still reading — not in this batch"
-                else -> "Needs an individual amount check — not in this batch"
+                row.state == CaptureState.EXTRACTING || row.state == CaptureState.QUEUED -> "Still reading · not in this batch"
+                else -> "Needs an individual amount check · not in this batch"
             }, paper, color = paper.inkSoft)
             QuietAction("Review this frame", paper, { model.dismissReconciliation(); model.openDetail(row.id) })
             Rule(paper); Spacer(Modifier.height(12.dp))

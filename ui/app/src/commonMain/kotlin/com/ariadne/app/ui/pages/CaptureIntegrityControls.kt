@@ -10,7 +10,7 @@ import com.ariadne.model.*
 
 @Composable
 internal fun PaymentChoices(selected: PaymentMethod?, paper: Paper, enabled: Boolean = true, choose: (PaymentMethod) -> Unit) {
-    Label("Paid by — ${selected?.label ?: "not specified"}", paper)
+    Label("Paid by · ${selected?.label ?: "not specified"}", paper)
     if (enabled) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PaymentMethod.entries.forEach { method ->
             QuietAction(if (selected == method) "${method.label} ✓" else method.label, paper, { choose(method) })
@@ -41,7 +41,7 @@ internal fun CaptureIntegrityControls(capture: Capture, model: AppModel, paper: 
         Spacer(Modifier.height(8.dp))
         PaymentChoices(capture.paymentMethod, paper, !readOnly) { model.choosePayment(it, capture.id) }
         if (attach) {
-            Label("Reimbursable — ${capture.reimbursable?.let { if (it) "yes" else "no" } ?: "unspecified"}", paper)
+            Label("Reimbursable · ${capture.reimbursable?.let { if (it) "yes" else "no" } ?: "unspecified"}", paper)
             if (!readOnly) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuietAction("Yes", paper, { model.setReimbursable(capture.id, true) })
                 QuietAction("No", paper, { model.setReimbursable(capture.id, false) })
