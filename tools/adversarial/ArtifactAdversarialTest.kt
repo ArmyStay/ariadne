@@ -168,6 +168,15 @@ class ArtifactAdversarialTest {
         assertTrue(File(".github/workflows/ci.yml").readText().contains("bash tools/release-smoke.sh"))
     }
 
+    @Test fun android_widget_imports_resolve_content_and_compose_units() {
+        val widget = File("app/android/src/main/kotlin/com/ariadne/android/AriadneWidget.kt").readText()
+        assertTrue(widget.contains("import androidx.glance.appwidget.provideContent"))
+        assertTrue(widget.contains("import androidx.compose.ui.unit.dp"))
+        assertTrue(widget.contains("import androidx.compose.ui.unit.sp"))
+        assertFalse(widget.contains("import androidx.glance.appwidget provideContent"))
+        assertFalse(widget.contains("import androidx.glance.unit.dp"))
+    }
+
     @Test fun responsive_policy_follows_window_width_not_device_name() {
         for (width in listOf(320f, 390f, 600f, 820f, 900f)) {
             assertFalse(com.ariadne.app.ViewportPolicy.useWide(width))

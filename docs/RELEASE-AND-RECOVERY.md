@@ -11,6 +11,14 @@ An Android APK is signed by its maintainer, not “unsigned”; Android's instal
 sources warning is expected for a download outside a store. No Play listing, App Store
 listing, signed iPhone installation or TestFlight distribution is promised.
 
+## Recorded web verification
+
+[PR browser run 46281279228](https://github.com/ArmyStay/ariadne/actions/runs/46281279228)
+passed on commit `612ac9b`: fresh seeded/unseeded doorway checks, real offline second
+launch with networking disabled, and the four-viewport shared Compose/dock-click suite.
+This proves cached application launch—not persistence, installed OS integration, a
+reviewed screenshot, or deployment of this PR. The published site remains separate.
+
 ## Update and uninstall warning
 
 `adb install -r ariadne.apk` replaces an installed Android package while preserving its
