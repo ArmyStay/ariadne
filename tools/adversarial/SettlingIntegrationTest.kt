@@ -170,6 +170,25 @@ class SettlingIntegrationTest {
         } finally { rig.close() }
     }
 
+    @Test fun base_currency_edit_requires_reopening_and_clears_old_target_snapshots() = runBlocking {
+        val store = InMemoryStore(); store.createTrip(trip)
+        store.insert(capture("r").copy(state = CaptureState.CONFIRMED, currency = CurrencyCode.of("GBP"), rateScaled = 2_000_000, rateDate = day))
+        store.closeTrip("t", 1)
+        val rig = Rig(store)
+        try {
+            rig.model.bindTrip(store.trip("t")!!)
+            rig.model.editTripCurrency("EUR")
+            assertEquals(usd, rig.model.state.value.trip?.baseCurrency)
+            rig.model.reopenTrip("Restate in euros")
+            rig.model.editTripCurrency("EUR")
+            assertEquals(CurrencyCode.of("EUR"), rig.model.state.value.trip?.baseCurrency)
+            assertNull(store.findById("r")?.rateScaled)
+            assertFalse(store.findById("r")!!.rateFrozen)
+            assertEquals(0L, rig.model.state.value.tripSummary?.total)
+            assertEquals(1, rig.model.state.value.tripSummary?.unconverted?.size)
+        } finally { rig.close() }
+    }
+
     @Test fun summary_and_local_exports_keep_quotes_apart_and_deletion_counts_are_durable() = runBlocking {
         val store = InMemoryStore(); store.createTrip(trip)
         store.insert(capture("kept").copy(state = CaptureState.CONFIRMED))

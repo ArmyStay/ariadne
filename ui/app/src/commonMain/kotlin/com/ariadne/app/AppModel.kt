@@ -1371,9 +1371,19 @@ public class AppModel(
         val trip = _state.value.trip ?: return
         if (trip.isClosed) { say("Reopen the trip before changing its currency."); return }
         val currency = CurrencyCode.parseOrNull(code) ?: return
-        val updated = trip.copy(baseCurrency = currency)
         scope.launch {
-            store.updateTrip(updated)
+            val changed = outbox.exclusive {
+                val fresh = store.trip(trip.id) ?: return@exclusive false
+                if (fresh.isClosed) return@exclusive false
+                store.updateTrip(fresh.copy(baseCurrency = currency))
+                if (fresh.baseCurrency != currency) {
+                    // A snapshot is against the old trip base. Never reinterpret it as a
+                    // rate against the newly chosen base after an explicit reopening.
+                    store.capturesForTrip(trip.id).forEach { store.recordRate(it.id, null, null) }
+                }
+                true
+            }
+            if (!changed) { say("Reopen the trip before changing its currency."); return@launch }
             settings = settings.copy(baseCurrency = currency)
             store.saveSettings(settings)
             val saved = store.trip(trip.id) ?: trip
