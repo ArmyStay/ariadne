@@ -12,7 +12,7 @@ import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-from ios_verify import BUNDLE, boot_device, choose_device, create_device, launch_and_capture, validate_app, verify, copy_crash_reports
+from ios_verify import BUNDLE, boot_device, choose_device, create_device, launch_and_capture, validate_app, verify, copy_crash_reports, assert_app_alive
 from ios_failure_summary import crash_summary
 
 
@@ -34,12 +34,13 @@ def png():
 
 
 class FakeCommands:
-    def __init__(self, readiness=(0,), launch=0, alive=True, image=True):
+    def __init__(self, readiness=(0,), launch=0, alive=True, image=True, dies_after_screenshot=False):
         self.calls = []
         self.readiness = iter(readiness)
         self.launch = launch
         self.alive = alive
         self.image = image
+        self.dies_after_screenshot = dies_after_screenshot
 
     def run(self, args, *, timeout=60, check=True):
         self.calls.append((args, timeout, check))
@@ -50,10 +51,13 @@ class FakeCommands:
             code = next(self.readiness)
         if "launch" in args:
             code, output = self.launch, f"{BUNDLE}: 1234\n"
-        if "launchctl" in args:
-            output = f"1234 0 UIKitApplication:{BUNDLE}[test]\n" if self.alive else "9 0 SpringBoard\n"
+        if args[0] == "/bin/ps":
+            code = 0 if self.alive else 1
+            output = "1234 S /simulator/Applications/Ariadne.app/Ariadne\n" if self.alive else ""
         if "screenshot" in args:
             Path(args[-1]).write_bytes(png() if self.image else b"not an image")
+            if self.dies_after_screenshot:
+                self.alive = False
         if check and code:
             raise RuntimeError("test command failed")
         return subprocess.CompletedProcess(args, code, output)
@@ -113,16 +117,30 @@ class IosVerifyTests(unittest.TestCase):
             evidence = launch_and_capture(runner, "test-iphone", Path(temp) / "Ariadne.app", Path(temp) / "shot.png", sleep=lambda _: None)
             self.assertEqual(evidence["pid"], 1234)
             self.assertEqual((evidence["width"], evidence["height"]), (160, 300))
-            self.assertTrue(all("test-iphone" in args for args, _, _ in runner.calls))
+            self.assertTrue(all("test-iphone" in args for args, _, _ in runner.calls if args[0] == "xcrun"))
+            probes = [args for args, _, _ in runner.calls if args[0] == "/bin/ps"]
+            self.assertEqual(len(probes), 2, "Check the original PID before AND after screenshot")
+            self.assertTrue(all(args[2] == "1234" for args in probes))
             self.assertFalse(any("booted" in args for args, _, _ in runner.calls))
 
     def test_launch_failure_or_early_crash_never_produces_success_screenshot(self):
-        for runner in [FakeCommands(launch=1), FakeCommands(alive=False)]:
+        for runner in [FakeCommands(launch=1), FakeCommands(alive=False), FakeCommands(dies_after_screenshot=True)]:
             with tempfile.TemporaryDirectory() as temp:
                 shot = Path(temp) / "shot.png"
                 with self.assertRaises(RuntimeError):
                     launch_and_capture(runner, "test-iphone", Path(temp), shot, sleep=lambda _: None)
                 self.assertFalse(shot.exists())
+
+    def test_pid_probe_rejects_zombies_stopped_apps_wrong_executables_and_pid_reuse(self):
+        for text in ["1234 Z /sim/Ariadne.app/Ariadne", "1234 T /sim/Ariadne.app/Ariadne",
+                     "1234 S /sim/SpringBoard", "1234 S /sim/Ariadne.app/AriadneOther",
+                     "7777 S /sim/Ariadne.app/Ariadne", ""]:
+            with self.subTest(text=text), patch.object(FakeCommands, 'run') as run:
+                run.return_value = subprocess.CompletedProcess([], 0, text)
+                with self.assertRaisesRegex(RuntimeError, 'not a live app process'):
+                    assert_app_alive(FakeCommands(), '1234')
+        # A live exact app is sufficient; no launchd service registration is required.
+        self.assertIn('Ariadne.app/Ariadne', assert_app_alive(FakeCommands(), '1234'))
 
     def test_invalid_screenshot_is_failure(self):
         with tempfile.TemporaryDirectory() as temp:

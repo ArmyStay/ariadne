@@ -100,6 +100,19 @@ def validate_app(app):
         raise RuntimeError("Built app executable is missing")
 
 
+def assert_app_alive(commands, pid):
+    # launchctl list only enumerates launchd services in its current domain. A
+    # RunningBoard-managed UIKit process need not be listed there on newer iOS.
+    # simctl returns the host PID: inspect that exact process and executable,
+    # rejecting zombies/stopped processes and PID reuse by another application.
+    process = commands.run(["/bin/ps", "-p", pid, "-o", "pid=,stat=,command="], check=False)
+    match = re.match(r"^\s*" + re.escape(pid) + r"\s+(\S+)\s+(.+)$", process.stdout.strip())
+    if (process.returncode != 0 or not match or any(state in match.group(1) for state in "ZXT")
+            or not re.search(r"(?:^|/)Ariadne\.app/Ariadne(?:\s|$)", match.group(2))):
+        raise RuntimeError(f"Ariadne PID {pid} is not a live app process; refusing a misleading screenshot: {process.stdout.strip()}")
+    return process.stdout.strip()
+
+
 def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
     commands.run(["xcrun", "simctl", "install", udid, str(app)], timeout=120)
     launch = commands.run(["xcrun", "simctl", "launch", "--terminate-running-process", udid, BUNDLE])
@@ -108,18 +121,21 @@ def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
         raise RuntimeError("simctl launch did not return an application PID")
     pid = match.group(1)
     sleep(6)  # real first-run UI, not a seeded/model-mutated screenshot route
-    running = commands.run(["xcrun", "simctl", "spawn", udid, "launchctl", "list"])
-    if not any(line.split() and line.split()[0] == pid and BUNDLE in line
-               for line in running.stdout.splitlines()):
-        raise RuntimeError("Ariadne exited during startup; refusing to label a SpringBoard screenshot as app evidence")
+    process_before = assert_app_alive(commands, pid)
     commands.run(["xcrun", "simctl", "io", udid, "screenshot", "--type=png", str(screenshot)])
+    try:
+        process_after = assert_app_alive(commands, pid)
+    except RuntimeError:
+        screenshot.unlink(missing_ok=True)
+        raise
     data = screenshot.read_bytes()
     if len(data) < 33 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
         raise RuntimeError("simctl did not produce a PNG screenshot")
     width, height = struct.unpack(">II", data[16:24])
     if min(width, height) < 100:
         raise RuntimeError("Simulator screenshot is unexpectedly small")
-    return {"pid": int(pid), "screenshot": screenshot.name, "width": width, "height": height,
+    return {"pid": int(pid), "process_before_capture": process_before,
+            "process_after_capture": process_after, "screenshot": screenshot.name, "width": width, "height": height,
             "sha256": hashlib.sha256(data).hexdigest()}
 
 
@@ -200,6 +216,8 @@ def verify(app, output):
                     "--style", "compact", "--predicate", 'process == "Ariadne"',
                 ], timeout=30, check=False)
                 (output / "app.log").write_text(diagnostics.stdout)
+                # CrashReporter can write asynchronously while logs are collected.
+                copy_crash_reports(output, started_at, udid)
                 commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
                 commands.run(["xcrun", "simctl", "delete", udid], timeout=30, check=False)
             except Exception as error:
