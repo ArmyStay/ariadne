@@ -83,7 +83,10 @@ jobs:
           set -euo pipefail
           exec > >(tee "$RUNNER_TEMP/browser-check.log") 2>&1
           npm ci --prefix tools/demo-browser
-          (cd tools/demo-browser && npx playwright install --with-deps chromium)
+          # GitHub's ubuntu-24.04 image already has Chromium's shared libraries.
+          # Avoid Playwright's --with-deps apt transaction here: it re-fetches tens of
+          # megabytes of packages and can time out on the hosted runner's mirror.
+          (cd tools/demo-browser && npx playwright install chromium)
           mkdir -p "$RUNNER_TEMP/webroot"
           ln -s "$RUNNER_TEMP/site" "$RUNNER_TEMP/webroot/ariadne"
           python3 -m http.server 8123 --bind 127.0.0.1 --directory "$RUNNER_TEMP/webroot" > "$RUNNER_TEMP/server.log" 2>&1 &
@@ -98,7 +101,9 @@ jobs:
           import os, pathlib
           p = pathlib.Path(os.environ['RUNNER_TEMP']) / 'browser-check.log'
           if p.exists():
-              text = p.read_text()[-14000:]
+              # Check annotations are byte-limited; download progress previously hid the actual failure.
+              lines = [line for line in p.read_text().splitlines() if not line.startswith('|')]
+              text = '\n'.join(lines)[-3000:]
               print('::error::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           PYBROWSER
 

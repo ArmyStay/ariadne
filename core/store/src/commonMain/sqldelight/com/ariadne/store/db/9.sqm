@@ -1,0 +1,4 @@
+-- Hot paths: order background queue reads without sorting, and narrow the
+-- traveller duplicate check to the trip/code pair.
+CREATE INDEX capture_state_created ON capture(state, createdAt);
+CREATE INDEX traveller_trip_fingerprint ON traveller(tripId, codeFingerprint);

@@ -12,6 +12,7 @@ import com.ariadne.app.ui.pages.WearableCapture
 import com.meta.wearable.dat.camera.Camera
 import com.meta.wearable.dat.camera.addCamera
 import com.meta.wearable.dat.camera.types.PhotoData
+import com.meta.wearable.dat.camera.types.StreamState
 import com.meta.wearable.dat.camera.types.StreamConfiguration
 import com.meta.wearable.dat.camera.types.VideoQuality
 import com.meta.wearable.dat.core.Wearables
@@ -22,7 +23,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
+import com.meta.wearable.dat.core.types.Permission
+import com.meta.wearable.dat.core.types.PermissionStatus
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.lang.ref.WeakReference
@@ -65,7 +73,20 @@ public class AndroidWearableCapture(
 
     override val available: Boolean = true
 
+<<<<<<< HEAD
     override val connected: Boolean get() = _mockConnected || (session != null && camera != null)
+=======
+    override var connected: Boolean by mutableStateOf(false)
+        private set
+    override var connecting: Boolean by mutableStateOf(false)
+        private set
+    public var requestBluetoothPermission: (() -> Unit)? = null
+    public var requestCameraPermission: (suspend () -> Boolean)? = null
+    private var connectJob: Job? = null
+    private var sessionJob: Job? = null
+    private var streamJob: Job? = null
+    private var generation = 0
+>>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
 
     init {
         // The mock device (debug builds) needs the same entry point as a real pair.
@@ -79,44 +100,67 @@ public class AndroidWearableCapture(
 
     private fun host(): Activity? = activity?.get()
 
+    public fun onBluetoothPermissionResult(granted: Boolean) {
+        if (!connecting) return // cancelled while the system dialog was open
+        connecting = false
+        if (granted) connect() else connectionState = "Bluetooth access declined. You can still use the phone camera."
+    }
+
     override fun connect() {
-        val host = host()
-        if (host == null) {
-            connectionState = "Open Ariadne on the phone"
-            return
-        }
-        if (ContextCompat.checkSelfPermission(host, Manifest.permission.BLUETOOTH_CONNECT) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
+        if (connecting || connected) return
+        val host = host() ?: run { connectionState = "Open Ariadne on the phone"; return }
+        if (android.os.Build.VERSION.SDK_INT >= 31 &&
+            ContextCompat.checkSelfPermission(host, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             connectionState = "Bluetooth permission needed"
-            runCatching {
-                host.requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 0x0DA7)
+            connecting = requestBluetoothPermission != null
+            try { requestBluetoothPermission?.invoke() } catch (_: Exception) {
+                connecting = false
+                connectionState = "Could not request Bluetooth access. Open Ariadne and try again."
             }
             return
         }
-
-        // One tap, one trip to Meta AI, and glasses arrive on the way back.
+        disconnect()
+        val attempt = generation
+        connecting = true
         connectionState = "Pairing in Meta AI"
-        runCatching { Wearables.startRegistration(host) }
-
-        scope.launch {
-            // Registration finishes in Meta AI, so there is no callback here: the
-            // session becomes creatable a moment later, and is waited for.
-            repeat(45) {
-                if (session != null) return@launch
-                val created = Wearables.createSession(AutoDeviceSelector())
-                    .fold(onSuccess = { it }, onFailure = { _, _ -> null })
-                if (created != null) {
-                    startSession(created)
-                    return@launch
-                }
-                delay(2000)
+        try {
+            val initialized = Wearables.initialize(context.applicationContext)
+                .fold(onSuccess = { true }, onFailure = { _, _ -> false })
+            if (!initialized) {
+                connecting = false
+                connectionState = "Meta could not initialize. Check Bluetooth access and try again."
+                return
             }
-            connectionState = "No glasses answered"
+            Wearables.startRegistration(host)
+        } catch (_: Exception) {
+            connecting = false
+            connectionState = "Could not open Meta AI. Check its installation and app registration."
+            return
+        }
+        connectJob = scope.launch {
+            try {
+                repeat(45) {
+                    val created = Wearables.createSession(AutoDeviceSelector())
+                        .fold(onSuccess = { it }, onFailure = { _, _ -> null })
+                    if (created != null) {
+                        if (attempt != generation) { runCatching { created.stop() }; return@launch }
+                        startSession(created, attempt)
+                        return@launch
+                    }
+                    delay(2000)
+                }
+                connecting = false
+                connectionState = "No glasses answered. Check Meta AI and try again."
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                connecting = false
+                connectionState = "Connection failed. Check Meta AI and try again."
+            }
         }
     }
 
     override fun disconnect() {
+<<<<<<< HEAD
         runCatching {
             val cam = camera
             if (cam != null) {
@@ -128,7 +172,27 @@ public class AndroidWearableCapture(
         camera = null
         session = null
         _mockConnected = false
+=======
+        generation++
+        connectJob?.cancel()
+        sessionJob?.cancel()
+        streamJob?.cancel()
+        runCatching { camera?.stream?.stop() }
+        runCatching { session?.stop() }
+        camera = null
+        session = null
+        connected = false
+        connecting = false
+>>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
         connectionState = "Not paired"
+    }
+
+    public fun close() {
+        disconnect()
+        scope.cancel()
+        activity = null
+        requestBluetoothPermission = null
+        requestCameraPermission = null
     }
 
     /**
@@ -138,11 +202,16 @@ public class AndroidWearableCapture(
      * a null as *nothing was taken* and leaves the day alone.
      */
     override suspend fun capture(): ByteArray? = withContext(Dispatchers.IO) {
+<<<<<<< HEAD
         val bytesFromCamera = runCatching {
             val cam = camera ?: return@runCatching null
             val streamObj = (cam as Any).javaClass.getMethod("getStream").invoke(cam) ?: return@runCatching null
             val captureMethod = (streamObj as Any).javaClass.getMethod("capturePhoto")
             val photoResult = captureMethod.invoke(streamObj)
+=======
+        val stream = camera?.stream ?: return@withContext null
+        try {
+>>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
             var bytes: ByteArray? = null
             if (photoResult != null) {
                 when (photoResult) {
@@ -151,6 +220,7 @@ public class AndroidWearableCapture(
                 }
             }
             bytes
+<<<<<<< HEAD
         }.getOrNull()
 
         if (bytesFromCamera != null && bytesFromCamera.isNotEmpty()) {
@@ -162,43 +232,91 @@ public class AndroidWearableCapture(
         }
 
         null
+=======
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { null }
+>>>>>>> b37c6f76d3849427c761a65ef33dd20c2cfbb197
     }
 
     // ── the session ────────────────────────────────────────────────────────────
 
-    private fun startSession(created: DeviceSession) {
+    private fun startSession(created: DeviceSession, attempt: Int) {
         session = created
         connectionState = "Connecting"
-        scope.launch {
-            created.state.collect { state ->
-                when (state) {
-                    DeviceSessionState.STARTED -> attachCamera(created)
-                    DeviceSessionState.STOPPED -> {
-                        camera = null
-                        session = null
-                        connectionState = "Not paired"
+        sessionJob = scope.launch {
+            try {
+                val started = withTimeoutOrNull(90_000) {
+                    created.state.first { it == DeviceSessionState.STARTED }
+                }
+                if (started == null) {
+                    disconnect()
+                    connectionState = "Glasses did not start. Try connecting again."
+                    return@launch
+                }
+                val permitted = Wearables.checkPermissionStatus(Permission.CAMERA)
+                    .getOrDefault(PermissionStatus.Denied) == PermissionStatus.Granted
+                if (!permitted) {
+                    connectionState = "Allow glasses camera access in Meta AI"
+                    val granted = withTimeoutOrNull(90_000) { requestCameraPermission?.invoke() == true } == true
+                    if (!granted) {
+                        disconnect()
+                        connectionState = "Glasses camera access was not granted. You can still use the phone."
+                        return@launch
                     }
-                    else -> Unit
+                }
+                if (attempt != generation) return@launch
+                attachCamera(created)
+                created.state.collect { state ->
+                    if (state == DeviceSessionState.STOPPED && attempt == generation) disconnect()
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                disconnect()
+                connectionState = "Glasses connection failed. Try again."
+            }
+        }
+        try { created.start() } catch (_: Exception) {
+            disconnect()
+            connectionState = "Glasses could not start. Try again."
+        }
+    }
+
+    private suspend fun attachCamera(active: DeviceSession) {
+        val attached = active.addCamera(StreamConfiguration(videoQuality = VideoQuality.MEDIUM, frameRate = 24))
+            .fold(onSuccess = { it }, onFailure = { _, _ -> null })
+        if (attached == null) {
+            disconnect()
+            connectionState = "Glasses camera refused. Try connecting again."
+            return
+        }
+        camera = attached
+        val accepted = attached.stream.start().fold(onSuccess = { true }, onFailure = { _, _ -> false })
+        if (!accepted) {
+            disconnect()
+            connectionState = "Stream refused. Try connecting again."
+            return
+        }
+        val live = withTimeoutOrNull(30_000) {
+            attached.stream.state.first { it == StreamState.STREAMING }
+        }
+        if (live == null) {
+            disconnect()
+            connectionState = "Glasses stream did not start. Try again."
+            return
+        }
+        streamJob = scope.launch {
+            attached.stream.state.collect { state ->
+                connected = state == StreamState.STREAMING
+                when (state) {
+                    StreamState.STREAMING -> { connecting = false; connectionState = "Connected" }
+                    StreamState.STOPPED, StreamState.CLOSED -> {
+                        disconnect()
+                        connectionState = "Glasses stream stopped. Connect again or use the phone."
+                    }
+                    else -> { connecting = true; connectionState = "Glasses stream paused or starting" }
                 }
             }
         }
-        runCatching { created.start() }
-    }
-
-    @Suppress("UNUSED_PARAMETER")
-    private suspend fun attachCamera(active: DeviceSession) {
-        if (camera != null) return
-        active.addCamera(
-            StreamConfiguration(videoQuality = VideoQuality.MEDIUM, frameRate = 24),
-        ).fold(
-            onSuccess = { attached ->
-                camera = attached
-                val started = attached.stream.start()
-                started.onFailure { _, _ -> connectionState = "Stream refused" }
-                connectionState = "Connected"
-            },
-            onFailure = { _, _ -> connectionState = "Camera refused" },
-        )
     }
 
     /** Kept for the `mock_glasses` intent extra: a debug build can start the mock server. */
