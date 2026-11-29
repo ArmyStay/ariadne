@@ -58,7 +58,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     TravelHeading(if(state.trips.isEmpty()) "Your first trip" else "Your next trip", stock, size = 40.sp)
                     Spacer(Modifier.height(10.dp))
                     Body("Plan. Track. Spend.", stock, serif = true, size = 18.sp, color = stock.blue)
-                    Spacer(Modifier.height(34.dp))
+                    Spacer(Modifier.height(22.dp))
                 }
                 TravelPanel(stock) {
                     TripInput("Trip Name", "Weekend in Warsaw", d.name, Glyph.Trip, stock, enabled = !state.busy) { model.editDraft(name = it) }
@@ -73,14 +73,15 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 }
                 Spacer(Modifier.height(14.dp))
                 TravelPanel(stock) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).tap("Choose trip currency", enabled = !state.busy) { currenciesOpen = true }.padding(vertical = 10.dp),
+                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).tap("Choose trip currency", enabled = !state.busy) { currenciesOpen = true }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         TravelIcon(Glyph.Budget, stock)
                         Spacer(Modifier.width(18.dp))
                         Column(Modifier.weight(1f)) {
-                            Body("Trip Currency", stock, serif = true, size = 14.sp, color = stock.blue)
-                            Body("Home currency: ${state.homeCurrency}. This trip can use a different currency.", stock,
-                                serif = true, size = 11.sp, lineHeight = 15.sp, color = stock.inkSoft)
+                            Body("Trip Currency", stock, serif = true, size = 14.sp, lineHeight = 18.sp, color = stock.blue)
+                            Text("Home currency: ${state.homeCurrency}. This trip can use a different currency.",
+                                fontFamily = Bone.Serif, fontSize = 11.sp, color = stock.inkSoft,
+                                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(d.currency, color = stock.blue, fontFamily = Bone.Serif, fontSize = 19.sp)
@@ -134,12 +135,12 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
 private fun TripInput(label: String, placeholder: String, value: String, glyph: Glyph, paper: Paper,
     enabled: Boolean, chevron: Boolean = false, keyboard: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
-    Row(Modifier.fillMaxWidth().heightIn(min = 66.dp).tap(label, enabled = enabled) { focus.requestFocus() }
-        .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        TravelIcon(glyph, paper)
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).tap(label, enabled = enabled) { focus.requestFocus() }
+        .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        TravelIcon(glyph, paper, coins = keyboard == KeyboardType.Decimal)
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
-            Body(label, paper, serif = true, size = 14.sp, color = paper.blue)
+            Body(label, paper, serif = true, size = 14.sp, lineHeight = 18.sp, color = paper.blue)
             Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth()) {
                 if(value.isEmpty()) Text(placeholder, color = paper.inkSoft, fontFamily = Bone.Serif, fontSize = 20.sp)
@@ -155,12 +156,12 @@ private fun TripInput(label: String, placeholder: String, value: String, glyph: 
 
 @Composable
 private fun TripDate(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).tap(label, enabled = enabled, onClick = onClick).padding(vertical = 10.dp),
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).tap(label, enabled = enabled, onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         TravelIcon(Glyph.Date,paper);Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
-            Body(label,paper,serif=true,size=14.sp,color=paper.blue)
-            Body(value,paper,serif=true,size=20.sp,color=paper.ink)
+            Body(label,paper,serif=true,size=14.sp,lineHeight=18.sp,color=paper.blue)
+            Body(value,paper,serif=true,size=20.sp,lineHeight=25.sp,color=paper.ink)
         }
         Icon(Glyph.Chevron,paper,size=15.dp,color=paper.blue)
     }

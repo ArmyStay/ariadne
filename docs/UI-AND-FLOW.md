@@ -257,15 +257,14 @@ No other page responds to keys.
 
 ### 3.1 First run
 
-`Onboarding` starts with language and home-currency confirmation (`confirmSetup`).
-Only a successful save advances to the first of two short intro pages. Swiping, **Next**,
-**Back**, and the progress dots move between them. **Skip intro** and **Create my first trip**
-use `finishIntro()` and open `NewTrip`; no trip exists until **Create trip** (`commitDraft()`).
-Home currency is retained independently when the trip currency changes.
+`Onboarding` now follows the user-approved references: welcome **1/3**, expenses **2/3**,
+then language and home currency **3/3**. **Skip for now** goes to preferences, not the trip form.
+Only a successful final preference/completion save opens `NewTrip`; **Create trip** remains
+an explicit action and is the first operation that creates a real trip.
 
 **Try a sample trip** and **Join with a code** remain secondary actions on the first-trip
 form. The explicit browser reviewer link `?seed=demo` can still open sample data directly.
-Existing users with trips are not forced through setup again. See [ONBOARDING.md](ONBOARDING.md).
+Existing users with trips are not forced through setup again. See [ONBOARDING-REFERENCES.md](ONBOARDING-REFERENCES.md).
 
 ### 3.1b Two phones, one ledger
 
@@ -400,20 +399,18 @@ last row. Non-tab pages use `ScrollingMargin` or a bare column.
 
 ### 5.1 Onboarding — `OnboardingPage.kt`, no bar
 
-A single column, capped at 560dp, with the primary action below a separately scrollable
-content area. Navy/off-white, straightforward sans-serif headings, a short bundled travel
-photo crop and real shared ReceiptLine/SpendingAmount components with labelled sample data.
+The three user-supplied visual references define this flow. Onboarding is capped at
+520dp on larger windows, with scrollable content and a reachable primary action. The
+welcome uses the original wing/cloud image, curved image edge, italic serif heading
+**Every journey, remembered.**, progress pills and **Get started**. The expenses page
+uses **Track your expenses effortlessly.**, a tilted illustrative card, three benefits,
+**Next**, and **Skip for now**. The third page confirms language and home currency in
+the same travel style. All three retain actual text, semantic actions and RTL support.
 
-1. **Before your first trip**: language and home currency, then **Continue**. Device locale
-   suggests a supported language; only an explicit primary-locale region suggests currency.
-   No location/network permissions. Unknown currency requires a choice, not an assumed USD.
-2. **Coffee, trains, dinner.**: add an expense now, or keep a receipt photo for later.
-3. **See what the trip cost.**: sample total, category bars, then **Create my first trip**.
-
-The tour is optional, not timed, and never saves the example rows. Settings offers replay.
-The 11 setup catalogues and six script-font subsets are bundled; non-English setup explicitly
-states that other app screens are still being translated. Arabic setup uses RTL layout.
-This is not a claim of full-app translation or completed native/browser visual review.
+Currency suggestions still require an explicit primary-locale region. User preferences
+are saved before opening the first-trip form, without creating records. The 11 setup
+catalogues and script-font subsets are bundled. Full-app translations remain unfinished.
+Exact rendered fidelity must be reviewed against the new screenshots, not older checks.
 
 ### 5.1b Join a trip — `JoinPage.kt`, no bar
 
@@ -436,15 +433,14 @@ carry one (§9).
 
 ### 5.2 New trip — `NewTripPage.kt`, no bar
 
-The compact heading is **Your first trip** (or **Create a trip** for another trip).
-Fields: **Trip name**, **Destination (optional)**, **Start date**, **End date**,
-**Trip currency**, **Budget (optional)**. The currency field states the saved home currency
-and makes clear that this trip can use a different one. The first trip defaults to the
-currency confirmed in setup. Existing trip creation and validation are reused.
+The reference heading is **Your first trip** (or **Your next trip**), with *Plan. Track.
+Spend.*, an airplane-window crop and a landmark footer. Three rounded panels group:
+(1) trip name/destination, (2) dates, (3) currency/budget. Dates are real calendar controls;
+currency opens a searchable chooser. All draft data and validation remain in AppModel.
+Reference names/budget are placeholders; real dates and currencies are not hardcoded.
 
-**Create trip** saves the form; **Go back** remains available when a trip already exists.
-For a first trip, **Try a sample trip** and **Join with a code** are quiet alternatives.
-No privacy slogan or long manifesto is appended to the form.
+**Create trip** is a navy pill action. **Try a sample trip** and **Join with a code** remain
+secondary first-trip paths. The Back control returns a first-time user to preferences.
 
 ### 5.3 Home — `HomePage` in `TabPages.kt`, Today tab
 
