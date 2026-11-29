@@ -182,7 +182,7 @@ history of it is in [`docs/TIMELINE.md`](docs/TIMELINE.md).
 3. **No amount** on the next card — the record keeps things you didn't price.
 4. Keep going; the last card's second button becomes **Close the day**.
 5. **Timeline → a day** opens the record: the figures match what you confirmed.
-6. **Prefs → Close the trip into a card.**
+6. **Prefs → Close the trip** opens Closing summary. Settle the outstanding frames or explicitly mark them unsettled, then finish closing.
 
 Keyboard, at Close Day only: `0–9` and `.` type, `Backspace` deletes, `Enter`
 confirms, `J`/`K` move through the stack, `Esc` leaves.

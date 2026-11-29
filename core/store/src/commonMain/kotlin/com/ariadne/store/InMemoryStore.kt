@@ -90,7 +90,7 @@ public class InMemoryStore : Store {
     override suspend fun transitionTrip(id: String, event: TripEvent, at: Long, reason: String): TripTransition {
         val trip = trips[id] ?: return TripTransition.Refused("Trip not found.")
         val rows = evaluated(id)
-        val result = TripLifecycle.next(trip.phase, event, trip.startDate, rows.count(DayReconciliation::pending), reason)
+        val result = TripLifecycle.next(if (trip.isClosed) TripPhase.CLOSED else trip.phase, event, trip.startDate, rows.count(DayReconciliation::pending), reason)
         if (result !is TripTransition.Accepted) return result
         if (result.phase == TripPhase.CLOSED) {
             val fx = com.ariadne.fx.FxTable(rates.values.toList())
@@ -101,6 +101,9 @@ public class InMemoryStore : Store {
             }
         }
         trips[id] = trip.copy(phase = result.phase, closedAt = if (result.phase == TripPhase.CLOSED) at else null)
+        if (event == TripEvent.REOPEN) rows.filter { it.state == CaptureState.EXTRACTING }.forEach {
+            captures[it.id] = it.copy(state = CaptureState.QUEUED, failedAttempts = 0, retryNotBefore = null)
+        }
         records += RecordLine("$id:${records.size}", id, at, event.name,
             if (event == TripEvent.FINISH_UNSETTLED) "${rows.count(DayReconciliation::pending)} frames explicitly left unsettled" else reason.trim())
         bump()
