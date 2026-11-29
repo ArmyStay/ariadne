@@ -95,6 +95,31 @@ class ArtifactAdversarialTest {
         assertTrue(activity.contains("mwdat_ui_testing"), "Keep main's explicit debug intent")
     }
 
+    @Test fun emulator_runner_uses_bash_and_preserves_gradle_failure_through_tee() {
+        val ci = File(".github/workflows/ci.yml").readText()
+        assertTrue(ci.contains("script: bash tools/android-migration-test.sh"))
+        val log = Files.createTempFile("ariadne-migration-shell-", ".log").toFile()
+        val process = ProcessBuilder("python3", "tools/android_migration_test.py")
+            .redirectErrorStream(true).redirectOutput(log).start()
+        try {
+            assertTrue(process.waitFor(15, TimeUnit.SECONDS))
+            assertEquals(0, process.exitValue(), log.readText())
+        } finally { process.destroyForcibly(); log.delete() }
+    }
+
+    @Test fun readme_doorway_is_seeded_and_checked_without_a_route_override() {
+        val readme = File("README.md").readText()
+        assertTrue(readme.contains("[**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo)"))
+        val browser = File("tools/demo-browser/doorway.mjs").readText()
+        assertTrue(browser.contains("browser.newContext("))
+        assertTrue(browser.contains("page.goto(url,"))
+        assertTrue(browser.contains("initial.cookies.length || initial.origins.length"))
+        assertTrue(browser.contains("headline.searchParams.has('page')"))
+        assertTrue(browser.contains("ariadneReminderOpen !== 'false'"))
+        assertTrue(File("tools/demo-browser/check.mjs").readText().contains("await checkDoorways(browser,"))
+        assertTrue(File(".github/workflows/pages.yml").readText().contains("node tools/demo-browser/doorway.mjs"))
+    }
+
     @Test fun responsive_policy_follows_window_width_not_device_name() {
         for (width in listOf(320f, 390f, 600f, 820f, 900f)) {
             assertFalse(com.ariadne.app.ViewportPolicy.useWide(width))
