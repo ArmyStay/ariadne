@@ -33,7 +33,7 @@ import kotlinx.browser.window
  * entry, and the whole shared record; extraction simply never runs, and the app treats
  * that as it treats any extraction failure — the card waits at Close Day for a figure.
  */
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 fun main() {
     val graph = AppGraph(WasmServices(), SystemClock())
 
@@ -66,6 +66,7 @@ fun main() {
             if (!state.isStartingUp && opened) browserReady(routeSlug(state.route), state.onboardingStep, state.preferencesConfirmed)
         }
         CompositionLocalProvider(
+            org.jetbrains.compose.resources.LocalResourceReader provides BrowserResources,
             com.ariadne.app.ui.pages.LocalOnboardingBoundsObserver provides { bounds ->
                 reportOnboardingBounds(bounds.left, bounds.top, bounds.width, bounds.height)
             },
