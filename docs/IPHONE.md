@@ -44,7 +44,7 @@ The unsigned device build is under `build/ios-device/Build/Products/Debug-iphone
 Xcode's pre-build phase builds/embeds the Kotlin framework and Compose resources.
 `app/iosHost/Ariadne.xcodeproj` is generated, ignored, and reproducible from project.yml.
 
-CI's existing macOS job now builds the native Swift host for simulator and device,
+CI's existing macOS job is configured to build the native Swift host for simulator and device,
 compiles XCTest, and uploads the simulator products. It does **not** claim camera or
 Meta verification merely because a framework compiles.
 
@@ -103,3 +103,15 @@ Analytics opt-out: https://github.com/facebook/meta-wearables-dat-ios#opting-out
 
 Local environment is Linux: `tools/ios-build.sh` fails explicitly here instead of
 pretending to build an Apple app. macOS CI/build and device results are separate evidence.
+
+### Verification at implementation time
+
+The Linux no-Gradle suite passed **122 tests**, including iPhone source-wiring checks;
+manifest/plist parsing, accessibility/source and documentation checks also passed.
+The native XCTest cases have **not** run here. Changes were pushed to PR #38, but no
+new macOS run was visible; explicit `gh workflow run ci.yml --ref arena/6ccc1a89-ariadne`
+was denied with HTTP 403 (integration lacks workflow-dispatch permission). Therefore
+neither the Swift host nor its Kotlin/Native bridge is claimed compile-verified yet.
+Run the configured workflow from GitHub or use the Mac commands above; fix any compiler
+findings before distributing an app. No signed IPA, simulator runtime or hardware result
+is claimed by the source-contract tests.

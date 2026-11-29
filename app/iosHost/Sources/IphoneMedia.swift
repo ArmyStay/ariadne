@@ -7,7 +7,7 @@ import UIKit
 
 /// Native iPhone media only. The shared Kotlin model owns dates, review and expenses.
 @MainActor
-final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewControllerDelegate {
+final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewControllerDelegate, UIAdaptivePresentationControllerDelegate {
     let bridge = IosMediaBridge()
     weak var host: UIViewController?
     private let sessionQueue = DispatchQueue(label: "com.ariadne.camera")
@@ -204,7 +204,15 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
         controller.delegate = self
         pickerID = UUID()
         picker = controller
-        host.present(controller, animated: true)
+        host.present(controller, animated: true) { [weak self, weak controller] in
+            controller?.presentationController?.delegate = self
+        }
+    }
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        guard pickerID != nil, presentationController.presentedViewController is PHPickerViewController else { return }
+        pickerID = nil
+        picker = nil
+        bridge.photosSelected(photos: [], error: nil)
     }
     private func cancelPicker() {
         pickerID = nil
