@@ -120,7 +120,7 @@ class IosVerifyTests(unittest.TestCase):
             self.assertTrue(all("test-iphone" in args for args, _, _ in runner.calls if args[0] == "xcrun"))
             probes = [args for args, _, _ in runner.calls if args[0] == "/bin/ps"]
             self.assertEqual(len(probes), 2, "Check the original PID before AND after screenshot")
-            self.assertTrue(all(args[2] == "1234" for args in probes))
+            self.assertTrue(all(args[args.index("-p") + 1] == "1234" and "-ww" in args for args in probes))
             self.assertFalse(any("booted" in args for args, _, _ in runner.calls))
 
     def test_launch_failure_or_early_crash_never_produces_success_screenshot(self):
