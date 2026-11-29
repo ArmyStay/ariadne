@@ -35,6 +35,18 @@ class MainActivity : ComponentActivity() {
     private lateinit var voice: AndroidVoiceEntry
     private lateinit var wearable: AndroidWearableCapture
 
+    private var pendingGlassesPermission: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
+    private val glassesPermission = registerForActivityResult(Wearables.RequestPermissionContract()) { result ->
+        pendingGlassesPermission?.complete(
+            result.getOrDefault(com.meta.wearable.dat.core.types.PermissionStatus.Denied) ==
+                com.meta.wearable.dat.core.types.PermissionStatus.Granted,
+        )
+        pendingGlassesPermission = null
+    }
+    private val bluetoothPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (::wearable.isInitialized) wearable.onBluetoothPermissionResult(granted)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must be called before super.onCreate(); shows the system splash
         // (the activity theme is @style/Theme.App.Starting) until the app is up.
@@ -43,11 +55,29 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val startMock = intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
-        // The DAT has to be initialized once, before any other call, and before the
-        // glasses object can answer anything.
-        runCatching { Wearables.initialize(applicationContext) }
+        // DAT initialization is deferred to Connect, after Bluetooth permission.
         wearable = AndroidWearableCapture(this, startMockServer = startMock)
         wearable.attach(this)
+        wearable.requestBluetoothPermission = { bluetoothPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT) }
+        wearable.requestCameraPermission = {
+            if (pendingGlassesPermission != null) false else {
+                val answer = kotlinx.coroutines.CompletableDeferred<Boolean>()
+                pendingGlassesPermission = answer
+                try {
+                    try {
+                        glassesPermission.launch(com.meta.wearable.dat.core.types.Permission.CAMERA)
+                    } catch (failure: Exception) {
+                        pendingGlassesPermission = null
+                        throw failure
+                    }
+                    answer.await()
+                } finally {
+                    // Keep the slot until the activity result returns: cancelling a
+                    // connection must not let an old permission result grant a new one.
+                    answer.cancel()
+                }
+            }
+        }
         voice = AndroidVoiceEntry(this)
         val initialBytes = intent.getByteArrayExtra("glasses_capture_bytes")
         graph = AppGraph(AndroidServices(this), SystemClock(), initialCaptureBytes = initialBytes)
@@ -119,6 +149,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (::voice.isInitialized) voice.close()
+        if (::wearable.isInitialized) wearable.close()
+        pendingGlassesPermission?.cancel()
         graph.close()
         super.onDestroy()
     }

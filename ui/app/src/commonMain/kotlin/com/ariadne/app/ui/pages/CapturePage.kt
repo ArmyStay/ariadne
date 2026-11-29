@@ -55,6 +55,25 @@ public fun CapturePage(
     onImport: () -> Unit = {},
     onFrame: (ByteArray) -> Unit = {},
 ) {
+    // Direct/keyboard entry uses the same surface as the centre dock, including
+    // glasses, manual entry, Library and the filing date; no second capture flow.
+    if (state.trip?.isClosed == false) {
+        if (state.sheetCaptureId != null) return // release the sensor while reviewing a photo
+        val filing = state.shutterDay ?: model.daysOpenForFiling().firstOrNull()
+        if (filing != null) {
+            androidx.compose.runtime.LaunchedEffect(state.trip.id) { model.chooseShutterDay(filing) }
+            CaptureOverlay(
+                state.copy(shutterDay = filing), model, paper, wide, onFrame,
+                onClose = { model.closeShutter(); model.back() },
+            )
+        } else {
+            Column(Modifier.fillMaxSize().padding(Bone.Margin)) {
+                Body("This journey has not started yet. Add expenses on its first day or later.", paper)
+                QuietAction("Back", paper, { model.back() })
+            }
+        }
+        return
+    }
     val shoot = shutterAction()
     val closedTrip = state.trip?.takeIf { it.isClosed }
 

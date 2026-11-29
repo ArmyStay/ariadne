@@ -1,0 +1,117 @@
+# Native iPhone build and capture flow
+
+The iPhone host is **implemented in source**, not a browser wrapper or placeholder.
+It uses the same shared Compose screens and model as Android. Implementation is not
+hardware verification; build/test results must be recorded separately.
+
+## What's provisioned
+
+- `app/iosHost/project.yml`: reproducible XcodeGen application + XCTest targets, iOS 17.2+,
+  iPhone/iPad; DAT 1.1.0 pinned Swift Package dependencies (`MWDATCore`, `MWDATCamera`).
+- `AppDelegate.swift`: runnable UIKit host and Meta callback URL forwarding.
+- `IphoneMedia.swift`: AVFoundation preview/still capture, first-use camera permission,
+  denied/settings/retry paths, rotation, background pause, PhotosUI multi-selection
+  (1–12 images), bounded/orientation-correct JPEG conversion, cancellation and stale
+  callback rejection. Library uses PHPicker, not broad Photo Library authorization.
+- `IphonePhotoFiles.swift`: private Application Support photo storage, exclusion from
+  iCloud backup, temporary-write/sync/publish, safe paths, deletion-intent markers and
+  inventory for the shared restart-recovery logic. No saving into the user's Photos app.
+- `IphoneGlasses.swift`: native Meta registration, Bluetooth via SDK, glasses-camera
+  permission, state-driven connection, photo result delivery, timeouts/disconnect,
+  callback scheme, and stopping active streams on background. SDK analytics opted out.
+- `IosMediaBridge.kt`: real composition providers for camera, library, photo renderer,
+  photo files and glasses. The shared date chooser, manual editor and photo-review screen
+  are reused; all photos feed the same model/persistence/OCR paths. Native Vision OCR
+  and SQLite remain in the iOS target.
+
+The iPhone simulator has no physical camera or glasses. Library, manual entry and the
+ledger must still work there. Voice remains the previously agreed Android-only feature;
+manual Notes can be typed on iPhone. This does not add a browser/Safari camera binding.
+
+## Build on a Mac
+
+Install Xcode with iOS SDK, JDK 21 and XcodeGen (`brew install xcodegen`), select Xcode,
+and accept its first-launch licence/components. Apple Silicon simulator is the current
+Kotlin target; an Intel x86 simulator target is not configured.
+
+```
+bash tools/ios-build.sh simulator
+bash tools/ios-build.sh device
+```
+
+The simulator build is under `build/ios-simulator/Build/Products/Debug-iphonesimulator/`.
+The unsigned device build is under `build/ios-device/Build/Products/Debug-iphoneos/`.
+Xcode's pre-build phase builds/embeds the Kotlin framework and Compose resources.
+`app/iosHost/Ariadne.xcodeproj` is generated, ignored, and reproducible from project.yml.
+
+CI's existing macOS job is configured to build the native Swift host for simulator and device,
+compiles XCTest, and uploads the simulator products. It does **not** claim camera or
+Meta verification merely because a framework compiles.
+
+## Run later in Simulator
+
+```
+xcrun simctl list devices available
+xcrun simctl boot <iphone-simulator-udid>
+open -a Simulator
+xcrun simctl install booted build/ios-simulator/Build/Products/Debug-iphonesimulator/Ariadne.app
+xcrun simctl launch booted com.ariadne.app
+xcrun simctl addmedia booted /absolute/path/to/a/test-receipt.jpg
+IOS_SIMULATOR_ID=<iphone-simulator-udid> bash tools/ios-build.sh test
+```
+
+The XCTest cases exercise private storage, traversal/symlink rejection, overwrite
+refusal, deletion, backup exclusion and bounded JPEG conversion. They do not fake a
+physical camera. Run them on Simulator; source-contract checks on Linux aren't XCTest.
+
+## Physical iPhone / distribution
+
+Generate the project, open it in Xcode, choose your Apple development team and signing
+identity, then select your phone and Run. An unsigned `.app` cannot be installed on a
+physical iPhone. TestFlight/App Store distribution additionally requires your Apple
+Developer provisioning and archive workflow; this change does not claim a signed IPA.
+
+For Meta, install Meta AI, pair supported glasses, and configure developer mode or a
+valid Wearables Developer Center registration. Override `META_APP_ID`, `META_CLIENT_TOKEN`
+and `DEVELOPMENT_TEAM` in local Xcode settings as appropriate. The committed 0/0 values
+are development defaults, not production credentials/authorization. Keep private local
+settings out of Git. The callback URL scheme is `ariadne://`. No secrets are needed in chat.
+
+## Acceptance checks still requiring runtime evidence
+
+1. Fresh install → open/create trip → centre capture → camera permission. Grant gives a
+   preview and photo; deny keeps Library/manual usable; Settings grant works on return.
+2. Capture portrait/landscape, then verify real photo review, Keep for later and editor.
+3. Cancel Library; select one/multiple photos, rotated JPEG/HEIC and an unreadable file.
+   Verify no empty record on cancel/error and no stranded picker after retry.
+4. Choose yesterday → photo, import and manual entry all save into yesterday. Future and
+   out-of-trip dates stay unavailable. Skip creates nothing until manual Save.
+5. Kill/relaunch after saving/deleting; verify images and recovery. Close/background during
+   camera startup/capture; late callbacks must not attach a photo to another session.
+6. Connect Meta → permission callback returns to Ariadne → actual STREAMING state → photo
+   arrives and saves on chosen date. Deny, cancel, missing Meta AI, disconnect, timeout,
+   folded glasses and backgrounding must not create phantom photos or false success.
+7. Verify real-device small-screen/landscape/iPad layout, safe areas, VoiceOver and large text.
+
+## Source cross-checks
+
+The Meta iOS CameraAccess sample and its package configuration were inspected for
+DAT 1.1.0 (registration, handleUrl, DeviceSession, permission, Camera.stream and photoDataPublisher):
+https://github.com/facebook/meta-wearables-dat-ios/tree/main/samples/CameraAccess
+
+Analytics opt-out: https://github.com/facebook/meta-wearables-dat-ios#opting-out-of-data-collection
+
+Local environment is Linux: `tools/ios-build.sh` fails explicitly here instead of
+pretending to build an Apple app. macOS CI/build and device results are separate evidence.
+
+### Verification at implementation time
+
+The Linux no-Gradle suite passed **122 tests**, including iPhone source-wiring checks;
+manifest/plist parsing, accessibility/source and documentation checks also passed.
+The native XCTest cases have **not** run here. Changes were pushed to PR #38, but no
+new macOS run was visible; explicit `gh workflow run ci.yml --ref arena/6ccc1a89-ariadne`
+was denied with HTTP 403 (integration lacks workflow-dispatch permission). Therefore
+neither the Swift host nor its Kotlin/Native bridge is claimed compile-verified yet.
+Run the configured workflow from GitHub or use the Mac commands above; fix any compiler
+findings before distributing an app. No signed IPA, simulator runtime or hardware result
+is claimed by the source-contract tests.
