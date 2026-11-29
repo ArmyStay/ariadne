@@ -44,6 +44,8 @@ fun main(args: Array<String>) {
         val settle: Int = 0,
         /** How far down the page to scroll before the still is taken. */
         val scrollTo: Float = 0f,
+        /** Deterministic multi-trip register fixtures; never used in the production app. */
+        val tripCount: Int = 0,
     )
 
     // Each shot's route lambda is called `settle` times, so a flow that needs more
@@ -52,9 +54,20 @@ fun main(args: Array<String>) {
 
     val shots = listOf(
         // The front door on a first run: no trip, so the form.
-        Shot("01-new-trip", 440, 900, seed = false, route = { it.startNewTrip() }),
-        Shot("01-new-trip-desktop", 1200, 800, seed = false, route = { it.startNewTrip() }),
+        Shot("01-new-trip", 440, 900, seed = false, route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.finishIntro() }, settle = 2),
+        Shot("01-new-trip-desktop", 1200, 800, seed = false, route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.finishIntro() }, settle = 2),
         Shot("01-onboarding", 440, 900, seed = false),
+        Shot("01-onboarding-small", 320, 640, seed = false),
+        Shot("01-onboarding-wide", 1280, 900, seed = false),
+        Shot("01-onboarding-expenses", 393, 852, seed = false, route = { it.confirmSetup("en", "INR") }, settle = 1),
+        Shot("01-onboarding-summary", 393, 852, seed = false,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("en", "INR") else it.onboardingPage(2) }, settle = 2),
+        Shot("01-onboarding-arabic", 393, 852, seed = false,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ar", "AED") else it.onboardingPage(0) }, settle = 2),
+        Shot("01-onboarding-tamil", 393, 852, seed = false,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("ta", "INR") else it.onboardingPage(0) }, settle = 2),
+        Shot("01-onboarding-polish-200", 393, 852, seed = false, fontScale = 2f,
+            route = { if (!it.state.value.preferencesConfirmed) it.confirmSetup("pl", "PLN") else it.onboardingPage(0) }, settle = 2),
         Shot("02-today", 440, 900, route = { it.go(Route.Home) }),
         Shot("02-today-desktop", 1200, 800, route = { it.go(Route.Home) }),
         // Part-scrolled, so the still shows the scroll rail half way down and not
@@ -66,6 +79,21 @@ fun main(args: Array<String>) {
         // The register: every trip on this device, one of them active.
         Shot("02a-trips", 440, 900, route = { it.go(Route.Trips) }),
         Shot("02a-trips-desktop", 1200, 800, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-reference-size", 393, 852, seed = false, tripCount = 3, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-reference-200", 440, 900, seed = false, tripCount = 3, fontScale = 2f, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-rotation", 440, 900, seed = false, tripCount = 12, scrollTo = 1f, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-compact", 320, 640, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-small", 360, 640, route = { it.go(Route.Trips) }),
+        Shot("02a-trips-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.Trips) }),
+        Shot("02e-manual-reference", 393, 852, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-reference-footer", 393, 852, route = { it.go(Route.ManualEntry) }, scrollTo = 1f),
+        Shot("02e-manual", 440, 900, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-small", 320, 640, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-desktop", 1200, 800, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-200", 440, 900, fontScale = 2f, route = { it.go(Route.ManualEntry) }),
+        Shot("02e-manual-categories-200", 440, 900, fontScale = 2f,
+            route = { it.go(Route.ManualEntry) }, scrollTo = 0.65f),
+        Shot("02e-manual-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.ManualEntry) }),
         Shot("02c-stats", 440, 900, route = { it.go(Route.Stats) }),
         Shot("02c-stats-desktop", 1200, 800, route = { it.go(Route.Stats) }),
         // Finished through the real ritual, so the breakdown below is the one the
@@ -76,6 +104,17 @@ fun main(args: Array<String>) {
                 if (m.state.value.stack.isNotEmpty()) m.confirmCurrent() else m.go(Route.Stats)
             },
         ),
+        Shot("02f-more", 440, 900, route = { it.go(Route.More) }),
+        Shot("02f-more-small", 320, 640, route = { it.go(Route.More) }),
+        Shot("02f-more-200", 440, 900, fontScale = 2f, route = { it.go(Route.More) }),
+        Shot("02f-more-desktop", 1200, 800, route = { it.go(Route.More) }),
+        Shot("02f-feedback", 440, 900, route = { it.go(Route.More) }, scrollTo = 1f),
+        Shot("02f-more-night", 440, 900, theme = Settings.Theme.DARK, route = { it.go(Route.More) }),
+        Shot("09-privacy", 440, 900, route = { it.go(Route.PrivacyPolicy) }),
+        Shot("09-privacy-200", 440, 900, fontScale = 2f, route = { it.go(Route.PrivacyPolicy) }),
+        Shot("09-terms", 440, 900, route = { it.go(Route.Terms) }),
+        Shot("09-terms-desktop", 1200, 800, route = { it.go(Route.Terms) }),
+        Shot("02c-stats-seven-days-small", 320, 640, route = { it.go(Route.Stats) }),
         Shot("02d-prefs", 440, 900, route = { it.go(Route.Preferences) }),
         Shot("03-trip", 440, 900, route = { it.go(Route.Trip) }),
         Shot("03-trip-desktop", 1200, 800, route = { it.go(Route.Trip) }),
@@ -130,6 +169,12 @@ fun main(args: Array<String>) {
         Shot("06-record", 440, 900, route = { it.openRecord(null) }, settle = 1),
         Shot("06b-detail", 440, 900, route = { it.openDetailFirst() }, settle = 1),
         Shot("06b-detail-desktop", 1200, 800, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06-record-laptop", 1366, 768, route = { it.openRecord(null) }, settle = 1),
+        Shot("06-record-ultrawide", 2560, 1080, route = { it.openRecord(null) }, settle = 1),
+        Shot("06-record-night-wide", 1440, 900, theme = Settings.Theme.DARK, route = { it.openRecord(null) }, settle = 1),
+        Shot("06b-detail-small", 320, 568, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06b-detail-short-window", 1024, 500, route = { it.openDetailFirst() }, settle = 1),
+        Shot("06b-detail-narrow-window", 800, 600, route = { it.openDetailFirst() }, settle = 1),
         Shot("07-trip-card", 440, 1000, route = { it.go(Route.TripCard("0")) }),
         Shot("08-search", 440, 900, route = { it.go(Route.Search) }),
         // Night paper, now reachable from Preferences instead of only from a still.
@@ -195,6 +240,7 @@ fun main(args: Array<String>) {
             shot.fontScale,
             shot.scrollTo,
             shot.route,
+            shot.tripCount,
         )
     }
     println("rendered ${shots.size} pages into ${outDir.absolutePath}")
@@ -222,8 +268,25 @@ private fun render(
     fontScale: Float,
     scrollTo: Float,
     route: (AppModel) -> Unit,
+    tripCount: Int,
 ) {
-    val graph = AppGraph(ShotServices(), SystemClock())
+    val services = ShotServices()
+    val clock = SystemClock()
+    if (tripCount > 0) kotlinx.coroutines.runBlocking {
+        val today = clock.today()
+        val currency = com.ariadne.model.CurrencyCode.of("INR")
+        repeat(tripCount) { index ->
+            val first = today.plusDays(if (index == 0) -1 else -index * 25)
+            val trip = com.ariadne.model.Trip("register-$index",
+                listOf("korea", "japan", "europe").getOrNull(index) ?: "Journey ${index + 1}",
+                first, first.plusDays(6), currency, currency,
+                closedAt = if (index == 0) null else 1L,
+                budgetMinor = listOf(10_000_000L, 7_500_000L, 15_000_000L)[index % 3])
+            services.store().createTrip(trip)
+            if (index != 0) repeat(7) { services.store().closeDay(trip.id, first.plusDays(it), 1L) }
+        }
+    }
+    val graph = AppGraph(services, clock)
     val model = graph.model
     model.start()
     settleBlocking(120)

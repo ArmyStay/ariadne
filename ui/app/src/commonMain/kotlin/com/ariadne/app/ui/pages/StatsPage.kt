@@ -28,10 +28,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.StatsWindow
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.design.Bone
@@ -55,16 +57,12 @@ import com.ariadne.model.Money
  */
 @Composable
 public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
-    val window = remember { mutableStateOf(StatsWindow.ALL) }
+    val window = remember { mutableStateOf(StatsWindow.Default) }
     val records = state.spendingRecords
-    val today = state.today ?: records.maxByOrNull { LocalDay.toEpochDay(it.date) }?.date
+    val today = state.calendarToday ?: state.today ?: records.maxByOrNull { LocalDay.toEpochDay(it.date) }?.date
         ?: LocalDay.fromEpochDay(0)
     val firstDate = records.minByOrNull { LocalDay.toEpochDay(it.date) }?.date
-    val start = when (window.value) {
-        StatsWindow.ALL -> firstDate ?: today
-        StatsWindow.SEVEN_DAYS -> today.plusDays(-6)
-        StatsWindow.THIRTY_DAYS -> today.plusDays(-29)
-    }
+    val start = window.value.start(today, firstDate)
     val inRange = records.filter { it.date >= start && it.date <= today }
     val converted = inRange.filter { it.homeMinor != null }
     val rangeTotal = converted.sumOf { it.homeMinor ?: 0L }
@@ -121,9 +119,9 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         Rule(paper, color = paper.edgeStrong)
         Spacer(Modifier.height(12.dp))
         WindowSelector(window.value, paper) { window.value = it }
-        Spacer(Modifier.height(3.dp))
-        Body(windowLabel(window.value, start, today, firstDate), paper, color = paper.inkFaint, size = 10.sp)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(10.dp))
+        Body(windowLabel(window.value, start, today, firstDate), paper, color = paper.inkFaint, size = 12.sp)
+        Spacer(Modifier.height(24.dp))
         if (!state.spendingLoaded) {
             Body("Loading your spending…", paper, color = paper.inkSoft, size = 13.sp)
         } else {
@@ -157,12 +155,12 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             )
 
             if (currencyTotals.isNotEmpty()) {
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(32.dp))
                 CurrencyBreakdown(currencyTotals, paper)
             }
 
             if (chartValues.isNotEmpty()) {
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(32.dp))
                 DailySpending(chartValues, state.spendingHomeCurrency, window.value, paper)
             }
         }
@@ -178,7 +176,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 lineHeight = 21.sp,
             )
         }
-        Spacer(Modifier.height(96.dp))
+        Spacer(Modifier.height(40.dp))
     }
 }
 
@@ -196,16 +194,11 @@ private fun SpendingSummary(
     paper: Paper,
     wide: Boolean,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-        Column(Modifier.weight(1f)) {
-            Body(if (window == StatsWindow.ALL) "Spent across all trips" else "Spent in this period",
-                paper, color = paper.inkSoft, size = 12.sp)
-            Spacer(Modifier.height(2.dp))
-            Numeral(Money.ofMinor(animatedLong(rangeTotal)).formatWithSymbol(currency), paper,
-                size = if (wide) 37.sp else 30.sp, weight = FontWeight.Medium)
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(horizontalAlignment = Alignment.End) {
+    Column(Modifier.fillMaxWidth()) {
+        SpendingAmount(if (window == StatsWindow.ALL) "Spent across all trips" else "Spent in this period",
+            rangeTotal, currency, paper, wide)
+        Spacer(Modifier.height(18.dp))
+        Column {
             Body("Average per day", paper, color = paper.inkFaint, size = 11.sp)
             Spacer(Modifier.height(4.dp))
             Numeral(Money.ofMinor(average).formatWithSymbol(currency), paper,
@@ -216,7 +209,7 @@ private fun SpendingSummary(
     if (showAppTotal) {
         Spacer(Modifier.height(12.dp))
         Rule(paper, color = paper.edge)
-        Row(Modifier.fillMaxWidth().padding(top = 9.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Body("All-time total · all trips", paper, color = paper.inkSoft, size = 12.sp)
             Numeral(Money.ofMinor(appTotal).formatWithSymbol(currency), paper, color = paper.inkMid, size = 14.sp)
         }
@@ -233,12 +226,6 @@ private fun SpendingSummary(
     }
     Spacer(Modifier.height(14.dp))
     Rule(paper, color = paper.edgeStrong)
-}
-
-private enum class StatsWindow(val optionLabel: String) {
-    ALL("All time"),
-    SEVEN_DAYS("7 days"),
-    THIRTY_DAYS("30 days"),
 }
 
 private data class CategorySpend(
@@ -272,8 +259,7 @@ private fun chartBuckets(
     val converted = records.filter { it.homeMinor != null }
     if (window == StatsWindow.ALL) {
         return converted.groupBy { it.date.iso.substring(0, 7) }
-            .toSortedMap()
-            .entries.toList()
+            .entries.sortedBy { it.key }
             .takeLast(12)
             .map { (key, rows) ->
                 val month = key.substringAfter('-').toIntOrNull() ?: 1
@@ -312,7 +298,7 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
             Box(Modifier.fillMaxWidth(progress).fillMaxSize().background(paper.blue))
         }
         Spacer(Modifier.height(7.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Body("Spent ${Money.ofMinor(spent).formatWithSymbol(trip.baseCurrency)} of ${Money.ofMinor(budget).formatWithSymbol(trip.baseCurrency)}",
                 paper, color = paper.inkSoft, size = 10.sp)
             Body(
@@ -460,7 +446,7 @@ private fun CategoryRows(totals: List<CategorySpend>, total: Long, currency: Cur
         val tint = (index.toFloat() / (totals.lastIndex.coerceAtLeast(1))) * 0.48f
         val color = lerp(paper.blue, paper.bg, tint)
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 9.dp),
+            Modifier.fillMaxWidth().padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(9.dp).background(color))
@@ -499,7 +485,7 @@ private fun CurrencyBreakdown(
     Rule(paper, color = paper.edge)
     totals.forEachIndexed { index, (currency, values) ->
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -534,9 +520,11 @@ private fun DailySpending(values: List<Pair<String, Long>>, currency: CurrencyCo
 private fun WindowSelector(selected: StatsWindow, paper: Paper, onChoose: (StatsWindow) -> Unit) {
     Row(Modifier.fillMaxWidth()) {
         StatsWindow.entries.forEach { window ->
+            val chosen = window == selected
             Column(
                 Modifier.weight(1f).heightIn(min = 44.dp)
                     .tap("Show ${window.optionLabel}") { onChoose(window) }
+                    .semantics { this.selected = chosen }
                     .padding(end = 8.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -667,3 +655,14 @@ private fun niceStep(raw: Long): Long {
 }
 
 // ── III. what it was ───────────────────────────────────────────────────────
+
+/** The real Stats amount block, also used with explicitly labelled onboarding sample data. */
+@Composable
+internal fun SpendingAmount(label: String, amount: Long, currency: CurrencyCode, paper: Paper, wide: Boolean) {
+    Column(Modifier.fillMaxWidth()) {
+        Body(label, paper, color = paper.inkSoft, size = 12.sp)
+        Spacer(Modifier.height(2.dp))
+        Numeral(Money.ofMinor(animatedLong(amount)).formatWithSymbol(currency), paper,
+            size = if (wide) 37.sp else 30.sp, weight = FontWeight.Medium)
+    }
+}

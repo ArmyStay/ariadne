@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,7 +33,6 @@ import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
-import com.ariadne.design.Masthead
 import com.ariadne.design.Optical
 import com.ariadne.design.Page
 import com.ariadne.design.Paper
@@ -73,31 +73,29 @@ public fun NewTripPage(
         ) {
             // The front door carries no plate number: the book's plates are the pages
             // of the trip, and this page is the door before them.
-            Masthead(
-                number = "",
-                eyebrow = if (state.trip == null) "Ariadne" else "another trip",
-                title = "Create a trip",
-                paper = paper,
-                italic = true,
-                wide = wide,
-                lede = "Give it a name and dates. A budget is optional.",
-            )
+            Label("Ariadne", paper, size = 11.sp)
+            Spacer(Modifier.height(12.dp))
+            Text(if (state.trips.isEmpty()) "Your first trip" else "Create a trip",
+                color = paper.ink, fontFamily = Bone.Sans, fontWeight = FontWeight.SemiBold,
+                fontSize = 28.sp, lineHeight = 34.sp)
+            Spacer(Modifier.height(8.dp))
+            Body("Choose a name and dates. You can add a budget now or later.", paper, size = 15.sp)
 
             Spacer(Modifier.height(26.dp))
 
             DraftField(
-                label = "the trip",
-                placeholder = "Bangkok & Home",
+                label = "Trip name",
+                placeholder = "Weekend in Warsaw",
                 value = d.name,
                 paper = paper,
                 wide = wide,
-                serif = true,
+                serif = false,
                 onChange = { model.editDraft(name = it) },
             )
 
             DraftField(
-                label = "where",
-                placeholder = "Bangkok — or a coast, or a train",
+                label = "Destination (optional)",
+                placeholder = "Warsaw, Poland",
                 value = d.place,
                 paper = paper,
                 wide = wide,
@@ -111,7 +109,7 @@ public fun NewTripPage(
             // two facts rather than one merged field.
             val from = @Composable {
                 DraftField(
-                    label = "from",
+                    label = "Start date",
                     placeholder = "2026-11-24",
                     value = d.startIso,
                     paper = paper,
@@ -122,7 +120,7 @@ public fun NewTripPage(
             }
             val to = @Composable {
                 DraftField(
-                    label = "to",
+                    label = "End date",
                     placeholder = "2026-11-30",
                     value = d.endIso,
                     paper = paper,
@@ -145,14 +143,15 @@ public fun NewTripPage(
             // not typed as three letters. It used to accept anything that fit, which
             // meant a trip could be opened in a currency the app could not scale.
             CurrencyField(
-                label = "currency",
+                label = "Trip currency",
                 code = d.currency,
+                note = "Home currency: ${state.homeCurrency}. This trip can use a different currency.",
                 paper = paper,
                 onChoose = { model.editDraft(currency = it) },
             )
 
             DraftField(
-                label = "budget, if you have one",
+                label = "Budget (optional)",
                 placeholder = "25000",
                 value = d.budget,
                 paper = paper,
@@ -175,21 +174,17 @@ public fun NewTripPage(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
-                    Action("Create trip", paper, { model.commitDraft() }, accent = true)
+                    SetupButton("Create trip", paper, enabled = !state.busy) { model.commitDraft() }
                 }
                 QuietOpen(paper, model)
             }
 
+            if (state.trips.isEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                SetupLink("Try a sample trip", paper, !state.busy, model::startTripDemo)
+                SetupLink("Join with a code", paper, !state.busy, model::openJoinTrip)
+            }
             Spacer(Modifier.height(30.dp))
-            Rule(paper, color = paper.edge)
-            Spacer(Modifier.height(10.dp))
-            Label(
-                "no account · no server · no sync",
-                paper,
-                color = paper.inkFaint,
-                size = 9.sp,
-                tracking = 1.5.sp,
-            )
         }
     }
 }

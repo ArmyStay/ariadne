@@ -165,7 +165,10 @@ public class InMemoryStore : Store {
     public override suspend fun capturesReadyForExtraction(nowMillis: Long): List<Capture> =
         captures.values.filter { it.state == CaptureState.QUEUED }.sortedBy { it.createdAt }
 
-    public override suspend fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?) = Unit
+    public override suspend fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?) {
+        captures[id]?.let { captures[id] = it.copy(failedAttempts = failedAttempts, retryNotBefore = notBefore) }
+        bump()
+    }
 
     public override suspend fun staleExtractions(): List<Capture> =
         captures.values.filter { it.state == CaptureState.EXTRACTING }
