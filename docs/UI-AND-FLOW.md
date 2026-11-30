@@ -788,7 +788,7 @@ the rotation case is decided inside the overlay from the window's own measuremen
 not from that flag.)
 
 **The glasses panel.** Opened by the corner mark, over a 45 % scrim; tapping the scrim
-closes it. A card in `paper.raised` with a hairline and 20dp corners:
+closes it. A card in `paper.raised` with a hairline, 24dp corners, and 18dp inset (concentric 6dp inner controls):
 
 - `META AI GLASSES` (8sp, `inkGhost`);
 - the serif headline — *"They are paired."* or *"Not paired yet."* (24sp);
@@ -813,7 +813,7 @@ the journey's name and nothing else.
 - one serif line — *"A photograph belongs to a day that has happened. Yesterday's receipt
   can be filed on yesterday; tomorrow's cannot be filed at all."*;
 - the trip's days that have happened, newest first, four to a row and scrolling past
-  232dp: each a 10dp-cornered pip with the weekday in 7sp caps over the date in 10sp
+  232dp: each a concentric 6dp-cornered pip (`24dp - 18dp`) with the weekday in 7sp caps over the date in 10sp
   (`TUE` / `24 NOV`, and `TODAY` where today would be the weekday). The shutter's day is
   filled `blue` with `onBlue` text; `contentDescription = "File on 24 Nov"`;
 - **DONE** as a quiet action.

@@ -49,6 +49,7 @@ import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
 import com.ariadne.design.Title
+import com.ariadne.design.nestedCornerRadius
 import com.ariadne.model.LocalDay
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -304,6 +305,9 @@ private fun GlassesButton(wearable: WearableCapture, paper: Paper, onClick: () -
 private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -> Unit) {
     val connected = wearable?.connected == true
     val state = wearable?.status ?: "Not on this device"
+    val sheetRadius = 24.dp
+    val sheetInset = 18.dp
+    val actionRadius = nestedCornerRadius(sheetRadius, sheetInset)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Box(
             Modifier
@@ -315,10 +319,10 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 22.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(sheetRadius))
                 .background(paper.raised)
-                .border(Bone.Hairline, paper.edge, RoundedCornerShape(20.dp))
-                .padding(22.dp),
+                .border(Bone.Hairline, paper.edge, RoundedCornerShape(sheetRadius))
+                .padding(sheetInset),
         ) {
             Label("meta ai glasses", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.4.sp)
             Spacer(Modifier.height(10.dp))
@@ -353,7 +357,7 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
                         paper,
                         { wearable.disconnect() },
                         fill = false,
-                        corner = 14.dp,
+                        corner = actionRadius,
                     )
                 } else {
                     Action(
@@ -361,7 +365,7 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
                         paper,
                         { wearable.connect() },
                         fill = false,
-                        corner = 14.dp,
+                        corner = actionRadius,
                     )
                 }
                 Spacer(Modifier.height(10.dp))
@@ -450,6 +454,9 @@ private fun DaySheet(
     onChoose: (LocalDay) -> Unit,
     onClose: () -> Unit,
 ) {
+    val sheetRadius = 24.dp
+    val sheetInset = 18.dp
+    val pipRadius = nestedCornerRadius(sheetRadius, sheetInset)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Box(
             Modifier
@@ -461,10 +468,10 @@ private fun DaySheet(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 22.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(sheetRadius))
                 .background(paper.raised)
-                .border(Bone.Hairline, paper.edge, RoundedCornerShape(20.dp))
-                .padding(22.dp),
+                .border(Bone.Hairline, paper.edge, RoundedCornerShape(sheetRadius))
+                .padding(sheetInset),
         ) {
             Label("the day", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.4.sp)
             Spacer(Modifier.height(10.dp))
@@ -498,6 +505,7 @@ private fun DaySheet(
                                     selected = day == selected,
                                     isToday = today != null && day == today,
                                     paper = paper,
+                                    corner = pipRadius,
                                     modifier = Modifier.weight(1f),
                                     onClick = { onChoose(day) },
                                 )
@@ -523,18 +531,20 @@ private fun DayPip(
     selected: Boolean,
     isToday: Boolean,
     paper: Paper,
+    corner: androidx.compose.ui.unit.Dp = 6.dp,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val ink = if (selected) paper.onBlue else paper.inkMid
+    val pipShape = RoundedCornerShape(corner)
     Column(
         modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(pipShape)
             .background(if (selected) paper.blue else Color.Transparent)
             .border(
                 Bone.Hairline,
                 if (selected) paper.blueEdge else paper.edge,
-                RoundedCornerShape(10.dp),
+                pipShape,
             )
             .semantics { contentDescription = "File on ${spokenDay(day.iso)}" }
             .tap("File this photograph on that day") { onClick() }
@@ -593,14 +603,20 @@ private fun CaptureSidePill(text: String, glyph: Glyph, paper: Paper, onClick: (
 @Composable
 private fun ImportPhotoCard(paper: Paper, onImport: () -> Unit) {
     if (!pickerAvailable()) return
-    val shape = RoundedCornerShape(20.dp)
+    val cardRadius = 20.dp
+    val cardInset = 14.dp
+    val thumbRadius = nestedCornerRadius(cardRadius, cardInset)
+    val thumbInset = 3.dp
+    val photoRadius = nestedCornerRadius(thumbRadius, thumbInset)
+    val shape = RoundedCornerShape(cardRadius)
+    val thumbShape = RoundedCornerShape(thumbRadius)
     Row(Modifier.fillMaxWidth().clip(shape).background(paper.blueWash)
         .border(Bone.Hairline, paper.edge, shape).tap("Import receipt photos", onClick = onImport)
-        .padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+        .padding(cardInset), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(48.dp).shadow(3.dp, RoundedCornerShape(5.dp)).background(paper.raised)
-            .padding(3.dp), contentAlignment = Alignment.Center) {
-            TripStockPhoto(7, Modifier.fillMaxSize().alpha(if (paper.isNight) 0.65f else 1f))
+        Box(Modifier.size(48.dp).shadow(3.dp, thumbShape).clip(thumbShape).background(paper.raised)
+            .padding(thumbInset), contentAlignment = Alignment.Center) {
+            TripStockPhoto(7, Modifier.fillMaxSize().clip(RoundedCornerShape(photoRadius)).alpha(if (paper.isNight) 0.65f else 1f))
         }
         Column(Modifier.weight(1f)) {
             Body("Keep the little details", paper, size = 15.sp, lineHeight = 21.sp)

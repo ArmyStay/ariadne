@@ -78,7 +78,9 @@ import com.ariadne.design.Bone
 import com.ariadne.design.ScrollRail
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
+import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.NavRow
+import com.ariadne.design.nestedCornerRadius
 import com.ariadne.design.Reveal
 import com.ariadne.design.SectionBreak
 import com.ariadne.design.Rule
@@ -580,7 +582,9 @@ private fun HomeBalancePanel(
     // The panel and the pressed blue are one value, so the two darks on this page
     // cannot drift apart in a later edit.
     val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
-    val shape = RoundedCornerShape(16.dp)
+    val panelRadius = 16.dp
+    val panelVerticalInset = 14.dp
+    val shape = RoundedCornerShape(panelRadius)
     Box(
         Modifier
             .fillMaxWidth()
@@ -614,7 +618,7 @@ private fun HomeBalancePanel(
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 16.dp),
+                .padding(horizontal = 22.dp, vertical = panelVerticalInset),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(Color.White, CircleShape))
@@ -639,16 +643,16 @@ private fun HomeBalancePanel(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Body(status, paper, color = Color.White.copy(alpha = 0.68f), size = 12.sp)
                 Spacer(Modifier.weight(1f))
-                HomeCloseDayAction(paper, onCloseDay)
+                HomeCloseDayAction(paper, onCloseDay, corner = nestedCornerRadius(panelRadius, panelVerticalInset))
             }
         }
     }
 }
 
 @Composable
-private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit) {
+private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit, corner: Dp = 2.dp) {
     val outline = Color.White.copy(alpha = 0.72f)
-    val shape = RoundedCornerShape(2.dp)
+    val shape = RoundedCornerShape(corner)
     Row(
         Modifier
             .heightIn(min = 44.dp)
@@ -1133,7 +1137,7 @@ private fun PreferencesGroup(
         mutableStateOf(title == "Currencies & dates")
     }
     val rotation by animateFloatAsState(if (expanded) 90f else 0f, label = "settings-chevron")
-    Leaf(paper = paper, inset = 12.dp, radius = 12.dp, tint = paper.raised, edge = paper.edge) {
+    Leaf(paper = paper, inset = 12.dp, radius = 16.dp, tint = paper.raised, edge = paper.edge) {
         Row(
             Modifier.fillMaxWidth()
                 .heightIn(min = 58.dp)
@@ -1458,12 +1462,14 @@ private fun PrefPaper(
             Modifier.fillMaxWidth().padding(bottom = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            val chipShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 2.dp)
             options.forEach { (value, text) ->
                 val chosen = value == theme
                 Box(
                     Modifier
                         .heightIn(min = 44.dp)
-                        .border(Bone.Hairline, if (chosen) paper.blue else paper.edge)
+                        .clip(chipShape)
+                        .border(Bone.Hairline, if (chosen) paper.blue else paper.edge, chipShape)
                         .tap("Choose $text") { onChoose(value) }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     contentAlignment = Alignment.Center,
@@ -1573,10 +1579,12 @@ private fun RateRow(
                 Spacer(Modifier.width(12.dp))
                 // The field is the thing you have to find and hit, so it is a ruled
                 // box with a visible baseline rather than a line of floating type.
+                val rateFieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 2.dp)
                 Box(
                     Modifier
                         .width(104.dp)
-                        .background(paper.sunk)
+                        .clip(rateFieldShape)
+                        .background(paper.sunk, rateFieldShape)
                         .padding(horizontal = 10.dp, vertical = 7.dp),
                 ) {
                     BasicTextField(
