@@ -271,4 +271,28 @@ class ArtifactAdversarialTest {
             .readText().contains(".toSortedMap("), "Stats must compile on Wasm, not only JVM")
     }
 
+    @Test fun rounded_containers_propagate_concentric_nested_corner_radii() {
+        val leaves = File("core/design/src/commonMain/kotlin/com/ariadne/design/Leaves.kt").readText()
+        val components = File("core/design/src/commonMain/kotlin/com/ariadne/design/Components.kt").readText()
+        val capture = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/CaptureOverlay.kt").readText()
+        val trips = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/TripsPage.kt").readText()
+        val frame = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/FramePage.kt").readText()
+        val indexHtml = File("app/wasm/src/wasmJsMain/resources/index.html").readText()
+
+        assertTrue(leaves.contains("public fun nestedCornerRadius("))
+        assertTrue(leaves.contains("LocalContainerInnerRadius provides childRadius"))
+        assertTrue(components.contains("corner: Dp = LocalContainerInnerRadius.current ?: 2.dp"))
+        assertEquals(
+            2,
+            Regex("corner: Dp = LocalContainerInnerRadius\\.current \\?: 2\\.dp").findAll(components).count(),
+            "Both Action and OutlineAction must default to LocalContainerInnerRadius ?: 2.dp",
+        )
+        assertTrue(capture.contains("nestedCornerRadius(sheetRadius, sheetInset)"))
+        assertTrue(capture.contains("nestedCornerRadius(cardRadius, cardInset)"))
+        assertTrue(trips.contains("nestedCornerRadius(cardRadius, cardInset)"))
+        assertTrue(trips.contains("nestedCornerRadius(imageRadius, badgeInset)"))
+        assertTrue(frame.contains("nestedCornerRadius(outerRadius, inset)"))
+        assertTrue(indexHtml.contains("calc(var(--card-radius) - var(--card-padding))"))
+    }
+
 }

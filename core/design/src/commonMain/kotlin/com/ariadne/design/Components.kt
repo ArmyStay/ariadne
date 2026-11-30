@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -253,11 +254,11 @@ public fun Action(
      */
     icon: Glyph? = null,
     /**
-     * The corner radius. Two dp by default — a block, not a card. A page whose
-     * reference draws a rounded button (the photograph sheet) passes 14 dp, and
-     * that is the only place in the book where a control is round.
+     * The corner radius. Defaults to the enclosing container's nested corner radius
+     * (`outer - inset`, clamped to 2 dp) when inside a rounded card/sheet, or 2 dp
+     * when sitting directly on a ruled page.
      */
-    corner: Dp = 2.dp,
+    corner: Dp = LocalContainerInnerRadius.current ?: 2.dp,
 ) {
     // A blue action claims its surface's one blue. Disabled actions are drawn on
     // sunk paper, so they do not claim it: an inert bar is not the thing to do.
@@ -271,14 +272,13 @@ public fun Action(
         !enabled -> paper.inkFaint
         else -> paper.onBlue
     }
+    val actionShape = shape(corner)
     Box(
         modifier
             .fillMaxWidth()
             .heightIn(min = Bone.ButtonHeight)
-            // A 2dp square radius: enough that it does not look like a broken
-            // corner on a renderer without antialiasing, too little to read as a
-            // card. The reference's blocks are rectangles.
-            .background(bg, shape(corner))
+            .clip(actionShape)
+            .background(bg, actionShape)
             .tap(text, enabled = enabled) { onClick() }
             .semantics { contentDescription = text }
             .padding(horizontal = 20.dp, vertical = 17.dp),
@@ -327,12 +327,15 @@ public fun OutlineAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    corner: Dp = LocalContainerInnerRadius.current ?: 2.dp,
 ) {
+    val actionShape = shape(corner)
     Box(
         modifier
             .fillMaxWidth()
             .heightIn(min = Bone.ButtonHeight)
-            .border(Bone.Hairline, if (enabled) paper.edgeStrong else paper.edge, shape(2.dp))
+            .clip(actionShape)
+            .border(Bone.Hairline, if (enabled) paper.edgeStrong else paper.edge, actionShape)
             .tap(text, enabled = enabled) { onClick() }
             .semantics { contentDescription = text }
             .padding(horizontal = 20.dp, vertical = 17.dp),

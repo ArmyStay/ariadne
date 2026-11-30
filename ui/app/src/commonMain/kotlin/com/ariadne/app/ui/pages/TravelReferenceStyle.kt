@@ -69,10 +69,14 @@ internal fun TravelButton(text: String, paper: Paper, enabled: Boolean = true, o
 
 @Composable
 internal fun TravelPanel(paper: Paper, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(24.dp),
-        ambientColor = paper.blue.copy(alpha = .05f), spotColor = paper.blue.copy(alpha = .04f))
-        .background(if (paper.isNight) paper.raised else Color(0xFFF9F9FC), RoundedCornerShape(24.dp))
-        .padding(horizontal = 18.dp, vertical = 6.dp), content = content)
+    val outer = 24.dp
+    val inset = 18.dp
+    androidx.compose.runtime.CompositionLocalProvider(LocalContainerInnerRadius provides nestedCornerRadius(outer, inset)) {
+        Column(modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(outer),
+            ambientColor = paper.blue.copy(alpha = .05f), spotColor = paper.blue.copy(alpha = .04f))
+            .background(if (paper.isNight) paper.raised else Color(0xFFF9F9FC), RoundedCornerShape(outer))
+            .padding(horizontal = inset, vertical = 6.dp), content = content)
+    }
 }
 
 @Composable

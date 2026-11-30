@@ -67,6 +67,7 @@ import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
+import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.Masthead
 import com.ariadne.design.OutlineAction
 import com.ariadne.design.Page
@@ -288,14 +289,17 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
     var message by rememberSaveable { mutableStateOf("") }
     var topic by rememberSaveable { mutableStateOf("Problem") }
     LaunchedEffect(Unit) { model.clearFeedbackCopy() }
-    Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge.copy(alpha = 0.65f), inset = 20.dp) {
+    Leaf(paper = paper, radius = 22.dp, inset = 16.dp, tint = paper.blueWash, edge = paper.blueEdge.copy(alpha = 0.65f)) {
+        val innerShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 6.dp)
         Title("Help make it better", paper, size = 26.sp, lineHeight = 30.sp)
         Spacer(Modifier.height(8.dp))
         Body("Something confusing, broken, or missing? Write a note you can review before sharing.", paper, color = paper.inkSoft, size = 13.sp, lineHeight = 20.sp)
         Spacer(Modifier.height(16.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Problem", "Suggestion", "Something else").forEach { choice ->
-                Box(Modifier.heightIn(min = 44.dp).background(if (topic == choice) paper.ink else paper.raised)
+                Box(Modifier.heightIn(min = 44.dp).clip(innerShape)
+                    .background(if (topic == choice) paper.ink else paper.raised, innerShape)
+                    .border(Bone.Hairline, if (topic == choice) paper.ink else paper.edge, innerShape)
                     .tap("Feedback topic: $choice") { topic = choice; model.clearFeedbackCopy() }
                     .semantics { selected = topic == choice }.padding(horizontal = 12.dp, vertical = 12.dp)) {
                     Body(choice, paper, color = if (topic == choice) paper.onBlue else paper.inkMid, size = 12.sp)
