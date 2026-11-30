@@ -41,4 +41,16 @@ class TripSummaryTest {
         assertEquals(0L, result.days[day.plusDays(1)])
         assertEquals(1, result.deleted, "A restored frame is not still deleted")
     }
+    @Test fun frankfurter_allowlist_accepts_only_https_rate_queries_without_fragments_or_credentials() {
+        val url = requireNotNull(Frankfurter.url(usd, listOf(eur, CurrencyCode.of("JPY"))))
+        val dayUrl = requireNotNull(Frankfurter.urlForDay(usd, listOf(eur), day))
+        assertTrue(Frankfurter.isAllowedUrl(url))
+        assertTrue(Frankfurter.isAllowedUrl(dayUrl))
+        assertTrue(Frankfurter.isAllowedUrl("https://api.frankfurter.app:443/latest?from=USD&to=EUR,JPY"))
+        assertFalse(Frankfurter.isAllowedUrl("http://api.frankfurter.app/latest?from=USD&to=EUR"))
+        assertFalse(Frankfurter.isAllowedUrl("https://evil.example/latest?from=USD&to=EUR"))
+        assertFalse(Frankfurter.isAllowedUrl("https://user@api.frankfurter.app/latest?from=USD&to=EUR"))
+        assertFalse(Frankfurter.isAllowedUrl("https://api.frankfurter.app/latest?from=USD&to=EUR#frag"))
+        assertFalse(Frankfurter.isAllowedUrl("https://api.frankfurter.app/latest?from=USD&to=EUR&extra=1"))
+    }
 }

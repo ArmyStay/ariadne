@@ -198,8 +198,7 @@ private class AndroidServices(
 
     override val storageDisclosure: String =
         "Trip records, receipt photographs, OCR text, merchant names, and notes stay in Ariadne's private app storage on this device. " +
-            "Nothing is synced. Uninstalling Ariadne removes this local data; export the trip card or a ZIP first. " +
-            "ZIPs cannot be restored in this build."
+            "Nothing is synced. Uninstalling Ariadne removes this local data; export a ZIP archive first if you want to restore your record later."
 
     override val rateDisclosure: String =
         "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."

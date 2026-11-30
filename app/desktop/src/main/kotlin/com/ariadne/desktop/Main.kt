@@ -12,6 +12,7 @@ import com.ariadne.app.AppGraph
 import com.ariadne.app.PlatformServices
 import com.ariadne.app.ui.AriadneApp
 import com.ariadne.app.ui.pages.LocalDataArchiveExporter
+import com.ariadne.app.ui.pages.LocalPhotoImageRenderer
 import com.ariadne.core.time.SystemClock
 import com.ariadne.extract.TextRecognizer
 import java.io.File
@@ -23,7 +24,9 @@ import java.io.File
  * and drop. It is where the demo's evening half runs.
  */
 fun main() {
-    val graph = AppGraph(DesktopServices(), SystemClock())
+    val services = DesktopServices()
+    val renderer = DesktopPhotoImageRenderer(services.photosDirectory)
+    val graph = AppGraph(services, SystemClock())
     application {
         Window(
             onCloseRequest = {
@@ -37,8 +40,9 @@ fun main() {
             // The system file dialog, supplied to the shared UI exactly as the
             // camera is on Android: the page asks "which image?", the target
             // answers with whatever its platform calls a picker.
-            ProvideDesktopPhotoPicker(null) {
+            ProvideDesktopPhotoPicker(window) {
                 androidx.compose.runtime.CompositionLocalProvider(
+                    LocalPhotoImageRenderer provides renderer,
                     LocalDataArchiveExporter provides DesktopDataArchiveExporter,
                 ) {
                     AriadneApp(model = graph.model)
@@ -51,15 +55,15 @@ fun main() {
 private class DesktopServices : PlatformServices {
     override fun preferredLocales(): List<String> = listOf(java.util.Locale.getDefault().toLanguageTag())
     private val dbFile = File(System.getProperty("user.home"), ".ariadne/ariadne.db")
-    private val photosDirectory = File(dbFile.parentFile, "photographs")
+    val photosDirectory: File = File(dbFile.parentFile, "photographs")
 
     override val storageDisclosure: String =
         "Trips and rates are stored in the local database under .ariadne; receipt photographs are kept beside it on this device. " +
             "Nothing is synced. The .ariadne folder can remain after uninstalling the app; deleting that folder removes " +
-            "this local data. Export the trip card or a ZIP first. ZIPs cannot be restored in this build."
+            "this local data. Export a ZIP archive to back up or restore your record across devices."
 
     override val rateDisclosure: String =
-        "This build does not fetch rates online. Rates you enter are kept locally, and the date shown is the saved rate's effective date."
+        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
         io = kotlinx.coroutines.Dispatchers.IO,
@@ -117,7 +121,15 @@ private class DesktopServices : PlatformServices {
         false
     }
 
-    override fun recognizer(): TextRecognizer = TesseractTextRecognizer()
+    override fun recognizer(): TextRecognizer {
+        val tessdata = Tess4JTextRecognizer.defaultDataPath()
+        return FallbackDesktopTextRecognizer(
+            primary = Tess4JTextRecognizer(dataPath = tessdata),
+            fallback = TesseractTextRecognizer(dataPath = tessdata),
+        )
+    }
+
+    override fun rateSource(): com.ariadne.fx.RateSource = DesktopRateSource()
 
     override fun files(): com.ariadne.app.PhotoFiles = DesktopFiles(photosDirectory)
 

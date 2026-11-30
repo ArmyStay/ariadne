@@ -9,3 +9,7 @@ open class Context {
         const val CLIPBOARD_SERVICE: String = "clipboard"
     }
 }
+
+class Intent {
+    fun setType(type: String): Intent = this
+}

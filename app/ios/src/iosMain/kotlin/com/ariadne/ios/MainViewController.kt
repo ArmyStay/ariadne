@@ -61,7 +61,7 @@ fun MainViewController(media: IosMediaBridge): UIViewController {
             com.ariadne.app.ui.pages.LocalWearableCapture provides wearable.takeIf { it.available },
             com.ariadne.app.ui.pages.LocalPhotoImageRenderer provides photos,
             LocalTripCardImageExporter provides IosTripCardImageExporter { host },
-            LocalDataArchiveExporter provides IosDataArchiveExporter { host },
+            LocalDataArchiveExporter provides IosDataArchiveExporter(media) { host },
         ) {
             AriadneApp(model = graph.model, wide = false)
         }
@@ -77,12 +77,14 @@ private class IosServices(private val media: IosMediaBridge) : PlatformServices 
 
     override val storageDisclosure: String =
         "Trip records stay in this app's local database. Receipt photos are stored in private Application Support, excluded from iCloud backup. Nothing is synced by Ariadne. " +
-            "Uninstalling Ariadne removes this local data; export the trip card or a ZIP first. " +
-            "ZIPs cannot be restored in this build."
+            "Uninstalling Ariadne removes this local data; export a ZIP archive first if you want to restore your record later."
 
 
     override val rateDisclosure: String =
-        "This build does not fetch rates online. Rates you enter are kept in the local database, and the date shown is the saved rate's effective date."
+        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
+
+    override fun rateSource(): com.ariadne.fx.RateSource? =
+        IosRateSource(media).takeIf { media.fetchRates != null }
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
         io = kotlinx.coroutines.Dispatchers.IO,
@@ -174,8 +176,23 @@ private class IosTripCardImageExporter(
 
 @OptIn(ExperimentalForeignApi::class)
 private class IosDataArchiveExporter(
+    private val media: IosMediaBridge,
     private val hostController: () -> UIViewController,
 ) : DataArchiveExporter {
+    override val canImportZip: Boolean get() = media.pickArchive != null
+
+    override suspend fun pickZip(): ByteArray? {
+        val open = media.pickArchive ?: return null
+        check(media.archiveResult == null) { "A data archive picker is already open." }
+        return kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+            media.archiveResult = continuation
+            continuation.invokeOnCancellation {
+                if (media.archiveResult === continuation) media.archiveResult = null
+            }
+            open()
+        }
+    }
+
     private var documentDelegate: platform.UIKit.UIDocumentPickerDelegateProtocol? = null
     override suspend fun saveText(fileName: String, text: String, mime: String): Boolean {
         val path = NSTemporaryDirectory() + fileName

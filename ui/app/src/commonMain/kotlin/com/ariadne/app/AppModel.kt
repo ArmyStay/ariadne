@@ -569,6 +569,110 @@ public class AppModel(
         }
     }
 
+    /** Pick an `ariadne-export-v1` ZIP archive through [exporter] and restore it locally. */
+    public fun importData(exporter: DataArchiveExporter?) {
+        if (exporter == null || !exporter.canImportZip) {
+            say("Archive restore is not available in this build.")
+            return
+        }
+        if (_state.value.busy) return
+        scope.launch {
+            _state.value = _state.value.copy(busy = true)
+            try {
+                val bytes = exporter.pickZip()
+                if (bytes != null) {
+                    restoreArchiveBytesLocked(bytes)
+                }
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (failure: Exception) {
+                report(failure)
+                say(failure.message ?: "The archive could not be restored.")
+            } finally {
+                _state.value = _state.value.copy(busy = false)
+            }
+        }
+    }
+
+    /** Direct byte-array restore entry point for deterministic tests and platform import surfaces. */
+    public fun importArchiveBytes(bytes: ByteArray) {
+        if (_state.value.busy) return
+        scope.launch {
+            _state.value = _state.value.copy(busy = true)
+            try {
+                restoreArchiveBytesLocked(bytes)
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (failure: Exception) {
+                report(failure)
+                say(failure.message ?: "The archive could not be restored.")
+            } finally {
+                _state.value = _state.value.copy(busy = false)
+            }
+        }
+    }
+
+    private suspend fun restoreArchiveBytesLocked(bytes: ByteArray) {
+        val decoded = DataArchiveCodec.decodeArchive(bytes)
+        photoLifecycle.replaceFromArchive(decoded)
+        lastDeleted = null
+        fxRates = store.allRates()
+        fx = FxTable(fxRates)
+        settings = store.settings()
+        val suggestion = OnboardingPreferences.suggest(preferredLocales)
+        val trips = store.trips()
+        val activeOpen = trips.firstOrNull { !it.isClosed }
+        _state.value = _state.value.copy(
+            history = emptyList(),
+            appLanguage = SetupLanguage.of(settings.appLanguage)?.tag ?: suggestion.language,
+            homeCurrency = settings.homeCurrency.code,
+            suggestedCurrency = suggestion.currency,
+            preferencesConfirmed = settings.preferencesConfirmed,
+            introCompleted = settings.introCompleted,
+            onboardingStep = if (settings.preferencesConfirmed) 2 else 0,
+            theme = settings.theme,
+            displayName = settings.displayName,
+            reminder = settings.reminder.normalised(),
+            reminderAsked = settings.reminderAsked,
+            trips = trips,
+            deleteArmed = false,
+            rateError = null,
+        )
+        if (settings.reminder.enabled) {
+            armSystemReminder(settings.reminder)
+            _state.value = _state.value.copy(reminderNote = currentReminderNote())
+        }
+        val targetTrip = activeOpen ?: trips.firstOrNull()
+        if (targetTrip != null) {
+            bindTrip(targetTrip, offerReminder = false)
+        } else {
+            val today = clock.today()
+            index.rebuild(emptyList())
+            _state.value = _state.value.copy(
+                trip = null,
+                activeTripId = null,
+                today = today,
+                dayCards = emptyList(),
+                dayCaptures = emptyList(),
+                dayCapturesAll = emptyMap(),
+                travellers = emptyList(),
+                route = if (settings.preferencesConfirmed && settings.introCompleted) Route.NewTrip
+                    else startRoute(hasAnyTrip = false, hasOpenTrip = false),
+                draft = TripDraft(
+                    startIso = today.iso,
+                    endIso = today.plusDays(6).iso,
+                    currency = settings.baseCurrency.code,
+                ),
+            )
+        }
+        refreshCalendar()
+        loadSpendingRecords()
+        runCatching { extraction.drain() }.onFailure(::report)
+        val tripCount = trips.size
+        val entryCount = decoded.snapshot.captures.size
+        say("Restored $tripCount ${if (tripCount == 1) "trip" else "trips"} and $entryCount ${if (entryCount == 1) "entry" else "entries"}.")
+    }
+
     private fun archiveSafeName(value: String): String =
         value.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.ifBlank { "record" }
 

@@ -23,6 +23,7 @@ kotlin {
             implementation(project(":core:model"))
             implementation(project(":core:queue"))
             implementation(project(":core:extract"))
+            implementation(project(":core:fx"))
             implementation(project(":core:time"))
             implementation(libs.sqldelight.web)
             implementation(libs.kotlinx.browser)

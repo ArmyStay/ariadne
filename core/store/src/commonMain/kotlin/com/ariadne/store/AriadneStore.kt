@@ -495,6 +495,120 @@ public class AriadneStore(
         bump()
     }
 
+    public suspend override fun replaceWithSnapshot(snapshot: StoreSnapshot): Unit = withContext(io) {
+        q.transaction {
+            q.selectTrips().executeAsList().forEach { existing ->
+                q.deleteRecordLines(existing.id)
+                q.deleteTravellerEntriesForTrip(existing.id)
+                q.deleteTravellersForTrip(existing.id)
+                q.deleteCapturesForTrip(existing.id)
+                q.deleteDayCardsForTrip(existing.id)
+                q.deleteTrip(existing.id)
+            }
+            q.selectAllRates().executeAsList()
+                .map { it.base to it.quote }
+                .distinct()
+                .forEach { (base, quote) -> q.deleteRate(base, quote) }
+            q.upsertSettings(
+                baseCurrency = snapshot.settings.baseCurrency.code,
+                homeCurrency = snapshot.settings.homeCurrency.code,
+                theme = snapshot.settings.theme.name,
+                ocrProvider = snapshot.settings.ocrProvider.name,
+                displayName = snapshot.settings.displayName,
+                reminderEnabled = if (snapshot.settings.reminder.enabled) 1L else 0L,
+                reminderHour = snapshot.settings.reminder.hour.toLong(),
+                reminderMinute = snapshot.settings.reminder.minute.toLong(),
+                reminderAsked = if (snapshot.settings.reminderAsked) 1L else 0L,
+                appLanguage = snapshot.settings.appLanguage,
+                preferencesConfirmed = if (snapshot.settings.preferencesConfirmed) 1L else 0L,
+                introCompleted = if (snapshot.settings.introCompleted) 1L else 0L,
+            )
+            snapshot.rates.forEach { rate ->
+                q.upsertRate(rate.base.code, rate.quote.code, rate.date.iso, rate.rateScaled)
+            }
+            snapshot.trips.forEach { trip ->
+                q.insertTrip(
+                    id = trip.id,
+                    name = trip.name,
+                    startDate = trip.startDate.iso,
+                    endDate = trip.endDate.iso,
+                    baseCurrency = trip.baseCurrency.code,
+                    homeCurrency = trip.homeCurrency.code,
+                    place = trip.place,
+                    budgetMinor = trip.budgetMinor,
+                    closedAt = null,
+                    receiptRequiredCategories = trip.receiptRequiredCategories.joinToString(",") { it.name },
+                    lastPaymentMethod = trip.lastPaymentMethod?.name,
+                    duplicateWindowMillis = trip.duplicateWindowMillis,
+                )
+                // Keep ACTIVE while populating captures, day closures and travellers so
+                // closed-trip SQL guards never reject restored records.
+                q.recordTripPhase(TripPhase.ACTIVE.name, null, trip.id)
+                dayRange(trip.startDate, trip.endDate).forEach { day ->
+                    q.upsertDayCard(id = "${trip.id}:$day", tripId = trip.id, localDate = day.iso)
+                }
+                snapshot.days.filter { it.tripId == trip.id }.forEach { day ->
+                    q.upsertDayCard(id = "${trip.id}:${day.localDate}", tripId = trip.id, localDate = day.localDate.iso)
+                    if (day.closedAt != null) {
+                        q.closeDay(day.closedAt, trip.id, day.localDate.iso)
+                    }
+                }
+                snapshot.captures.filter { it.tripId == trip.id }.sortedBy { it.createdAt }.forEach { capture ->
+                    q.insertCapture(
+                        id = capture.id,
+                        tripId = capture.tripId,
+                        localDate = capture.localDate.iso,
+                        photoPath = capture.photoPath,
+                        createdAt = capture.createdAt,
+                        state = capture.state.name,
+                        amountMinor = capture.amountMinor,
+                        currency = capture.currency?.code,
+                        merchant = capture.merchant,
+                        extractionConfidence = capture.extractionConfidence,
+                        confirmedAt = capture.confirmedAt,
+                        markedNoAmount = if (capture.markedNoAmount) 1L else 0L,
+                        category = capture.category?.name,
+                        note = capture.note,
+                    )
+                    q.recordReimbursable(capture.reimbursable?.let { if (it) 1L else 0L }, capture.id)
+                    q.recordOcrQuality(capture.extractionConfidence, if (capture.batchEligible) 1L else 0L, capture.id)
+                    q.recordCaptureEvidence(capture.photoPath, if (capture.photoPresent) 1L else 0L, capture.photoHash, capture.id)
+                    q.recordCaptureReview(capture.integrityReview, capture.id)
+                    q.recordCapturePayment(capture.paymentMethod?.name, capture.id, capture.tripId)
+                    q.recordCaptureRate(capture.rateScaled, capture.rateDate?.iso, capture.id)
+                    q.recordSettlement(if (capture.unsettled) 1L else 0L, if (capture.rateFrozen) 1L else 0L, capture.rateScaled, capture.rateDate?.iso, capture.id)
+                    q.updateCaptureRetry(capture.failedAttempts.toLong(), capture.retryNotBefore, capture.id)
+                }
+                snapshot.travellers.filter { it.tripId == trip.id }.forEach { traveller ->
+                    q.insertTraveller(
+                        id = traveller.id,
+                        tripId = traveller.tripId,
+                        name = traveller.name,
+                        addedAt = traveller.addedAt,
+                        codeFingerprint = traveller.codeFingerprint,
+                    )
+                    traveller.entries.forEachIndexed { index, entry ->
+                        q.insertTravellerEntry(
+                            id = "${traveller.id}:$index",
+                            travellerId = traveller.id,
+                            localDate = entry.day.iso,
+                            amountMinor = entry.amountMinor,
+                            currency = entry.currency.code,
+                            category = entry.category?.name,
+                            merchantInitials = entry.merchantInitials,
+                            digest = entry.digest.toLong(),
+                        )
+                    }
+                }
+                snapshot.recordLines.filter { it.tripId == trip.id }.forEach { line ->
+                    q.insertRecordLine(line.id, line.tripId, line.at, line.kind, line.reason, line.captureId)
+                }
+                q.recordTripPhase(trip.phase.name, trip.closedAt, trip.id)
+            }
+        }
+        bump()
+    }
+
     /** Bumped after every write so screens can re-read without polling. */
     public override val changes: Flow<Long> = revision
 

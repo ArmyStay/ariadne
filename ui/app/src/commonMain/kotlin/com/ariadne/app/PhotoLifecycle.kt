@@ -117,6 +117,60 @@ public class PhotoLifecycle(private val store: Store, private val files: PhotoFi
         }
     }
 
+    /** Atomically validates and replaces local trips, rates, settings, and receipt photographs from a decoded archive. */
+    public suspend fun replaceFromArchive(decoded: DecodedDataArchive): Unit = filesMutex.withLock {
+        outbox.exclusive {
+            val disk = files
+            if (decoded.photos.isNotEmpty()) {
+                checkNotNull(disk) { "Photo storage is unavailable in this build; cannot restore archive photos." }
+            }
+            // Remove existing photo files before writing restored ones so colliding IDs or
+            // stale files cannot trigger PhotoRecovery conflicts on the next launch.
+            if (disk != null) {
+                store.trips().flatMap { store.capturesForTrip(it.id) }.forEach { existing ->
+                    if (existing.photoPath.isNotBlank() && !existing.photoPath.startsWith("demo:")) {
+                        disk.markForDeletion(existing.photoPath)
+                        disk.delete(existing.photoPath)
+                        disk.finishDeletion(existing.photoPath)
+                    }
+                }
+                disk.recoverablePhotos().forEach { orphan ->
+                    disk.delete(orphan.path)
+                    disk.finishDeletion(orphan.path)
+                }
+            }
+            val writtenPaths = mutableListOf<String>()
+            val restoredCaptures = try {
+                decoded.snapshot.captures.map { capture ->
+                    val entryName = decoded.photoEntries[capture.id]
+                    if (entryName != null && disk != null) {
+                        val photoBytes = checkNotNull(decoded.photos[entryName]) {
+                            "Missing photo bytes for $entryName"
+                        }
+                        val written = disk.write(capture.tripId, capture.localDate, capture.id, photoBytes)
+                        writtenPaths += written
+                        val observed = inspect(written)
+                        capture.copy(
+                            photoPath = written,
+                            photoPresent = observed.present || photoBytes.isNotEmpty(),
+                            photoHash = observed.hash ?: capture.photoHash,
+                        )
+                    } else {
+                        capture
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (disk != null) {
+                    writtenPaths.forEach { runCatching { disk.delete(it); disk.finishDeletion(it) } }
+                }
+                throw failure
+            }
+            store.replaceWithSnapshot(decoded.snapshot.copy(captures = restoredCaptures))
+        }
+    }
+
     private suspend fun deleteLocked(capture: Capture) {
         val hasPhoto = capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")
         if (hasPhoto) {

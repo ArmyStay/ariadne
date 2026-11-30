@@ -38,7 +38,7 @@ class PresentationAdversarialTest {
         assertTrue(privacy.contains("not uploaded")); assertTrue(privacy.contains("no external speech service or cloud fallback")); assertTrue(privacy.contains("not encrypted"))
         assertTrue(privacy.contains("15 seconds")); assertTrue(privacy.contains("operator"))
         val terms = LegalContent.terms().joinToString { it.text }
-        assertTrue(terms.contains("does not provide ZIP import/restore"))
+        assertTrue(terms.contains("restoring an archive replaces the local record"))
         assertTrue(terms.contains("not a complete legal agreement"))
     }
     private fun trip(id: String, from: Int = 0, through: Int = 6, closed: Boolean = false) = Trip(

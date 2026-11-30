@@ -1322,7 +1322,7 @@ public fun PreferencesPage(
             }
         }
         Spacer(Modifier.height(16.dp))
-        IconAction(Glyph.Ledger, "Export all data as a ZIP archive", paper) {
+        IconAction(Glyph.Ledger, "Export or restore ZIP archive", paper) {
             model.go(Route.DataExport)
         }
 
@@ -1400,7 +1400,7 @@ public fun PreferencesPage(
             Spacer(Modifier.height(8.dp))
             Body(
                 "Uninstalling or clearing local app data can also remove trips. " +
-                    "Export the trip card or a ZIP first; ZIPs cannot be restored in this build.",
+                    "Export the trip card or a ZIP archive first if you may want to restore it later.",
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
