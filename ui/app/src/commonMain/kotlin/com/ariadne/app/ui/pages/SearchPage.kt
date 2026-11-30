@@ -43,10 +43,8 @@ import com.ariadne.design.Numeral
 import com.ariadne.design.Masthead
 import com.ariadne.design.ScrollRail
 import com.ariadne.design.Paper
-import com.ariadne.design.Plate
 import com.ariadne.design.Reveal
 import com.ariadne.design.Rule
-import com.ariadne.design.Subject
 import com.ariadne.design.Title
 import com.ariadne.model.Capture
 import com.ariadne.model.Money
@@ -173,26 +171,28 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
 @Composable
 private fun SearchRow(capture: Capture, model: AppModel, paper: Paper, onClick: () -> Unit) {
+    val title = model.titleOf(capture)
     Row(
         Modifier.fillMaxWidth().tap("Open this result", onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(58.dp).aspectRatio(1f).border(Bone.Hairline, paper.edge)) {
-            Plate(
-                subject = Subject.forMerchant(capture.merchant),
+            PhotoPreview(
+                photoPath = capture.photoPath,
+                caption = title,
                 paper = paper,
                 modifier = Modifier.fillMaxSize(),
             )
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Title(model.titleOf(capture), paper, size = 16.sp)
+            Title(title, paper, size = 16.sp)
             Spacer(Modifier.height(3.dp))
             Label(capture.localDate.iso, paper, color = paper.inkFaint)
         }
         Numeral(
             capture.amountMinor?.let { minor ->
-                capture.currency?.let { Money.ofMinor(minor).format(it) } ?: "—"
+                capture.currency?.let { Money.ofMinor(minor).formatWithSymbol(it) } ?: "—"
             } ?: "—",
             paper,
             color = if (capture.amountMinor == null) paper.inkFaint else paper.ink,

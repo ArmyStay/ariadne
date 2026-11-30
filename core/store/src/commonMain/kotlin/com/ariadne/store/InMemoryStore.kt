@@ -315,6 +315,42 @@ public class InMemoryStore : Store {
         bump()
     }
 
+    public override suspend fun replaceWithSnapshot(snapshot: StoreSnapshot) {
+        records.clear()
+        trips.clear()
+        captures.clear()
+        dayCards.clear()
+        rates.clear()
+        travellers.clear()
+        settings = snapshot.settings
+        snapshot.rates.forEach { rate ->
+            rates["${rate.base.code}:${rate.quote.code}:${rate.date.iso}"] = rate
+        }
+        snapshot.trips.forEach { trip ->
+            trips[trip.id] = trip
+            dayRange(trip.startDate, trip.endDate).forEach { day ->
+                dayCards[dayKey(trip.id, day)] = DayCard("${trip.id}:$day", trip.id, day, null)
+            }
+        }
+        snapshot.days.forEach { day ->
+            if (trips.containsKey(day.tripId)) {
+                dayCards[dayKey(day.tripId, day.localDate)] = day.copy(id = "${day.tripId}:${day.localDate}")
+            }
+        }
+        snapshot.captures.sortedBy { it.createdAt }.forEach { capture ->
+            if (trips.containsKey(capture.tripId)) {
+                captures[capture.id] = capture
+            }
+        }
+        snapshot.travellers.forEach { traveller ->
+            if (trips.containsKey(traveller.tripId)) {
+                travellers[traveller.id] = traveller
+            }
+        }
+        snapshot.recordLines.filter { trips.containsKey(it.tripId) }.forEach(records::add)
+        bump()
+    }
+
     public override val changes: Flow<Long> get() = revision
 
     public fun changeFlow(): Flow<Long> = revision.map { it }

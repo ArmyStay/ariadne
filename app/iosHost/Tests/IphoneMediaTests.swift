@@ -49,4 +49,12 @@ final class IphoneMediaTests: XCTestCase {
         XCTAssertEqual(decoded.size.width, 1600)
         XCTAssertEqual(decoded.size.height, 800)
     }
+
+    func testFrankfurterURLAllowlistRefusesUntrustedHostsAndSchemes() {
+        XCTAssertNotNil(IphoneMedia.isAllowedFrankfurterURL("https://api.frankfurter.app/latest?from=EUR&to=INR,JPY"))
+        XCTAssertNotNil(IphoneMedia.isAllowedFrankfurterURL("https://api.frankfurter.app/2026-11-28?from=JPY&to=INR"))
+        XCTAssertNil(IphoneMedia.isAllowedFrankfurterURL("http://api.frankfurter.app/latest?from=EUR&to=INR"))
+        XCTAssertNil(IphoneMedia.isAllowedFrankfurterURL("https://evil.example/latest?from=EUR&to=INR"))
+        XCTAssertNil(IphoneMedia.isAllowedFrankfurterURL("https://api.frankfurter.app/latest?from=EUR&to=INR#frag"))
+    }
 }

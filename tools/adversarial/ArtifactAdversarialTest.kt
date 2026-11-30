@@ -32,6 +32,8 @@ class ArtifactAdversarialTest {
         assertTrue(camera.contains("ActivityResultContracts.RequestPermission()"))
         assertTrue(camera.contains("ACTION_APPLICATION_DETAILS_SETTINGS"))
         assertTrue(camera.contains("Lifecycle.Event.ON_RESUME"))
+        assertFalse(camera.contains(".background(paper.bg)"), "Never draw a white paper card inside the dark camera viewfinder")
+        assertTrue(camera.contains("promptPending"), "Suppress fallback buttons while the system permission prompt is open")
         assertTrue(camera.contains("if (!session.active) return@addListener"), "Late CameraX startup must not reopen a dismissed camera")
         val activity = File("app/android/src/main/kotlin/com/ariadne/android/MainActivity.kt").readText()
         assertTrue(activity.contains("Wearables.RequestPermissionContract()"))
@@ -173,6 +175,9 @@ class ArtifactAdversarialTest {
         assertTrue(widget.contains("import androidx.glance.appwidget.provideContent"))
         assertTrue(widget.contains("import androidx.compose.ui.unit.dp"))
         assertTrue(widget.contains("import androidx.compose.ui.unit.sp"))
+        assertTrue(widget.contains("Bone.Paper") && widget.contains("Bone.Ink") && widget.contains("Bone.Blue"),
+            "Homescreen widget must use Ariadne's shared Bone Ink palette")
+        assertFalse(widget.contains("0xFFF6F2E8"), "Legacy sepia hex must not reappear in widget")
         assertFalse(widget.contains("import androidx.glance.appwidget provideContent"))
         assertFalse(widget.contains("import androidx.glance.unit.dp"))
     }

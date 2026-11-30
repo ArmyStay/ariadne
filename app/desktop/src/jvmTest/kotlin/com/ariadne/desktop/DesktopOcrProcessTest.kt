@@ -106,6 +106,37 @@ class DesktopOcrProcessTest {
     fun missing_executable_is_editable_failure() {
         assertTrue(runOcrProcess(listOf("ariadne-nonexistent-ocr-test-command")) is OcrResult.Failure)
     }
+
+    @Test
+    fun fallback_recognizer_uses_secondary_when_primary_runtime_fails_and_short_circuits_missing_file() = runBlocking {
+        val fakePrimary = object : com.ariadne.extract.TextRecognizer {
+            override suspend fun recognize(imagePath: String): OcrResult =
+                OcrResult.Failure("Native library missing")
+        }
+        val fakeFallback = object : com.ariadne.extract.TextRecognizer {
+            override suspend fun recognize(imagePath: String): OcrResult =
+                OcrResult.Text(listOf("Cafe", "TOTAL 42.00"))
+        }
+        val chained = FallbackDesktopTextRecognizer(fakePrimary, fakeFallback)
+        assertEquals(OcrResult.Text(listOf("Cafe", "TOTAL 42.00")), chained.recognize("/tmp/receipt.jpg"))
+
+        var fallbackCalled = false
+        val missingPrimary = object : com.ariadne.extract.TextRecognizer {
+            override suspend fun recognize(imagePath: String): OcrResult =
+                OcrResult.Failure("Photo file missing")
+        }
+        val spyFallback = object : com.ariadne.extract.TextRecognizer {
+            override suspend fun recognize(imagePath: String): OcrResult {
+                fallbackCalled = true
+                return OcrResult.Text(listOf("Should not run"))
+            }
+        }
+        assertEquals(
+            OcrResult.Failure("Photo file missing"),
+            FallbackDesktopTextRecognizer(missingPrimary, spyFallback).recognize("/tmp/missing.jpg"),
+        )
+        assertTrue(!fallbackCalled)
+    }
 }
 
 /** Small, portable executable fixture used by [DesktopOcrProcessTest]. */

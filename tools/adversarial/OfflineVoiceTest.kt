@@ -46,6 +46,7 @@ class OfflineVoiceTest {
     @Test fun android_voice_has_no_external_recognizer_or_network_fallback() {
         val source = File("app/android/src/main/kotlin/com/ariadne/android/AndroidVoiceEntry.kt").readText()
         assertFalse(source.contains("RecognizerIntent")); assertFalse(source.contains("ACTION_RECOGNIZE_SPEECH"))
+        assertFalse(source.contains("AlertDialog"), "Voice dictation must render in Ariadne's Compose Ink overlay, not stock AlertDialog")
         assertFalse(source.contains("http")); assertTrue(source.contains("SpeechService("))
         assertTrue(source.contains("60_000")); assertTrue(source.contains("noBackupFilesDir"))
         val home = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/VoiceUi.kt").readText().substringAfter("internal fun HomeVoicePanel(")

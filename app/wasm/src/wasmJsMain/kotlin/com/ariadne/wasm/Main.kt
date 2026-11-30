@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import com.ariadne.app.Route
 import kotlinx.browser.document
 import kotlinx.browser.window
+import kotlin.coroutines.resume
 
 /**
  * The judge's entry point: a browser, nothing installed.
@@ -156,17 +157,16 @@ private class WasmServices : PlatformServices {
     override fun preferredLocales(): List<String> = browserLocaleTags().split(',')
 
     override val storageDisclosure: String =
-        "This browser build keeps trips, rates and receipt photos in memory; reloading the page clears them. " +
-            "Export the trip card or a ZIP before reloading; ZIPs cannot be restored in this build. " +
-            "Setup preferences are remembered in this browser when local storage is available. Trip Card PNGs download to your device."
+        "This browser build stores trips, rates, setup preferences, and receipt photos locally in IndexedDB inside this browser profile when available (falling back to session memory in private modes). " +
+            "Clearing site data removes this record; export a ZIP archive to keep a separate copy or restore one here. Trip Card PNGs download to your device."
 
     override val rateDisclosure: String =
-        "This build does not fetch rates online. Rates you enter last only for this page session; the date shown is the saved rate's effective date."
+        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available in this browser."
+
+    override fun rateSource(): com.ariadne.fx.RateSource = BrowserRateSource
 
     override fun store(): com.ariadne.store.Store =
-        // Browser data is session-local in this build; the disclosure explains
-        // that reloads clear the record.
-        BrowserPreferenceStore()
+        BrowserPersistentStore()
 
     override fun recognizer(): TextRecognizer = WasmBrowserRecognizer()
 
@@ -195,10 +195,19 @@ private object WasmTripCardImageExporter : TripCardImageExporter {
 }
 
 private object WasmDataArchiveExporter : DataArchiveExporter {
+    override val canImportZip: Boolean = true
     override suspend fun saveText(fileName: String, text: String, mime: String): Boolean =
         downloadFile(fileName, mime, text.encodeToByteArray().toBase64())
     override suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean =
         downloadFile(fileName, "application/zip", bytes.toBase64())
+    override suspend fun pickZip(): ByteArray? =
+        kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+            openZipChooser { base64 ->
+                if (continuation.isActive) {
+                    continuation.resume(decodeBase64Bytes(base64))
+                }
+            }
+        }
 }
 
 private object BrowserClipboard : com.ariadne.app.Clipboard {
@@ -287,38 +296,40 @@ private class WasmBrowserRecognizer : TextRecognizer {
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 private fun browserLocaleTags(): String = js("(navigator.languages || [navigator.language || '']).join(',')")
 
-/** Store only first-run preferences, not financial data, in browser storage. */
-private class BrowserPreferenceStore(
-    private val memory: com.ariadne.store.Store = com.ariadne.store.InMemoryStore(),
-) : com.ariadne.store.Store by memory {
-    private var loaded = false
-    override suspend fun settings(): com.ariadne.model.Settings {
-        val base = memory.settings()
-        if (loaded) return base
-        loaded = true
-        val fields = readSetupPreferences().split('|')
-        if (fields.size != 4 || com.ariadne.app.SetupLanguage.of(fields[0]) == null ||
-            com.ariadne.model.CurrencyCatalog.of(fields[1]) == null || fields[2] !in listOf("0", "1") || fields[3] !in listOf("0", "1")) return base
-        val restored = base.copy(appLanguage = fields[0], homeCurrency = com.ariadne.model.CurrencyCode.of(fields[1]),
-            baseCurrency = com.ariadne.model.CurrencyCode.of(fields[1]),
-            preferencesConfirmed = fields[2] == "1", introCompleted = fields[2] == "1" && fields[3] == "1")
-        memory.saveSettings(restored)
-        return restored
-    }
-    override suspend fun saveSettings(settings: com.ariadne.model.Settings) {
-        loaded = true
-        memory.saveSettings(settings)
-        if (com.ariadne.app.SetupLanguage.of(settings.appLanguage) != null) writeSetupPreferences(
-            listOf(settings.appLanguage, settings.homeCurrency.code,
-                if (settings.preferencesConfirmed) "1" else "0", if (settings.introCompleted) "1" else "0").joinToString("|"))
-    }
-}
-
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun readSetupPreferences(): String = js("(() => { try { return localStorage.getItem('ariadne.setup.v1') || ''; } catch (_) { return ''; } })()")
-
-@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun writeSetupPreferences(value: String): Unit = js("(() => { try { localStorage.setItem('ariadne.setup.v1', value); } catch (_) { } })()")
+@JsFun(
+    """(onDone) => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.zip,application/zip';
+  input.style.position = 'fixed';
+  input.style.left = '-10000px';
+  input.style.top = '0';
+  document.body.appendChild(input);
+  let settled = false;
+  const finish = (base64) => {
+    if (settled) return;
+    settled = true;
+    try { input.remove(); } catch (_) {}
+    onDone(base64 || '');
+  };
+  input.addEventListener('change', () => {
+    const file = input.files && input.files[0];
+    if (!file || file.size <= 0 || file.size > 134217728) { finish(''); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const comma = result.indexOf(',');
+      finish(comma >= 0 ? result.substring(comma + 1) : '');
+    };
+    reader.onerror = () => finish('');
+    reader.readAsDataURL(file);
+  });
+  input.addEventListener('cancel', () => finish(''));
+  input.click();
+}""",
+)
+private external fun openZipChooser(onDone: (String) -> Unit)
 
 /** Observation only: the browser gate clicks the actual rendered button, never a hidden model hook. */
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
