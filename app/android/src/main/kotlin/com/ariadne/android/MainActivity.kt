@@ -4,14 +4,19 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowInsetsControllerCompat
 import com.ariadne.app.AppGraph
 import com.ariadne.app.AppLogger
 import com.ariadne.app.AppReviewManager
@@ -25,7 +30,9 @@ import com.ariadne.app.ui.pages.LocalPhotoPicker
 import com.ariadne.app.ui.pages.LocalTripCardImageExporter
 import com.ariadne.app.ui.pages.LocalDataArchiveExporter
 import com.ariadne.core.time.SystemClock
+import com.ariadne.design.Bone
 import com.ariadne.extract.TextRecognizer
+import com.ariadne.model.Settings as AppSettings
 import com.meta.wearable.dat.core.Wearables
 import com.google.android.play.core.review.ReviewManagerFactory
 import java.io.File
@@ -60,7 +67,16 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         AppLogger.initialize(BuildConfig.DEBUG)
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT,
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                Bone.Paper.toArgb(),
+                Bone.Edge.toArgb(),
+            ),
+        )
         val startMock = (intent.getBooleanExtra("mock_glasses", false) || intent.hasExtra("mock_glasses")
                 || intent.getBooleanExtra("mwdat_ui_testing", false) || intent.hasExtra("mwdat_ui_testing"))
                 && BuildConfig.DEBUG
@@ -99,10 +115,38 @@ class MainActivity : ComponentActivity() {
         )
         val camera = AndroidCamera(this, this)
         setContent {
+            val state by graph.model.state.collectAsState()
+            val systemDark = isSystemInDarkTheme()
+            val night = when (state.theme) {
+                AppSettings.Theme.DARK -> true
+                AppSettings.Theme.LIGHT -> false
+                AppSettings.Theme.SYSTEM -> systemDark
+            }
             val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
                 voice.onPermissionResult(it)
             }
-            SideEffect { voice.requestPermission = { microphone.launch(android.Manifest.permission.RECORD_AUDIO) } }
+            SideEffect {
+                voice.requestPermission = { microphone.launch(android.Manifest.permission.RECORD_AUDIO) }
+                enableEdgeToEdge(
+                    statusBarStyle = if (night) {
+                        SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(
+                            android.graphics.Color.TRANSPARENT,
+                            android.graphics.Color.TRANSPARENT,
+                        )
+                    },
+                    navigationBarStyle = if (night) {
+                        SystemBarStyle.dark(Bone.Night.toArgb())
+                    } else {
+                        SystemBarStyle.light(Bone.Paper.toArgb(), Bone.Edge.toArgb())
+                    },
+                )
+                WindowInsetsControllerCompat(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !night
+                    isAppearanceLightNavigationBars = !night
+                }
+            }
 
             // The one place a camera is attached to the shared UI. Every other
             // target leaves the local empty and gets the ruled plate.
