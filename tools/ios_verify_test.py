@@ -199,7 +199,7 @@ class IosVerifyTests(unittest.TestCase):
             old = reports / 'Ariadne-old.ips'
             old.write_text('old app crash')
             os.utime(old, (0, 0))
-            copy_crash_reports(output, 1, 'udid', home=home)
+            copy_crash_reports(output, 1, 'udid', home=home, extra_roots=())
             self.assertEqual([p.name for p in (output / 'crashes').iterdir()], ['Ariadne-new.ips'])
             summary = crash_summary('{"app_name":"Ariadne"}\n{"exception":{"type":"EXC_CRASH"},"faultingThread":0,"threads":[{"frames":[{"symbol":"fatalError"}]}]}')
             self.assertIn('EXC_CRASH', summary)
