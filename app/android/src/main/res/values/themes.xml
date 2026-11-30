@@ -2,6 +2,9 @@
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/windowBackgroundColor</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/windowBackgroundColor</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <!-- The system splash until the app is up, then the app theme.
