@@ -152,8 +152,12 @@ public object Bone {
     public val DockClearance: Dp = 104.dp
     /** Paper fade band above the bottom dock so scrolling content never clips hard. */
     public val DockFadeHeight: Dp = 28.dp
-    public val Radius: Dp = 10.dp
-    public val RadiusLarge: Dp = 16.dp
+    /** Three shared corner radii across the app: Small (12dp), Medium (20dp), Full (999dp). */
+    public val RadiusSmall: Dp = 12.dp
+    public val RadiusMedium: Dp = 20.dp
+    public val RadiusFull: Dp = 999.dp
+    public val Radius: Dp = RadiusSmall
+    public val RadiusLarge: Dp = RadiusMedium
 
     // ── type ─────────────────────────────────────────────────────────────────
     /**

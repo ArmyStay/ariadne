@@ -1,5 +1,7 @@
 package com.ariadne.design
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -11,7 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -446,6 +451,16 @@ public fun ScrollRail(
         var held by remember { mutableStateOf(false) }
         // Highlight while the page moves for any reason: a wheel, a key, a drag.
         val live = held || state.isScrollInProgress
+        val reduced = LocalMotionPreference.current.reduced
+        val thumbAlpha by animateFloatAsState(
+            targetValue = when {
+                live -> 0.85f
+                showTrack -> 0.28f
+                else -> 0f
+            },
+            animationSpec = tween(durationMillis = if (reduced) 0 else if (live) 90 else 320, easing = Motion.Ease),
+            label = "scrollThumbAlpha",
+        )
 
         Box(
             Modifier
@@ -462,29 +477,27 @@ public fun ScrollRail(
                     onDragStopped = { held = false },
                 ),
         ) {
-            // The track: a hairline, not a groove. It says where you may go
-            // without pretending to be a control in its own right.
-            // The track is barely there: a suggestion of a rail, so the thumb has
-            // somewhere to have come from. Drawn at 40% so it never competes with
-            // the type it sits beside.
             if (showTrack) {
                 Box(
                     Modifier
                         .offset(x = RailBar.Rule)
                         .fillMaxHeight()
                         .width(Bone.Hairline)
-                        .background(paper.edge.copy(alpha = 0.4f)),
+                        .background(paper.edge.copy(alpha = 0.28f)),
                 )
             }
-            // The thumb is a rule, not a pill: two points wide, square, no radius,
-            // no shadow, no hover growth. It moves; that is the whole interaction.
-            Box(
-                Modifier
-                    .offset(x = RailBar.Rule - 1.dp, y = with(density) { offsetPx.toDp() })
-                    .width(if (live) 3.dp else 2.dp)
-                    .height(with(density) { thumbPx.toDp() })
-                    .background(if (live) paper.ink else paper.inkFaint),
-            )
+            if (thumbAlpha > 0.01f) {
+                val pill = RoundedCornerShape(Bone.RadiusFull)
+                Box(
+                    Modifier
+                        .offset(x = RailBar.Rule - 1.dp, y = with(density) { offsetPx.toDp() })
+                        .width(if (live) 3.dp else 2.dp)
+                        .height(with(density) { thumbPx.toDp() })
+                        .alpha(thumbAlpha)
+                        .clip(pill)
+                        .background(if (live) paper.ink else paper.inkFaint, pill),
+                )
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package com.ariadne.design
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -64,7 +65,7 @@ public fun nestedCornerRadius(outer: Dp, inset: Dp, minRadius: Dp = 2.dp): Dp =
     (outer - inset).coerceAtLeast(minRadius)
 
 /** The corner a leaf wears: soft enough to be a card, tight enough to be paper. */
-public val LeafRadius: Dp = 20.dp
+public val LeafRadius: Dp = Bone.RadiusMedium
 
 @Composable
 public fun Leaf(
@@ -215,6 +216,114 @@ public fun IndexCard(
             Spacer(Modifier.width(10.dp))
             Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
         }
+    }
+}
+
+@Composable
+public fun SegmentedControl(
+    options: List<String>,
+    selectedIndex: Int,
+    paper: Paper,
+    modifier: Modifier = Modifier,
+    onSelect: (Int) -> Unit,
+) {
+    val trackShape = RoundedCornerShape(Bone.RadiusFull)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(paper.sunk, trackShape)
+            .border(Bone.Hairline, paper.edge, trackShape)
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        options.forEachIndexed { index, label ->
+            val active = index == selectedIndex
+            val segShape = RoundedCornerShape(Bone.RadiusFull)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(segShape)
+                    .then(
+                        if (active) {
+                            Modifier
+                                .background(paper.raised, segShape)
+                                .border(Bone.Hairline, paper.edgeStrong, segShape)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .tap("Show $label", role = androidx.compose.ui.semantics.Role.Tab) { onSelect(index) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = TextStyle(
+                        fontFamily = Bone.Sans,
+                        fontSize = 13.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        letterSpacing = 0.1.sp,
+                    ),
+                    color = if (active) paper.ink else paper.inkSoft,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+public fun SelectableChip(
+    label: String,
+    selected: Boolean,
+    paper: Paper,
+    modifier: Modifier = Modifier,
+    leading: Glyph? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val chipShape = RoundedCornerShape(Bone.RadiusFull)
+    val bg = when {
+        !enabled -> paper.sunk
+        selected -> paper.blue
+        else -> paper.raised
+    }
+    val border = when {
+        !enabled -> paper.edge
+        selected -> paper.blue
+        else -> paper.edge
+    }
+    val fg = when {
+        !enabled -> paper.inkFaint
+        selected -> paper.onBlue
+        else -> paper.inkMid
+    }
+    Row(
+        modifier
+            .heightIn(min = 40.dp)
+            .clip(chipShape)
+            .background(bg, chipShape)
+            .border(Bone.Hairline, border, chipShape)
+            .tap(label, enabled = enabled) { onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (leading != null) {
+            Icon(leading, paper, size = 14.dp, color = fg)
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = label,
+            style = TextStyle(
+                fontFamily = Bone.Sans,
+                fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                letterSpacing = 0.1.sp,
+            ),
+            color = fg,
+            maxLines = 1,
+        )
     }
 }
 

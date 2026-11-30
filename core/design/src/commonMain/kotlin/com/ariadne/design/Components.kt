@@ -635,8 +635,8 @@ public fun Panel(
     Box(
         modifier
             .fillMaxWidth()
-            .background(paper.raised, shape(2.dp))
-            .border(Bone.Hairline, paper.edge, shape(2.dp))
+            .background(paper.raised, shape(Bone.RadiusSmall))
+            .border(Bone.Hairline, paper.edge, shape(Bone.RadiusSmall))
             .padding(horizontal = 22.dp, vertical = 20.dp),
     ) { content() }
 }

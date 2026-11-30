@@ -26,8 +26,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -125,13 +127,19 @@ public fun AriadneBar(
         )
 
         // The one control that is always one tap away, docked inside its paper cradle.
+        val haptics = LocalHapticFeedback.current
         Box(
             Modifier
                 .align(Alignment.TopCenter)
                 .offset(y = (-20).dp),
         ) {
             FloatingActionButton(
-                onClick = { if (captureEnabled) onCapture() },
+                onClick = {
+                    if (captureEnabled) {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onCapture()
+                    }
+                },
                 modifier = Modifier
                     .size(56.dp)
                     .onGloballyPositioned { observeCaptureBounds?.invoke(it.boundsInWindow()) }
