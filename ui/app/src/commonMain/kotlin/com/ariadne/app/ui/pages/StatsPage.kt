@@ -300,13 +300,14 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
         Spacer(Modifier.height(7.dp))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Body("Spent ${Money.ofMinor(spent).formatWithSymbol(trip.baseCurrency)} of ${Money.ofMinor(budget).formatWithSymbol(trip.baseCurrency)}",
-                paper, color = paper.inkSoft, size = 10.sp)
+                paper, color = paper.inkSoft, size = 10.sp, tnum = true)
             Body(
                 if (remaining >= 0L) "${Money.ofMinor(remaining).formatWithSymbol(trip.baseCurrency)} left"
                 else "${Money.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency)} over",
                 paper,
                 color = paper.inkMid,
                 size = 10.sp,
+                tnum = true,
             )
         }
         Spacer(Modifier.height(14.dp))

@@ -269,19 +269,11 @@ public fun Masthead(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Surfaces outside the trip's sequence (the front door and the
-                // register) pass a blank number: no plate mark, just the eyebrow.
-                // That keeps 01..09 meaning one thing - a page of the book - and
-                // stops two pages claiming the same plate.
-                if (number.isNotBlank()) {
-                    Label(number, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
-                    Spacer(Modifier.width(10.dp))
-                    Box(Modifier.width(18.dp).height(Bone.Hairline).background(paper.edgeStrong))
-                    Spacer(Modifier.width(10.dp))
-                }
-                Label(eyebrow, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
-            }
+            Eyebrow(
+                text = eyebrow,
+                paper = paper,
+                number = number.takeIf { it.isNotBlank() },
+            )
             if (trailing != null) trailing()
         }
 
@@ -300,15 +292,15 @@ public fun Masthead(
         )
 
         if (lede != null) {
-            Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
-            Body(
-                lede,
-                paper,
-                serif = true,
-                color = paper.inkSoft,
-                size = if (wide) 18.sp else 16.sp,
-                lineHeight = if (wide) 28.sp else 25.sp,
-            )
+        Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
+        Body(
+            lede,
+            paper,
+            serif = false,
+            color = paper.inkSoft,
+            size = if (wide) 15.sp else 14.sp,
+            lineHeight = if (wide) 23.sp else 21.sp,
+        )
         }
 
         Spacer(Modifier.height(if (wide) 22.dp else if (compact) 12.dp else 18.dp))
@@ -372,10 +364,10 @@ public fun MarkHead(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(2.dp).height(13.dp).background(paper.ink))
                 Spacer(Modifier.width(12.dp))
-                Label(title, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                Label(title, paper, color = paper.inkSoft)
             }
             if (trailing != null) {
-                Label(trailing, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+                Label(trailing, paper, color = paper.inkFaint)
             }
         }
         Spacer(Modifier.height(12.dp))

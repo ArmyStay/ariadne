@@ -62,7 +62,7 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
             Spacer(Modifier.height(11.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("₹18,450", color = paper.blue, fontFamily = Bone.Sans, fontSize = 25.sp)
+                    Text("₹18,450", color = paper.blue, fontFamily = Bone.Sans, fontSize = 25.sp, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
                     Body(copy(SetupText.TotalSpent), paper, size = 12.sp, color = paper.inkSoft)
                 }
                 Box(Modifier.background(paper.blue.copy(alpha = .055f), CircleShape).padding(horizontal = 10.dp, vertical = 7.dp)) {
@@ -83,7 +83,7 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
                         Body(copy(label), paper, color = paper.ink, size = 13.sp)
                         Body(date, paper, size = 9.sp, color = paper.inkFaint)
                     }
-                    Text(amount, color = paper.blue, fontFamily = Bone.Sans, fontSize = 15.sp)
+                    Text(amount, color = paper.blue, fontFamily = Bone.Sans, fontSize = 15.sp, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
                 }
             }
         }

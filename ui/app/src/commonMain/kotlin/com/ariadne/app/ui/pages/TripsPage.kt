@@ -229,9 +229,9 @@ private fun TripMetrics(trip: Trip, metrics: TripRegisterMetrics?, paper: Paper,
 
 @Composable
 private fun TripMetric(value: String, label: String, paper: Paper) {
-    Body(value, paper, size = 14.sp, lineHeight = 20.sp)
+    Body(value, paper, size = 14.sp, lineHeight = 20.sp, tnum = true)
     Spacer(Modifier.height(3.dp))
-    Body(label.uppercase(), paper, color = paper.inkSoft, size = 7.sp, lineHeight = 11.sp)
+    Label(label, paper, color = paper.inkSoft)
 }
 
 /** Orbit, small aircraft and dashed flight thread; decorative, never a control. */
