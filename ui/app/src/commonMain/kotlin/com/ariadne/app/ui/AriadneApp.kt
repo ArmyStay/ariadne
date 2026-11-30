@@ -263,6 +263,21 @@ private fun AriadneContent(
                             }
                         }
                     }
+                    if (!state.isStartingUp && route.showsTabBar() && !state.shutterOpen && state.sheetCaptureId == null) {
+                        // Paper-colour fade above the dock so scrolling content dissolves
+                        // smoothly instead of clipping hard against the bar or shutter cradle.
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(Bone.DockFadeHeight)
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(Color.Transparent, paper.bg),
+                                    ),
+                                ),
+                        )
+                    }
                 }
 
                 // What just happened, in one line, above whatever is at the foot of
@@ -283,7 +298,7 @@ private fun AriadneContent(
                 // Android reports no camera before permission is granted, and the
                 // overlay's preview owns that permission request. A picker shortcut
                 // would bypass both the request and the Meta glasses controls.
-                if (route.showsTabBar() && !state.shutterOpen && state.sheetCaptureId == null) {
+                if (!state.isStartingUp && route.showsTabBar() && !state.shutterOpen && state.sheetCaptureId == null) {
                     AriadneBar(
                         paper = paper,
                         selected = route.tab(),

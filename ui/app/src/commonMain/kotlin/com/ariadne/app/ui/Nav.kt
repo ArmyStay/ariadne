@@ -2,12 +2,16 @@ package com.ariadne.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.NavigationBar
@@ -16,7 +20,9 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -80,50 +86,92 @@ public fun AriadneBar(
                 if (described != null) Modifier.semantics { contentDescription = described } else Modifier,
             ),
     ) {
-        NavigationBar(
-            containerColor = paper.raised,
-            tonalElevation = 0.dp,
-        ) {
-            BarItem(Tab.Home, selected, paper, 0) { onSelect(Tab.Home) }
-            BarItem(Tab.Timeline, selected, paper, waiting) { onSelect(Tab.Timeline) }
-            // The shutter's seat. An empty item rather than a notch: the bar keeps
-            // its rhythm, the FAB sits in reserved space, and nothing overlaps.
-            Box(Modifier.weight(1f)) {}
-            BarItem(Tab.Stats, selected, paper, 0) { onSelect(Tab.Stats) }
-            BarItem(Tab.More, selected, paper, 0) { onSelect(Tab.More) }
+        Column(Modifier.fillMaxWidth()) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(Bone.Hairline)
+                    .background(paper.edge),
+            )
+            NavigationBar(
+                containerColor = paper.raised,
+                tonalElevation = 0.dp,
+            ) {
+                BarItem(Tab.Home, selected, paper) { onSelect(Tab.Home) }
+                BarItem(Tab.Timeline, selected, paper) { onSelect(Tab.Timeline) }
+                // The shutter's seat. An empty item rather than a notch: the bar keeps
+                // its rhythm, the FAB sits in reserved space, and nothing overlaps.
+                Box(Modifier.weight(1f)) {}
+                BarItem(Tab.Stats, selected, paper) { onSelect(Tab.Stats) }
+                BarItem(Tab.More, selected, paper) { onSelect(Tab.More) }
+            }
         }
 
-        // The one control that is always one tap away, docked rather than floating
-        // loose: it sits on the bar's top edge, in the middle slot, and the bar's
-        // labels are below it where they cannot collide.
-        FloatingActionButton(
-            onClick = { if (captureEnabled) onCapture() },
-            modifier = Modifier
+        // Subtle paper cradle around the shutter so it reads as seated into the dock
+        // rather than floating loose over scrolling text.
+        Box(
+            Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-20).dp)
-                .size(56.dp)
-                .onGloballyPositioned { observeCaptureBounds?.invoke(it.boundsInWindow()) }
-                // Not `clearAndSetSemantics`: the FAB's role and click action are
-                // what make it usable with a screen reader. Only the words change.
-                .semantics {
-                    contentDescription = when {
-                        !captureEnabled -> "A closed trip takes no photographs"
-                        waiting > 0 -> "Take a photograph. $waiting waiting across this trip"
-                        else -> "Take a photograph"
-                    }
-                },
-            shape = CircleShape,
-            containerColor = if (captureEnabled) paper.navy else paper.edge,
-            // White in both stocks: the seat is navy at night too, so the night
-            // palette's dark-on-blue pairing would put a near-black glyph on a navy
-            // circle. The one control pressed without looking has to be legible
-            // without the theme's help.
-            contentColor = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
-            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
+                .offset(y = (-26).dp)
+                .size(68.dp)
+                .shadow(
+                    elevation = if (paper.isNight) 0.dp else 4.dp,
+                    shape = CircleShape,
+                    ambientColor = paper.ink.copy(alpha = 0.08f),
+                    spotColor = paper.ink.copy(alpha = 0.10f),
+                )
+                .background(paper.raised, CircleShape)
+                .border(Bone.Hairline, paper.edge, CircleShape),
+        )
+
+        // The one control that is always one tap away, docked inside its paper cradle.
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-20).dp),
         ) {
-            ApertureGlyph(
-                ink = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
-            )
+            FloatingActionButton(
+                onClick = { if (captureEnabled) onCapture() },
+                modifier = Modifier
+                    .size(56.dp)
+                    .onGloballyPositioned { observeCaptureBounds?.invoke(it.boundsInWindow()) }
+                    // Not `clearAndSetSemantics`: the FAB's role and click action are
+                    // what make it usable with a screen reader. Only the words change.
+                    .semantics {
+                        contentDescription = when {
+                            !captureEnabled -> "A closed trip takes no photographs"
+                            waiting > 0 -> "Take a photograph. $waiting waiting to review across this trip"
+                            else -> "Take a photograph"
+                        }
+                    },
+                shape = CircleShape,
+                containerColor = if (captureEnabled) paper.navy else paper.edge,
+                contentColor = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = if (paper.isNight) 0.dp else 3.dp,
+                    pressedElevation = 1.dp,
+                ),
+            ) {
+                ApertureGlyph(
+                    ink = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
+                )
+            }
+            if (waiting > 0 && captureEnabled) {
+                // Waiting-photo badge seated on the shutter itself, where receipts originate.
+                val badgeShape = RoundedCornerShape(50)
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 6.dp, y = (-4).dp)
+                        .background(paper.raised, badgeShape)
+                        .border(Bone.Hairline, paper.blueEdge, badgeShape)
+                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                        .semantics { contentDescription = "$waiting waiting photos" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Label("$waiting", paper, color = paper.blue, size = 9.sp, tracking = 0.4.sp)
+                }
+            }
         }
     }
 }
@@ -133,7 +181,6 @@ private fun androidx.compose.foundation.layout.RowScope.BarItem(
     tab: Tab,
     selected: Tab?,
     paper: Paper,
-    waiting: Int,
     onClick: () -> Unit,
 ) {
     val active = tab == selected
@@ -141,26 +188,7 @@ private fun androidx.compose.foundation.layout.RowScope.BarItem(
         selected = active,
         onClick = onClick,
         icon = {
-            Box {
-                TabGlyph(tab, if (active) paper.ink else paper.inkSoft)
-                if (tab == Tab.Timeline && waiting > 0) {
-                    // A numeral, not a dot: six photographs waiting is information,
-                    // and "something is happening" is not.
-                    Box(
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(x = 8.dp, y = (-6).dp)
-                            .background(paper.blue, CircleShape)
-                            .padding(horizontal = 4.dp, vertical = 1.dp),
-                    ) {
-                        Box(Modifier.semantics {
-                            contentDescription = "$waiting waiting across this trip"
-                        }) {
-                            Label("$waiting", paper, color = paper.onBlue, size = 9.sp)
-                        }
-                    }
-                }
-            }
+            TabGlyph(tab, if (active) paper.ink else paper.inkSoft)
         },
         label = {
             Label(

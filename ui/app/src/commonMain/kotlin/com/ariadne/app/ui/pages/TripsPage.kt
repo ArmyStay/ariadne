@@ -59,7 +59,7 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 .width(290.dp).height(350.dp), opacity = if (paper.isNight) 0.12f else 0.15f)
         }
         Row(Modifier.widthIn(max = 820.dp).fillMaxSize().padding(horizontal = if (wide) 40.dp else 16.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll).padding(top = 8.dp, bottom = 36.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll).padding(top = 8.dp, bottom = Bone.DockClearance)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(48.dp).clip(CircleShape).tap("Back from Trips") { model.back() }, contentAlignment = Alignment.Center) {
                         Icon(Glyph.Back, paper, size = 25.dp)
