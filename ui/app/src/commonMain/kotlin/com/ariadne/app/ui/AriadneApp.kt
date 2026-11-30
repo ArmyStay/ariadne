@@ -389,21 +389,19 @@ public val LocalKeyboardUp: androidx.compose.runtime.ProvidableCompositionLocal<
 @Composable
 private fun StartupPage(paper: Paper) {
     Box(Modifier.fillMaxSize().background(paper.bg)) {
-        // The artwork is full width and hangs off the bottom edge, so it has no visible
-        // side to give it away; a vertical wash over its top third finishes the join
-        // with the paper, because the wallpaper's sky is pale but not this pale.
+        // Subtle editorial globe wash at the foot, restrained so the wordmark leads.
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
                 .fillMaxWidth()
-                .aspectRatio(0.5333f)
-                .offset(y = 120.dp),
+                .aspectRatio(0.58f)
+                .offset(y = 140.dp),
         ) {
             TravelGlobeArtwork(
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.Center,
                 modifier = Modifier.fillMaxSize(),
-                opacity = if (paper.isNight) 0.22f else 0.94f,
+                opacity = if (paper.isNight) 0.14f else 0.48f,
             )
             Box(
                 Modifier
@@ -411,8 +409,8 @@ private fun StartupPage(paper: Paper) {
                     .background(
                         Brush.verticalGradient(
                             0f to paper.bg,
-                            0.34f to paper.bg.copy(alpha = 0.55f),
-                            0.55f to Color.Transparent,
+                            0.42f to paper.bg.copy(alpha = 0.65f),
+                            0.75f to Color.Transparent,
                         ),
                     ),
             )
@@ -420,32 +418,27 @@ private fun StartupPage(paper: Paper) {
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp),
+                .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // The cover sits at a third of the height: above it is sky, below it the
-            // globe — and the aeroplane, at about 56 %, is below both.
-            Spacer(Modifier.weight(1.3f))
-            Title("Ariadne", paper, size = 62.sp, lineHeight = 66.sp)
-            Spacer(Modifier.height(20.dp))
-            Box(Modifier.width(62.dp).height(2.dp).background(paper.blue))
-            Spacer(Modifier.height(22.dp))
-            Label("Opening your record", paper, color = paper.inkSoft, size = 9.sp, tracking = 2.6.sp)
-            Spacer(Modifier.height(34.dp))
-            Body(
-                "Every journey\nleaves a trace",
+            Spacer(Modifier.weight(1f))
+            Title("Ariadne", paper, size = 58.sp, lineHeight = 62.sp)
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.width(44.dp).height(1.5.dp).background(paper.blue))
+            Spacer(Modifier.height(16.dp))
+            Title(
+                "Every journey leaves a trace.",
                 paper,
-                serif = true,
+                color = paper.inkSoft,
+                size = 24.sp,
+                lineHeight = 30.sp,
                 italic = true,
                 align = TextAlign.Center,
-                color = paper.inkSoft,
-                size = 17.sp,
-                lineHeight = 25.sp,
             )
-            Spacer(Modifier.weight(1.7f))
+            Spacer(Modifier.weight(1.15f))
             StartupBar(paper)
-            Spacer(Modifier.height(16.dp))
-            Label("Preparing your journey", paper, color = paper.inkSoft, size = 8.sp, tracking = 2.6.sp)
+            Spacer(Modifier.height(14.dp))
+            Label("Opening your record", paper, color = paper.inkFaint)
             Spacer(Modifier.height(44.dp))
         }
     }
