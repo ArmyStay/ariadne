@@ -379,9 +379,10 @@ public fun VoiceOverlay(
     wide: Boolean,
 ) {
     val voice = LocalVoiceEntry.current ?: return
-    val defaultCurrency = state.manualDraft?.currency?.let(CurrencyCode::parseOrNull)
+    val defaultCurrency: CurrencyCode = state.manualDraft?.currency?.let(CurrencyCode::parseOrNull)
         ?: state.trip?.baseCurrency
-        ?: state.homeCurrency
+        ?: CurrencyCode.parseOrNull(state.homeCurrency)
+        ?: CurrencyCode.of("INR")
 
     when (val current = voice.overlayState) {
         VoiceOverlayState.Idle -> Unit
