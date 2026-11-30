@@ -913,150 +913,156 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             paper = paper,
             wide = wide,
             compact = true,
-            titleSize = if (wide) 72.sp else 42.sp,
+            titleSize = if (wide) 62.sp else 40.sp,
             lede = "The journey and every day in it.",
             trailing = {
-                QuietAction("Record", paper, { model.go(Route.Record(state.today)) }, color = paper.ink)
+                com.ariadne.design.PillButton("Today", paper) { model.go(Route.Record(state.today)) }
             },
         )
 
         if (days.isEmpty() || trip == null) {
             Spacer(Modifier.height(18.dp))
-            Body("A trip has no days until it has dates.", paper, color = paper.inkSoft, size = 16.sp)
+            Body("A trip has no days until it has dates.", paper, color = paper.inkSoft, size = 15.sp)
             Spacer(Modifier.height(22.dp))
             Action("Start a trip", paper, { model.startEmptyTrip() }, accent = true)
             Spacer(Modifier.height(120.dp))
             return@TabPage
         }
 
-        // ── the journey ──────────────────────────────────────────────────────
-        MarkHead("The journey", paper, topGap = 22.dp)
-        Spacer(Modifier.height(2.dp))
-        Title(
-            trip.displayTitle(),
-            paper,
-            size = if (wide) 42.sp else 30.sp,
-            lineHeight = if (wide) 44.sp else 32.sp,
-        )
-        Spacer(Modifier.height(10.dp))
-        Label(
-            listOfNotNull(
-                trip.place ?: trip.displayTitle(),
-                formatHumanRange(trip.startDate, trip.endDate),
-            ).joinToString(" · "),
-            paper,
-            color = paper.inkFaint,
-            size = 9.sp,
-            tracking = 1.3.sp,
-        )
-
-        Spacer(Modifier.height(18.dp))
-
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                // A closed trip has no "so far" left in it: the figure is final,
-                // and the label says so rather than pretending the trip is moving.
-                Label(
-                    if (trip.isClosed) "Trip total" else "Spent so far",
-                    paper,
-                    color = paper.inkFaint,
-                    size = 9.sp,
-                    tracking = 0.4.sp,
-                )
-                Spacer(Modifier.height(3.dp))
-                Numeral(
-                    Money.ofMinor(state.tripTotalMinor).formatWithSymbol(currency),
-                    paper,
-                    size = if (wide) 42.sp else 32.sp,
-                    serif = true,
-                )
-                val homeCurrency = CurrencyCode.of(state.homeCurrency)
-                if (homeCurrency != currency) {
-                    Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(16.dp))
+        // Compact trip summary card at the top of the timeline.
+        Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Title(
+                        trip.displayTitle(),
+                        paper,
+                        size = if (wide) 28.sp else 24.sp,
+                        lineHeight = if (wide) 31.sp else 27.sp,
+                    )
+                    Spacer(Modifier.height(4.dp))
                     Body(
-                        if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
-                            "No home estimate yet"
-                        } else {
-                            "≈ ${Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(homeCurrency)} ${homeCurrency.code} home"
-                        },
+                        listOfNotNull(
+                            trip.place?.takeIf { it.isNotBlank() && !it.equals(trip.name, ignoreCase = true) },
+                            formatHumanRange(trip.startDate, trip.endDate),
+                        ).joinToString(" · "),
                         paper,
                         color = paper.inkSoft,
-                        size = 10.sp,
-                        lineHeight = 15.sp,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
                     )
-                    if (state.tripHomeUnconvertedCount > 0) {
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    Label(
+                        if (trip.isClosed) "Trip total" else "Spent so far",
+                        paper,
+                        color = paper.inkFaint,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Numeral(
+                        Money.ofMinor(state.tripTotalMinor).formatWithSymbol(currency),
+                        paper,
+                        size = if (wide) 26.sp else 22.sp,
+                        serif = true,
+                    )
+                    val homeCurrency = CurrencyCode.of(state.homeCurrency)
+                    if (homeCurrency != currency) {
                         Body(
-                            "${state.tripHomeUnconvertedCount} without a saved rate",
+                            if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
+                                "No home estimate yet"
+                            } else {
+                                "≈ ${Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(homeCurrency)}"
+                            },
                             paper,
-                            color = paper.inkFaint,
-                            size = 9.sp,
-                            lineHeight = 13.sp,
+                            color = paper.inkSoft,
+                            size = 11.sp,
+                            tnum = true,
                         )
                     }
                 }
             }
-            Label(
-                "$closed of ${days.size} days closed",
-                paper,
-                color = paper.inkSoft,
-                size = 9.sp,
-                tracking = 1.3.sp,
-            )
-        }
-
-        Spacer(Modifier.height(18.dp))
-        progress?.let { journey ->
-            val label = when {
-                journey.reached == 0 -> "The journey is still ahead"
-                calendarDay != null && calendarDay > trip.endDate -> "${journey.total} of ${journey.total} days passed"
-                else -> "Day ${journey.reached} of ${journey.total}"
+            Spacer(Modifier.height(12.dp))
+            progress?.let { journey ->
+                val label = when {
+                    journey.reached == 0 -> "Upcoming · ${days.size} days"
+                    calendarDay != null && calendarDay > trip.endDate -> "$closed of ${days.size} days closed"
+                    else -> "Day ${journey.reached} of ${journey.total} · $closed closed"
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Body(label, paper, color = paper.inkMid, size = 12.sp, tnum = true)
+                    if (state.tripPending.isNotEmpty() && !trip.isClosed) {
+                        Body(
+                            "${state.tripPending.size} waiting",
+                            paper,
+                            color = paper.blue,
+                            size = 12.sp,
+                            tnum = true,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(Bone.RadiusFull))
+                        .background(paper.edge)
+                        .semantics { contentDescription = "$label. Calendar progress." },
+                ) {
+                    if (journey.fraction > 0f) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(journey.fraction)
+                                .height(4.dp)
+                                .background(paper.blue, RoundedCornerShape(Bone.RadiusFull)),
+                        )
+                    }
+                }
             }
-            Body(label, paper, color = paper.inkSoft, size = 12.sp)
-            Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().height(3.dp).background(paper.edge)
-                .semantics { contentDescription = "$label. Calendar progress, not settlement." }) {
-                if (journey.fraction > 0f) Box(Modifier.fillMaxWidth(journey.fraction)
-                    .height(3.dp).background(paper.blue))
-            }
-            Spacer(Modifier.height(8.dp))
-            Body("Days fill as time passes. Closing a day still needs your confirmation.",
-                paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
         }
 
         // ── the days ─────────────────────────────────────────────────────────
-        MarkHead("The days", paper, topGap = 22.dp)
+        MarkHead("Days", paper, trailing = "${days.size} days", topGap = 20.dp)
 
         days.forEachIndexed { index, card ->
-            // Every day, loaded in one pass — never "no photographs" for a day
-            // the app has simply not looked at.
             val captures = state.dayCapturesAll[card.localDate.iso].orEmpty()
             val minor = state.dayFigures[card.localDate.iso] ?: 0L
+            val phase = timelinePhase(card.localDate, calendarDay ?: trip.startDate)
+            val pending = DaySummary.of(captures).pending
             TimelineDayRow(
                 day = card.localDate,
                 closed = card.isClosed,
-                phase = timelinePhase(card.localDate, calendarDay ?: trip.startDate),
-                pending = DaySummary.of(captures).pending,
+                phase = phase,
+                pending = pending,
                 kept = captures.size,
                 figure = if (captures.isEmpty()) null else {
                     Money.ofMinor(minor).formatWithSymbol(currency)
                 },
+                canAddOrReview = !trip.isClosed && phase != TimelinePhase.UPCOMING,
                 isFirst = index == 0,
                 isLast = index == days.lastIndex,
                 paper = paper,
+                onReview = { model.openCloseDay(card.localDate) },
+                onAdd = { model.openCapture(card.localDate) },
             ) { model.openRecord(card.localDate) }
         }
 
-        Spacer(Modifier.height(120.dp))
+        Spacer(Modifier.height(48.dp))
     }
 }
 
 /**
- * One day of the journey.
- *
- * A ring on the spine, the date as a printed block (number, month, weekday), the
- * day's state stamped beside it, and one line saying what was kept. The whole row
- * is the tap target, and it carries a description of all four facts, because a
- * screen reader gets nothing from a hairline.
+ * One day of the journey: Ariadne thread node on the left, human date header
+ * ("Sun, 30 Nov"), status badge, day total, and an inline Review / + Add pill.
  */
 @Composable
 private fun TimelineDayRow(
@@ -1066,49 +1072,46 @@ private fun TimelineDayRow(
     pending: Int,
     kept: Int,
     figure: String?,
+    canAddOrReview: Boolean = false,
     isFirst: Boolean = false,
     isLast: Boolean = false,
     paper: Paper,
+    onReview: () -> Unit = {},
+    onAdd: () -> Unit = {},
     onClick: () -> Unit,
 ) {
     val word = when {
         phase == TimelinePhase.UPCOMING -> "Upcoming"
         phase == TimelinePhase.TODAY -> when {
-            closed -> "Today · in the record"
-            pending > 0 -> "Today · $pending to settle"
+            closed -> "Closed"
+            pending > 0 -> "Today"
             else -> "Today"
         }
-        closed -> "In the record"
-        kept == 0 -> "Day passed"
+        closed -> "Closed"
+        kept == 0 -> "Open"
         pending == 0 -> "Settled"
-        else -> "$pending to settle"
+        else -> "Open"
     }
     val line = when {
-        phase == TimelinePhase.UPCOMING -> "Still to come"
-        phase == TimelinePhase.TODAY && kept == 0 -> "Ready for your first entry"
-        kept == 0 -> "Nothing kept"
-        figure != null -> "$kept kept · $figure"
-        else -> "$kept kept"
+        phase == TimelinePhase.UPCOMING -> "Upcoming day"
+        kept == 0 -> "No expenses"
+        kept == 1 -> "1 expense"
+        else -> "$kept expenses"
     }
-    val spoken = "${weekdayName(day)} ${day.humanShort()}, ${word.lowercase()}, ${line.lowercase()}"
+    val spoken = "${weekdayName(day)}, ${day.humanShort()}, ${word.lowercase()}, ${line.lowercase()}" +
+        (if (figure != null) ", $figure" else "")
 
     Row(
-        // The row's height comes from its tallest *content* — the date block —
-        // and the spine and the rule between the columns fill it. A minimum on
-        // the date block, not a fixed height on the row: at 200% text the row
-        // grows and the spine grows with it instead of the date clipping.
         Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .tap("Open this day") { onClick() }
+            .tap("Open ${weekdayName(day)}, ${day.humanShort()}") { onClick() }
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         verticalAlignment = Alignment.Top,
     ) {
-        // The continuous Ariadne thread connecting day nodes: solid blue along
-        // elapsed days, hairline along upcoming days, meeting cleanly at every node.
         Canvas(Modifier.width(24.dp).fillMaxHeight()) {
             val cx = size.width / 2f
-            val nodeY = 20.dp.toPx()
+            val nodeY = 22.dp.toPx()
             val topY = if (isFirst) nodeY else 0f
             val bottomY = if (isLast) nodeY else size.height
             if (topY < nodeY) {
@@ -1127,7 +1130,7 @@ private fun TimelineDayRow(
                     strokeWidth = if (phase == TimelinePhase.PAST) 1.6.dp.toPx() else Bone.Hairline.toPx(),
                 )
             }
-            val r = if (phase == TimelinePhase.TODAY) 5.dp.toPx() else 4.dp.toPx()
+            val r = if (phase == TimelinePhase.TODAY) 5.5.dp.toPx() else 4.dp.toPx()
             val settled = closed || (phase == TimelinePhase.PAST && kept > 0 && pending == 0)
             drawCircle(
                 color = if (settled) paper.blue else paper.bg,
@@ -1151,42 +1154,86 @@ private fun TimelineDayRow(
             }
         }
 
-        Column(
-            Modifier
-                .widthIn(min = 52.dp)
-                .heightIn(min = 84.dp)
-                .padding(start = 6.dp, top = 8.dp, bottom = 14.dp),
-        ) {
-            Numeral("${day.day}", paper, size = 30.sp, serif = true)
-            Spacer(Modifier.height(4.dp))
-            Label(localMonth(day), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
-            Label(weekdayName(day), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
-        }
-
-        // The rule between the date and the day's content: the same upright
-        // hairline the section head uses, run the height of the row.
-        Box(Modifier.width(Bone.Hairline).fillMaxHeight().background(paper.edge))
-
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Row(Modifier.weight(1f)) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp, top = 14.dp, bottom = 14.dp),
-                ) {
-                    StatusTag(word, paper)
-                    Spacer(Modifier.height(10.dp))
-                    Body(line, paper, color = paper.inkMid, size = 12.sp, lineHeight = 18.sp)
+        Column(Modifier.weight(1f).fillMaxHeight().padding(start = 10.dp)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Title(
+                            "${weekdayName(day)}, ${day.humanShort()}",
+                            paper,
+                            size = 19.sp,
+                            lineHeight = 23.sp,
+                        )
+                        StatusTag(word, paper)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Body(line, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
                 }
-                Box(
-                    Modifier.fillMaxHeight().padding(end = 2.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
+                Spacer(Modifier.width(10.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    if (figure != null) {
+                        Numeral(figure, paper, size = 16.sp)
+                    }
+                    if (canAddOrReview && !closed) {
+                        if (figure != null) Spacer(Modifier.height(4.dp))
+                        if (pending > 0) {
+                            TimelineInlinePill(
+                                label = "Review $pending",
+                                filled = true,
+                                paper = paper,
+                                onClick = onReview,
+                            )
+                        } else if (kept == 0) {
+                            TimelineInlinePill(
+                                label = "+ Add",
+                                filled = false,
+                                paper = paper,
+                                onClick = onAdd,
+                            )
+                        }
+                    }
                 }
+                Spacer(Modifier.width(6.dp))
+                Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
             }
             Rule(paper, color = paper.edge)
         }
+    }
+}
+
+@Composable
+private fun TimelineInlinePill(
+    label: String,
+    filled: Boolean,
+    paper: Paper,
+    onClick: () -> Unit,
+) {
+    val pillShape = RoundedCornerShape(Bone.RadiusFull)
+    Box(
+        Modifier
+            .clip(pillShape)
+            .background(if (filled) paper.blueWash else paper.raised, pillShape)
+            .border(Bone.Hairline, if (filled) paper.blueEdge else paper.edge, pillShape)
+            .tap(label) { onClick() }
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Body(
+            label,
+            paper,
+            color = if (filled) paper.blue else paper.inkMid,
+            size = 11.sp,
+            lineHeight = 14.sp,
+            tnum = true,
+        )
     }
 }
 
