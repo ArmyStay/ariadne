@@ -158,6 +158,8 @@ public object Bone {
     public val RadiusFull: Dp = 999.dp
     public val Radius: Dp = RadiusSmall
     public val RadiusLarge: Dp = RadiusMedium
+    /** Soft shadow elevation for modal sheets and floating overlays. */
+    public val ElevationOverlay: Dp = 12.dp
 
     // ── type ─────────────────────────────────────────────────────────────────
     /**
