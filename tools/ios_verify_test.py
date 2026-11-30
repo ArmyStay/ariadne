@@ -117,6 +117,7 @@ class IosVerifyTests(unittest.TestCase):
         runner.run = run
         self.assertEqual(boot_device(runner, "test-iphone", sleep=lambda _: None), 2)
         self.assertEqual(sum("shutdown" in call[0] for call in runner.calls), 1)
+        self.assertEqual(sum("erase" in call[0] for call in runner.calls), 1)
 
     def test_persistent_zero_exit_migration_failure_exhausts_the_bound(self):
         runner = FakeCommands()

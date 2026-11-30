@@ -378,6 +378,22 @@ internal class BrowserPersistentStore(
         return memory.recordLines(tripId)
     }
 
+    override suspend fun canEdit(id: String): Boolean {
+        ensureLoaded()
+        return memory.canEdit(id)
+    }
+
+    override suspend fun categoryTotals(tripId: String): List<com.ariadne.model.CategoryTotal> {
+        ensureLoaded()
+        return memory.categoryTotals(tripId)
+    }
+
+    override suspend fun closeTrip(id: String, at: Long) {
+        ensureLoaded()
+        memory.closeTrip(id, at)
+        persistNow()
+    }
+
     override suspend fun replaceWithSnapshot(snapshot: StoreSnapshot) {
         loadMutex.withLock {
             loaded = true

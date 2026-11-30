@@ -89,6 +89,10 @@ def boot_device(commands, udid, attempts=3, sleep=time.sleep):
             return attempt
         if attempt < attempts:
             commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
+            if migration_failed:
+                # A failed CoreSimulator data migration leaves the device container half-migrated;
+                # rebooting without erasing hits "Device already booted" and hangs simctl launch.
+                commands.run(["xcrun", "simctl", "erase", udid], timeout=60, check=False)
             sleep(3)
     raise RuntimeError(f"Simulator {udid} did not become ready after {attempts} bounded attempts")
 
