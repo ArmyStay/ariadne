@@ -24,6 +24,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Color
@@ -232,23 +234,31 @@ private fun TripMetric(value: String, label: String, paper: Paper) {
     Body(label.uppercase(), paper, color = paper.inkSoft, size = 7.sp, lineHeight = 11.sp)
 }
 
-/** Reference's orbit, small aircraft and four-point glint; decorative, never a control. */
+/** Orbit, small aircraft and dashed flight thread; decorative, never a control. */
 @Composable
 private fun TripsSky(paper: Paper, modifier: Modifier) {
     Canvas(modifier) {
         val ink = paper.inkSoft
         drawCircle(ink.copy(alpha = 0.14f), radius = size.width * 0.44f,
             center = Offset(size.width * 0.85f, -30.dp.toPx()), style = Stroke(0.7.dp.toPx()))
-        val glint = Offset(size.width * 0.69f, 93.dp.toPx())
-        val star = Path().apply {
-            moveTo(glint.x, glint.y - 9.dp.toPx())
-            quadraticTo(glint.x + 1.dp.toPx(), glint.y - 1.dp.toPx(), glint.x + 8.dp.toPx(), glint.y)
-            quadraticTo(glint.x + 1.dp.toPx(), glint.y + 1.dp.toPx(), glint.x, glint.y + 9.dp.toPx())
-            quadraticTo(glint.x - 1.dp.toPx(), glint.y + 1.dp.toPx(), glint.x - 8.dp.toPx(), glint.y)
-            quadraticTo(glint.x - 1.dp.toPx(), glint.y - 1.dp.toPx(), glint.x, glint.y - 9.dp.toPx())
-            close()
+        val thread = Path().apply {
+            moveTo(size.width * 0.56f, 168.dp.toPx())
+            cubicTo(
+                size.width * 0.66f, 156.dp.toPx(),
+                size.width * 0.76f, 146.dp.toPx(),
+                size.width * 0.84f, 134.dp.toPx(),
+            )
         }
-        drawPath(star, ink.copy(alpha = 0.45f))
+        drawPath(
+            path = thread,
+            color = ink.copy(alpha = 0.36f),
+            style = Stroke(
+                width = 0.9.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
+            ),
+        )
+        drawCircle(ink.copy(alpha = 0.42f), radius = 1.8.dp.toPx(), center = Offset(size.width * 0.56f, 168.dp.toPx()))
         val plane = Offset(size.width * 0.86f, 130.dp.toPx())
         val unit = 0.7.dp.toPx()
         val silhouette = listOf(16f to 0f, 11f to -2f, 2f to -2f, -7f to -13f,

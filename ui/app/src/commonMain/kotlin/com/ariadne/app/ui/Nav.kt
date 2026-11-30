@@ -121,9 +121,8 @@ public fun AriadneBar(
             contentColor = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
         ) {
-            SparkGlyph(
+            ApertureGlyph(
                 ink = if (captureEnabled) Bone.PaperRaised else paper.inkFaint,
-                hole = if (captureEnabled) paper.navy else paper.edge,
             )
         }
     }
@@ -227,44 +226,36 @@ private fun TabGlyph(tab: Tab, color: Color) {
     }
 }
 
-/** A camera aperture, drawn: circle, inner ring, six blades. */
 /**
- * The shutter's mark: a four-point spark, drawn rather than lettered.
+ * The shutter's mark: a six-blade camera aperture inside a crisp lens ring.
  *
- * Four points on the axes with concave sides, and the small hole the reference keeps at
- * its centre — the hole is the circle's own colour, so the mark is a cut in the navy
- * rather than a shape laid on top of it.
+ * Replaces the generic four-point sparkle with a photographic mark that matches
+ * Ariadne's launch emblem and makes the centre dock unmistakably the camera.
  */
 @Composable
-private fun SparkGlyph(ink: Color, hole: Color) {
-    Canvas(Modifier.size(26.dp)) {
+private fun ApertureGlyph(ink: Color) {
+    Canvas(Modifier.size(26.dp).clearAndSetSemantics {}) {
         val w = size.width
         val c = Offset(w / 2f, w / 2f)
-        // The canvas is 26dp inside a 56dp circle, so the tips reach 42 % of the
-        // circle's radius. `a` is what makes the arms needle-thin: both of each arm's
-        // control points sit at a tenth of the tip radius, so the sides bow almost to
-        // the centre and the four arms meet at a small waist — the supplied dock's
-        // shape, rather than the fat diamond a shallower curve gives.
-        val r = w * 0.45f
-        val a = r * 0.10f
-        val spark = Path().apply {
-            moveTo(c.x, c.y - r)
-            cubicTo(c.x + a, c.y - a, c.x + a, c.y - a, c.x + r, c.y)
-            cubicTo(c.x + a, c.y + a, c.x + a, c.y + a, c.x, c.y + r)
-            cubicTo(c.x - a, c.y + a, c.x - a, c.y + a, c.x - r, c.y)
-            cubicTo(c.x - a, c.y - a, c.x - a, c.y - a, c.x, c.y - r)
-            close()
+        val outerR = w * 0.44f
+        val innerR = w * 0.17f
+        val bladeStroke = 1.45.dp.toPx()
+        drawCircle(ink, radius = outerR, center = c, style = Stroke(width = 1.6.dp.toPx()))
+        drawCircle(ink, radius = innerR, center = c, style = Stroke(width = 1.25.dp.toPx()))
+        for (blade in 0 until 6) {
+            val baseDeg = blade * 60.0 - 90.0
+            val startRad = baseDeg * kotlin.math.PI / 180.0
+            val endRad = (baseDeg + 78.0) * kotlin.math.PI / 180.0
+            val start = Offset(
+                c.x + innerR * kotlin.math.cos(startRad).toFloat(),
+                c.y + innerR * kotlin.math.sin(startRad).toFloat(),
+            )
+            val end = Offset(
+                c.x + (outerR - 0.5.dp.toPx()) * kotlin.math.cos(endRad).toFloat(),
+                c.y + (outerR - 0.5.dp.toPx()) * kotlin.math.sin(endRad).toFloat(),
+            )
+            drawLine(ink, start, end, strokeWidth = bladeStroke)
         }
-        drawPath(spark, ink)
-        val h = r * 0.17f
-        val cut = Path().apply {
-            moveTo(c.x, c.y - h)
-            lineTo(c.x + h, c.y)
-            lineTo(c.x, c.y + h)
-            lineTo(c.x - h, c.y)
-            close()
-        }
-        drawPath(cut, hole)
     }
 }
 

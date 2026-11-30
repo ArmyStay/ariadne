@@ -31,11 +31,22 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 13.dp)
         .clearAndSetSemantics { contentDescription = copy(SetupText.Sample) + ". " + copy(SetupText.TripExpenses) }) {
-        Canvas(Modifier.align(Alignment.TopStart).offset(x = (-14).dp, y = 3.dp).size(24.dp)) {
-            val ink = paper.blue; val weight = 2.5.dp.toPx()
-            drawLine(ink, Offset(size.width*.1f,size.height*.8f),Offset(size.width*.37f,size.height*.77f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
-            drawLine(ink, Offset(size.width*.2f,size.height*.3f),Offset(size.width*.49f,size.height*.48f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
-            drawLine(ink, Offset(size.width*.65f,size.height*.02f),Offset(size.width*.77f,size.height*.3f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+        Canvas(Modifier.align(Alignment.TopStart).offset(x = (-14).dp, y = 3.dp).size(26.dp)) {
+            val ink = paper.blue.copy(alpha = 0.45f)
+            val thread = Path().apply {
+                moveTo(size.width * 0.08f, size.height * 0.88f)
+                cubicTo(
+                    size.width * 0.34f, size.height * 0.24f,
+                    size.width * 0.62f, size.height * 0.68f,
+                    size.width * 0.92f, size.height * 0.14f,
+                )
+            }
+            drawPath(
+                thread,
+                ink,
+                style = Stroke(width = 1.2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
+            )
+            drawCircle(paper.blue.copy(alpha = 0.65f), radius = 2.dp.toPx(), center = Offset(size.width * 0.92f, size.height * 0.14f))
         }
         val cardRadius = 24.dp
         val cardInset = 14.dp
