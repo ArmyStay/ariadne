@@ -6,8 +6,10 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.decodeToImageBitmap
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
 import com.ariadne.app.PhotoFiles
 import com.ariadne.app.PhotoNaming
@@ -43,6 +45,10 @@ public class IosMediaBridge {
     public var connectGlasses: (() -> Unit)? = null
     public var disconnectGlasses: (() -> Unit)? = null
     public var takeGlassesPhoto: (() -> Unit)? = null
+    /** Opt-in GET for exchange rates: Swift fetches and delivers the body through [ratesFetched]. */
+    public var fetchRates: ((String) -> Unit)? = null
+    /** Opens UIDocumentPickerViewController for a ZIP archive and delivers bytes through [archivePicked]. */
+    public var pickArchive: (() -> Unit)? = null
     // File operations return an error string on failure, never cross-language exceptions.
     public var writeFile: ((String, NSData) -> String)? = null
     public var readFile: ((String) -> NSData?)? = null
@@ -60,6 +66,8 @@ public class IosMediaBridge {
     internal var frame: ((ByteArray) -> Unit)? = null
     internal var pickerResult: CancellableContinuation<List<ByteArray>>? = null
     internal var glassesResult: CancellableContinuation<ByteArray?>? = null
+    internal var ratesResult: CancellableContinuation<String?>? = null
+    internal var archiveResult: CancellableContinuation<ByteArray?>? = null
 
     /** All notifications are delivered by the Swift host on the main thread. */
     public fun cameraChanged(state: String, message: String) {
@@ -85,6 +93,35 @@ public class IosMediaBridge {
         glassesResult = null
         if (waiting?.isActive == true) waiting.resume(data?.toBytes())
     }
+    public fun ratesFetched(body: String?) {
+        val waiting = ratesResult
+        ratesResult = null
+        if (waiting?.isActive == true) waiting.resume(body?.takeIf { it.isNotEmpty() })
+    }
+    public fun archivePicked(data: NSData?, error: String?) {
+        val waiting = archiveResult
+        archiveResult = null
+        if (waiting?.isActive != true) return
+        if (error != null) waiting.resumeWithException(IllegalStateException(error))
+        else waiting.resume(data?.toBytes())
+    }
+}
+
+internal class IosRateSource(private val media: IosMediaBridge) : com.ariadne.fx.RateSource {
+    override suspend fun get(url: String): String? {
+        if (!com.ariadne.fx.Frankfurter.isAllowedUrl(url)) return null
+        val fetch = media.fetchRates ?: return null
+        if (media.ratesResult != null) return null
+        return withTimeoutOrNull(6_000L) {
+            suspendCancellableCoroutine { continuation ->
+                media.ratesResult = continuation
+                continuation.invokeOnCancellation {
+                    if (media.ratesResult === continuation) media.ratesResult = null
+                }
+                fetch(url)
+            }
+        }
+    }
 }
 
 internal class IosCamera(private val media: IosMediaBridge) : CameraBinding {
@@ -106,11 +143,20 @@ internal class IosCamera(private val media: IosMediaBridge) : CameraBinding {
         }
         androidx.compose.foundation.layout.Box(modifier) {
             UIKitView(factory = { media.makeCameraView?.invoke() ?: UIView() }, modifier = Modifier.matchParentSize())
-            if (!media.cameraReady && !media.cameraBusy) {
-                androidx.compose.foundation.layout.Column {
-                    com.ariadne.design.Body(media.cameraStatus, paper)
-                    com.ariadne.design.QuietAction("Allow / retry camera", paper, { media.requestCameraAccess?.invoke() })
-                    com.ariadne.design.QuietAction("Permission settings", paper, { media.openSettings?.invoke() })
+            val waitingForSystemOrStartup = media.cameraStatus == "Starting camera…" ||
+                media.cameraStatus.startsWith("Allow camera access")
+            if (!media.cameraReady && !media.cameraBusy && !waitingForSystemOrStartup) {
+                val onDark = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f)
+                val mutedOnDark = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.68f)
+                androidx.compose.foundation.layout.Column(
+                    Modifier
+                        .align(androidx.compose.ui.Alignment.Center)
+                        .padding(horizontal = 24.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                ) {
+                    com.ariadne.design.Label(media.cameraStatus, paper, color = mutedOnDark)
+                    com.ariadne.design.QuietAction("Allow / retry camera", paper, { media.requestCameraAccess?.invoke() }, color = onDark)
+                    com.ariadne.design.QuietAction("Permission settings", paper, { media.openSettings?.invoke() }, color = mutedOnDark)
                 }
             }
         }

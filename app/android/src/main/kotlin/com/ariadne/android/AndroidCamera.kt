@@ -17,9 +17,13 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.core.Preview as CameraXPreview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,13 +33,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ariadne.app.ui.pages.CameraBinding
+import com.ariadne.app.ui.pages.ViewfinderPlate
 import com.ariadne.design.Label
 import com.ariadne.design.Paper
+import com.ariadne.design.QuietAction
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executor
 
@@ -88,13 +96,16 @@ public class AndroidCamera(
     override fun Preview(paper: Paper, modifier: Modifier, onFrame: (ByteArray) -> Unit) {
         val owner = LocalLifecycleOwner.current
         var retry by remember { mutableStateOf(0) }
+        var promptPending by remember { mutableStateOf(false) }
         val frame = androidx.compose.runtime.rememberUpdatedState(onFrame)
         val session = remember(permission, retry) { PreviewSession() }
         val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            promptPending = false
             permission = granted
             status = if (granted) "Starting camera…" else "Camera access declined"
         }
         fun requestAccess() {
+            promptPending = true
             preferences.edit().putBoolean("asked", true).apply()
             ask.launch(Manifest.permission.CAMERA)
         }
@@ -111,7 +122,10 @@ public class AndroidCamera(
         }
         DisposableEffect(owner) {
             val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) permission = hasPermission()
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                    permission = hasPermission()
+                    if (permission) status = if (ready) "Camera ready" else "Starting camera…"
+                }
             }
             owner.lifecycle.addObserver(observer)
             onDispose { owner.lifecycle.removeObserver(observer) }
@@ -130,6 +144,9 @@ public class AndroidCamera(
             }
         }
         Box(modifier) {
+            if (!available) {
+                ViewfinderPlate(paper, Modifier.fillMaxSize(), marks = false)
+            }
             if (permission && hasHardware()) {
                 androidx.compose.runtime.key(session) {
                     AndroidView(
@@ -144,22 +161,28 @@ public class AndroidCamera(
                     )
                 }
             }
-            if (!available) {
-                androidx.compose.foundation.layout.Column(
-                    Modifier.align(Alignment.Center).background(paper.bg),
+            // Keep the viewfinder quiet while the OS permission dialog or CameraX startup
+            // is in flight — never draw a white paper card over the dark viewfinder.
+            if (!available && !promptPending && !(permission && status == "Starting camera…")) {
+                val onDark = Color.White.copy(alpha = 0.88f)
+                val mutedOnDark = Color.White.copy(alpha = 0.68f)
+                Column(
+                    Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Label(status, paper, color = paper.inkSoft)
+                    Label(status, paper, color = mutedOnDark)
+                    Spacer(Modifier.height(8.dp))
                     if (hasHardware() && !permission) {
-                        com.ariadne.design.QuietAction("Allow camera", paper, { requestAccess() })
-                        com.ariadne.design.QuietAction("Permission settings", paper, {
+                        QuietAction("Allow camera", paper, { requestAccess() }, color = onDark)
+                        QuietAction("Permission settings", paper, {
                             context.startActivity(android.content.Intent(
                                 android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                 android.net.Uri.parse("package:${context.packageName}"),
                             ))
-                        })
+                        }, color = mutedOnDark)
                     } else if (hasHardware()) {
-                        com.ariadne.design.QuietAction("Retry camera", paper, { retry++ })
+                        QuietAction("Retry camera", paper, { retry++ }, color = onDark)
                     }
                 }
             }

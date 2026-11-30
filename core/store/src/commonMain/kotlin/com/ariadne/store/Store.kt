@@ -78,5 +78,32 @@ public interface Store : CaptureRepository {
     public suspend fun settings(): Settings
     public suspend fun saveSettings(settings: Settings)
 
+    /** Replaces the store contents with a validated archive snapshot in one logical operation. */
+    public suspend fun replaceWithSnapshot(snapshot: StoreSnapshot) {
+        trips().forEach { deleteTrip(it.id) }
+        allRates().map { it.base to it.quote }.distinct().forEach { (base, quote) -> deleteRate(base, quote) }
+        saveSettings(snapshot.settings)
+        snapshot.rates.forEach { upsertRate(it) }
+        snapshot.trips.forEach { trip ->
+            createTrip(trip.copy(phase = com.ariadne.model.TripPhase.ACTIVE, closedAt = null))
+            snapshot.captures.filter { it.tripId == trip.id }.sortedBy { it.createdAt }.forEach { insert(it) }
+            snapshot.days.filter { it.tripId == trip.id && it.closedAt != null }.forEach { day ->
+                closeDay(trip.id, day.localDate, day.closedAt!!)
+            }
+            snapshot.travellers.filter { it.tripId == trip.id }.forEach { addTraveller(it) }
+        }
+    }
+
     public val changes: Flow<Long>
 }
+
+/** Complete local snapshot used for archive restore and durable browser storage. */
+public data class StoreSnapshot(
+    public val settings: Settings = Settings(),
+    public val trips: List<Trip> = emptyList(),
+    public val days: List<DayCard> = emptyList(),
+    public val captures: List<Capture> = emptyList(),
+    public val rates: List<Rate> = emptyList(),
+    public val travellers: List<Traveller> = emptyList(),
+    public val recordLines: List<com.ariadne.model.RecordLine> = emptyList(),
+)

@@ -15,7 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 
 /** Desktop OCR via a bounded Tesseract subprocess; failure still leaves the capture editable. */
-internal class TesseractTextRecognizer : TextRecognizer {
+internal class TesseractTextRecognizer(
+    private val dataPath: String? = null,
+) : TextRecognizer {
     override suspend fun recognize(imagePath: String): OcrResult = runInterruptible(Dispatchers.IO) {
         val file = File(imagePath)
         if (!file.exists()) return@runInterruptible OcrResult.Failure("Photo file missing")
@@ -23,7 +25,41 @@ internal class TesseractTextRecognizer : TextRecognizer {
             return@runInterruptible OcrResult.Failure("Image is too large or has unsafe dimensions")
         }
         // stdout avoids Tesseract's output-base + ".txt" convention and orphaned scratch files.
-        runOcrProcess(listOf("tesseract", file.absolutePath, "stdout", "--psm", "6"))
+        val command = buildList {
+            add("tesseract")
+            add(file.absolutePath)
+            add("stdout")
+            if (!dataPath.isNullOrBlank()) {
+                add("--tessdata-dir")
+                add(dataPath)
+            }
+            add("--psm")
+            add("6")
+        }
+        runOcrProcess(command)
+    }
+}
+
+/**
+ * Tries the primary desktop OCR engine first and falls back to [fallback] when the
+ * primary engine fails (for example when the `tesseract` CLI is not installed on PATH
+ * or JNA/native libraries are absent on the host). Short-circuits immediately on
+ * missing or unsafe image files so invalid inputs are never decoded twice.
+ */
+internal class FallbackDesktopTextRecognizer(
+    private val primary: TextRecognizer,
+    private val fallback: TextRecognizer,
+) : TextRecognizer {
+    override suspend fun recognize(imagePath: String): OcrResult {
+        val first = primary.recognize(imagePath)
+        if (first is OcrResult.Text) return first
+        if (first is OcrResult.Failure &&
+            (first.reason == "Photo file missing" || first.reason == "Image is too large or has unsafe dimensions")
+        ) {
+            return first
+        }
+        val second = fallback.recognize(imagePath)
+        return if (second is OcrResult.Text) second else first
     }
 }
 

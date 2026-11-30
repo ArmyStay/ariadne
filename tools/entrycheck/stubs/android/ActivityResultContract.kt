@@ -13,6 +13,13 @@ abstract class PickVisualMediaContract : ActivityResultContract<androidx.activit
 object ActivityResultContracts {
     class RequestPermission : ActivityResultContract<String, Boolean>()
 
+    open class CreateDocument(mimeType: String = "*/*") : ActivityResultContract<String, Uri?>() {
+        open fun createIntent(context: android.content.Context, input: String): android.content.Intent =
+            android.content.Intent()
+    }
+
+    open class OpenDocument : ActivityResultContract<Array<String>, Uri?>()
+
     /**
      * The system photo picker. `ImageOnly` is the media-type constant the app
      * asks for; on a device the contract opens the platform picker for one image.

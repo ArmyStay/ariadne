@@ -265,7 +265,7 @@ private fun MoreTools(state: AppUiState, model: AppModel, paper: Paper) {
         Rule(paper)
         MoreDestination(Glyph.Date, "Reminders", if (state.reminder.enabled) "Evening reminder · ${state.reminder.clock}" else "Evening reminder is off", paper) { model.openReminderSheet() }
         Rule(paper)
-        MoreDestination(Glyph.Share, "Export your record", "Save a separate ZIP copy", paper) { model.go(Route.DataExport) }
+        MoreDestination(Glyph.Share, "Export or restore record", "Save or import a local ZIP archive", paper) { model.go(Route.DataExport) }
     }
 }
 
@@ -454,22 +454,46 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 val heardCurrency = heard.currency
                     ?: com.ariadne.model.CurrencyCode.parseOrNull(currency)
                     ?: state.trip.baseCurrency
+                val heardPlace = heard.remainder.trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
                 Spacer(Modifier.height(12.dp))
                 Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge, inset = 14.dp) {
-                    Label("PRICE HEARD", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+                    Label("HEARD BY VOICE", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
                     Spacer(Modifier.height(4.dp))
-                    Title(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency), paper, size = 24.sp)
-                    Spacer(Modifier.height(3.dp))
-                    Body("Is that the amount you paid? Check it before adding the expense.",
+                    Title(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency), paper, size = 26.sp)
+                    if (heardPlace.isNotBlank()) {
+                        Spacer(Modifier.height(2.dp))
+                        Body("Place or item · $heardPlace", paper, serif = true, italic = true, color = paper.ink, size = 14.sp)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Body("Check what was heard before filling your expense.",
                         paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
                     Spacer(Modifier.height(9.dp))
-                    Action("Yes, use this price", paper, {
-                        amount = com.ariadne.model.Money.ofMinor(heard.minor).format(heardCurrency, grouping = false)
-                        currency = heardCurrency.code
-                        pendingVoiceAmount = null
-                    }, accent = true)
+                    Action(
+                        if (heardPlace.isNotBlank() && merchant.isBlank()) "Use price & place" else "Yes, use this price",
+                        paper,
+                        {
+                            amount = com.ariadne.model.Money.ofMinor(heard.minor).format(heardCurrency, grouping = false)
+                            currency = heardCurrency.code
+                            if (heardPlace.isNotBlank() && merchant.isBlank()) {
+                                merchant = heardPlace.take(60)
+                                detailsOpen = true
+                            }
+                            pendingVoiceAmount = null
+                        },
+                        accent = true,
+                    )
                     Spacer(Modifier.height(4.dp))
-                    QuietAction("No — leave the amount unchanged", paper, { pendingVoiceAmount = null }, color = paper.inkSoft)
+                    QuietAction("Keep as note instead", paper, {
+                        val fallbackText = buildString {
+                            if (heardPlace.isNotBlank()) append(heardPlace).append(" · ")
+                            append(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency))
+                        }
+                        val result = com.ariadne.app.ExpenseNotes.append(note, fallbackText)
+                        note = result.text
+                        notesOpen = true
+                        pendingVoiceAmount = null
+                    }, color = paper.inkSoft)
+                    QuietAction("Dismiss", paper, { pendingVoiceAmount = null }, color = paper.inkFaint)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -599,6 +623,7 @@ private fun ManualCategories(selected: Category?, paper: Paper, onSelect: (Categ
 @Composable
 public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
     val dataExporter = LocalDataArchiveExporter.current
+    var restoreArmed by rememberSaveable { mutableStateOf(false) }
     Page(
         paper = paper,
         wide = wide,
@@ -612,25 +637,53 @@ public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide
             Masthead(
                 number = "",
                 eyebrow = "Your copy",
-                title = "Export data",
+                title = "Archive & restore",
                 paper = paper,
                 wide = wide,
-                lede = "A local copy of the record on this device.",
+                lede = "Save a complete local ZIP copy of your record, or restore one onto this device.",
             )
             Spacer(Modifier.height(24.dp))
+            val canImport = dataExporter?.canImportZip == true
+            val hasExistingTrips = state.trips.isNotEmpty()
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(44.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) { ExportContents(paper) }
-                    Column(Modifier.weight(1f)) { ExportSafety(paper, dataExporter == null, state.busy) {
-                        dataExporter?.let { model.exportData(it) }
-                    } }
+                    Column(Modifier.weight(1f)) {
+                        ExportSafety(
+                            paper = paper,
+                            unavailable = dataExporter == null,
+                            canImport = canImport,
+                            hasExistingTrips = hasExistingTrips,
+                            restoreArmed = restoreArmed,
+                            busy = state.busy,
+                            onExport = { dataExporter?.let { model.exportData(it) } },
+                            onArmRestore = { restoreArmed = true },
+                            onCancelRestore = { restoreArmed = false },
+                            onImport = {
+                                restoreArmed = false
+                                dataExporter?.let { model.importData(it) }
+                            },
+                        )
+                    }
                 }
             } else {
                 ExportContents(paper)
                 Spacer(Modifier.height(24.dp))
-                ExportSafety(paper, dataExporter == null, state.busy) {
-                    dataExporter?.let { model.exportData(it) }
-                }
+                ExportSafety(
+                    paper = paper,
+                    unavailable = dataExporter == null,
+                    canImport = canImport,
+                    hasExistingTrips = hasExistingTrips,
+                    restoreArmed = restoreArmed,
+                    busy = state.busy,
+                    onExport = { dataExporter?.let { model.exportData(it) } },
+                    onArmRestore = { restoreArmed = true },
+                    onCancelRestore = { restoreArmed = false },
+                    onImport = {
+                        restoreArmed = false
+                        dataExporter?.let { model.importData(it) }
+                    },
+                )
             }
             Spacer(Modifier.height(14.dp))
             state.notice?.let { Body(it.text, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp) }
@@ -644,25 +697,65 @@ private fun ExportContents(paper: Paper) {
     Spacer(Modifier.height(10.dp))
     Title("Your record, together.", paper, size = 24.sp, lineHeight = 29.sp)
     Spacer(Modifier.height(9.dp))
-    Body("One local ZIP with your trips, entries, exchange rates, and receipt photos where this build stores them.",
+    Body("One local ZIP with your trips, entries, exchange rates, travellers, audit lines, and receipt photos (`ariadne-export-v1`), alongside CSV summaries you can inspect anywhere.",
         paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
 }
 
 @Composable
-private fun ExportSafety(paper: Paper, unavailable: Boolean, busy: Boolean, onExport: () -> Unit) {
+private fun ExportSafety(
+    paper: Paper,
+    unavailable: Boolean,
+    canImport: Boolean,
+    hasExistingTrips: Boolean,
+    restoreArmed: Boolean,
+    busy: Boolean,
+    onExport: () -> Unit,
+    onArmRestore: () -> Unit,
+    onCancelRestore: () -> Unit,
+    onImport: () -> Unit,
+) {
     Rule(paper, color = paper.edgeStrong)
     Spacer(Modifier.height(13.dp))
-    Label("BEFORE YOU SAVE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+    Label("BEFORE YOU SAVE OR RESTORE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
     Spacer(Modifier.height(8.dp))
-    Body("The ZIP is not encrypted and contains sensitive records and photos. A cloud-backed save location may upload it. Store and share it carefully; this build cannot restore an archive.",
+    Body("The ZIP is not encrypted and contains sensitive records and photos. A cloud-backed save location may upload it. Store and share it carefully.",
         paper, color = paper.inkMid, size = 13.sp, lineHeight = 20.sp)
     Spacer(Modifier.height(18.dp))
     if (unavailable) {
-        Body("This build does not provide a file-save surface, so it cannot create an archive here.",
+        Body("This build does not provide a file surface, so it cannot save or open an archive here.",
             paper, color = paper.inkFaint, size = 12.sp, lineHeight = 18.sp)
     } else {
-        Action(if (busy) "Preparing archive…" else "Create ZIP archive", paper, onExport,
+        Action(if (busy) "Working…" else "Create ZIP archive", paper, onExport,
             accent = true, enabled = !busy)
+        if (canImport) {
+            Spacer(Modifier.height(22.dp))
+            Rule(paper)
+            Spacer(Modifier.height(14.dp))
+            Label("RESTORE FROM ARCHIVE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+            Spacer(Modifier.height(8.dp))
+            Body(
+                if (hasExistingTrips) {
+                    "Restoring an Ariadne ZIP archive replaces the trips, rates, and receipt photos currently on this device. Export a fresh copy first if you want to keep both."
+                } else {
+                    "Choose a previously exported Ariadne ZIP archive to restore its trips, rates, preferences, and receipt photos onto this device."
+                },
+                paper,
+                color = paper.inkMid,
+                size = 13.sp,
+                lineHeight = 20.sp,
+            )
+            Spacer(Modifier.height(14.dp))
+            if (hasExistingTrips && !restoreArmed) {
+                OutlineAction("Restore from ZIP archive", paper, onArmRestore)
+            } else if (hasExistingTrips) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Action("Choose ZIP & replace", paper, onImport, fill = false, enabled = !busy)
+                    OutlineAction("Cancel", paper, onCancelRestore)
+                }
+            } else {
+                OutlineAction("Restore from ZIP archive", paper, onImport)
+            }
+        }
     }
 }
 

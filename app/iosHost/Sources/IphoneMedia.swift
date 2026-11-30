@@ -7,7 +7,7 @@ import UIKit
 
 /// Native iPhone media only. The shared Kotlin model owns dates, review and expenses.
 @MainActor
-final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewControllerDelegate, UIAdaptivePresentationControllerDelegate {
+final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewControllerDelegate, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
     let bridge = IosMediaBridge()
     weak var host: UIViewController?
     private let sessionQueue = DispatchQueue(label: "com.ariadne.camera")
@@ -21,6 +21,7 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
     private var photoGenerations: [Int64: UUID] = [:]
     private var pickerID: UUID?
     private weak var picker: PHPickerViewController?
+    private var archivePickerOpen = false
     private var observers: [NSObjectProtocol] = []
     private let files: IphonePhotoFiles
     private var glasses: IphoneGlasses?
@@ -48,6 +49,12 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
             if let data = self?.files.read(path), let image = UIImage(data: data) { view.image = image }
             view.accessibilityLabel = "Receipt photograph"
             return view
+        }
+        bridge.fetchRates = { [weak self] urlString in
+            self?.fetchFrankfurterRates(urlString)
+        }
+        bridge.pickArchive = { [weak self] in
+            self?.pickArchiveDocument()
         }
         glasses = IphoneGlasses(bridge: bridge)
         observers.append(NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
@@ -207,10 +214,55 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
         }
     }
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        if archivePickerOpen, presentationController.presentedViewController is UIDocumentPickerViewController {
+            archivePickerOpen = false
+            bridge.archivePicked(data: nil, error: nil)
+            return
+        }
         guard pickerID != nil, presentationController.presentedViewController is PHPickerViewController else { return }
         pickerID = nil
         picker = nil
         bridge.photosSelected(photos: [], error: nil)
+    }
+    private func pickArchiveDocument() {
+        guard !archivePickerOpen, let host, host.presentedViewController == nil else {
+            bridge.archivePicked(data: nil, error: "Close the current dialog and try Restore again.")
+            return
+        }
+        let controller = UIDocumentPickerViewController(forOpeningContentTypes: [.zip], asCopy: true)
+        controller.allowsMultipleSelection = false
+        controller.delegate = self
+        archivePickerOpen = true
+        host.present(controller, animated: true) { [weak self, weak controller] in
+            controller?.presentationController?.delegate = self
+        }
+    }
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        guard archivePickerOpen else { return }
+        archivePickerOpen = false
+        bridge.archivePicked(data: nil, error: nil)
+    }
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard archivePickerOpen else { return }
+        archivePickerOpen = false
+        guard let url = urls.first else {
+            bridge.archivePicked(data: nil, error: nil)
+            return
+        }
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let values = try? url.resourceValues(forKeys: [.fileSizeKey])
+            if let size = values?.fileSize, size > 128 * 1024 * 1024 {
+                DispatchQueue.main.async { self?.bridge.archivePicked(data: nil, error: "The selected archive exceeds 128 MB.") }
+                return
+            }
+            guard let data = try? Data(contentsOf: url), data.count <= 128 * 1024 * 1024 else {
+                DispatchQueue.main.async { self?.bridge.archivePicked(data: nil, error: "The selected ZIP archive could not be read.") }
+                return
+            }
+            DispatchQueue.main.async { self?.bridge.archivePicked(data: data, error: nil) }
+        }
     }
     private func cancelPicker() {
         pickerID = nil
@@ -267,6 +319,57 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
                 kCGImageSourceShouldCacheImmediately: true
               ] as CFDictionary) else { return nil }
         return UIImage(cgImage: image).jpegData(compressionQuality: 0.88)
+    }
+
+    nonisolated static func isAllowedFrankfurterURL(_ raw: String) -> URL? {
+        guard let url = URL(string: raw),
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.scheme == "https",
+              components.host == "api.frankfurter.app",
+              components.port == nil || components.port == 443,
+              components.user == nil, components.password == nil, components.fragment == nil,
+              raw.range(of: #"^https://api\.frankfurter\.app(?::443)?/(?:latest|\d{4}-\d{2}-\d{2})\?from=[A-Z]{3}&to=[A-Z]{3}(?:,[A-Z]{3})*$"#, options: .regularExpression) != nil else {
+            return nil
+        }
+        return url
+    }
+
+    private func fetchFrankfurterRates(_ raw: String) {
+        guard let url = Self.isAllowedFrankfurterURL(raw) else {
+            bridge.ratesFetched(body: nil)
+            return
+        }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 5
+        configuration.timeoutIntervalForResource = 5
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.httpShouldSetCookies = false
+        let session = URLSession(configuration: configuration, delegate: NoRedirectSessionDelegate(), delegateQueue: nil)
+        session.dataTask(with: request) { [weak self] data, response, error in
+            defer { session.finishTasksAndInvalidate() }
+            let body: String? = {
+                guard error == nil,
+                      let http = response as? HTTPURLResponse,
+                      http.statusCode == 200,
+                      http.expectedContentLength <= 65_536,
+                      let data, data.count <= 65_536 else { return nil }
+                let mime = http.mimeType?.lowercased()
+                guard mime == nil || mime == "application/json" else { return nil }
+                return String(data: data, encoding: .utf8)
+            }()
+            DispatchQueue.main.async { [weak self] in
+                self?.bridge.ratesFetched(body: body)
+            }
+        }.resume()
+    }
+}
+
+private final class NoRedirectSessionDelegate: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 }
 

@@ -38,7 +38,8 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
 "$T/kotlinc/bin/kotlinc" -nowarn -jvm-target 17 -Xallow-kotlin-package -cp "$CP" \
   "${SOURCES[@]}" "$OUT/Test.kt" "$OUT/Runner.kt" "$OUT/Clock.kt" "$OUT/Reminders.kt" \
   "$ROOT"/core/store/src/commonMain/kotlin/com/ariadne/store/{Store,InMemoryStore,PhotoPaths}.kt \
-  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft,OnboardingPreferences,OnboardingCopy}.kt \
+  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DataArchiveCodec,PngCodec,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft,OnboardingPreferences,OnboardingCopy}.kt \
+  "$ROOT"/ui/app/src/jvmTest/kotlin/com/ariadne/app/ui/pages/TripCardPngTest.kt \
   "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/DesktopFiles.kt \
   "$ROOT"/tools/adversarial/*.kt "$ROOT"/tools/adversarial/stubs/*.kt \
   "$ROOT"/app/android/src/main/kotlin/com/ariadne/android/{AndroidFiles,OfflineVoiceModel}.kt \
@@ -48,8 +49,8 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
   "$ROOT"/core/model/src/commonTest/kotlin/com/ariadne/model/{LocalIntelligenceTest,CaptureIntegrityTest,SettlingTest}.kt \
   "$ROOT"/core/fx/src/commonTest/kotlin/com/ariadne/fx/TripSummaryTest.kt \
   "$ROOT"/core/queue/src/commonTest/kotlin/com/ariadne/queue/QueueStateMachineTest.kt \
-  "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/{DesktopOcr,ImageSecurity}.kt \
-  "$ROOT"/app/desktop/src/jvmTest/kotlin/com/ariadne/desktop/DesktopOcrProcessTest.kt \
+  "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/{DesktopOcr,ImageSecurity,DesktopPhotoLoader,DesktopRateSource}.kt \
+  "$ROOT"/app/desktop/src/jvmTest/kotlin/com/ariadne/desktop/{DesktopOcrProcessTest,DesktopPhotoImageLoaderTest}.kt \
   -d "$OUT/classes"
 # A hard process deadline catches even a non-cooperative parser/worker hang.
 timeout 120 "$JAVA_HOME/bin/java" -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
@@ -58,4 +59,5 @@ timeout 120 "$JAVA_HOME/bin/java" -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
   com.ariadne.audit.PhotoLifecycleTest com.ariadne.audit.ExtractionAdversarialTest com.ariadne.audit.ModelAdversarialTest \
   com.ariadne.extract.ReceiptParserFixtureTest com.ariadne.extract.ReceiptParserTrapTest \
   com.ariadne.model.ShareCodeTest com.ariadne.model.ShareCodeFuzzTest \
-  com.ariadne.desktop.DesktopOcrProcessTest
+  com.ariadne.desktop.DesktopOcrProcessTest com.ariadne.desktop.DesktopPhotoImageLoaderTest \
+  com.ariadne.audit.DataArchiveAdversarialTest com.ariadne.app.ui.pages.TripCardPngTest

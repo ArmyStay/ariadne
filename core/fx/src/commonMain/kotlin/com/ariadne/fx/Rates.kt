@@ -38,6 +38,10 @@ public interface RateSource {
 public object Frankfurter {
 
     private const val LATEST = "https://api.frankfurter.app/latest"
+    private val ALLOWED_URL = Regex("""^https://api\.frankfurter\.app(?::443)?/(?:latest|\d{4}-\d{2}-\d{2})\?from=[A-Z]{3}&to=[A-Z]{3}(?:,[A-Z]{3})*$""")
+
+    /** True only for an HTTPS read-only Frankfurter rate query with no fragment, credentials, or extra parameters. */
+    public fun isAllowedUrl(url: String): Boolean = ALLOWED_URL.matches(url)
 
     /** Latest published rates for [quotes], or null when there is nothing to ask for. */
     public fun url(base: CurrencyCode, quotes: List<CurrencyCode>): String? {
