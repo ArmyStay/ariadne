@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.humanDate
 import com.ariadne.app.Route
 import com.ariadne.design.*
 import com.ariadne.model.CurrencyCatalog
@@ -156,12 +157,13 @@ private fun TripInput(label: String, placeholder: String, value: String, glyph: 
 
 @Composable
 private fun TripDate(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
+    val shown = LocalDay.parseOrNull(value)?.humanDate() ?: value.ifBlank { "Select date" }
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).tap(label, enabled = enabled, onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         TravelIcon(Glyph.Date,paper);Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
             Body(label,paper,serif=true,size=14.sp,lineHeight=18.sp,color=paper.blue)
-            Body(value,paper,serif=true,size=20.sp,lineHeight=25.sp,color=paper.ink)
+            Body(shown,paper,serif=true,size=20.sp,lineHeight=25.sp,color=paper.ink)
         }
         Icon(Glyph.Chevron,paper,size=15.dp,color=paper.blue)
     }

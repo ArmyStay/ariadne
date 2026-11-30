@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.displayTitle
 import com.ariadne.app.Route
 import com.ariadne.design.Action
 import com.ariadne.design.Body
@@ -115,7 +116,7 @@ public fun CapturePage(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             QuietAction("Home", paper, { model.go(Route.Home) })
-            Label(state.trip?.name ?: "Ariadne", paper, color = paper.inkFaint)
+            Label(state.trip?.displayTitle() ?: "Ariadne", paper, color = paper.inkFaint)
             QuietAction("Today", paper, { model.openCloseDay(state.today) })
         }
 

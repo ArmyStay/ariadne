@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.formatHumanRange
+import com.ariadne.app.humanDate
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -159,7 +161,7 @@ public fun HandoffPage(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Title(day.localDate.iso, paper, size = 19.sp)
+                            Title(day.localDate.humanDate(), paper, size = 19.sp)
                             val figure = state.dayFigures[day.localDate.iso] ?: 0L
                             Body(
                                 Money.ofMinor(figure).formatWithSymbol(trip.baseCurrency),
@@ -204,9 +206,9 @@ public fun HandoffPage(
                 val first = preview.days.firstOrNull()
                 val last = preview.days.lastOrNull()
                 val span = if (first == null || last == null || last == first) {
-                    first?.iso.orEmpty()
+                    first?.humanDate().orEmpty()
                 } else {
-                    "${first.iso} to ${last.iso}"
+                    formatHumanRange(first, last)
                 }
                 Body(
                     "${preview.traveller} · ${preview.entries.size} lines · $span",

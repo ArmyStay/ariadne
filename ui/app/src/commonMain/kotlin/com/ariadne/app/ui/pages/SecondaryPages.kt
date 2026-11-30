@@ -59,6 +59,8 @@ import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.DataArchiveExporter
 import com.ariadne.app.Route
+import com.ariadne.app.displayTitle
+import com.ariadne.app.humanDate
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -189,7 +191,7 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 @Composable
 private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Unit) {
     val trip = state.trip
-    val title = trip?.name ?: "No open trip"
+    val title = trip?.displayTitle() ?: "No open trip"
     val detail = trip?.let { "${it.place ?: "Your journey"} · ${it.baseCurrency.code} trip currency" }
         ?: "Your trip register is ready when you are"
     val shape = RoundedCornerShape(22.dp)
@@ -518,7 +520,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 Rule(paper, Modifier.weight(1f)); Body("OR", paper, color = paper.inkSoft, size = 10.sp); Rule(paper, Modifier.weight(1f))
             }
             Spacer(Modifier.height(16.dp))
-            ManualChoiceCard("DATE", com.ariadne.model.LocalDay.parseOrNull(date)?.iso ?: "Select date", Glyph.Date, paper) { dateOpen = !dateOpen }
+            ManualChoiceCard("DATE", com.ariadne.model.LocalDay.parseOrNull(date)?.humanDate() ?: "Select date", Glyph.Date, paper) { dateOpen = !dateOpen }
             if (dateOpen) {
                 Spacer(Modifier.height(12.dp))
                 LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)

@@ -159,9 +159,9 @@ private fun TripEntry(trip: Trip, highlighted: Boolean, cover: Int, today: Local
     val status = trip.registerStatus(today)
     BoxWithConstraints(Modifier.fillMaxWidth().shadow(if (highlighted) 7.dp else 3.dp, shape)
         .clip(shape).background(Brush.horizontalGradient(colors))
-        .tap("Open ${trip.name}", onClick = onOpen)
+        .tap("Open ${trip.displayTitle()}", onClick = onOpen)
         .semantics(mergeDescendants = true) {
-            contentDescription = "${trip.name}, ${trip.registerDates(today)}, $status" +
+            contentDescription = "${trip.displayTitle()}, ${trip.registerDates(today)}, $status" +
                 (if (highlighted) ", current trip" else "") +
                 ", ${metrics?.days ?: trip.startDate.daysUntil(trip.endDate) + 1} days, " +
                 (metrics?.let { "${it.openDays} open days" } ?: "loading open days") +
@@ -181,7 +181,7 @@ private fun TripEntry(trip: Trip, highlighted: Boolean, cover: Int, today: Local
                 }
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Title(trip.name, paper, size = if (highlighted) 27.sp else 24.sp, lineHeight = 30.sp, modifier = Modifier.weight(1f))
+                        Title(trip.displayTitle(), paper, size = if (highlighted) 27.sp else 24.sp, lineHeight = 30.sp, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(6.dp))
                         Icon(Glyph.Chevron, paper, size = 15.dp)
                     }

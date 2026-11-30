@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
+import com.ariadne.app.displayTitle
+import com.ariadne.app.formatHumanRange
+import com.ariadne.app.humanShort
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.BudgetBar
@@ -85,13 +88,13 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(22.dp))
             RailFigure("days closed", "$closed of $days", paper)
             Spacer(Modifier.height(22.dp))
-            RailFigure("since", trip.startDate.iso, paper)
+            RailFigure("since", trip.startDate.humanShort(), paper)
         },
     ) {
         // ── 1. what it is ───────────────────────────────────────────────────
         Label("trip", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(8.dp))
-        Title(trip.name, paper, size = if (wide) 44.sp else 34.sp, italic = true)
+        Title(trip.displayTitle(), paper, size = if (wide) 44.sp else 34.sp, italic = true)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (place != null) {
@@ -101,7 +104,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 Spacer(Modifier.width(14.dp))
             }
             Label(
-                "${trip.startDate.iso} — ${trip.endDate.iso} · $days days",
+                "${formatHumanRange(trip.startDate, trip.endDate)} · $days days",
                 paper,
                 color = paper.inkFaint,
                 size = 10.sp,
@@ -318,7 +321,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Label("also on this device", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(6.dp))
             others.forEach { other ->
-                OtherTripRow(other.name, "${other.startDate.iso} — ${other.endDate.iso}", paper) {
+                OtherTripRow(other.displayTitle(), formatHumanRange(other.startDate, other.endDate), paper) {
                     model.switchTrip(other.id)
                 }
                 Rule(paper)
