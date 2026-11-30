@@ -17,6 +17,7 @@ kotlin {
                 implementation(project(":core:time"))
                 implementation(project(":core:queue"))
                 implementation(project(":core:extract"))
+                implementation(project(":core:fx"))
                 implementation(project(":core:model"))
                 implementation(libs.sqldelight.jvm)
                 implementation(libs.kotlinx.coroutines.swing)

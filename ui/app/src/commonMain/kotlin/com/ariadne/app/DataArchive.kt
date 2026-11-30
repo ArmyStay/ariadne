@@ -7,11 +7,15 @@ import com.ariadne.model.Settings
 import com.ariadne.model.Trip
 import com.ariadne.model.Traveller
 
-/** Saves a ZIP archive through the platform's native file/share surface. */
+/** Saves or opens a ZIP archive through the platform's native file/share surface. */
 public interface DataArchiveExporter {
     /** False means the person cancelled the platform's save/share surface. */
     public suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean
     public suspend fun saveText(fileName: String, text: String, mime: String): Boolean = false
+    /** True when this platform surface can open an existing ZIP archive for local restore. */
+    public val canImportZip: Boolean get() = false
+    /** Null means the person cancelled the file picker. */
+    public suspend fun pickZip(): ByteArray? = null
 }
 
 internal data class ArchiveFile(val name: String, val bytes: ByteArray)
@@ -152,13 +156,17 @@ internal object DataArchiveZip {
             append(",\"rateScaled\":").append(capture.rateScaled ?: "null")
             append(",\"rateDate\":").append(json(capture.rateDate?.iso))
             append(",\"photo\":").append(json(photoEntries[capture.id]))
+            append(",\"photoPath\":").append(json(capture.photoPath))
             append(",\"photoPresent\":").append(capture.photoPresent)
             append(",\"photoHash\":").append(json(capture.photoHash?.toString()))
             append(",\"integrityReview\":").append(json(capture.integrityReview))
             append(",\"paymentMethod\":").append(json(capture.paymentMethod?.name))
             append(",\"reimbursable\":").append(capture.reimbursable ?: "null")
             append(",\"unsettled\":").append(capture.unsettled)
+            append(",\"batchEligible\":").append(capture.batchEligible)
             append(",\"rateFrozen\":").append(capture.rateFrozen)
+            append(",\"failedAttempts\":").append(capture.failedAttempts)
+            append(",\"retryNotBefore\":").append(capture.retryNotBefore ?: "null")
             append('}')
         }
         append("],\"rates\":[")

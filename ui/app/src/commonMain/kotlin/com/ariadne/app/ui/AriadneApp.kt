@@ -73,6 +73,9 @@ import com.ariadne.app.ui.pages.CloseDayPage
 import com.ariadne.app.ui.pages.OnboardingPage
 import com.ariadne.app.ui.pages.PreferencesPage
 import com.ariadne.app.ui.pages.ReminderOverlay
+import com.ariadne.app.ui.pages.LocalVoiceEntry
+import com.ariadne.app.ui.pages.VoiceOverlay
+import com.ariadne.app.ui.pages.VoiceOverlayState
 import com.ariadne.app.ui.pages.RecordPage
 import com.ariadne.app.ui.pages.SearchPage
 import com.ariadne.app.ui.pages.StatsPage
@@ -168,9 +171,18 @@ private fun AriadneContent(
 
     // Back, before the frame is drawn: the stack is the single source of truth for
     // whether there is anywhere to go, and the platform closes the app when there
-    // is not — which is what a root destination should do.
+    // is not — which is what a root destination should do. When the offline voice
+    // recorder overlay is open, Back dismisses it first without leaving the page.
+    val voiceEntry = LocalVoiceEntry.current
+    val voiceOverlayState = voiceEntry?.overlayState ?: VoiceOverlayState.Idle
     if (onBack != null) {
-        onBack(state.canGoBack) { model.back() }
+        onBack(voiceOverlayState != VoiceOverlayState.Idle || state.canGoBack) {
+            when (voiceOverlayState) {
+                is VoiceOverlayState.Active -> voiceEntry?.cancel()
+                is VoiceOverlayState.Unavailable -> voiceEntry?.dismissNotice()
+                VoiceOverlayState.Idle -> model.back()
+            }
+        }
     }
 
     // Read here, above the shell's own `imePadding()`: that modifier consumes the
@@ -310,6 +322,7 @@ private fun AriadneContent(
             if (!state.shutterOpen && state.sheetCaptureId == null) {
                 ReminderOverlay(state = state, model = model, paper = paper, wide = wide)
             }
+            VoiceOverlay(state = state, paper = paper, wide = wide)
         }
     }
     }

@@ -1,13 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-// Offline launch, NOT persistent trips: keep this evidence claim deliberately narrow.
+// Offline launch + persistent browser state (IndexedDB) smoke gate.
 export async function checkOfflineLaunch(browser, base, output) {
   const context = await browser.newContext({viewport:{width:393,height:852}, locale:'en-IN'});
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  const result = {scope:'Cached application launch only; trip/photo persistence is not implemented'};
+  const result = {scope:'Cached application launch and IndexedDB trip persistence across offline reload'};
   try {
     await page.goto(base, {waitUntil:'domcontentloaded'});
     await page.waitForFunction(() => document.documentElement.dataset.ariadneReady === 'true', null, {timeout:90000});
@@ -27,11 +27,20 @@ export async function checkOfflineLaunch(browser, base, output) {
       document.documentElement.dataset.ariadneRoute === 'onboarding', null, {timeout:90000});
     await page.locator('canvas').first().waitFor({state:'visible'});
     if (await page.evaluate(() => navigator.onLine)) throw Error('Offline test was not actually offline');
+    // Seed the demo trip while offline, then reload without ?seed=demo and verify IndexedDB kept it.
+    await page.goto(`${base}?seed=demo`, {waitUntil:'domcontentloaded'});
+    await page.waitForFunction(() => document.documentElement.dataset.ariadneReady === 'true' &&
+      document.documentElement.dataset.ariadneRoute === 'home' &&
+      document.documentElement.dataset.ariadneTripPresent === 'true', null, {timeout:90000});
+    await page.goto(base, {waitUntil:'domcontentloaded'});
+    await page.waitForFunction(() => document.documentElement.dataset.ariadneReady === 'true' &&
+      document.documentElement.dataset.ariadneRoute === 'home' &&
+      document.documentElement.dataset.ariadneTripPresent === 'true', null, {timeout:90000});
     if (errors.length) throw Error(errors.join('; '));
     await fs.mkdir(output, {recursive:true});
     await page.screenshot({path:path.join(output,'offline-launch.png')});
     result.status = 'passed';
-    console.log('PASS offline second launch; no trip-persistence claim');
+    console.log('PASS offline second launch and IndexedDB trip persistence');
   } catch (error) {
     result.status = 'failed'; result.error = error.message;
     throw error;
