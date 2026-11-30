@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -228,10 +229,17 @@ private fun AriadneContent(
                         if (target == null) {
                             StartupPage(paper)
                         } else {
-                            // A few points of sideways drift as the page arrives: the
-                            // app is a book, so pages turn across, not up.
-                            val drift = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(Motion.Drift) }
-                            androidx.compose.runtime.LaunchedEffect(target) { drift.animateTo(0f, spec) }
+                            // Stacked detail routes (Trip, TripCard, Record, Detail) expand cleanly
+                            // from their source card/row, while sibling tabs drift gently sideways.
+                            val isDetailExpansion = target is Route.Trip ||
+                                target is Route.TripCard ||
+                                target is Route.Record ||
+                                target is Route.Detail
+                            val progress = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+                            androidx.compose.runtime.LaunchedEffect(target) {
+                                progress.snapTo(if (reduceMotion) 1f else 0f)
+                                if (!reduceMotion) progress.animateTo(1f, spec)
+                            }
                             Column(Modifier.fillMaxSize()) {
                                 val parent = state.history.lastOrNull()
                                 if (parent != null && target.needsParentBack()) {
@@ -248,7 +256,18 @@ private fun AriadneContent(
                                     )
                                 }
                                 Box(Modifier.weight(1f)) {
-                                    Box(Modifier.offset(x = drift.value.dp)) {
+                                    val transitionMod = if (isDetailExpansion) {
+                                        val s = 0.985f + 0.015f * progress.value
+                                        val dy = (1f - progress.value) * 8f
+                                        Modifier.graphicsLayer {
+                                            scaleX = s
+                                            scaleY = s
+                                            translationY = dy * density
+                                        }
+                                    } else {
+                                        Modifier.offset(x = ((1f - progress.value) * Motion.Drift).dp)
+                                    }
+                                    Box(transitionMod) {
                                         // Each surface gets its own budget for the one blue
                                         // action. Keyed by route: a page turn must not charge
                                         // the outgoing page's blue to the incoming one.

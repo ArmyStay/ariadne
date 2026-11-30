@@ -1,27 +1,25 @@
 package com.ariadne.design
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 
 /**
- * A press that a screen reader can make as well.
- *
- * `pointerInput { detectTapGestures { … } }` gives a node that TalkBack can focus and
- * read out but cannot activate: the gesture lives outside the semantics tree, so the
- * one thing the control does is the one thing assistive technology cannot do. This is
- * the same press, wired through `clickable`, so the node carries a click action, a
- * role, and the words for what the action will perform — with no indication, because
- * nothing in this book ripples.
+ * A press that a screen reader can make as well, with tactile scale (`0.97`) and
+ * light haptic feedback so every interactive control responds immediately.
  *
  * Pass the words the tap performs, not its name: "Close today" is an instruction a
  * person can follow without seeing the block; "Tap" is not.
- *
- * It lives in the design module because every control in the app is built here, and
- * `tools/a11y-check.sh` holds both this module and the pages to it.
  */
 @Composable
 public fun Modifier.tap(
@@ -31,12 +29,27 @@ public fun Modifier.tap(
     onClick: () -> Unit,
 ): Modifier {
     val source = remember { MutableInteractionSource() }
-    return clickable(
+    val pressed by source.collectIsPressedAsState()
+    val reduced = LocalMotionPreference.current.reduced
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled && !reduced) 0.97f else 1f,
+        animationSpec = tween(durationMillis = if (reduced) 0 else 90, easing = Motion.Ease),
+        label = "tapScale",
+    )
+    val haptics = LocalHapticFeedback.current
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }.clickable(
         interactionSource = source,
         indication = null,
         enabled = enabled,
         role = role,
         onClickLabel = label,
-        onClick = onClick,
+        onClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
     )
 }
+

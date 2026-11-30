@@ -1,5 +1,7 @@
 package com.ariadne.app.ui.pages
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,9 +18,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -33,6 +40,8 @@ import com.ariadne.design.Bone
 import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
 import com.ariadne.design.Label
+import com.ariadne.design.Motion
+import kotlinx.coroutines.launch
 import com.ariadne.design.OutlineAction
 import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
@@ -259,23 +268,47 @@ public fun CapturePage(
  */
 @Composable
 internal fun Shutter(paper: Paper, onClick: () -> Unit) {
-    // The one blue thing on the page, and the only control that is a disc: a lens,
-    // not a button. The ring around it is paper, so the disc floats on the wash.
-    Box(
-        Modifier
-            .size(88.dp)
-            .clip(CircleShape)
-            .background(paper.raised)
-            .border(Bone.Hairline, paper.blueEdge, CircleShape)
-            .semantics { contentDescription = "Shutter" }
-            .tap("Take a photograph") { onClick() },
-        contentAlignment = Alignment.Center,
-    ) {
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val pulse = remember { Animatable(0f) }
+    Box(contentAlignment = Alignment.Center) {
+        if (pulse.value > 0.01f) {
+            val scale = 1f + 0.34f * pulse.value
+            Box(
+                Modifier
+                    .size(88.dp)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        alpha = 1f - pulse.value
+                    }
+                    .border(2.dp, Bone.PaperRaised, CircleShape),
+            )
+        }
         Box(
-            Modifier.size(68.dp).background(paper.blue, CircleShape),
+            Modifier
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(Bone.PaperRaised.copy(alpha = 0.16f))
+                .border(2.dp, Bone.PaperRaised.copy(alpha = 0.85f), CircleShape)
+                .semantics { contentDescription = "Shutter" }
+                .tap("Take a photograph") {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    scope.launch {
+                        pulse.snapTo(0f)
+                        pulse.animateTo(1f, tween(durationMillis = 220, easing = Motion.Ease))
+                        pulse.snapTo(0f)
+                    }
+                    onClick()
+                },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Glyph.Camera, paper, size = 24.dp, color = paper.onBlue)
+            Box(
+                Modifier.size(70.dp).background(Bone.PaperRaised, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Glyph.Camera, paper, size = 24.dp, color = paper.navy)
+            }
         }
     }
 }
