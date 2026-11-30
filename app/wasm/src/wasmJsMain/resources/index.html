@@ -16,8 +16,9 @@
   #ariadne-root { position: relative; width: 100%; height: 100%; height: var(--ariadne-height, 100dvh); min-width: 0; overflow: hidden; }
   #booting { background: #F8FAFC; }
   #booting.failed { pointer-events: auto; }
-  #booting button { font: inherit; margin-top: 16px; padding: 12px 18px; cursor: pointer; }
-  #booting > div { max-width: 32rem; padding: 24px; text-align: center; }
+  #booting > div { --card-radius: 20px; --card-padding: 16px; max-width: 32rem; padding: var(--card-padding); text-align: center; border-radius: var(--card-radius); }
+  #booting.failed > div { background: #FFFFFF; border: 1px solid #CBD5E1; }
+  #booting button { font: inherit; margin-top: 16px; padding: 12px 18px; cursor: pointer; border-radius: max(2px, calc(var(--card-radius) - var(--card-padding))); border: 1px solid #1C3155; background: #1C3155; color: #F8FAFC; }
 
   canvas { display: block; }
   /* An overlay, not a block: once the canvas is in the page this goes away, so the app

@@ -311,9 +311,10 @@ internal fun MicAction(
     paper: Paper,
     listening: Boolean,
     enabled: Boolean = true,
+    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: 14.dp,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(corner)
     Row(
         Modifier
             .fillMaxWidth()
@@ -379,9 +380,10 @@ public fun VoiceOverlay(
     wide: Boolean,
 ) {
     val voice = LocalVoiceEntry.current ?: return
-    val defaultCurrency = state.manualDraft?.currency?.let(CurrencyCode::parseOrNull)
+    val defaultCurrency: CurrencyCode = state.manualDraft?.currency?.let(CurrencyCode::parseOrNull)
         ?: state.trip?.baseCurrency
-        ?: state.homeCurrency
+        ?: CurrencyCode.parseOrNull(state.homeCurrency)
+        ?: CurrencyCode.of("INR")
 
     when (val current = voice.overlayState) {
         VoiceOverlayState.Idle -> Unit

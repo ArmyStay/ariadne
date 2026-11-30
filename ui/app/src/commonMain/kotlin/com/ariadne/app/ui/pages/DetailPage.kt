@@ -687,6 +687,8 @@ internal fun CurrencyChip(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val chipRadius = com.ariadne.design.LocalContainerInnerRadius.current ?: 1.dp
+    val chipShape = androidx.compose.foundation.shape.RoundedCornerShape(chipRadius)
     Box(
         Modifier
             .heightIn(min = 48.dp)
@@ -702,8 +704,8 @@ internal fun CurrencyChip(
     ) {
         Box(
             Modifier
-                .background(if (selected) paper.ink else paper.raised)
-                .border(Bone.Hairline, if (selected) paper.ink else paper.edge)
+                .background(if (selected) paper.ink else paper.raised, chipShape)
+                .border(Bone.Hairline, if (selected) paper.ink else paper.edge, chipShape)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
             Label(

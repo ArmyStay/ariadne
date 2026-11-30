@@ -52,6 +52,17 @@ import androidx.compose.ui.unit.sp
  *    only", "not converted" — is set in the same card, under a hairline.
  */
 
+/**
+ * The CSS nested border-radius rule (`inner = outer - padding`): concentric rounded
+ * containers share one centre of curvature only when the inner radius subtracts the
+ * inset between them. Clamped so an inner block inside generous padding lands on a
+ * crisp 2dp printing corner rather than going negative or zero.
+ */
+public val LocalContainerInnerRadius = androidx.compose.runtime.compositionLocalOf<Dp?> { null }
+
+public fun nestedCornerRadius(outer: Dp, inset: Dp, minRadius: Dp = 2.dp): Dp =
+    (outer - inset).coerceAtLeast(minRadius)
+
 /** The corner a leaf wears: soft enough to be a card, tight enough to be paper. */
 public val LeafRadius: Dp = 20.dp
 
@@ -66,29 +77,32 @@ public fun Leaf(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(radius)
-    Column(
-        modifier
-            .fillMaxWidth()
-            .then(
-                // A shadow on night stock is a smudge; the hairline does the work there.
-                if (paper.isNight || tint != null) {
-                    Modifier
-                } else {
-                    Modifier.shadow(
-                        elevation = 6.dp,
-                        shape = shape,
-                        clip = false,
-                        ambientColor = paper.ink.copy(alpha = 0.035f),
-                        spotColor = paper.ink.copy(alpha = 0.06f),
-                    )
-                }
-            )
-            .clip(shape)
-            .background(tint ?: paper.raised)
-            .border(Bone.Hairline, edge, shape)
-            .padding(inset),
-        content = content,
-    )
+    val childRadius = nestedCornerRadius(radius, inset)
+    androidx.compose.runtime.CompositionLocalProvider(LocalContainerInnerRadius provides childRadius) {
+        Column(
+            modifier
+                .fillMaxWidth()
+                .then(
+                    // A shadow on night stock is a smudge; the hairline does the work there.
+                    if (paper.isNight || tint != null) {
+                        Modifier
+                    } else {
+                        Modifier.shadow(
+                            elevation = 6.dp,
+                            shape = shape,
+                            clip = false,
+                            ambientColor = paper.ink.copy(alpha = 0.035f),
+                            spotColor = paper.ink.copy(alpha = 0.06f),
+                        )
+                    }
+                )
+                .clip(shape)
+                .background(tint ?: paper.raised)
+                .border(Bone.Hairline, edge, shape)
+                .padding(inset),
+            content = content,
+        )
+    }
 }
 
 /** A disc of wash with a glyph or a code inside it: the card's one mark. */

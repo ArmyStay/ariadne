@@ -144,7 +144,12 @@ private fun TripsFilters(selected: TripsFilter, paper: Paper, choose: (TripsFilt
 @Composable
 private fun TripEntry(trip: Trip, highlighted: Boolean, cover: Int, today: LocalDay,
     metrics: TripRegisterMetrics?, paper: Paper, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val cardRadius = 22.dp
+    val cardInset = 10.dp
+    val imageRadius = nestedCornerRadius(cardRadius, cardInset)
+    val badgeInset = 6.dp
+    val badgeRadius = nestedCornerRadius(imageRadius, badgeInset)
+    val shape = RoundedCornerShape(cardRadius)
     val tint = if (paper.isNight) paper.raised else Color(0xFFFAF9F7)
     val colors = if (highlighted) {
         if (paper.isNight) listOf(paper.blueWash, paper.raised) else listOf(Color(0xFFD6D9E3), Color(0xFFBFC6D6))
@@ -159,15 +164,15 @@ private fun TripEntry(trip: Trip, highlighted: Boolean, cover: Int, today: Local
                 ", ${metrics?.days ?: trip.startDate.daysUntil(trip.endDate) + 1} days, " +
                 (metrics?.let { "${it.openDays} open days" } ?: "loading open days") +
                 ", budget " + (trip.budgetMinor?.let { Money.ofMinor(it).formatWithSymbol(trip.baseCurrency) } ?: "not set")
-        }.padding(12.dp)) {
+        }.padding(cardInset)) {
         val reflow = maxWidth < 310.dp || LocalDensity.current.fontScale > 1.25f
         val imageWidth = if (highlighted && !reflow) 104.dp else 80.dp
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(if (reflow) 14.dp else 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(imageWidth).height(if (highlighted && !reflow) 122.dp else 90.dp).clip(RoundedCornerShape(13.dp))) {
+                Box(Modifier.width(imageWidth).height(if (highlighted && !reflow) 122.dp else 90.dp).clip(RoundedCornerShape(imageRadius))) {
                     TripStockPhoto(cover, Modifier.fillMaxSize())
                     if (highlighted && !reflow) {
-                        Box(Modifier.padding(6.dp).background(Color(0xFF21344F), RoundedCornerShape(9.dp)).padding(horizontal = 7.dp, vertical = 4.dp)) {
+                        Box(Modifier.padding(badgeInset).background(Color(0xFF21344F), RoundedCornerShape(badgeRadius)).padding(horizontal = 7.dp, vertical = 4.dp)) {
                             Body("• $status", paper, color = Color.White, size = 10.sp, lineHeight = 14.sp)
                         }
                     }

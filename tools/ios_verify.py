@@ -21,8 +21,18 @@ def version(value):
     return tuple(int(n) for n in re.findall(r"\d+", value))
 
 
+def iphone_rank(name):
+    match = re.match(r"^iPhone\s+(\d+)(?:\s+(.*))?$", name)
+    if not match:
+        return (0, 0, 0)
+    number = int(match.group(1))
+    suffix = (match.group(2) or "").strip()
+    variant = {"": 4, "Plus": 3, "Pro": 2, "Pro Max": 1}.get(suffix, 0)
+    return (1, number, variant)
+
+
 def choose_device(runtimes, devices):
-    """Use an installed, available iOS >=17.2 runtime, preferring iPhone 16 within it."""
+    """Use an installed, available iOS >=17.2 runtime, preferring numbered iPhones (and iPhone 16) over iPhone Air."""
     candidates = []
     for runtime in runtimes.get("runtimes", []):
         identifier = runtime.get("identifier", "")
@@ -32,11 +42,11 @@ def choose_device(runtimes, devices):
         for device in devices.get("devices", {}).get(identifier, []):
             name = device.get("name", "")
             if device.get("isAvailable") and name.startswith("iPhone") and device.get("udid"):
-                candidates.append((version(runtime["version"]), name == "iPhone 16", name,
+                candidates.append((version(runtime["version"]), name == "iPhone 16", iphone_rank(name), name,
                                    {**device, "runtime": identifier, "runtime_version": runtime["version"]}))
     if not candidates:
         raise RuntimeError("No available iPhone simulator with iOS 17.2+. Install an iOS runtime in Xcode.")
-    return max(candidates, key=lambda item: item[:3])[3]
+    return max(candidates, key=lambda item: item[:4])[4]
 
 
 class Commands:
@@ -76,21 +86,43 @@ def create_device(commands, template):
     return udid
 
 
-def boot_device(commands, udid, attempts=3, sleep=time.sleep):
+def destroy_device(commands, udid):
+    commands.run(["xcrun", "simctl", "shutdown", udid], timeout=60, check=False)
+    deleted = commands.run(["xcrun", "simctl", "delete", udid], timeout=60, check=False)
+    if deleted.returncode != 0:
+        # If CoreSimulator wedged during a failed data migration, restart the service
+        # so the half-booted simulator can be shut down and removed cleanly.
+        commands.run(["killall", "-9", "com.apple.CoreSimulator.CoreSimulatorService"], timeout=15, check=False)
+        commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
+        commands.run(["xcrun", "simctl", "delete", udid], timeout=30, check=False)
+
+
+def boot_device(commands, udid, attempts=3, sleep=time.sleep, replace_device=None):
+    current = udid
     for attempt in range(1, attempts + 1):
         # Equivalent to boot || true ONLY here: already-booted and transient boot
         # errors are tolerated, but readiness must succeed; failure is never green.
-        commands.run(["xcrun", "simctl", "boot", udid], timeout=60, check=False)
-        ready = commands.run(["xcrun", "simctl", "bootstatus", udid, "-b"], timeout=180, check=False)
+        commands.run(["xcrun", "simctl", "boot", current], timeout=60, check=False)
+        ready = commands.run(["xcrun", "simctl", "bootstatus", current, "-b"], timeout=180, check=False)
         # Observed on Xcode 26.6/iOS 26.5: bootstatus can exit zero with
         # terminal Status=3, "Data Migration Failed". That is not readiness.
         migration_failed = "data migration failed" in ready.stdout.lower()
         if ready.returncode == 0 and not migration_failed:
-            return attempt
+            return attempt if replace_device is None else (attempt, current)
         if attempt < attempts:
-            commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
-            sleep(3)
-    raise RuntimeError(f"Simulator {udid} did not become ready after {attempts} bounded attempts")
+            if replace_device is not None:
+                # Never reuse a simulator whose CoreSimulator container failed migration or
+                # timed out shutting down: rebooting a stuck "Booted" device makes the next
+                # bootstatus return 0 immediately ("Device already booted, nothing to do").
+                destroy_device(commands, current)
+                sleep(3)
+                current = replace_device()
+            else:
+                commands.run(["xcrun", "simctl", "shutdown", current], timeout=60, check=False)
+                if migration_failed:
+                    commands.run(["xcrun", "simctl", "erase", current], timeout=60, check=False)
+                sleep(3)
+    raise RuntimeError(f"Simulator {current} did not become ready after {attempts} bounded attempts")
 
 
 def validate_app(app):
@@ -118,7 +150,15 @@ def assert_app_alive(commands, pid):
 
 def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
     commands.run(["xcrun", "simctl", "install", udid, str(app)], timeout=120)
-    launch = commands.run(["xcrun", "simctl", "launch", "--terminate-running-process", udid, BUNDLE])
+    output_dir = screenshot.parent
+    stdout_path = output_dir / "app-stdout.log"
+    stderr_path = output_dir / "app-stderr.log"
+    stdout_path.write_text("")
+    stderr_path.write_text("")
+    launch = commands.run([
+        "xcrun", "simctl", "launch", "--terminate-running-process",
+        f"--stdout={stdout_path}", f"--stderr={stderr_path}", udid, BUNDLE,
+    ])
     match = re.search(re.escape(BUNDLE) + r":\s*(\d+)", launch.stdout)
     if not match:
         raise RuntimeError("simctl launch did not return an application PID")
@@ -142,13 +182,19 @@ def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
             "sha256": hashlib.sha256(data).hexdigest()}
 
 
-def copy_crash_reports(output, started_at, udid, home=None):
+def copy_crash_reports(output, started_at, udid, home=None, extra_roots=None):
     home = home or Path.home()
     roots = [home / "Library/Logs/DiagnosticReports"]
+    if extra_roots is None:
+        roots.append(Path("/Library/Logs/DiagnosticReports"))
+    else:
+        roots.extend(extra_roots)
     if udid:
         roots.append(home / "Library/Developer/CoreSimulator/Devices" / udid / "data/Library/Logs/CrashReporter")
     for root in roots:
-        for report in root.rglob("Ariadne*"):
+        if not root.exists():
+            continue
+        for report in root.rglob("*Ariadne*"):
             if report.is_file() and report.suffix in (".ips", ".crash") and report.stat().st_mtime >= started_at:
                 (output / "crashes").mkdir(exist_ok=True)
                 shutil.copy2(report, output / "crashes" / report.name)
@@ -184,7 +230,12 @@ def verify(app, output):
         udid = create_device(commands, device)
         evidence["simulator_udid"] = udid
         evidence["stage"] = "boot"
-        evidence["boot_attempts"] = boot_device(commands, udid)
+        attempts, udid = boot_device(
+            commands, udid,
+            replace_device=lambda: create_device(commands, device),
+        )
+        evidence["simulator_udid"] = udid
+        evidence["boot_attempts"] = attempts
         evidence["stage"] = "install-launch-screenshot"
         evidence.update(launch_and_capture(commands, udid, app, screenshot))
         evidence["stage"] = "complete"
@@ -219,10 +270,17 @@ def verify(app, output):
                     "--style", "compact", "--predicate", 'process == "Ariadne"',
                 ], timeout=30, check=False)
                 (output / "app.log").write_text(diagnostics.stdout)
+                if evidence["status"] != "passed":
+                    lifecycle = commands.run([
+                        "xcrun", "simctl", "spawn", udid, "log", "show", "--last", "2m",
+                        "--style", "compact", "--predicate",
+                        '(process == "runningboardd" OR process == "SpringBoard" OR process == "ReportCrash")'
+                        ' AND eventMessage CONTAINS[c] "ariadne"',
+                    ], timeout=30, check=False)
+                    (output / "lifecycle.log").write_text(lifecycle.stdout)
                 # CrashReporter can write asynchronously while logs are collected.
                 copy_crash_reports(output, started_at, udid)
-                commands.run(["xcrun", "simctl", "shutdown", udid], timeout=30, check=False)
-                commands.run(["xcrun", "simctl", "delete", udid], timeout=30, check=False)
+                destroy_device(commands, udid)
             except Exception as error:
                 evidence["cleanup_error"] = str(error)
         (output / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")

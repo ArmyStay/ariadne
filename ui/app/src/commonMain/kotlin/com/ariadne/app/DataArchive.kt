@@ -18,11 +18,11 @@ public interface DataArchiveExporter {
     public suspend fun pickZip(): ByteArray? = null
 }
 
-internal data class ArchiveFile(val name: String, val bytes: ByteArray)
+public data class ArchiveFile(public val name: String, public val bytes: ByteArray)
 
 /** A minimal, uncompressed ZIP writer so the export format is available in common code. */
-internal object DataArchiveZip {
-    fun encode(files: List<ArchiveFile>): ByteArray {
+public object DataArchiveZip {
+    public fun encode(files: List<ArchiveFile>): ByteArray {
         require(files.size <= 65_535) { "The archive contains too many files." }
         val prepared = files.map { file ->
             require(file.bytes.size.toLong() <= 0xFFFF_FFFFL) { "An archive entry is too large." }
@@ -86,7 +86,7 @@ internal object DataArchiveZip {
         return output
     }
 
-    fun manifest(
+    public fun manifest(
         settings: Settings,
         trips: List<Trip>,
         days: List<DayCard>,
@@ -210,7 +210,7 @@ internal object DataArchiveZip {
         append("]}")
     }
 
-    fun capturesCsv(captures: List<Capture>, photoEntries: Map<String, String>): String = buildString {
+    public fun capturesCsv(captures: List<Capture>, photoEntries: Map<String, String>): String = buildString {
         appendLine(
             "id,trip_id,date,created_at,state,amount_minor,currency,merchant,extraction_confidence," +
                 "confirmed_at,category,note,marked_no_amount,rate_scaled,rate_date,photo",
@@ -258,7 +258,7 @@ internal object DataArchiveZip {
         }
     }
 
-    fun daysCsv(days: List<DayCard>): String = buildString {
+    public fun daysCsv(days: List<DayCard>): String = buildString {
         appendLine("id,trip_id,date,closed_at")
         days.forEach { day ->
             appendLine(
