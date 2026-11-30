@@ -100,7 +100,9 @@ import com.ariadne.design.MarkHead
 import com.ariadne.design.StatusTag
 import com.ariadne.design.Icon
 import com.ariadne.design.Paper
+import com.ariadne.design.PillButton
 import com.ariadne.design.QuietAction
+import com.ariadne.design.SegmentedControl
 import com.ariadne.design.Tick
 import com.ariadne.design.Title
 import com.ariadne.design.TravelGlobeArtwork
@@ -1252,39 +1254,37 @@ private fun PreferencesGroup(
     paper: Paper,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    var expanded by rememberSaveable(title) {
-        mutableStateOf(title == "Currencies & dates")
-    }
-    val rotation by animateFloatAsState(if (expanded) 90f else 0f, label = "settings-chevron")
-    Leaf(paper = paper, inset = 12.dp, radius = 16.dp, tint = paper.raised, edge = paper.edge) {
-        Row(
-            Modifier.fillMaxWidth()
-                .heightIn(min = 58.dp)
-                .tap(if (expanded) "Collapse $title" else "Expand $title") { expanded = !expanded }
-                .semantics {
-                    contentDescription = "$title settings"
-                    role = Role.Button
-                    stateDescription = if (expanded) "Expanded" else "Collapsed"
-                }
-                .padding(horizontal = 4.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.width(3.dp).height(30.dp).background(paper.blue, RoundedCornerShape(2.dp)))
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Title(title, paper, size = 18.sp, lineHeight = 22.sp)
-                Spacer(Modifier.height(2.dp))
-                Body(detail, paper, color = paper.inkSoft, size = 10.5.sp, lineHeight = 15.sp)
-            }
-            Icon(Glyph.Chevron, paper, size = 13.dp, color = paper.inkSoft,
-                modifier = Modifier.rotate(rotation))
+    Column(Modifier.fillMaxWidth()) {
+        MarkHead(title, paper, trailing = detail, topGap = 18.dp)
+        Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium, tint = paper.raised, edge = paper.edge) {
+            content()
         }
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
-        ) {
-            Column(Modifier.fillMaxWidth().animateContentSize(), content = content)
+    }
+}
+
+@Composable
+private fun SettingsRow(
+    glyph: Glyph,
+    title: String,
+    value: String,
+    paper: Paper,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.tap("Edit $title") { onClick() } else Modifier)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(glyph, paper, size = 18.dp, color = paper.inkSoft)
+        Spacer(Modifier.width(12.dp))
+        Title(title, paper, size = 17.sp, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(10.dp))
+        Body(value, paper, color = paper.inkSoft, size = 13.sp, tnum = true)
+        if (onClick != null) {
+            Spacer(Modifier.width(6.dp))
+            Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
         }
     }
 }
@@ -1297,6 +1297,9 @@ public fun PreferencesPage(
     wide: Boolean,
     lastFailure: String? = null,
 ) {
+    var editingName by rememberSaveable { mutableStateOf(false) }
+    var manageRates by rememberSaveable { mutableStateOf(false) }
+
     TabPage(
         paper,
         wide,
@@ -1314,240 +1317,252 @@ public fun PreferencesPage(
             title = "Settings",
             paper = paper,
             wide = wide,
-            lede = "Your profile, trip preferences, and local data.",
+            lede = "Profile, appearance, currencies, and local data.",
         )
 
-        Spacer(Modifier.height(24.dp))
-        SetupPreferencesSection(state, model, paper)
-        Spacer(Modifier.height(14.dp))
-        PreferencesGroup("Your profile", "The name shown across Ariadne", paper) {
-            LineField(
-                label = "display name",
-                value = state.displayName,
-                placeholder = "Your name",
+        Spacer(Modifier.height(8.dp))
+        PreferencesGroup("Appearance", "Theme", paper) {
+            PrefPaper(paper, state.theme) { model.setTheme(it) }
+        }
+
+        PreferencesGroup("Profile & Preferences", "Identity & money", paper) {
+            SettingsRow(
+                glyph = Glyph.Edit,
+                title = "Display name",
+                value = state.displayName.ifBlank { "Set name" },
                 paper = paper,
-                onChange = model::editProfileName,
-                serif = false,
+                onClick = { editingName = !editingName },
+            )
+            if (editingName) {
+                Spacer(Modifier.height(6.dp))
+                LineField(
+                    label = "Display name",
+                    value = state.displayName,
+                    placeholder = "Your name",
+                    paper = paper,
+                    onChange = model::editProfileName,
+                    serif = false,
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            Rule(paper, color = paper.edge)
+            CurrencyField(
+                label = "Home currency",
+                code = state.homeCurrency,
+                note = "Shared across all trips and spending stats",
+                glyph = Glyph.Trip,
+                paper = paper,
+                onChoose = { model.editTripHomeCurrency(it) },
+            )
+            CurrencyField(
+                label = "Trip base currency",
+                code = state.trip?.baseCurrency?.code ?: state.homeCurrency,
+                note = "Totals for the current trip",
+                glyph = Glyph.Budget,
+                paper = paper,
+                onChoose = { model.editTripCurrency(it) },
+            )
+            SettingsRow(
+                glyph = Glyph.Date,
+                title = "Evening reminder",
+                value = if (state.reminder.enabled) state.reminder.clock else "Off",
+                paper = paper,
+                onClick = { model.openReminderSheet() },
             )
         }
-        Spacer(Modifier.height(14.dp))
 
-        // Every row below is a read-out of something real, and the two that can be
-        // changed are the two that are actually changeable. A row that says
-        // "Date format — 2026-11-23" with no way to set it would be decoration
-        // pretending to be a setting; the ones that cannot change say so instead.
-        PreferencesGroup("Currencies & dates", "How trip amounts and dates are shown", paper) {
+        Spacer(Modifier.height(12.dp))
+        SetupPreferencesSection(state, model, paper)
 
-        // Both currencies come from the same catalogue the New trip page uses, so
-        // there is one vocabulary for choosing money in the whole app.
-        CurrencyField(
-            label = "Base currency",
-            code = state.trip?.baseCurrency?.code ?: state.homeCurrency,
-            note = "Every total is stated in this one",
-            glyph = Glyph.Budget,
-            paper = paper,
-            onChoose = { model.editTripCurrency(it) },
-        )
-        CurrencyField(
-            label = "Home currency",
-            code = state.homeCurrency,
-            note = "Shared home currency for every trip and report",
-            glyph = Glyph.Trip,
-            paper = paper,
-            onChoose = { model.editTripHomeCurrency(it) },
-        )
-        PrefReadout(Glyph.Date, "Today", state.today?.humanDate() ?: "—", paper)
-        PrefPaper(paper, state.theme) { model.setTheme(it) }
-        }
-
-        // ── The exchange rate ────────────────────────────────────────────────
-        //
-        // Not decoration: without a rate a foreign amount cannot be converted,
-        // and every total silently under-reports. The figures are exact scaled
-        // integers all the way down; this is the only place a human types one.
-        Spacer(Modifier.height(14.dp))
-        PreferencesGroup("Exchange rates", "How foreign expenses are converted", paper) {
-
-        val inUse = model.currenciesInUse()
-        val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
-            .filter { it != state.trip?.baseCurrency?.code }
-            .distinct()
-
-        // One open field at a time. Two live keyboards' worth of ruled boxes on
-        // one page is a form; the page is a ledger with one line you can edit.
-        var openCode by remember { mutableStateOf<String?>(null) }
-
-        if (foreign.isEmpty()) {
-            Body("Everything so far is already in the base currency.", paper, color = paper.inkFaint, size = 12.sp)
-        } else {
-            foreign.forEachIndexed { index, code ->
-                // Keyed so an opened row's typed text belongs to that currency and
-                // does not drift to the next one down when the list changes.
-                key(code) {
-                    RateRow(
-                        code = code,
-                        label = model.rateLabel(code),
-                        effectiveDate = model.rateDateLabel(code),
-                        used = inUse.contains(code),
-                        paper = paper,
-                        base = state.trip?.baseCurrency?.code ?: "INR",
-                        open = openCode == code,
-                        onOpen = { openCode = code },
-                        onDone = { openCode = null },
-                        onSet = { text ->
-                            val accepted = model.setFxRate(code, text)
-                            if (accepted) openCode = null
-                            accepted
-                        },
-                        onClear = {
-                            model.clearFxRate(code)
-                            openCode = null
-                        },
+        PreferencesGroup("Exchange Rates", "Offline conversion", paper) {
+            val inUse = model.currenciesInUse()
+            val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
+                .filter { it != state.trip?.baseCurrency?.code }
+                .distinct()
+            val savedCount = foreign.count { model.rateLabel(it) != null }
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Title("Saved rates", paper, size = 17.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Body(
+                        if (savedCount == 0) "No foreign rates pinned yet" else "$savedCount currency ${if (savedCount == 1) "rate" else "rates"} pinned locally",
+                        paper,
+                        color = paper.inkSoft,
+                        size = 12.sp,
+                        tnum = true,
                     )
                 }
-                if (index == foreign.lastIndex) Rule(paper)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.canFetchRates) {
+                        PillButton("Update rates", paper) { model.refreshRates() }
+                    }
+                    PillButton(if (manageRates) "Hide" else "Edit", paper) { manageRates = !manageRates }
+                }
             }
-        }
 
-        if (state.rateError != null) {
-            Spacer(Modifier.height(8.dp))
-            Body(state.rateError, paper, color = paper.inkMid, size = 12.sp)
-        }
-        }
-
-        Spacer(Modifier.height(14.dp))
-        PreferencesGroup("Your data", "Where this device keeps your record", paper) {
-        PrefReadout(Glyph.Ledger, "Storage", "Local to this build", paper)
-        Spacer(Modifier.height(12.dp))
-        Body(
-            state.storageDisclosure,
-            paper,
-            color = paper.inkMid,
-            size = 14.sp,
-            lineHeight = 21.sp,
-        )
-        Spacer(Modifier.height(12.dp))
-        Body(
-            state.rateDisclosure,
-            paper,
-            color = paper.inkMid,
-            size = 14.sp,
-            lineHeight = 21.sp,
-        )
-        if (state.canFetchRates) {
-            Spacer(Modifier.height(12.dp))
-            IconAction(Glyph.Ledger, "Fetch exchange rates now", paper) {
-                model.refreshRates()
+            if (manageRates) {
+                Rule(paper, color = paper.edge)
+                var openCode by remember { mutableStateOf<String?>(null) }
+                if (foreign.isEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Body("Everything so far is already in the base currency.", paper, color = paper.inkSoft, size = 12.sp)
+                } else {
+                    foreign.forEachIndexed { index, code ->
+                        key(code) {
+                            RateRow(
+                                code = code,
+                                label = model.rateLabel(code),
+                                effectiveDate = model.rateDateLabel(code),
+                                used = inUse.contains(code),
+                                paper = paper,
+                                base = state.trip?.baseCurrency?.code ?: "INR",
+                                open = openCode == code,
+                                onOpen = { openCode = code },
+                                onDone = { openCode = null },
+                                onSet = { text ->
+                                    val accepted = model.setFxRate(code, text)
+                                    if (accepted) openCode = null
+                                    accepted
+                                },
+                                onClear = {
+                                    model.clearFxRate(code)
+                                    openCode = null
+                                },
+                            )
+                        }
+                        if (index < foreign.lastIndex) Rule(paper, color = paper.edge)
+                    }
+                }
             }
-            state.rateError?.let { message ->
+
+            if (state.rateError != null) {
                 Spacer(Modifier.height(8.dp))
-                Body(message, paper, color = paper.inkMid, size = 12.sp)
+                Body(state.rateError, paper, color = paper.inkMid, size = 12.sp)
             }
         }
-        Spacer(Modifier.height(16.dp))
-        IconAction(Glyph.Ledger, "Export or restore ZIP archive", paper) {
-            model.go(Route.DataExport)
-        }
 
-        // The honest diagnostic. If anything threw and was swallowed - which is
-        // exactly how a dead button happens - it is written here rather than
-        // living only in a console nobody has attached to.
-        if (lastFailure != null) {
-            Spacer(Modifier.height(22.dp))
-            SectionBreak("something failed", paper, top = 0.dp)
-            Label(lastFailure, paper, color = paper.inkSoft, size = 9.sp, tracking = 0.6.sp)
-            Spacer(Modifier.height(6.dp))
+        PreferencesGroup("Local Data", "Private on device", paper) {
+            val totalReceipts = state.dayCapturesAll.values.sumOf { it.size }
+            SettingsRow(
+                glyph = Glyph.Ledger,
+                title = "Stored on device",
+                value = "${state.trips.size} ${if (state.trips.size == 1) "trip" else "trips"} · $totalReceipts current entries",
+                paper = paper,
+            )
             Body(
-                "This is the last error the app saw. Nothing was lost; it is written here " +
-                    "because a failure that only happens in a log is a failure nobody fixes.",
+                state.storageDisclosure,
                 paper,
-                color = paper.inkFaint,
+                color = paper.inkSoft,
                 size = 12.sp,
                 lineHeight = 18.sp,
             )
-        }
-        }
-
-        Spacer(Modifier.height(14.dp))
-        PreferencesGroup("This trip", "Actions for your current journey", paper) {
-
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Glyph.Trip, paper, size = 16.dp)
-            Spacer(Modifier.width(10.dp))
-            Title(state.trip?.displayTitle() ?: "No trip", paper, size = 17.sp)
-            Spacer(Modifier.weight(1f))
-            Label(
-                state.trip?.place ?: "no place set",
-                paper,
-                color = paper.inkFaint,
-                size = 9.sp,
-                tracking = 1.3.sp,
+            Spacer(Modifier.height(14.dp))
+            OutlineAction(
+                text = "Export archive (.zip)",
+                paper = paper,
+                onClick = { model.go(Route.DataExport) },
+                corner = Bone.RadiusFull,
             )
-        }
-        Spacer(Modifier.height(14.dp))
 
-        IconAction(Glyph.Ledger, "See the trip's page", paper) { model.go(Route.Trip) }
-        if (state.trip?.isClosed == true) {
-            // Closing is not a thing a closed trip can do again; the card is where
-            // the finished record lives.
-            IconAction(Glyph.Done, "See the card", paper) {
-                model.go(Route.TripCard(state.trip.id))
-            }
-        } else {
-            IconAction(Glyph.Done, if (state.trip?.phase == com.ariadne.model.TripPhase.CLOSING) "Continue closing" else "Close the trip", paper) {
-                if (state.trip?.phase == com.ariadne.model.TripPhase.CLOSING) model.go(Route.TripCard(state.trip.id)) else model.closeTripIntoCard()
+            if (lastFailure != null) {
+                Spacer(Modifier.height(16.dp))
+                Rule(paper, color = paper.edge)
+                Spacer(Modifier.height(10.dp))
+                Label("Last diagnostic", paper, color = paper.inkSoft)
+                Spacer(Modifier.height(4.dp))
+                Body(lastFailure, paper, color = paper.inkFaint, size = 12.sp, lineHeight = 17.sp)
             }
         }
 
-        Spacer(Modifier.height(22.dp))
-        Rule(paper, color = paper.edge)
-        Spacer(Modifier.height(14.dp))
-
-        if (!state.deleteArmed) {
-            IconAction(Glyph.Remove, "Delete this trip", paper, color = paper.inkMid) {
-                model.armTripDeletion()
-            }
-            Spacer(Modifier.height(6.dp))
-            Body(
-                "Deletes its entries and photographs. Nothing is kept anywhere else, so this " +
-                    "is the one action in the app you cannot take back.",
-                paper,
-                color = paper.inkFaint,
-                size = 12.sp,
-                lineHeight = 18.sp,
+        PreferencesGroup("Current Trip", state.trip?.displayTitle() ?: "No trip", paper) {
+            SettingsRow(
+                glyph = Glyph.Trip,
+                title = state.trip?.displayTitle() ?: "No trip open",
+                value = state.trip?.place ?: "Trip overview",
+                paper = paper,
+                onClick = { model.go(Route.Trip) },
             )
-        } else {
-            // Armed. The copy says exactly what will go, and the only way out that
-            // is not deletion is the quieter of the two controls.
-            Label("this deletes everything, now", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
-            Spacer(Modifier.height(8.dp))
-            Body(
-                "Uninstalling or clearing local app data can also remove trips. " +
-                    "Export the trip card or a ZIP archive first if you may want to restore it later.",
-                paper,
-                color = paper.inkFaint,
-                size = 12.sp,
-                lineHeight = 18.sp,
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Action("Delete for good", paper, { model.deleteTripNow() }, enabled = !state.busy)
-                OutlineAction("Keep it", paper, { model.armTripDeletion() })
+            Rule(paper, color = paper.edge)
+            if (state.trip?.isClosed == true) {
+                SettingsRow(
+                    glyph = Glyph.Done,
+                    title = "Settled trip card",
+                    value = "View",
+                    paper = paper,
+                    onClick = { model.go(Route.TripCard(state.trip.id)) },
+                )
+            } else if (state.trip != null) {
+                SettingsRow(
+                    glyph = Glyph.Done,
+                    title = if (state.trip.phase == com.ariadne.model.TripPhase.CLOSING) "Continue closing trip" else "Close trip",
+                    value = "Settle",
+                    paper = paper,
+                    onClick = {
+                        if (state.trip.phase == com.ariadne.model.TripPhase.CLOSING) {
+                            model.go(Route.TripCard(state.trip.id))
+                        } else {
+                            model.closeTripIntoCard()
+                        }
+                    },
+                )
+            }
+
+            if (state.trip != null) {
+                Rule(paper, color = paper.edge)
+                Spacer(Modifier.height(12.dp))
+                if (!state.deleteArmed) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .tap("Delete this trip") { model.armTripDeletion() }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Title("Delete trip", paper, size = 17.sp, color = paper.inkMid)
+                            Spacer(Modifier.height(2.dp))
+                            Body(
+                                "Permanently deletes this trip's entries and photos from this device.",
+                                paper,
+                                color = paper.inkFaint,
+                                size = 12.sp,
+                                lineHeight = 17.sp,
+                            )
+                        }
+                        Icon(Glyph.Remove, paper, size = 16.dp, color = paper.inkSoft)
+                    }
+                } else {
+                    Label("Confirm permanent deletion", paper, color = paper.blue)
+                    Spacer(Modifier.height(6.dp))
+                    Body(
+                        "Export a ZIP archive first if you may ever want this trip back.",
+                        paper,
+                        color = paper.inkSoft,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(Modifier.weight(1f)) {
+                            Action("Delete permanently", paper, { model.deleteTripNow() }, enabled = !state.busy, corner = Bone.RadiusFull)
+                        }
+                        Box(Modifier.weight(1f)) {
+                            OutlineAction("Keep trip", paper, { model.armTripDeletion() }, corner = Bone.RadiusFull)
+                        }
+                    }
+                }
             }
         }
-        }
 
-        Spacer(Modifier.height(96.dp))
+        Spacer(Modifier.height(48.dp))
     }
 }
 
-/**
- * The stock the book is printed on.
- *
- * Three choices, as chips — not a switch, because "System" is a real third answer
- * and a switch has only two. The note under the label says what the current one
- * means, which is the difference between a setting and a riddle.
- */
 @Composable
 private fun PrefPaper(
     paper: Paper,
@@ -1555,55 +1570,24 @@ private fun PrefPaper(
     onChoose: (Settings.Theme) -> Unit,
 ) {
     val options = listOf(
-        Settings.Theme.LIGHT to "Light",
-        Settings.Theme.SYSTEM to "System",
+        Settings.Theme.LIGHT to "Paper",
         Settings.Theme.DARK to "Night",
+        Settings.Theme.SYSTEM to "System",
     )
     val note = when (theme) {
-        Settings.Theme.LIGHT -> "Light paper, always"
-        Settings.Theme.SYSTEM -> "Follows this device's light or dark setting"
-        Settings.Theme.DARK -> "Night paper: the same design on dark stock"
+        Settings.Theme.LIGHT -> "Warm paper stock in every light"
+        Settings.Theme.DARK -> "Night paper for dim cabins and evening review"
+        Settings.Theme.SYSTEM -> "Follows your device's light or dark setting"
     }
-    Column {
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Glyph.Paper, paper, size = 16.dp, color = paper.inkSoft)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Title("Paper", paper, size = 17.sp)
-                Spacer(Modifier.height(3.dp))
-                Label(note, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.1.sp)
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val chipShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 2.dp)
-            options.forEach { (value, text) ->
-                val chosen = value == theme
-                Box(
-                    Modifier
-                        .heightIn(min = 44.dp)
-                        .clip(chipShape)
-                        .border(Bone.Hairline, if (chosen) paper.blue else paper.edge, chipShape)
-                        .tap("Choose $text") { onChoose(value) }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Label(
-                        text,
-                        paper,
-                        color = if (chosen) paper.blue else paper.inkSoft,
-                        size = 9.sp,
-                        tracking = 1.2.sp,
-                    )
-                }
-            }
-        }
-        Rule(paper)
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        SegmentedControl(
+            options = options.map { it.second },
+            selectedIndex = options.indexOfFirst { it.first == theme }.coerceAtLeast(0),
+            paper = paper,
+            onSelect = { index -> options.getOrNull(index)?.let { onChoose(it.first) } },
+        )
+        Spacer(Modifier.height(8.dp))
+        Body(note, paper, color = paper.inkSoft, size = 12.sp)
     }
 }
 
