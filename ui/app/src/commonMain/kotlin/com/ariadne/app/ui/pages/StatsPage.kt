@@ -36,16 +36,23 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.StatsWindow
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.displayTitle
+import com.ariadne.app.humanDate
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
+import com.ariadne.design.Eyebrow
 import com.ariadne.design.Label
+import com.ariadne.design.Leaf
 import com.ariadne.design.Numeral
 import com.ariadne.design.Paper
 import com.ariadne.design.RailFigure
 import com.ariadne.design.Rule
+import com.ariadne.design.SegmentedControl
 import com.ariadne.design.Title
 import com.ariadne.design.animatedLong
 import com.ariadne.design.tap
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import com.ariadne.model.Category
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.LocalDay
@@ -105,28 +112,27 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             Label(state.spendingHomeCurrency.code, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
-        Spacer(Modifier.height(if (wide) 8.dp else 2.dp))
+        Spacer(Modifier.height(if (wide) 8.dp else 4.dp))
+        Eyebrow("Insights", paper, number = "03")
+        Spacer(Modifier.height(12.dp))
         Title("Spending", paper, size = if (wide) 46.sp else 38.sp, italic = true)
         Spacer(Modifier.height(4.dp))
         Body(
             "Across all trips · ${state.spendingHomeCurrency.code}",
             paper,
             color = paper.inkSoft,
-            size = 12.sp,
-            lineHeight = 17.sp,
+            size = 13.sp,
+            lineHeight = 18.sp,
         )
-        Spacer(Modifier.height(14.dp))
-        Rule(paper, color = paper.edgeStrong)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         WindowSelector(window.value, paper) { window.value = it }
-        Spacer(Modifier.height(10.dp))
-        Body(windowLabel(window.value, start, today, firstDate), paper, color = paper.inkFaint, size = 12.sp)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
         if (!state.spendingLoaded) {
             Body("Loading your spending…", paper, color = paper.inkSoft, size = 13.sp)
         } else {
             SpendingSummary(
                 rangeTotal = rangeTotal,
+                dateSpan = windowLabel(window.value, start, today, firstDate),
                 average = average,
                 averageDays = averageDays,
                 appTotal = appTotal,
@@ -140,11 +146,11 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             )
 
             state.trip?.budgetMinor?.let { budget ->
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
                 TripBudget(state, budget, paper)
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
             WhereMoneyWent(
                 totals = categoryTotals,
                 total = rangeTotal,
@@ -154,27 +160,27 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 wide = wide,
             )
 
-            if (currencyTotals.isNotEmpty()) {
-                Spacer(Modifier.height(32.dp))
-                CurrencyBreakdown(currencyTotals, paper)
+            if (chartValues.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                DailySpending(chartValues, state.spendingHomeCurrency, window.value, paper)
             }
 
-            if (chartValues.isNotEmpty()) {
-                Spacer(Modifier.height(32.dp))
-                DailySpending(chartValues, state.spendingHomeCurrency, window.value, paper)
+            if (currencyTotals.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                CurrencyBreakdown(currencyTotals, paper)
             }
         }
         if (state.spendingLoaded && records.isEmpty()) {
-            Spacer(Modifier.height(22.dp))
-            Rule(paper, color = paper.edge)
-            Spacer(Modifier.height(14.dp))
-            Body(
-                "No finished expenses yet. Confirm an expense and it will appear here.",
-                paper,
-                color = paper.inkSoft,
-                size = 14.sp,
-                lineHeight = 21.sp,
-            )
+            Spacer(Modifier.height(16.dp))
+            Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                Body(
+                    "No finished expenses yet. Confirm an expense on any trip and your spending breakdown will appear here.",
+                    paper,
+                    color = paper.inkSoft,
+                    size = 14.sp,
+                    lineHeight = 20.sp,
+                )
+            }
         }
         Spacer(Modifier.height(40.dp))
     }
@@ -183,6 +189,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
 @Composable
 private fun SpendingSummary(
     rangeTotal: Long,
+    dateSpan: String,
     average: Long,
     averageDays: Int,
     appTotal: Long,
@@ -194,38 +201,79 @@ private fun SpendingSummary(
     paper: Paper,
     wide: Boolean,
 ) {
-    Column(Modifier.fillMaxWidth()) {
-        SpendingAmount(if (window == StatsWindow.ALL) "Spent across all trips" else "Spent in this period",
-            rangeTotal, currency, paper, wide)
-        Spacer(Modifier.height(18.dp))
-        Column {
-            Body("Average per day", paper, color = paper.inkFaint, size = 11.sp)
-            Spacer(Modifier.height(4.dp))
-            Numeral(Money.ofMinor(average).formatWithSymbol(currency), paper,
-                size = if (wide) 18.sp else 15.sp, weight = FontWeight.Medium)
-            Body("over $averageDays days", paper, color = paper.inkFaint, size = 9.sp)
+    Leaf(paper = paper, inset = 20.dp, radius = Bone.RadiusMedium) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Label(
+                if (window == StatsWindow.ALL) "All-time total" else "Period total",
+                paper,
+                color = paper.inkSoft,
+            )
+            Body(dateSpan, paper, color = paper.inkFaint, size = 12.sp, tnum = true)
         }
-    }
-    if (showAppTotal) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
+        Numeral(
+            Money.ofMinor(animatedLong(rangeTotal)).formatWithSymbol(currency),
+            paper,
+            size = if (wide) 40.sp else 34.sp,
+            weight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(14.dp))
         Rule(paper, color = paper.edge)
-        Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Body("All-time total · all trips", paper, color = paper.inkSoft, size = 12.sp)
-            Numeral(Money.ofMinor(appTotal).formatWithSymbol(currency), paper, color = paper.inkMid, size = 14.sp)
+        Spacer(Modifier.height(12.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                Label("Daily pace", paper, color = paper.inkFaint)
+                Spacer(Modifier.height(3.dp))
+                Numeral(
+                    Money.ofMinor(average).formatWithSymbol(currency),
+                    paper,
+                    size = 16.sp,
+                    weight = FontWeight.Medium,
+                )
+                Body("over $averageDays days", paper, color = paper.inkFaint, size = 11.sp, tnum = true)
+            }
+            if (showAppTotal) {
+                Column(horizontalAlignment = Alignment.End) {
+                    Label("All trips", paper, color = paper.inkFaint)
+                    Spacer(Modifier.height(3.dp))
+                    Numeral(
+                        Money.ofMinor(appTotal).formatWithSymbol(currency),
+                        paper,
+                        color = paper.inkMid,
+                        size = 16.sp,
+                    )
+                    if (allTimeUnconvertedCount > 0) {
+                        Body(
+                            "$allTimeUnconvertedCount unconverted",
+                            paper,
+                            color = paper.inkFaint,
+                            size = 11.sp,
+                            tnum = true,
+                        )
+                    }
+                }
+            }
         }
-        if (allTimeUnconvertedCount > 0) {
-            Spacer(Modifier.height(4.dp))
-            Body("$allTimeUnconvertedCount couldn't be converted.", paper,
-                color = paper.inkFaint, size = 10.sp)
+        if (unconvertedCount > 0) {
+            Spacer(Modifier.height(10.dp))
+            Body(
+                "$unconvertedCount ${if (unconvertedCount == 1) "amount" else "amounts"} without a saved rate excluded from this total.",
+                paper,
+                color = paper.inkSoft,
+                size = 11.sp,
+                lineHeight = 16.sp,
+                tnum = true,
+            )
         }
     }
-    if (unconvertedCount > 0) {
-        Spacer(Modifier.height(7.dp))
-        Body("$unconvertedCount ${if (unconvertedCount == 1) "amount" else "amounts"} couldn't be converted and aren't included.",
-            paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
-    }
-    Spacer(Modifier.height(14.dp))
-    Rule(paper, color = paper.edgeStrong)
 }
 
 private data class CategorySpend(
@@ -280,37 +328,52 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
     val spent = state.tripTotalMinor.coerceAtLeast(0L)
     val remaining = budget - spent
     val progress = (spent.toDouble() / budget.coerceAtLeast(1L).toDouble()).toFloat().coerceIn(0f, 1f)
-    Column(Modifier.fillMaxWidth()) {
+    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Title("${trip.name} budget", paper, size = 17.sp)
-                Label("current trip · ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp)
+                Title("${trip.displayTitle()} budget", paper, size = 18.sp)
+                Label("Current trip · ${trip.baseCurrency.code}", paper, color = paper.inkFaint)
             }
             Numeral(
                 if (spent > 0L && progress < 0.01f) "<1%" else "${(progress * 100).toInt()}%",
                 paper,
-                color = paper.inkMid,
-                size = 14.sp,
+                color = paper.blue,
+                size = 15.sp,
             )
         }
-        Spacer(Modifier.height(9.dp))
-        Box(Modifier.fillMaxWidth().height(5.dp).background(paper.edge)) {
-            Box(Modifier.fillMaxWidth(progress).fillMaxSize().background(paper.blue))
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(Bone.RadiusFull))
+                .background(paper.edge),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(progress)
+                    .fillMaxSize()
+                    .background(paper.blue, RoundedCornerShape(Bone.RadiusFull)),
+            )
         }
-        Spacer(Modifier.height(7.dp))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Body("Spent ${Money.ofMinor(spent).formatWithSymbol(trip.baseCurrency)} of ${Money.ofMinor(budget).formatWithSymbol(trip.baseCurrency)}",
-                paper, color = paper.inkSoft, size = 10.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Body(
+                "Spent ${Money.ofMinor(spent).formatWithSymbol(trip.baseCurrency)} of ${Money.ofMinor(budget).formatWithSymbol(trip.baseCurrency)}",
+                paper,
+                color = paper.inkSoft,
+                size = 11.sp,
+                tnum = true,
+            )
             Body(
                 if (remaining >= 0L) "${Money.ofMinor(remaining).formatWithSymbol(trip.baseCurrency)} left"
                 else "${Money.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency)} over",
                 paper,
                 color = paper.inkMid,
-                size = 10.sp,
+                size = 11.sp,
+                tnum = true,
             )
         }
-        Spacer(Modifier.height(14.dp))
-        Rule(paper, color = paper.edge)
     }
 }
 
@@ -323,119 +386,30 @@ private fun WhereMoneyWent(
     paper: Paper,
     wide: Boolean,
 ) {
-    Title("Where it went", paper, size = 23.sp)
-    Spacer(Modifier.height(4.dp))
-    Body("By category · ${currency.code} · selected period", paper, color = paper.inkFaint, size = 11.sp)
-    Spacer(Modifier.height(12.dp))
-    Rule(paper, color = paper.edge)
-    Spacer(Modifier.height(12.dp))
+    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+        Title("By category", paper, size = 21.sp)
+        Spacer(Modifier.height(3.dp))
+        Body("Share of ${currency.code} spending in this period", paper, color = paper.inkSoft, size = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        Rule(paper, color = paper.edge)
+        Spacer(Modifier.height(12.dp))
 
-    if (totals.isEmpty() || total <= 0L) {
-        Body(
-            if (unconvertedCount > 0) {
-                "Category totals will appear when the $unconvertedCount unconverted ${if (unconvertedCount == 1) "expense has" else "expenses have"} a saved rate."
-            } else {
-                "No expenses in this period yet. Categories appear here after an expense is recorded."
-            },
-            paper,
-            color = paper.inkSoft,
-            size = 14.sp,
-            lineHeight = 20.sp,
-        )
-        return
-    }
-
-    val leader = totals.first()
-    val leadingName = leader.category?.label ?: "Uncategorised"
-    val leadSentence = if (totals.size == 1 && leader.category == null) {
-        "No categories chosen yet — ${Money.ofMinor(total).formatWithSymbol(currency)} is unassigned."
-    } else if (totals.size == 1) {
-        "All categorized spend in this range went to $leadingName: ${Money.ofMinor(leader.amount).formatWithSymbol(currency)}."
-    } else {
-        "$leadingName led at ${Money.ofMinor(leader.amount).formatWithSymbol(currency)} (${shareLabel(leader.amount, total)} of this period)."
-    }
-    Body(leadSentence, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
-    Spacer(Modifier.height(5.dp))
-    val splitExplanation = buildString {
-        append(
-            when {
-                totals.size >= 2 -> "Segment size shows each category's share of spending."
-                leader.category == null -> "Add a category to an expense to see a category split."
-                else -> "Only $leadingName has spending in this range."
-            },
-        )
-        if (unconvertedCount > 0) {
-            append(" $unconvertedCount ${if (unconvertedCount == 1) "expense has" else "expenses have"} no saved currency rate, so ${if (unconvertedCount == 1) "it is" else "they are"} left out.")
+        if (totals.isEmpty() || total <= 0L) {
+            Body(
+                if (unconvertedCount > 0) {
+                    "Category totals will appear when the $unconvertedCount unconverted ${if (unconvertedCount == 1) "expense has" else "expenses have"} a saved rate."
+                } else {
+                    "No expenses in this period yet. Categories appear here once an expense is confirmed."
+                },
+                paper,
+                color = paper.inkSoft,
+                size = 13.sp,
+                lineHeight = 19.sp,
+            )
+            return@Leaf
         }
-    }
-    Body(splitExplanation, paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
-    Spacer(Modifier.height(12.dp))
 
-    // A full ring says nothing when one category owns every expense, so let the
-    // ranked figure tell that story directly and reserve the chart for a real split.
-    if (totals.size < 2) {
         CategoryRows(totals, total, currency, paper)
-        return
-    }
-
-    if (wide) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CategoryDonut(totals, total, currency, paper, Modifier.size(136.dp))
-            Column(Modifier.weight(1f)) { CategoryRows(totals, total, currency, paper) }
-        }
-    } else {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CategoryDonut(totals, total, currency, paper, Modifier.size(136.dp))
-        }
-        Spacer(Modifier.height(10.dp))
-        CategoryRows(totals, total, currency, paper)
-    }
-}
-
-@Composable
-private fun CategoryDonut(
-    totals: List<CategorySpend>,
-    total: Long,
-    currency: CurrencyCode,
-    paper: Paper,
-    modifier: Modifier,
-) {
-    Box(
-        modifier.semantics {
-            contentDescription = "Spending by category: " + totals.joinToString { row ->
-                "${row.category?.label ?: "Uncategorised"}, ${Money.ofMinor(row.amount).formatWithSymbol(currency)}, ${shareLabel(row.amount, total)}"
-            }
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val thickness = 8.dp.toPx()
-            var angle = -90f
-            val gap = if (totals.size > 1) 1.5f else 0f
-            totals.forEachIndexed { index, row ->
-                val sweep = (row.amount.toDouble() / total.toDouble() * 360.0).toFloat()
-                val tint = (index.toFloat() / (totals.lastIndex.coerceAtLeast(1))) * 0.30f
-                drawArc(
-                    color = lerp(paper.blue, paper.bg, tint),
-                    startAngle = angle + gap / 2f,
-                    sweepAngle = (sweep - gap).coerceAtLeast(0.3f),
-                    useCenter = false,
-                    topLeft = Offset(thickness / 2f, thickness / 2f),
-                    size = Size(size.width - thickness, size.height - thickness),
-                    style = Stroke(width = thickness, cap = StrokeCap.Butt),
-                )
-                angle += sweep
-            }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Label("PERIOD TOTAL", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.sp)
-            Spacer(Modifier.height(3.dp))
-            Numeral(Money.ofMinor(total).formatWithSymbol(currency), paper, size = 15.sp, weight = FontWeight.Medium)
-        }
     }
 }
 
@@ -443,29 +417,60 @@ private fun CategoryDonut(
 private fun CategoryRows(totals: List<CategorySpend>, total: Long, currency: CurrencyCode, paper: Paper) {
     totals.forEachIndexed { index, row ->
         val fraction = (row.amount.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
-        val tint = (index.toFloat() / (totals.lastIndex.coerceAtLeast(1))) * 0.48f
-        val color = lerp(paper.blue, paper.bg, tint)
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(9.dp).background(color))
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Title(row.category?.label ?: "Uncategorised", paper, size = 15.sp, italic = row.category == null)
-                Label(
-                    "${row.entries} ${if (row.entries == 1) "entry" else "entries"} · ${shareLabel(row.amount, total)}",
-                    paper,
-                    color = paper.inkFaint,
-                    size = 9.sp,
+        val tint = (index.toFloat() / (totals.lastIndex.coerceAtLeast(1))) * 0.40f
+        val color = lerp(paper.blue, paper.edgeStrong, tint)
+        Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Title(row.category?.label ?: "Uncategorised", paper, size = 16.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Body(
+                        "${row.entries} ${if (row.entries == 1) "entry" else "entries"}",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 11.sp,
+                        tnum = true,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Body(
+                        shareLabel(row.amount, total),
+                        paper,
+                        color = paper.inkSoft,
+                        size = 12.sp,
+                        tnum = true,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Numeral(
+                        Money.ofMinor(row.amount).formatWithSymbol(currency),
+                        paper,
+                        size = 15.sp,
+                        weight = FontWeight.Medium,
+                    )
+                }
+            }
+            Spacer(Modifier.height(7.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(Bone.RadiusFull))
+                    .background(paper.sunk),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(fraction.coerceAtLeast(0.03f))
+                        .fillMaxSize()
+                        .background(color, RoundedCornerShape(Bone.RadiusFull)),
                 )
             }
-            Numeral(Money.ofMinor(row.amount).formatWithSymbol(currency), paper, size = 14.sp, weight = FontWeight.Medium)
         }
-        if (index < totals.lastIndex) Rule(paper, color = paper.edge)
+        if (index < totals.lastIndex) Rule(paper, color = paper.edge.copy(alpha = 0.7f))
     }
-    Spacer(Modifier.height(4.dp))
-    Rule(paper, color = paper.edgeStrong)
 }
 
 private fun shareLabel(amount: Long, total: Long): String {
@@ -478,64 +483,64 @@ private fun CurrencyBreakdown(
     totals: List<Pair<CurrencyCode, Pair<Long, Int>>>,
     paper: Paper,
 ) {
-    Title("By currency", paper, size = 23.sp)
-    Spacer(Modifier.height(4.dp))
-    Body("Amounts as paid · kept in their original currencies", paper, color = paper.inkFaint, size = 11.sp)
-    Spacer(Modifier.height(12.dp))
-    Rule(paper, color = paper.edge)
-    totals.forEachIndexed { index, (currency, values) ->
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Title(currency.code, paper, size = 16.sp)
-                Label("${values.second} ${if (values.second == 1) "expense" else "expenses"}",
-                    paper, color = paper.inkFaint, size = 9.sp)
+    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+        Title("By currency", paper, size = 21.sp)
+        Spacer(Modifier.height(3.dp))
+        Body("Amounts as paid in their original currencies", paper, color = paper.inkSoft, size = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        Rule(paper, color = paper.edge)
+        totals.forEachIndexed { index, (currency, values) ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Title(currency.code, paper, size = 16.sp)
+                    Body(
+                        "${values.second} ${if (values.second == 1) "expense" else "expenses"}",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 11.sp,
+                        tnum = true,
+                    )
+                }
+                Numeral(Money.ofMinor(values.first).formatWithSymbol(currency), paper, size = 15.sp, weight = FontWeight.Medium)
             }
-            Numeral(Money.ofMinor(values.first).formatWithSymbol(currency), paper, size = 15.sp, weight = FontWeight.Medium)
+            if (index < totals.lastIndex) Rule(paper, color = paper.edge.copy(alpha = 0.7f))
         }
-        if (index < totals.lastIndex) Rule(paper, color = paper.edge)
     }
 }
 
 @Composable
 private fun DailySpending(values: List<Pair<String, Long>>, currency: CurrencyCode, window: StatsWindow, paper: Paper) {
-    Title("Spending over time", paper, size = 23.sp)
-    Spacer(Modifier.height(4.dp))
-    Body(
-        when (window) {
-            StatsWindow.ALL -> "Monthly · most recent 12 months · ${currency.code}"
-            else -> "Daily · ${currency.code}"
-        },
-        paper, color = paper.inkFaint, size = 11.sp,
-    )
-    Spacer(Modifier.height(10.dp))
-    Rule(paper, color = paper.edge)
-    Spacer(Modifier.height(13.dp))
-    SpendChart(values, currency, paper)
+    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+        Title("Daily pace", paper, size = 21.sp)
+        Spacer(Modifier.height(3.dp))
+        Body(
+            when (window) {
+                StatsWindow.ALL -> "Monthly · most recent 12 months · ${currency.code}"
+                else -> "Daily · ${currency.code}"
+            },
+            paper,
+            color = paper.inkSoft,
+            size = 12.sp,
+        )
+        Spacer(Modifier.height(12.dp))
+        Rule(paper, color = paper.edge)
+        Spacer(Modifier.height(14.dp))
+        SpendChart(values, currency, paper)
+    }
 }
 
 @Composable
 private fun WindowSelector(selected: StatsWindow, paper: Paper, onChoose: (StatsWindow) -> Unit) {
-    Row(Modifier.fillMaxWidth()) {
-        StatsWindow.entries.forEach { window ->
-            val chosen = window == selected
-            Column(
-                Modifier.weight(1f).heightIn(min = 44.dp)
-                    .tap("Show ${window.optionLabel}") { onChoose(window) }
-                    .semantics { this.selected = chosen }
-                    .padding(end = 8.dp),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Body(window.optionLabel, paper,
-                    color = if (window == selected) paper.blue else paper.inkFaint, size = 12.sp)
-                Spacer(Modifier.height(6.dp))
-                Box(Modifier.fillMaxWidth().height(if (window == selected) 2.dp else Bone.Hairline)
-                    .background(if (window == selected) paper.blue else paper.edge))
-            }
-        }
-    }
+    val entries = StatsWindow.entries
+    SegmentedControl(
+        options = entries.map { it.optionLabel },
+        selectedIndex = entries.indexOf(selected).coerceAtLeast(0),
+        paper = paper,
+        onSelect = { index -> entries.getOrNull(index)?.let(onChoose) },
+    )
 }
 
 @Composable

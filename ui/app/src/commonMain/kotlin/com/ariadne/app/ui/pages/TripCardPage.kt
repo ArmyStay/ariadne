@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.roundToIntSize
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.displayTitle
+import com.ariadne.app.humanDate
 import com.ariadne.app.Route
 import com.ariadne.app.registerDates
 import com.ariadne.design.Action
@@ -309,7 +311,7 @@ private fun KeepsakeSheet(
         }
 
         Spacer(Modifier.height(16.dp))
-        Title(trip.name, paper, size = if (wide) 40.sp else 32.sp, lineHeight = if (wide) 43.sp else 35.sp)
+        Title(trip.displayTitle(), paper, size = if (wide) 40.sp else 32.sp, lineHeight = if (wide) 43.sp else 35.sp)
         Spacer(Modifier.height(14.dp))
         Tick(paper, width = 36.dp, color = paper.blue)
         Spacer(Modifier.height(20.dp))
@@ -497,7 +499,7 @@ private fun KeepsakeSheet(
             Label("AUDIT TRAIL", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.5.sp)
             Spacer(Modifier.height(6.dp))
             recordLines.forEach { line ->
-                val date = LocalDay.fromEpochDay(line.at / 86_400_000).iso
+                val date = LocalDay.fromEpochDay(line.at / 86_400_000).humanDate()
                 val hour = (line.at / 3_600_000 % 24).toString().padStart(2, '0')
                 val minute = (line.at / 60_000 % 60).toString().padStart(2, '0')
                 val reasonSuffix = line.reason.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()

@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -228,10 +229,17 @@ private fun AriadneContent(
                         if (target == null) {
                             StartupPage(paper)
                         } else {
-                            // A few points of sideways drift as the page arrives: the
-                            // app is a book, so pages turn across, not up.
-                            val drift = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(Motion.Drift) }
-                            androidx.compose.runtime.LaunchedEffect(target) { drift.animateTo(0f, spec) }
+                            // Stacked detail routes (Trip, TripCard, Record, Detail) expand cleanly
+                            // from their source card/row, while sibling tabs drift gently sideways.
+                            val isDetailExpansion = target is Route.Trip ||
+                                target is Route.TripCard ||
+                                target is Route.Record ||
+                                target is Route.Detail
+                            val progress = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+                            androidx.compose.runtime.LaunchedEffect(target) {
+                                progress.snapTo(if (reduceMotion) 1f else 0f)
+                                if (!reduceMotion) progress.animateTo(1f, spec)
+                            }
                             Column(Modifier.fillMaxSize()) {
                                 val parent = state.history.lastOrNull()
                                 if (parent != null && target.needsParentBack()) {
@@ -248,7 +256,18 @@ private fun AriadneContent(
                                     )
                                 }
                                 Box(Modifier.weight(1f)) {
-                                    Box(Modifier.offset(x = drift.value.dp)) {
+                                    val transitionMod = if (isDetailExpansion) {
+                                        val s = 0.985f + 0.015f * progress.value
+                                        val dy = (1f - progress.value) * 8f
+                                        Modifier.graphicsLayer {
+                                            scaleX = s
+                                            scaleY = s
+                                            translationY = dy * density
+                                        }
+                                    } else {
+                                        Modifier.offset(x = ((1f - progress.value) * Motion.Drift).dp)
+                                    }
+                                    Box(transitionMod) {
                                         // Each surface gets its own budget for the one blue
                                         // action. Keyed by route: a page turn must not charge
                                         // the outgoing page's blue to the incoming one.
@@ -262,6 +281,21 @@ private fun AriadneContent(
                                 }
                             }
                         }
+                    }
+                    if (!state.isStartingUp && route.showsTabBar() && !state.shutterOpen && state.sheetCaptureId == null) {
+                        // Paper-colour fade above the dock so scrolling content dissolves
+                        // smoothly instead of clipping hard against the bar or shutter cradle.
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(Bone.DockFadeHeight)
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(Color.Transparent, paper.bg),
+                                    ),
+                                ),
+                        )
                     }
                 }
 
@@ -283,7 +317,7 @@ private fun AriadneContent(
                 // Android reports no camera before permission is granted, and the
                 // overlay's preview owns that permission request. A picker shortcut
                 // would bypass both the request and the Meta glasses controls.
-                if (route.showsTabBar() && !state.shutterOpen && state.sheetCaptureId == null) {
+                if (!state.isStartingUp && route.showsTabBar() && !state.shutterOpen && state.sheetCaptureId == null) {
                     AriadneBar(
                         paper = paper,
                         selected = route.tab(),
@@ -355,21 +389,19 @@ public val LocalKeyboardUp: androidx.compose.runtime.ProvidableCompositionLocal<
 @Composable
 private fun StartupPage(paper: Paper) {
     Box(Modifier.fillMaxSize().background(paper.bg)) {
-        // The artwork is full width and hangs off the bottom edge, so it has no visible
-        // side to give it away; a vertical wash over its top third finishes the join
-        // with the paper, because the wallpaper's sky is pale but not this pale.
+        // Subtle editorial globe wash at the foot, restrained so the wordmark leads.
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
                 .fillMaxWidth()
-                .aspectRatio(0.5333f)
-                .offset(y = 120.dp),
+                .aspectRatio(0.58f)
+                .offset(y = 140.dp),
         ) {
             TravelGlobeArtwork(
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.Center,
                 modifier = Modifier.fillMaxSize(),
-                opacity = if (paper.isNight) 0.22f else 0.94f,
+                opacity = if (paper.isNight) 0.14f else 0.48f,
             )
             Box(
                 Modifier
@@ -377,8 +409,8 @@ private fun StartupPage(paper: Paper) {
                     .background(
                         Brush.verticalGradient(
                             0f to paper.bg,
-                            0.34f to paper.bg.copy(alpha = 0.55f),
-                            0.55f to Color.Transparent,
+                            0.42f to paper.bg.copy(alpha = 0.65f),
+                            0.75f to Color.Transparent,
                         ),
                     ),
             )
@@ -386,32 +418,27 @@ private fun StartupPage(paper: Paper) {
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp),
+                .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // The cover sits at a third of the height: above it is sky, below it the
-            // globe — and the aeroplane, at about 56 %, is below both.
-            Spacer(Modifier.weight(1.3f))
-            Title("Ariadne", paper, size = 62.sp, lineHeight = 66.sp)
-            Spacer(Modifier.height(20.dp))
-            Box(Modifier.width(62.dp).height(2.dp).background(paper.blue))
-            Spacer(Modifier.height(22.dp))
-            Label("Opening your record", paper, color = paper.inkSoft, size = 9.sp, tracking = 2.6.sp)
-            Spacer(Modifier.height(34.dp))
-            Body(
-                "Every journey\nleaves a trace",
+            Spacer(Modifier.weight(1f))
+            Title("Ariadne", paper, size = 58.sp, lineHeight = 62.sp)
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.width(44.dp).height(1.5.dp).background(paper.blue))
+            Spacer(Modifier.height(16.dp))
+            Title(
+                "Every journey leaves a trace.",
                 paper,
-                serif = true,
+                color = paper.inkSoft,
+                size = 24.sp,
+                lineHeight = 30.sp,
                 italic = true,
                 align = TextAlign.Center,
-                color = paper.inkSoft,
-                size = 17.sp,
-                lineHeight = 25.sp,
             )
-            Spacer(Modifier.weight(1.7f))
+            Spacer(Modifier.weight(1.15f))
             StartupBar(paper)
-            Spacer(Modifier.height(16.dp))
-            Label("Preparing your journey", paper, color = paper.inkSoft, size = 8.sp, tracking = 2.6.sp)
+            Spacer(Modifier.height(14.dp))
+            Label("Opening your record", paper, color = paper.inkFaint)
             Spacer(Modifier.height(44.dp))
         }
     }

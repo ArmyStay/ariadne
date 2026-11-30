@@ -35,9 +35,50 @@ public fun tripsForRegister(trips: List<Trip>, filter: TripsFilter, today: Local
         .thenByDescending { it.startDate.iso }.thenBy { it.id })
 
 private val RegisterMonths = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+private val RegisterWeekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+public fun LocalDay.humanShort(): String = "${day} ${RegisterMonths[(month - 1).coerceIn(0, 11)]}"
+
+public fun LocalDay.humanDate(): String = "${day} ${RegisterMonths[(month - 1).coerceIn(0, 11)]} $year"
+
+public fun LocalDay.humanWeekdayShort(isoWeekdayValue: Int): String =
+    "${RegisterWeekdays[(isoWeekdayValue - 1).coerceIn(0, 6)]}, ${humanShort()}"
+
+public fun formatHumanRange(start: LocalDay, end: LocalDay): String = when {
+    start == end -> start.humanDate()
+    start.year == end.year -> "${start.humanShort()} – ${end.humanDate()}"
+    else -> "${start.humanDate()} – ${end.humanDate()}"
+}
+
 public fun Trip.registerDates(today: LocalDay): String {
     val includeYear = startDate.year != endDate.year || startDate.year != today.year
     val start = "${startDate.day} ${RegisterMonths[startDate.month - 1]}" + if (includeYear) " ${startDate.year}" else ""
     val end = "${endDate.day} ${RegisterMonths[endDate.month - 1]}" + if (includeYear) " ${endDate.year}" else ""
     return "$start – $end"
 }
+
+private val MinorTitleWords = setOf("a", "an", "and", "at", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "with")
+
+/**
+ * Display-only title case for trip headings when the stored value is all-lowercase.
+ * Preserves deliberate mixed-case or acronym spellings untouched, and never alters stored data.
+ */
+public fun formatTripDisplayTitle(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return raw
+    val hasLetter = trimmed.any { it.isLetter() }
+    val hasUpper = trimmed.any { it.isUpperCase() }
+    if (!hasLetter || hasUpper) return raw
+    val tokens = trimmed.split(Regex("\\s+"))
+    return tokens.mapIndexed { index, word ->
+        val lower = word.lowercase()
+        if (index > 0 && index < tokens.lastIndex && lower in MinorTitleWords) {
+            lower
+        } else {
+            word.replaceFirstChar { ch -> if (ch.isLowerCase()) ch.titlecase() else ch.toString() }
+        }
+    }.joinToString(" ")
+}
+
+public fun Trip.displayTitle(): String = formatTripDisplayTitle(name)
+

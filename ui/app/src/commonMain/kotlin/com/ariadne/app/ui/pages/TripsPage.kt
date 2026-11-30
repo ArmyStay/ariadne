@@ -5,8 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +22,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Color
@@ -56,64 +56,73 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).offset(x = 128.dp, y = 95.dp)
                 .width(290.dp).height(350.dp), opacity = if (paper.isNight) 0.12f else 0.15f)
         }
-        Row(Modifier.widthIn(max = 820.dp).fillMaxSize().padding(horizontal = if (wide) 40.dp else 16.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll).padding(top = 8.dp, bottom = 36.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).tap("Back from Trips") { model.back() }, contentAlignment = Alignment.Center) {
-                        Icon(Glyph.Back, paper, size = 25.dp)
+        Row(Modifier.widthIn(max = 820.dp).fillMaxSize().padding(horizontal = if (wide) 40.dp else Bone.Margin)) {
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll).padding(top = 8.dp, bottom = Bone.DockClearance)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(paper.raised, CircleShape)
+                            .border(Bone.Hairline, paper.edge, CircleShape)
+                            .tap("Back from Trips") { model.back() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Glyph.Back, paper, size = 20.dp)
                     }
-                    Box(Modifier.size(48.dp).clip(CircleShape).tap("Add a new trip") { model.startNewTrip() }, contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(34.dp).background(paper.ink.copy(alpha = 0.07f), CircleShape), contentAlignment = Alignment.Center) {
-                            Box(Modifier.width(15.dp).height(1.5.dp).background(paper.ink))
-                            Box(Modifier.width(1.5.dp).height(15.dp).background(paper.ink))
+                    PillButton("+ New trip", paper, filled = false) { model.startNewTrip() }
+                }
+                Spacer(Modifier.height(18.dp))
+                Eyebrow("Register", paper)
+                Spacer(Modifier.height(10.dp))
+                Title("Your Trips", paper, italic = true, size = if (wide) 52.sp else 42.sp, lineHeight = if (wide) 56.sp else 46.sp)
+                Spacer(Modifier.height(6.dp))
+                Body("Active and settled journeys on this device.", paper, color = paper.inkSoft, size = 14.sp, lineHeight = 20.sp)
+                Spacer(Modifier.height(20.dp))
+                TripsFilters(selected, paper) { filter = it.name }
+                Spacer(Modifier.height(20.dp))
+                if (visible.isEmpty()) {
+                    Leaf(paper = paper, inset = 22.dp, radius = Bone.RadiusMedium) {
+                        Title(
+                            if (state.trips.isEmpty()) "Your first journey starts here." else "No ${selected.label.lowercase()} trips yet.",
+                            paper,
+                            size = 22.sp,
+                            italic = true,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Body(
+                            if (selected == TripsFilter.PAST) "Closed journeys are archived here with their settled totals."
+                            else "Give a journey a name and dates. Every receipt and note stays together.",
+                            paper,
+                            color = paper.inkSoft,
+                            size = 14.sp,
+                            lineHeight = 20.sp,
+                        )
+                        if (selected != TripsFilter.PAST) {
+                            Spacer(Modifier.height(18.dp))
+                            Action("Start a trip", paper, { model.startNewTrip() }, accent = true)
                         }
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                Column(Modifier.padding(horizontal = 12.dp)) {
-                    Title("Trips", paper, italic = true, size = if (wide) 68.sp else 56.sp, lineHeight = 64.sp)
-                    Spacer(Modifier.height(10.dp))
-                    if (LocalDensity.current.fontScale > 1.25f) {
-                        Body("YOUR JOURNEYS, IN ONE PLACE", paper, color = paper.inkSoft, size = 10.sp, lineHeight = 16.sp)
-                    } else Label("Your journeys, in one place", paper, color = paper.inkSoft, size = 10.sp, tracking = 2.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Box(Modifier.width(128.dp).height(1.dp).background(paper.ink.copy(alpha = 0.4f)))
-                }
-                Spacer(Modifier.height(24.dp))
-                TripsFilters(selected, paper) { filter = it.name }
-                Spacer(Modifier.height(24.dp))
-                if (visible.isEmpty()) {
-                    EmptyState(if (state.trips.isEmpty()) "Your first journey starts here." else "No ${selected.label.lowercase()} trips yet.",
-                        if (selected == TripsFilter.PAST) "Finished journeys will be kept here."
-                        else "Give a journey a name and dates. Its expenses stay together.", paper)
                 } else {
                     visible.forEach { trip ->
                         key(trip.id) {
-                            TripEntry(trip, trip.id == state.activeTripId && !trip.isPast(today),
-                                covers.getValue(trip.id), today, state.tripRegisterMetrics[trip.id], paper) { model.switchTrip(trip.id) }
-                            Spacer(Modifier.height(16.dp))
+                            val isActiveHero = trip.id == state.activeTripId && !trip.isPast(today)
+                            TripEntry(
+                                trip = trip,
+                                highlighted = isActiveHero,
+                                activeSpentMinor = if (trip.id == state.trip?.id) state.tripTotalMinor else null,
+                                cover = covers.getValue(trip.id),
+                                today = today,
+                                metrics = state.tripRegisterMetrics[trip.id],
+                                paper = paper,
+                            ) { model.switchTrip(trip.id) }
+                            Spacer(Modifier.height(14.dp))
                         }
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
-                    .border(1.dp, paper.inkSoft, CircleShape).tap("Add a New Trip") { model.startNewTrip() }
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(21.dp).background(paper.ink, CircleShape), contentAlignment = Alignment.Center) {
-                        Canvas(Modifier.size(13.dp)) {
-                            val needle = Path().apply {
-                                moveTo(size.width * 0.8f, size.height * 0.2f)
-                                lineTo(size.width * 0.6f, size.height * 0.65f)
-                                lineTo(size.width * 0.2f, size.height * 0.8f)
-                                lineTo(size.width * 0.4f, size.height * 0.35f)
-                                close()
-                            }
-                            drawPath(needle, paper.onBlue, style = Stroke(1.dp.toPx()))
-                        }
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Title("Add a New Trip", paper, italic = true, size = 23.sp, lineHeight = 28.sp)
                 }
             }
             if (wide) {
@@ -126,76 +135,168 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
 
 @Composable
 private fun TripsFilters(selected: TripsFilter, paper: Paper, choose: (TripsFilter) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).border(0.8.dp, paper.inkSoft, CircleShape)
-        .padding(2.dp).selectableGroup()) {
-        TripsFilter.entries.forEach { filter ->
-            Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape)
-                .background(if (filter == selected) paper.ink else Color.Transparent)
-                .selectable(selected = filter == selected, role = Role.Tab, onClick = { choose(filter) })
-                .semantics { contentDescription = if (filter == TripsFilter.ALL) "All trips" else "${filter.label} trips" }
-                .padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                Title(filter.label, paper, size = 15.sp, lineHeight = 20.sp,
-                    color = if (filter == selected) paper.onBlue else paper.ink)
-            }
-        }
-    }
+    val entries = TripsFilter.entries
+    SegmentedControl(
+        options = entries.map { it.label },
+        selectedIndex = entries.indexOf(selected).coerceAtLeast(0),
+        paper = paper,
+        onSelect = { index -> entries.getOrNull(index)?.let(choose) },
+    )
 }
 
 @Composable
-private fun TripEntry(trip: Trip, highlighted: Boolean, cover: Int, today: LocalDay,
-    metrics: TripRegisterMetrics?, paper: Paper, onOpen: () -> Unit) {
-    val cardRadius = 22.dp
-    val cardInset = 10.dp
+private fun TripEntry(
+    trip: Trip,
+    highlighted: Boolean,
+    activeSpentMinor: Long?,
+    cover: Int,
+    today: LocalDay,
+    metrics: TripRegisterMetrics?,
+    paper: Paper,
+    onOpen: () -> Unit,
+) {
+    val cardRadius = Bone.RadiusMedium
+    val cardInset = 14.dp
     val imageRadius = nestedCornerRadius(cardRadius, cardInset)
     val badgeInset = 6.dp
     val badgeRadius = nestedCornerRadius(imageRadius, badgeInset)
     val shape = RoundedCornerShape(cardRadius)
-    val tint = if (paper.isNight) paper.raised else Color(0xFFFAF9F7)
-    val colors = if (highlighted) {
-        if (paper.isNight) listOf(paper.blueWash, paper.raised) else listOf(Color(0xFFD6D9E3), Color(0xFFBFC6D6))
-    } else listOf(tint, tint)
     val status = trip.registerStatus(today)
-    BoxWithConstraints(Modifier.fillMaxWidth().shadow(if (highlighted) 7.dp else 3.dp, shape)
-        .clip(shape).background(Brush.horizontalGradient(colors))
-        .tap("Open ${trip.name}", onClick = onOpen)
-        .semantics(mergeDescendants = true) {
-            contentDescription = "${trip.name}, ${trip.registerDates(today)}, $status" +
-                (if (highlighted) ", current trip" else "") +
-                ", ${metrics?.days ?: trip.startDate.daysUntil(trip.endDate) + 1} days, " +
-                (metrics?.let { "${it.openDays} open days" } ?: "loading open days") +
-                ", budget " + (trip.budgetMinor?.let { Money.ofMinor(it).formatWithSymbol(trip.baseCurrency) } ?: "not set")
-        }.padding(cardInset)) {
+    val badgeText = if (highlighted && !trip.isClosed) "OPEN" else status.uppercase()
+    val bgColors = if (highlighted) {
+        if (paper.isNight) listOf(paper.blueWash, paper.raised) else listOf(paper.blueWash, paper.raised)
+    } else {
+        listOf(paper.raised, paper.raised)
+    }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .shadow(if (paper.isNight) 0.dp else if (highlighted) 5.dp else 2.dp, shape)
+            .clip(shape)
+            .background(Brush.horizontalGradient(bgColors))
+            .border(Bone.Hairline, if (highlighted) paper.blueEdge else paper.edge, shape)
+            .tap("Open ${trip.displayTitle()}", onClick = onOpen)
+            .semantics(mergeDescendants = true) {
+                contentDescription = "${trip.displayTitle()}, ${trip.registerDates(today)}, $status" +
+                    (if (highlighted) ", current trip" else "") +
+                    ", ${metrics?.days ?: trip.startDate.daysUntil(trip.endDate) + 1} days, " +
+                    (metrics?.let { "${it.openDays} open days" } ?: "loading open days") +
+                    ", budget " + (trip.budgetMinor?.let { Money.ofMinor(it).formatWithSymbol(trip.baseCurrency) } ?: "not set")
+            }
+            .padding(cardInset),
+    ) {
         val reflow = maxWidth < 310.dp || LocalDensity.current.fontScale > 1.25f
-        val imageWidth = if (highlighted && !reflow) 104.dp else 80.dp
-        Column {
-            Row(horizontalArrangement = Arrangement.spacedBy(if (reflow) 14.dp else 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(imageWidth).height(if (highlighted && !reflow) 122.dp else 90.dp).clip(RoundedCornerShape(imageRadius))) {
-                    TripStockPhoto(cover, Modifier.fillMaxSize())
-                    if (highlighted && !reflow) {
-                        Box(Modifier.padding(badgeInset).background(Color(0xFF21344F), RoundedCornerShape(badgeRadius)).padding(horizontal = 7.dp, vertical = 4.dp)) {
-                            Body("• $status", paper, color = Color.White, size = 10.sp, lineHeight = 14.sp)
+        if (highlighted) {
+            val imageWidth = if (reflow) 84.dp else 104.dp
+            Column {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier
+                            .width(imageWidth)
+                            .height(if (reflow) 96.dp else 118.dp)
+                            .clip(RoundedCornerShape(imageRadius)),
+                    ) {
+                        TripStockPhoto(cover, Modifier.fillMaxSize())
+                        Box(
+                            Modifier
+                                .padding(badgeInset)
+                                .background(paper.navy, RoundedCornerShape(badgeRadius))
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                        ) {
+                            Label(badgeText, paper, color = Color.White, size = 9.sp, tracking = 1.sp)
+                        }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Title(
+                                trip.displayTitle(),
+                                paper,
+                                size = 25.sp,
+                                lineHeight = 29.sp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.blue)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Body(trip.registerDates(today), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+                        if (activeSpentMinor != null) {
+                            Spacer(Modifier.height(8.dp))
+                            Numeral(
+                                Money.ofMinor(activeSpentMinor).formatWithSymbol(trip.baseCurrency),
+                                paper,
+                                size = 20.sp,
+                            )
+                            val budget = trip.budgetMinor
+                            if (budget != null && budget > 0L) {
+                                val frac = (activeSpentMinor.toFloat() / budget.toFloat()).coerceIn(0f, 1f)
+                                Spacer(Modifier.height(6.dp))
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp)
+                                        .clip(RoundedCornerShape(Bone.RadiusFull))
+                                        .background(paper.edge),
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(frac)
+                                            .fillMaxHeight()
+                                            .background(paper.blue, RoundedCornerShape(Bone.RadiusFull)),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Title(trip.name, paper, size = if (highlighted) 27.sp else 24.sp, lineHeight = 30.sp, modifier = Modifier.weight(1f))
-                        Spacer(Modifier.width(6.dp))
-                        Icon(Glyph.Chevron, paper, size = 15.dp)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Glyph.Date, paper, size = 13.dp, color = paper.inkSoft)
-                        Body(trip.registerDates(today), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
-                    }
-                    if (reflow || (status == "Upcoming" && !highlighted)) {
-                        Spacer(Modifier.height(5.dp))
-                        Body(status, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
-                    }
-                    if (!reflow) TripMetrics(trip, metrics, paper, false)
-                }
+                TripMetrics(trip, metrics, paper, reflow && LocalDensity.current.fontScale > 1.5f)
             }
-            if (reflow) TripMetrics(trip, metrics, paper, LocalDensity.current.fontScale > 1.5f)
+        } else {
+            // Compact archive/secondary trip card.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(imageRadius)),
+                ) {
+                    TripStockPhoto(cover, Modifier.fillMaxSize())
+                }
+                Column(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Title(
+                            trip.displayTitle(),
+                            paper,
+                            size = 20.sp,
+                            lineHeight = 24.sp,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        StatusTag(status, paper)
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    val daysCount = metrics?.days ?: (trip.startDate.daysUntil(trip.endDate) + 1)
+                    val budgetSummary = trip.budgetMinor?.let {
+                        " · Budget ${Money.ofMinor(it).formatWithSymbol(trip.baseCurrency)}"
+                    }.orEmpty()
+                    Body(
+                        "${trip.registerDates(today)} · $daysCount days$budgetSummary",
+                        paper,
+                        color = paper.inkSoft,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
+                        tnum = true,
+                    )
+                }
+                Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.inkFaint)
+            }
         }
     }
 }
@@ -227,28 +328,36 @@ private fun TripMetrics(trip: Trip, metrics: TripRegisterMetrics?, paper: Paper,
 
 @Composable
 private fun TripMetric(value: String, label: String, paper: Paper) {
-    Body(value, paper, size = 14.sp, lineHeight = 20.sp)
+    Body(value, paper, size = 14.sp, lineHeight = 20.sp, tnum = true)
     Spacer(Modifier.height(3.dp))
-    Body(label.uppercase(), paper, color = paper.inkSoft, size = 7.sp, lineHeight = 11.sp)
+    Label(label, paper, color = paper.inkSoft)
 }
 
-/** Reference's orbit, small aircraft and four-point glint; decorative, never a control. */
+/** Orbit, small aircraft and dashed flight thread; decorative, never a control. */
 @Composable
 private fun TripsSky(paper: Paper, modifier: Modifier) {
     Canvas(modifier) {
         val ink = paper.inkSoft
         drawCircle(ink.copy(alpha = 0.14f), radius = size.width * 0.44f,
             center = Offset(size.width * 0.85f, -30.dp.toPx()), style = Stroke(0.7.dp.toPx()))
-        val glint = Offset(size.width * 0.69f, 93.dp.toPx())
-        val star = Path().apply {
-            moveTo(glint.x, glint.y - 9.dp.toPx())
-            quadraticTo(glint.x + 1.dp.toPx(), glint.y - 1.dp.toPx(), glint.x + 8.dp.toPx(), glint.y)
-            quadraticTo(glint.x + 1.dp.toPx(), glint.y + 1.dp.toPx(), glint.x, glint.y + 9.dp.toPx())
-            quadraticTo(glint.x - 1.dp.toPx(), glint.y + 1.dp.toPx(), glint.x - 8.dp.toPx(), glint.y)
-            quadraticTo(glint.x - 1.dp.toPx(), glint.y - 1.dp.toPx(), glint.x, glint.y - 9.dp.toPx())
-            close()
+        val thread = Path().apply {
+            moveTo(size.width * 0.56f, 168.dp.toPx())
+            cubicTo(
+                size.width * 0.66f, 156.dp.toPx(),
+                size.width * 0.76f, 146.dp.toPx(),
+                size.width * 0.84f, 134.dp.toPx(),
+            )
         }
-        drawPath(star, ink.copy(alpha = 0.45f))
+        drawPath(
+            path = thread,
+            color = ink.copy(alpha = 0.36f),
+            style = Stroke(
+                width = 0.9.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
+            ),
+        )
+        drawCircle(ink.copy(alpha = 0.42f), radius = 1.8.dp.toPx(), center = Offset(size.width * 0.56f, 168.dp.toPx()))
         val plane = Offset(size.width * 0.86f, 130.dp.toPx())
         val unit = 0.7.dp.toPx()
         val silhouette = listOf(16f to 0f, 11f to -2f, 2f to -2f, -7f to -13f,
