@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.StatsWindow
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.displayTitle
+import com.ariadne.app.humanDate
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
 import com.ariadne.design.Label
@@ -283,7 +285,7 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Title("${trip.name} budget", paper, size = 17.sp)
+                Title("${trip.displayTitle()} budget", paper, size = 17.sp)
                 Label("current trip · ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp)
             }
             Numeral(

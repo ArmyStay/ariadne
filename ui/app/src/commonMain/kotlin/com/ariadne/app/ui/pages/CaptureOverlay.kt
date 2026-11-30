@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.displayTitle
 import com.ariadne.design.Action
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
@@ -162,7 +163,7 @@ public fun CaptureOverlay(
                 .padding(horizontal = if (wide) 56.dp else 22.dp, vertical = 16.dp),
         ) {
             OverlayHead(
-                tripName = state.trip?.name ?: "Ariadne",
+                tripName = state.trip?.displayTitle() ?: "Ariadne",
                 paper = paper,
                 glasses = glasses,
                 onOpenGlasses = { showGlasses = true },

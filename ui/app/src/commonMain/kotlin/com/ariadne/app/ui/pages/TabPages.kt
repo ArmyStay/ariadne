@@ -73,6 +73,10 @@ import com.ariadne.app.journeyProgress
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
+import com.ariadne.app.displayTitle
+import com.ariadne.app.formatHumanRange
+import com.ariadne.app.humanDate
+import com.ariadne.app.humanShort
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -206,7 +210,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 // the rail is the day it starts, and it says so.
                 RailFigure(
                     if (model.hasHappened(state.today)) "today" else "starts",
-                    state.today?.iso ?: "—",
+                    state.today?.humanShort() ?: "—",
                     paper,
                     13.sp,
                 )
@@ -236,8 +240,8 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         },
     ) {
         HomeHero(
-            title = trip?.name?.lowercase()
-                ?: if (state.trips.isEmpty()) "somewhere new" else "choose a trip",
+            title = trip?.displayTitle()
+                ?: if (state.trips.isEmpty()) "Somewhere New" else "Choose a Trip",
             paper = paper,
             wide = wide,
             compact = trip != null,
@@ -389,7 +393,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                         .fillMaxWidth()
                         .tap("Open this photograph") { model.openDetail(capture.id) }
                         .semantics {
-                            contentDescription = "Open ${model.titleOf(capture)}, ${capture.localDate.iso}"
+                            contentDescription = "Open ${model.titleOf(capture)}, ${capture.localDate.humanShort()}"
                         }
                         .padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -410,7 +414,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                     Column(Modifier.weight(1f)) {
                         Title(model.titleOf(capture), paper, size = 15.sp)
                         Spacer(Modifier.height(3.dp))
-                        Label(capture.localDate.iso, paper, color = paper.inkFaint, size = 9.sp)
+                        Label(capture.localDate.humanShort(), paper, color = paper.inkFaint, size = 9.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                     Numeral(
@@ -848,14 +852,11 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     ) {
         Masthead(
             number = "02",
-            eyebrow = trip?.name ?: "Timeline",
+            eyebrow = trip?.displayTitle() ?: "Timeline",
             title = "Timeline",
             paper = paper,
             wide = wide,
             compact = true,
-            // The headline is the page here, so it is set larger than the book's
-            // display scale and left upright: an italic headline over a
-            // watercolour reads as a magazine cover, and this is a ledger.
             titleSize = if (wide) 72.sp else 42.sp,
             lede = "The journey and every day in it.",
             trailing = {
@@ -876,18 +877,16 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         MarkHead("The journey", paper, topGap = 22.dp)
         Spacer(Modifier.height(2.dp))
         Title(
-            trip.name,
+            trip.displayTitle(),
             paper,
             size = if (wide) 42.sp else 30.sp,
             lineHeight = if (wide) 44.sp else 32.sp,
         )
         Spacer(Modifier.height(10.dp))
         Label(
-            // Where the trip is, if it was named, then the dates. Repeating the
-            // headline above would be a line that says nothing twice.
             listOfNotNull(
-                trip.place ?: trip.name,
-                "${trip.startDate.iso} — ${trip.endDate.iso}",
+                trip.place ?: trip.displayTitle(),
+                formatHumanRange(trip.startDate, trip.endDate),
             ).joinToString(" · "),
             paper,
             color = paper.inkFaint,
@@ -1035,7 +1034,7 @@ private fun TimelineDayRow(
         figure != null -> "$kept kept · $figure"
         else -> "$kept kept"
     }
-    val spoken = "${day.iso}, ${word.lowercase()}, ${line.lowercase()}"
+    val spoken = "${weekdayName(day)} ${day.humanShort()}, ${word.lowercase()}, ${line.lowercase()}"
 
     Row(
         // The row's height comes from its tallest *content* — the date block —
@@ -1102,7 +1101,7 @@ private fun TimelineDayRow(
                 .heightIn(min = 84.dp)
                 .padding(start = 6.dp, top = 8.dp, bottom = 14.dp),
         ) {
-            Numeral(day.iso.takeLast(2), paper, size = 30.sp, serif = true)
+            Numeral("${day.day}", paper, size = 30.sp, serif = true)
             Spacer(Modifier.height(4.dp))
             Label(localMonth(day), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
             Label(weekdayName(day), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
@@ -1254,7 +1253,7 @@ public fun PreferencesPage(
             paper = paper,
             onChoose = { model.editTripHomeCurrency(it) },
         )
-        PrefReadout(Glyph.Date, "Dates", "${state.today?.iso ?: "—"}, ISO order", paper)
+        PrefReadout(Glyph.Date, "Today", state.today?.humanDate() ?: "—", paper)
         PrefPaper(paper, state.theme) { model.setTheme(it) }
         }
 
@@ -1372,7 +1371,7 @@ public fun PreferencesPage(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Icon(Glyph.Trip, paper, size = 16.dp)
             Spacer(Modifier.width(10.dp))
-            Title(state.trip?.name ?: "No trip", paper, size = 17.sp)
+            Title(state.trip?.displayTitle() ?: "No trip", paper, size = 17.sp)
             Spacer(Modifier.weight(1f))
             Label(
                 state.trip?.place ?: "no place set",

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.formatHumanRange
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -103,7 +104,7 @@ public fun JoinPage(
                     Label("this is the plan", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
                     Spacer(Modifier.height(8.dp))
                     Title(
-                        "${plan.start.iso} to ${plan.end.iso}",
+                        formatHumanRange(plan.start, plan.end),
                         paper,
                         size = if (wide) 26.sp else 21.sp,
                     )
