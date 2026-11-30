@@ -336,19 +336,22 @@ private fun SheetReadout(headline: String, subline: String, paper: Paper) {
     // A compact status module, visually separate from the photograph and the
     // decisions below. The inset rail makes the reassurance feel like a receipt
     // annotation rather than another headline competing with the image.
+    val outerRadius = 14.dp
+    val verticalInset = 12.dp
+    val barRadius = nestedCornerRadius(outerRadius, verticalInset, minRadius = 1.5.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .background(paper.raised, RoundedCornerShape(14.dp))
-            .border(Bone.Hairline, paper.edge, RoundedCornerShape(14.dp))
-            .padding(horizontal = 16.dp, vertical = 13.dp),
+            .background(paper.raised, RoundedCornerShape(outerRadius))
+            .border(Bone.Hairline, paper.edge, RoundedCornerShape(outerRadius))
+            .padding(horizontal = 16.dp, vertical = verticalInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
                 .width(3.dp)
                 .height(42.dp)
-                .background(paper.inkGhost, RoundedCornerShape(2.dp)),
+                .background(paper.inkGhost, RoundedCornerShape(barRadius)),
         )
         Spacer(Modifier.width(13.dp))
         Column {

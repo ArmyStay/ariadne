@@ -311,9 +311,10 @@ internal fun MicAction(
     paper: Paper,
     listening: Boolean,
     enabled: Boolean = true,
+    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: 14.dp,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(corner)
     Row(
         Modifier
             .fillMaxWidth()
