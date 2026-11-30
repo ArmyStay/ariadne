@@ -150,6 +150,9 @@ class DataArchiveAdversarialTest {
                     return true
                 }
             })
+            withTimeout(5_000L) {
+                while (srcModel.state.value.busy) delay(10)
+            }
             val zipBytes = assertNotNull(exportedZip)
             srcExtraction.close()
             srcScope.cancel()

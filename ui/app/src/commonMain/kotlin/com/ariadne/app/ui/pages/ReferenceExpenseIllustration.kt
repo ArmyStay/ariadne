@@ -37,9 +37,12 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
             drawLine(ink, Offset(size.width*.2f,size.height*.3f),Offset(size.width*.49f,size.height*.48f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
             drawLine(ink, Offset(size.width*.65f,size.height*.02f),Offset(size.width*.77f,size.height*.3f),weight,cap=androidx.compose.ui.graphics.StrokeCap.Round)
         }
-        Column(Modifier.fillMaxWidth().rotate(7f).shadow(18.dp, RoundedCornerShape(23.dp),
+        val cardRadius = 24.dp
+        val cardInset = 14.dp
+        val rowRadius = nestedCornerRadius(cardRadius, cardInset)
+        Column(Modifier.fillMaxWidth().rotate(7f).shadow(18.dp, RoundedCornerShape(cardRadius),
             ambientColor = paper.blue.copy(alpha = .18f), spotColor = paper.blue.copy(alpha = .18f))
-            .background(paper.raised, RoundedCornerShape(23.dp)).padding(17.dp)) {
+            .background(paper.raised, RoundedCornerShape(cardRadius)).padding(cardInset)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Glyph.Trip, paper, size = 17.dp, color = paper.blue)
                 Spacer(Modifier.width(8.dp))
@@ -59,7 +62,7 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
             listOf(Triple(SetupText.Coffee, "12 Nov · Warsaw", "£4.00"),
                 Triple(SetupText.Train, "12 Nov · Warsaw", "£12.00"),
                 Triple(SetupText.Dinner, "11 Nov · Warsaw", "£24.00")).forEachIndexed { i, (label, date, amount) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(.6.dp, paper.edge.copy(alpha = .45f), RoundedCornerShape(14.dp))
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(.6.dp, paper.edge.copy(alpha = .45f), RoundedCornerShape(rowRadius))
                     .padding(7.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(38.dp).background(paper.blue.copy(alpha = .05f), CircleShape), contentAlignment = Alignment.Center) {
                         ExpenseDrawing(i, paper, Modifier.size(24.dp))

@@ -38,6 +38,14 @@ def main():
     result = root / 'result.json'
     if result.exists():
         emit('iOS verification result', result.read_text()[:3500])
+    for label, filename in (('iOS app stderr', 'app-stderr.log'),
+                            ('iOS app stdout', 'app-stdout.log'),
+                            ('iOS process lifecycle', 'lifecycle.log')):
+        extra = root / filename
+        if extra.exists():
+            content = extra.read_text(errors='replace').strip()
+            if content:
+                emit(label, content[-3500:])
     log = root / 'app.log'
     if log.exists():
         lines = log.read_text(errors='replace').splitlines()

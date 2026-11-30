@@ -200,6 +200,9 @@ Apple's [launchctl manual](https://github.com/apple-oss-distributions/launchd/bl
 defines `list` as jobs loaded into launchd, with no ownership/guarantees for anonymous
 jobs—not an exhaustive process table. The harness now checks `/bin/ps` for the exact
 PID returned by simctl and the `Ariadne.app/Ariadne` executable, before **and after**
-capture. Missing, reused, zombie or stopped PIDs fail; a death during capture removes
-the image. This corrects the observation mechanism, not the requirement for a running
-app. Regression tests cover each failure and a live app without a launchd entry.
+capture, while capturing stdout/stderr from `simctl launch`. Missing, reused, zombie or
+stopped PIDs fail; a death during capture removes the image. Capturing launch stderr on
+run [46434749507](https://github.com/ArmyStay/ariadne/actions/runs/46434749507) surfaced
+Compose Multiplatform's `PlistSanityCheck` requiring `CADisableMinimumFrameDurationOnPhone`
+in `app/iosHost/Info.plist` on ProMotion iPhones (`iPhone 17` / `iPhone Air`). Regression
+tests cover simulator ranking, wedged migration replacement, PID liveness and the plist entry.

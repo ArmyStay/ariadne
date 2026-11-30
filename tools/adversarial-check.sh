@@ -53,7 +53,7 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
   "$ROOT"/app/desktop/src/jvmTest/kotlin/com/ariadne/desktop/{DesktopOcrProcessTest,DesktopPhotoImageLoaderTest}.kt \
   -d "$OUT/classes"
 # A hard process deadline catches even a non-cooperative parser/worker hang.
-timeout 120 "$JAVA_HOME/bin/java" -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
+timeout 120 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
   com.ariadne.model.LocalIntelligenceTest com.ariadne.model.CaptureIntegrityTest com.ariadne.model.SettlingTest com.ariadne.fx.TripSummaryTest com.ariadne.audit.SettlingIntegrationTest com.ariadne.audit.LocalIntelligenceIntegrationTest com.ariadne.audit.CaptureIntegrityIntegrationTest com.ariadne.audit.OnboardingTest com.ariadne.audit.OfflineVoiceTest com.ariadne.audit.PresentationAdversarialTest com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
   com.ariadne.audit.ReceiptAdversarialTest com.ariadne.audit.QueueAdversarialTest \
   com.ariadne.audit.PhotoLifecycleTest com.ariadne.audit.ExtractionAdversarialTest com.ariadne.audit.ModelAdversarialTest \

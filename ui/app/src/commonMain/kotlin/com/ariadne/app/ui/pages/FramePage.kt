@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ import com.ariadne.design.ReceiptCard
 import com.ariadne.design.ReceiptHeadLine
 import com.ariadne.design.Rule
 import com.ariadne.design.Title
+import com.ariadne.design.nestedCornerRadius
 import com.ariadne.model.Capture
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.EntryStatus
@@ -334,19 +336,22 @@ private fun SheetReadout(headline: String, subline: String, paper: Paper) {
     // A compact status module, visually separate from the photograph and the
     // decisions below. The inset rail makes the reassurance feel like a receipt
     // annotation rather than another headline competing with the image.
+    val outerRadius = 14.dp
+    val verticalInset = 12.dp
+    val barRadius = nestedCornerRadius(outerRadius, verticalInset, minRadius = 1.5.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .background(paper.raised, RoundedCornerShape(14.dp))
-            .border(Bone.Hairline, paper.edge, RoundedCornerShape(14.dp))
-            .padding(horizontal = 16.dp, vertical = 13.dp),
+            .background(paper.raised, RoundedCornerShape(outerRadius))
+            .border(Bone.Hairline, paper.edge, RoundedCornerShape(outerRadius))
+            .padding(horizontal = 16.dp, vertical = verticalInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
                 .width(3.dp)
                 .height(42.dp)
-                .background(paper.inkGhost, RoundedCornerShape(2.dp)),
+                .background(paper.inkGhost, RoundedCornerShape(barRadius)),
         )
         Spacer(Modifier.width(13.dp))
         Column {
@@ -424,9 +429,15 @@ private fun VoicePriceReview(
     onEdit: () -> Unit,
 ) {
     val code = amount.currency ?: CurrencyCode.of("INR")
+    val outerRadius = 18.dp
+    val inset = 14.dp
+    val shape = RoundedCornerShape(outerRadius)
     Column(
-        Modifier.fillMaxWidth().background(paper.blueWash).border(Bone.Hairline, paper.blueEdge)
-            .padding(14.dp),
+        Modifier.fillMaxWidth()
+            .clip(shape)
+            .background(paper.blueWash, shape)
+            .border(Bone.Hairline, paper.blueEdge, shape)
+            .padding(inset),
     ) {
         Label("PRICE HEARD", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
         Spacer(Modifier.height(4.dp))
@@ -435,7 +446,7 @@ private fun VoicePriceReview(
         Body("Is this the amount on the receipt? Nothing is saved until you confirm.",
             paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         Spacer(Modifier.height(10.dp))
-        Action("Yes, use this price", paper, onConfirm, accent = true)
+        Action("Yes, use this price", paper, onConfirm, accent = true, corner = nestedCornerRadius(outerRadius, inset))
         Spacer(Modifier.height(4.dp))
         QuietAction("No — edit it", paper, onEdit, color = paper.inkSoft)
     }

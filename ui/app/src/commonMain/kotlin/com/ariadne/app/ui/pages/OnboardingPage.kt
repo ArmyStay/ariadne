@@ -180,8 +180,9 @@ internal fun SetupPreferenceFields(
         }
         Body(copy(if (suggested) SetupText.Suggested else SetupText.CurrencyHelp), paper, size = 12.sp)
         if (currenciesOpen) {
+            val searchShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 8.dp)
             // Search uses stable ISO codes, not English-only currency names.
-            Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(8.dp)).padding(14.dp)) {
+            Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, searchShape).padding(14.dp)) {
                 if (query.isEmpty()) Body(copy(SetupText.SearchCurrency), paper, size = 14.sp, color = paper.inkFaint)
                 BasicTextField(query, { query = it.take(12) }, enabled = enabled, singleLine = true,
                     textStyle = TextStyle(color = paper.ink, fontSize = 16.sp), cursorBrush = SolidColor(paper.blue),
@@ -207,7 +208,8 @@ internal fun SetupPreferenceFields(
 
 @Composable
 private fun SetupField(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().border(1.dp, paper.edge, RoundedCornerShape(20.dp)).background(paper.raised, RoundedCornerShape(20.dp))
+    val fieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 20.dp)
+    Column(Modifier.fillMaxWidth().clip(fieldShape).border(1.dp, paper.edge, fieldShape).background(paper.raised, fieldShape)
         .tap(label, enabled = enabled, onClick = onClick).padding(14.dp)) {
         Body(label, paper, size = 12.sp)
         Spacer(Modifier.height(5.dp))
@@ -220,7 +222,8 @@ private fun SetupField(label: String, value: String, paper: Paper, enabled: Bool
 
 @Composable
 internal fun SetupButton(text: String, paper: Paper, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(if (enabled) paper.blue else paper.sunk, RoundedCornerShape(10.dp))
+    val buttonShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 10.dp)
+    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(buttonShape).background(if (enabled) paper.blue else paper.sunk, buttonShape)
         .tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
         Text(text, color = if (enabled) paper.onBlue else paper.inkFaint, fontSize = 16.sp, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
             fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -241,16 +244,18 @@ internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: 
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     CompositionLocalProvider(LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalReadingTypeface provides OnboardingTypeface(language)) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Body(copy(SetupText.Preferences), paper, size = 18.sp)
-            SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
-                onLanguage = { language = it }, onCurrency = { currency = it })
-            SetupButton(copy(SetupText.Save), paper, !state.busy &&
-                (language != state.appLanguage || currency != state.homeCurrency || !state.preferencesConfirmed)) {
-                model.confirmSetup(language, currency, fromSettings = true)
+        Leaf(paper = paper, inset = 14.dp, radius = 22.dp, tint = paper.raised, edge = paper.edge) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Body(copy(SetupText.Preferences), paper, size = 18.sp)
+                SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
+                    onLanguage = { language = it }, onCurrency = { currency = it })
+                SetupButton(copy(SetupText.Save), paper, !state.busy &&
+                    (language != state.appLanguage || currency != state.homeCurrency || !state.preferencesConfirmed)) {
+                    model.confirmSetup(language, currency, fromSettings = true)
+                }
+                if (state.onboardingError) Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 13.sp)
+                SetupLink(copy(SetupText.Replay), paper, !state.busy, model::replayIntro)
             }
-            if (state.onboardingError) Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 13.sp)
-            SetupLink(copy(SetupText.Replay), paper, !state.busy, model::replayIntro)
         }
     }
 }
