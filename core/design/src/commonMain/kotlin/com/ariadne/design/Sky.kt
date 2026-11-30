@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -53,7 +55,7 @@ public fun GlobeSky(paper: Paper, modifier: Modifier = Modifier, opacity: Float 
 
 /**
  * The sky a page of places opens on: three arcs off the top-right corner, a paper
- * plane crossing them, and two sparks.
+ * plane crossing them, and a dashed flight thread trailing behind it.
  *
  * Drawn rather than imported, for the same reason the glyphs are: an illustration
  * that ships as a bitmap has to be redrawn for night stock, scaled for a tablet and
@@ -85,10 +87,28 @@ public fun FlightSky(paper: Paper, modifier: Modifier = Modifier) {
             centre = Offset(w - 46.dp.toPx(), 52.dp.toPx()),
             span = 16.dp.toPx(),
         )
-        // The margin spark, level with the first line of the headline; and a smaller
-        // one out at the arcs, so the two corners answer each other.
-        spark(Offset(17.dp.toPx(), 27.dp.toPx()), 8.dp.toPx(), ink.copy(alpha = 0.95f * weight))
-        spark(Offset(w - 118.dp.toPx(), 132.dp.toPx()), 4.dp.toPx(), ink.copy(alpha = 0.30f * weight))
+        val thread = Path().apply {
+            moveTo(20.dp.toPx(), 138.dp.toPx())
+            cubicTo(
+                w * 0.34f, 118.dp.toPx(),
+                w * 0.62f, 96.dp.toPx(),
+                w - 58.dp.toPx(), 60.dp.toPx(),
+            )
+        }
+        drawPath(
+            path = thread,
+            color = ink.copy(alpha = 0.34f * weight),
+            style = Stroke(
+                width = 1.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+            ),
+        )
+        drawCircle(
+            color = ink.copy(alpha = 0.45f * weight),
+            radius = 2.dp.toPx(),
+            center = Offset(20.dp.toPx(), 138.dp.toPx()),
+        )
     }
 }
 

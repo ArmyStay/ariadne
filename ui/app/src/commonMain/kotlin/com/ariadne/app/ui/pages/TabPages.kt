@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
@@ -980,7 +981,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         // ── the days ─────────────────────────────────────────────────────────
         MarkHead("The days", paper, topGap = 22.dp)
 
-        days.forEach { card ->
+        days.forEachIndexed { index, card ->
             // Every day, loaded in one pass — never "no photographs" for a day
             // the app has simply not looked at.
             val captures = state.dayCapturesAll[card.localDate.iso].orEmpty()
@@ -994,6 +995,8 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                 figure = if (captures.isEmpty()) null else {
                     Money.ofMinor(minor).formatWithSymbol(currency)
                 },
+                isFirst = index == 0,
+                isLast = index == days.lastIndex,
                 paper = paper,
             ) { model.openRecord(card.localDate) }
         }
@@ -1018,6 +1021,8 @@ private fun TimelineDayRow(
     pending: Int,
     kept: Int,
     figure: String?,
+    isFirst: Boolean = false,
+    isLast: Boolean = false,
     paper: Paper,
     onClick: () -> Unit,
 ) {
@@ -1054,29 +1059,51 @@ private fun TimelineDayRow(
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         verticalAlignment = Alignment.Top,
     ) {
-        // The spine: a hairline down the margin with a ring for each day. The ring
-        // is filled with the page, so the line reads as passing behind it.
-        Box(Modifier.width(22.dp).fillMaxHeight()) {
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .width(Bone.Hairline)
-                    .fillMaxHeight()
-                    .background(paper.edge),
-            )
-            if (phase != TimelinePhase.UPCOMING) {
-                Box(Modifier.align(Alignment.TopCenter).width(2.dp)
-                    .fillMaxHeight(if (phase == TimelinePhase.PAST) 1f else 0.5f).background(paper.blue))
+        // The continuous Ariadne thread connecting day nodes: solid blue along
+        // elapsed days, hairline along upcoming days, meeting cleanly at every node.
+        Canvas(Modifier.width(24.dp).fillMaxHeight()) {
+            val cx = size.width / 2f
+            val nodeY = 20.dp.toPx()
+            val topY = if (isFirst) nodeY else 0f
+            val bottomY = if (isLast) nodeY else size.height
+            if (topY < nodeY) {
+                drawLine(
+                    color = if (phase == TimelinePhase.UPCOMING) paper.edgeStrong else paper.blue,
+                    start = androidx.compose.ui.geometry.Offset(cx, topY),
+                    end = androidx.compose.ui.geometry.Offset(cx, nodeY),
+                    strokeWidth = if (phase == TimelinePhase.UPCOMING) Bone.Hairline.toPx() else 1.6.dp.toPx(),
+                )
             }
-            Box(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 17.dp)
-                    .size(7.dp)
-                    .background(if (phase == TimelinePhase.PAST) paper.blue else paper.bg, CircleShape)
-                    .border(if (phase == TimelinePhase.TODAY) 2.dp else Bone.Hairline,
-                        if (phase == TimelinePhase.UPCOMING) paper.edgeStrong else paper.blue, CircleShape),
+            if (bottomY > nodeY) {
+                drawLine(
+                    color = if (phase == TimelinePhase.PAST) paper.blue else paper.edgeStrong,
+                    start = androidx.compose.ui.geometry.Offset(cx, nodeY),
+                    end = androidx.compose.ui.geometry.Offset(cx, bottomY),
+                    strokeWidth = if (phase == TimelinePhase.PAST) 1.6.dp.toPx() else Bone.Hairline.toPx(),
+                )
+            }
+            val r = if (phase == TimelinePhase.TODAY) 5.dp.toPx() else 4.dp.toPx()
+            val settled = closed || (phase == TimelinePhase.PAST && kept > 0 && pending == 0)
+            drawCircle(
+                color = if (settled) paper.blue else paper.bg,
+                radius = r,
+                center = androidx.compose.ui.geometry.Offset(cx, nodeY),
             )
+            drawCircle(
+                color = if (phase == TimelinePhase.UPCOMING) paper.edgeStrong else paper.blue,
+                radius = r,
+                center = androidx.compose.ui.geometry.Offset(cx, nodeY),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = if (phase == TimelinePhase.TODAY) 2.dp.toPx() else 1.2.dp.toPx(),
+                ),
+            )
+            if (phase == TimelinePhase.TODAY) {
+                drawCircle(
+                    color = paper.blue,
+                    radius = 2.dp.toPx(),
+                    center = androidx.compose.ui.geometry.Offset(cx, nodeY),
+                )
+            }
         }
 
         Column(

@@ -252,28 +252,31 @@ public fun PillButton(
     }
 }
 
-/** The four-point spark, drawn the way the shutter's badge draws it. */
+/**
+ * Ariadne's thread mark: a fine continuous loop and strand, replacing the
+ * generic four-point sparkle everywhere an editorial accent is needed.
+ */
 @Composable
-public fun Spark(color: Color, extent: Dp, modifier: Modifier = Modifier) {
+public fun ThreadMark(color: Color, extent: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(extent)) {
-        spark(Offset(size.width / 2f, size.height / 2f), size.width * 0.46f, color)
+        threadMark(Offset(size.width / 2f, size.height / 2f), size.width * 0.46f, color)
     }
 }
 
-/**
- * A spark at a point. `a` is what makes the arms needle-thin: both control points
- * sit at a tenth of the tip radius, so the sides bow almost to the centre and the
- * four arms meet at a small waist.
- */
-internal fun androidx.compose.ui.graphics.drawscope.DrawScope.spark(centre: Offset, r: Float, colour: Color) {
-    val a = r * 0.10f
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.threadMark(
+    centre: Offset,
+    r: Float,
+    colour: Color,
+) {
+    val stroke = (r * 0.14f).coerceAtLeast(1.dp.toPx())
     val path = Path().apply {
-        moveTo(centre.x, centre.y - r)
-        cubicTo(centre.x + a, centre.y - a, centre.x + a, centre.y - a, centre.x + r, centre.y)
-        cubicTo(centre.x + a, centre.y + a, centre.x + a, centre.y + a, centre.x, centre.y + r)
-        cubicTo(centre.x - a, centre.y + a, centre.x - a, centre.y + a, centre.x - r, centre.y)
-        cubicTo(centre.x - a, centre.y - a, centre.x - a, centre.y - a, centre.x, centre.y - r)
-        close()
+        moveTo(centre.x - r, centre.y + r * 0.45f)
+        cubicTo(
+            centre.x - r * 0.35f, centre.y - r * 0.85f,
+            centre.x + r * 0.45f, centre.y + r * 0.75f,
+            centre.x + r, centre.y - r * 0.40f,
+        )
     }
-    drawPath(path, colour)
+    drawPath(path, colour, style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    drawCircle(colour, radius = (r * 0.16f).coerceAtLeast(1.5.dp.toPx()), center = Offset(centre.x - r * 0.12f, centre.y - r * 0.04f))
 }
