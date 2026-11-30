@@ -61,6 +61,8 @@ class ArtifactAdversarialTest {
         assertTrue(plist.contains("NSCameraUsageDescription"))
         assertTrue(plist.contains("NSBluetoothAlwaysUsageDescription"))
         assertTrue(plist.contains("<key>OptOut</key><true/>"))
+        assertTrue(plist.contains("<key>CADisableMinimumFrameDurationOnPhone</key><true/>"),
+            "Compose UIKit PlistSanityCheck requires CADisableMinimumFrameDurationOnPhone on ProMotion iPhones")
         assertFalse(plist.contains("NSPhotoLibraryUsageDescription"), "PHPicker needs no blanket library access")
         val ci = File(".github/workflows/ci.yml").readText()
         assertTrue(ci.contains("xcodebuild -project app/iosHost/Ariadne.xcodeproj"))
