@@ -95,7 +95,7 @@ private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: 
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 19.sp, lineHeight = 24.sp)
             Spacer(Modifier.height(3.dp))
-            Body(detail, paper, serif = true, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
+            Body(detail, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
         Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.blue)
     }
@@ -109,7 +109,7 @@ private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
             Title(title, paper, size = 24.sp, lineHeight = 28.sp)
             if (subtitle != null) {
                 Spacer(Modifier.height(3.dp))
-                Body(subtitle, paper, serif = true, color = paper.inkSoft, size = 14.sp)
+                Body(subtitle, paper, color = paper.inkSoft, size = 13.sp)
             }
         }
     }
@@ -128,8 +128,7 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 .padding(bottom = Bone.DockClearance),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Label("01  —  MORE", paper, color = paper.blue, size = 10.sp, tracking = 1.8.sp,
-                    modifier = Modifier.weight(1f))
+            com.ariadne.design.Eyebrow("More", paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
                 Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
                     .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
                     .tap("Open settings and profile") { model.go(Route.Preferences) }, contentAlignment = Alignment.Center) {
@@ -139,8 +138,8 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(12.dp))
             Title("More", paper, italic = true, size = if (wide) 64.sp else 56.sp, lineHeight = 64.sp)
             Spacer(Modifier.height(7.dp))
-            Body("Your journey, preferences, and more.", paper, serif = true,
-                color = paper.inkSoft, size = 15.sp, lineHeight = 22.sp)
+            Body("Your journey, preferences, and more.", paper,
+                color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(32.dp))
             MoreContextStrip(state, paper) {
                 val trip = state.trip
@@ -212,10 +211,10 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Spacer(Modifier.height(6.dp))
                 Title(title, paper, size = 22.sp, lineHeight = 26.sp)
                 Spacer(Modifier.height(4.dp))
-                Body(detail, paper, serif = true, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+                Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
                 if (largeType) {
                     Spacer(Modifier.height(8.dp))
-                    Body("View details ›", paper, serif = true, color = paper.blue, size = 12.sp)
+                    Body("View details ›", paper, color = paper.blue, size = 12.sp)
                 }
             }
             if (!largeType) {
@@ -223,10 +222,10 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Box(Modifier.width(1.dp).height(42.dp).background(paper.blueEdge))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.width(52.dp)) {
-                    Label("VIEW", paper, color = paper.inkSoft, size = 8.sp, tracking = 1.sp)
+                    Label("VIEW", paper, color = paper.inkSoft)
                     Spacer(Modifier.height(5.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Body("Details", paper, serif = true, color = paper.blue, size = 12.sp)
+                        Body("Details", paper, color = paper.blue, size = 12.sp)
                         Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
                     }
                 }
@@ -249,7 +248,7 @@ private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Pap
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = if (title == "Trips") 19.sp else 16.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(4.dp))
-            Body(detail, paper, serif = true, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+            Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
         }
         Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
     }
@@ -396,7 +395,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 focus.clearFocus(); keyboard?.hide(); model.back()
             }, contentAlignment = Alignment.CenterStart) { Icon(Glyph.Back, paper, size = 24.dp) }
             Spacer(Modifier.height(20.dp))
-            Body("YOUR JOURNEY", paper, color = paper.inkSoft, size = 10.sp, lineHeight = 16.sp)
+            com.ariadne.design.Eyebrow("Your journey", paper)
             Spacer(Modifier.height(8.dp))
             Box(Modifier.width(40.dp).height(1.dp).background(paper.edgeStrong))
             Spacer(Modifier.height(18.dp))
@@ -441,10 +440,10 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             val code = com.ariadne.model.CurrencyCode.parseOrNull(currency) ?: state.trip.baseCurrency
                             Body(code.symbol(), paper, color = white, size = 29.sp)
                             Box(Modifier.weight(1f)) {
-                                if (amount.isEmpty()) Body("0.00", paper, color = white, size = 32.sp, lineHeight = 40.sp)
+                                if (amount.isEmpty()) Body("0.00", paper, color = white, size = 32.sp, lineHeight = 40.sp, tnum = true)
                                 androidx.compose.foundation.text.BasicTextField(value = amount,
                                     onValueChange = { amount = it; error = null }, singleLine = true,
-                                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Bone.Sans, fontSize = 32.sp, color = white),
+                                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Bone.Sans, fontSize = 32.sp, color = white, fontFeatureSettings = "tnum"),
                                     cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
                                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Amount" })

@@ -537,18 +537,7 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
             )
         }
         Column(Modifier.fillMaxSize().padding(top = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("01", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
-                Spacer(Modifier.width(10.dp))
-                Box(
-                    Modifier
-                        .width(18.dp)
-                        .height(Bone.Hairline)
-                        .background(paper.edgeStrong),
-                )
-                Spacer(Modifier.width(10.dp))
-                Label("Ariadne", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
-            }
+            com.ariadne.design.Eyebrow("Ariadne", paper, number = "01")
             Spacer(Modifier.height(if (wide) 22.dp else 18.dp))
             Title(
                 title,
@@ -632,10 +621,11 @@ private fun HomeBalancePanel(
                 paper,
                 color = Color.White,
                 size = if (amount.length > 14) 34.sp else if (wide) 46.sp else 40.sp,
+                tnum = true,
             )
             if (homeAmount != null) {
                 Spacer(Modifier.height(1.dp))
-                Body(homeAmount, paper, color = Color.White.copy(alpha = 0.76f), size = 10.sp, lineHeight = 14.sp)
+                Body(homeAmount, paper, color = Color.White.copy(alpha = 0.76f), size = 10.sp, lineHeight = 14.sp, tnum = true)
                 if (homeNote != null) {
                     Body(homeNote, paper, color = Color.White.copy(alpha = 0.56f), size = 9.sp, lineHeight = 12.sp)
                 }

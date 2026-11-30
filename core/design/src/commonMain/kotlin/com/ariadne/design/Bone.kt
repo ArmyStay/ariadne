@@ -201,32 +201,34 @@ public object Bone {
     public val title: TextUnit = 30.sp
     public val heading: TextUnit = 19.sp
     public val body: TextUnit = 15.sp
+    public val caption: TextUnit = 12.sp
     public val monoLarge: TextUnit = 48.sp
     public val monoSmall: TextUnit = 13.sp
 
-    /** The label: 10px, uppercase, tracked. Used on every field and tab. */
+    /** The eyebrow/label: one size across the book (10sp), uppercase, tracked ~1.5sp. */
     public val label: TextUnit = 10.sp
-    public val labelTracking: TextUnit = 2.2.sp
+    public val labelTracking: TextUnit = 1.5.sp
     public val labelWeight: FontWeight = FontWeight.Medium
 }
 
 /**
  * Optical corrections, applied per size.
  *
- * Type set at 44px and type set at 10px cannot share letter-spacing: big type
- * needs to be pulled tight or it looks gappy and amateur, small tracked type
- * needs air. Without this, every size in the app shares one tracking value, which
- * is the single most recognisable tell of machine-set design.
+ * Type set at 44px and type set at 10px cannot share letter-spacing: big upright
+ * serif wants slight pull while italic serif needs >= 0 tracking so cursive joins
+ * never collide.
  */
 public object Optical {
-    /** Display serif: tight, tight, tight. -0.02em at 44px. */
-    public val displayTracking: TextUnit = (-0.9).sp
-    public val titleTracking: TextUnit = (-0.5).sp
-    public val headingTracking: TextUnit = (-0.15).sp
+    /** Display serif (upright): crisp, tight masthead rhythm. */
+    public val displayTracking: TextUnit = (-0.5).sp
+    public val titleTracking: TextUnit = (-0.25).sp
+    public val headingTracking: TextUnit = 0.sp
+    /** Italic serif: never negative tracking, so italic swashes stay clear. */
+    public val italicTracking: TextUnit = 0.sp
     /** Body copy wants a hair of positive tracking at small sizes. */
     public val bodyTracking: TextUnit = (0.05).sp
     /** Figures are pulled tight so a long amount reads as one object. */
-    public val numeralTracking: TextUnit = (-0.8).sp
+    public val numeralTracking: TextUnit = (-0.4).sp
 
     /**
      * The scale factor for a fluid headline: type grows with the measure, so a
