@@ -78,6 +78,8 @@ public enum class Glyph {
     Shield,
     /** A heart, in outline: the one place the app asks for anything back. */
     Heart,
+    /** A studio microphone capsule on a stand: spoken expense note. */
+    Mic,
 }
 
 @Composable
@@ -327,6 +329,27 @@ private fun DrawScope.drawGlyph(glyph: Glyph, color: Color, stroke: Float) {
         Glyph.Edit -> {
             path(true, 0.24f, 0.76f, 0.30f, 0.58f, 0.68f, 0.20f, 0.80f, 0.32f, 0.42f, 0.70f)
             line(0.24f, 0.76f, 0.42f, 0.70f)
+        }
+
+        Glyph.Mic -> {
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(w * 0.36f, h * 0.14f),
+                size = androidx.compose.ui.geometry.Size(w * 0.28f, h * 0.42f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.14f, w * 0.14f),
+                style = s,
+            )
+            drawArc(
+                color = color,
+                startAngle = 0f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(w * 0.24f, h * 0.26f),
+                size = androidx.compose.ui.geometry.Size(w * 0.52f, h * 0.44f),
+                style = s,
+            )
+            line(0.50f, 0.70f, 0.50f, 0.86f)
+            line(0.36f, 0.86f, 0.64f, 0.86f)
         }
     }
 }

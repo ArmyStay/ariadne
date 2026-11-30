@@ -3,6 +3,7 @@ package com.ariadne.design
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -64,7 +65,7 @@ public fun nestedCornerRadius(outer: Dp, inset: Dp, minRadius: Dp = 2.dp): Dp =
     (outer - inset).coerceAtLeast(minRadius)
 
 /** The corner a leaf wears: soft enough to be a card, tight enough to be paper. */
-public val LeafRadius: Dp = 20.dp
+public val LeafRadius: Dp = Bone.RadiusMedium
 
 @Composable
 public fun Leaf(
@@ -218,6 +219,114 @@ public fun IndexCard(
     }
 }
 
+@Composable
+public fun SegmentedControl(
+    options: List<String>,
+    selectedIndex: Int,
+    paper: Paper,
+    modifier: Modifier = Modifier,
+    onSelect: (Int) -> Unit,
+) {
+    val trackShape = RoundedCornerShape(Bone.RadiusFull)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(paper.sunk, trackShape)
+            .border(Bone.Hairline, paper.edge, trackShape)
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        options.forEachIndexed { index, label ->
+            val active = index == selectedIndex
+            val segShape = RoundedCornerShape(Bone.RadiusFull)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(segShape)
+                    .then(
+                        if (active) {
+                            Modifier
+                                .background(paper.raised, segShape)
+                                .border(Bone.Hairline, paper.edgeStrong, segShape)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .tap("Show $label", role = androidx.compose.ui.semantics.Role.Tab) { onSelect(index) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = TextStyle(
+                        fontFamily = Bone.Sans,
+                        fontSize = 13.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        letterSpacing = 0.1.sp,
+                    ),
+                    color = if (active) paper.ink else paper.inkSoft,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+public fun SelectableChip(
+    label: String,
+    selected: Boolean,
+    paper: Paper,
+    modifier: Modifier = Modifier,
+    leading: Glyph? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val chipShape = RoundedCornerShape(Bone.RadiusFull)
+    val bg = when {
+        !enabled -> paper.sunk
+        selected -> paper.blue
+        else -> paper.raised
+    }
+    val border = when {
+        !enabled -> paper.edge
+        selected -> paper.blue
+        else -> paper.edge
+    }
+    val fg = when {
+        !enabled -> paper.inkFaint
+        selected -> paper.onBlue
+        else -> paper.inkMid
+    }
+    Row(
+        modifier
+            .heightIn(min = 40.dp)
+            .clip(chipShape)
+            .background(bg, chipShape)
+            .border(Bone.Hairline, border, chipShape)
+            .tap(label, enabled = enabled) { onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (leading != null) {
+            Icon(leading, paper, size = 14.dp, color = fg)
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = label,
+            style = TextStyle(
+                fontFamily = Bone.Sans,
+                fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                letterSpacing = 0.1.sp,
+            ),
+            color = fg,
+            maxLines = 1,
+        )
+    }
+}
+
 /** A small pill: the one control a card may carry, and never a second one. */
 @Composable
 public fun PillButton(
@@ -252,28 +361,31 @@ public fun PillButton(
     }
 }
 
-/** The four-point spark, drawn the way the shutter's badge draws it. */
+/**
+ * Ariadne's thread mark: a fine continuous loop and strand, replacing the
+ * generic four-point sparkle everywhere an editorial accent is needed.
+ */
 @Composable
-public fun Spark(color: Color, extent: Dp, modifier: Modifier = Modifier) {
+public fun ThreadMark(color: Color, extent: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(extent)) {
-        spark(Offset(size.width / 2f, size.height / 2f), size.width * 0.46f, color)
+        threadMark(Offset(size.width / 2f, size.height / 2f), size.width * 0.46f, color)
     }
 }
 
-/**
- * A spark at a point. `a` is what makes the arms needle-thin: both control points
- * sit at a tenth of the tip radius, so the sides bow almost to the centre and the
- * four arms meet at a small waist.
- */
-internal fun androidx.compose.ui.graphics.drawscope.DrawScope.spark(centre: Offset, r: Float, colour: Color) {
-    val a = r * 0.10f
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.threadMark(
+    centre: Offset,
+    r: Float,
+    colour: Color,
+) {
+    val stroke = (r * 0.14f).coerceAtLeast(1.dp.toPx())
     val path = Path().apply {
-        moveTo(centre.x, centre.y - r)
-        cubicTo(centre.x + a, centre.y - a, centre.x + a, centre.y - a, centre.x + r, centre.y)
-        cubicTo(centre.x + a, centre.y + a, centre.x + a, centre.y + a, centre.x, centre.y + r)
-        cubicTo(centre.x - a, centre.y + a, centre.x - a, centre.y + a, centre.x - r, centre.y)
-        cubicTo(centre.x - a, centre.y - a, centre.x - a, centre.y - a, centre.x, centre.y - r)
-        close()
+        moveTo(centre.x - r, centre.y + r * 0.45f)
+        cubicTo(
+            centre.x - r * 0.35f, centre.y - r * 0.85f,
+            centre.x + r * 0.45f, centre.y + r * 0.75f,
+            centre.x + r, centre.y - r * 0.40f,
+        )
     }
-    drawPath(path, colour)
+    drawPath(path, colour, style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    drawCircle(colour, radius = (r * 0.16f).coerceAtLeast(1.5.dp.toPx()), center = Offset(centre.x - r * 0.12f, centre.y - r * 0.04f))
 }

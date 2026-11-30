@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.humanDate
 import com.ariadne.app.ui.LocalKeyboardUp
 import com.ariadne.design.Action
 import com.ariadne.design.Body
@@ -182,7 +183,7 @@ public fun DetailPage(
         ) {
             Masthead(
                 number = "",
-                eyebrow = capture?.localDate?.iso ?: "Photograph",
+                eyebrow = capture?.localDate?.humanDate() ?: "Photograph",
                 title = "The photograph",
                 paper = paper,
                 italic = true,

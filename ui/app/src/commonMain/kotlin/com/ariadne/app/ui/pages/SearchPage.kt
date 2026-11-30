@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.humanDate
 import com.ariadne.app.DetailOrigin
 import com.ariadne.design.EmptyState
 import com.ariadne.design.Body
@@ -188,7 +189,7 @@ private fun SearchRow(capture: Capture, model: AppModel, paper: Paper, onClick: 
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 16.sp)
             Spacer(Modifier.height(3.dp))
-            Label(capture.localDate.iso, paper, color = paper.inkFaint)
+            Label(capture.localDate.humanDate(), paper, color = paper.inkFaint)
         }
         Numeral(
             capture.amountMinor?.let { minor ->

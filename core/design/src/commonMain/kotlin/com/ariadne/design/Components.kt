@@ -48,6 +48,25 @@ import androidx.compose.ui.unit.sp
 
 private fun shape(radius: Dp) = RoundedCornerShape(radius)
 
+@Composable
+public fun Eyebrow(
+    text: String,
+    paper: Paper,
+    modifier: Modifier = Modifier,
+    number: String? = null,
+    color: Color = paper.inkSoft,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (!number.isNullOrBlank()) {
+            Label(number, paper, color = paper.inkFaint, size = Bone.label, tracking = Bone.labelTracking)
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.width(18.dp).height(Bone.Hairline).background(paper.edgeStrong))
+            Spacer(Modifier.width(10.dp))
+        }
+        Label(text, paper, color = color, size = Bone.label, tracking = Bone.labelTracking)
+    }
+}
+
 /** A hairline. */
 @Composable
 public fun Rule(
@@ -116,8 +135,10 @@ public fun Body(
     italic: Boolean = false,
     align: TextAlign = TextAlign.Start,
     lineHeight: TextUnit = size * 1.62f,
+    tnum: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val useItalic = italic && (!serif || size.value >= 24f)
     Text(
         text = text,
         style = TextStyle(
@@ -125,8 +146,13 @@ public fun Body(
             fontSize = size,
             lineHeight = lineHeight,
             fontWeight = FontWeight.Normal,
-            fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
-            letterSpacing = if (serif) Optical.headingTracking else Optical.bodyTracking,
+            fontStyle = if (useItalic) FontStyle.Italic else FontStyle.Normal,
+            fontFeatureSettings = if (tnum) "tnum" else null,
+            letterSpacing = when {
+                serif && useItalic -> Optical.italicTracking
+                serif -> Optical.headingTracking
+                else -> Optical.bodyTracking
+            },
         ),
         color = color,
         textAlign = align,
@@ -148,7 +174,10 @@ public fun Title(
     modifier: Modifier = Modifier,
     align: TextAlign = TextAlign.Start,
     lineHeight: TextUnit = size * 1.04f,
-    ) {
+    tnum: Boolean = false,
+) {
+    // Italic serif is reserved for display/accent words (>= 24sp) and never tracked negative.
+    val useItalic = italic && size.value >= 24f
     Text(
         text = text,
         style = TextStyle(
@@ -156,11 +185,14 @@ public fun Title(
             fontSize = size,
             lineHeight = lineHeight,
             fontWeight = FontWeight.Normal,
-            fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
-            // Optical: the bigger the serif, the tighter it must be tracked. One
-            // tracking value for every size is what makes a headline look set by
-            // a machine rather than by an editor.
-            letterSpacing = if (size.value >= 36f) Optical.displayTracking else Optical.titleTracking,
+            fontStyle = if (useItalic) FontStyle.Italic else FontStyle.Normal,
+            fontFeatureSettings = if (tnum) "tnum" else null,
+            letterSpacing = when {
+                useItalic -> Optical.italicTracking
+                size.value >= 36f -> Optical.displayTracking
+                size.value >= 24f -> Optical.titleTracking
+                else -> Optical.headingTracking
+            },
         ),
         color = color,
         textAlign = align,
@@ -603,8 +635,8 @@ public fun Panel(
     Box(
         modifier
             .fillMaxWidth()
-            .background(paper.raised, shape(2.dp))
-            .border(Bone.Hairline, paper.edge, shape(2.dp))
+            .background(paper.raised, shape(Bone.RadiusSmall))
+            .border(Bone.Hairline, paper.edge, shape(Bone.RadiusSmall))
             .padding(horizontal = 22.dp, vertical = 20.dp),
     ) { content() }
 }

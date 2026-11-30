@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night launch ground matching Bone.Night (#111318) so dark-mode startup never flashes white. -->
+    <color name="windowBackgroundColor">#111318</color>
+    <color name="iconBackground">#111318</color>
+</resources>

@@ -8,12 +8,27 @@ import com.ariadne.app.AppModel
 import com.ariadne.design.*
 import com.ariadne.model.*
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PaymentChoices(selected: PaymentMethod?, paper: Paper, enabled: Boolean = true, choose: (PaymentMethod) -> Unit) {
-    Label("Paid by · ${selected?.label ?: "not specified"}", paper)
-    if (enabled) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PaymentMethod.entries.forEach { method ->
-            QuietAction(if (selected == method) "${method.label} ✓" else method.label, paper, { choose(method) })
+    Column(Modifier.fillMaxWidth()) {
+        Label("Paid by", paper, color = paper.inkSoft)
+        Spacer(Modifier.height(8.dp))
+        if (enabled) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PaymentMethod.entries.forEach { method ->
+                    SelectableChip(
+                        label = method.label,
+                        selected = selected == method,
+                        paper = paper,
+                    ) { choose(method) }
+                }
+            }
+        } else {
+            Body(selected?.label ?: "Not specified", paper, color = paper.inkMid)
         }
     }
 }

@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.displayTitle
+import com.ariadne.app.humanShort
 import com.ariadne.design.Action
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
@@ -142,29 +144,29 @@ public fun CaptureOverlay(
     var showGlasses by remember { mutableStateOf(false) }
     var showDays by remember { mutableStateOf(false) }
 
-    // The arrangement follows the window, not a flag: `MainActivity` reports `wide =
-    // false` for every phone, so a phone turned on its side would otherwise get the
-    // tall layout in 390dp of height and a frame two fingers wide. Anything wider than
-    // it is tall takes the two-column page — the frame on the left, the controls on the
-    // right — which is also what the wash and the arcs were drawn for.
-    BoxWithConstraints(Modifier.fillMaxSize().background(paper.bg)) {
+    val camBg = Color(0xFF0B0E14)
+    val camSurface = Color(0xFF151A23)
+    val camEdge = Color.White.copy(alpha = 0.16f)
+    val camInk = Color(0xFFF3F6FA)
+    val camSoft = Color.White.copy(alpha = 0.70f)
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(camBg)) {
         val across = wide || maxWidth > maxHeight
-        ScannerBackdrop(paper, Modifier.fillMaxSize())
-        TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).width(300.dp).height(230.dp),
-            opacity = if (paper.isNight) 0.08f else 0.22f)
-        // A bounded frame plus scrolling controls keeps small screens and large type usable.
-        val portraitFrameHeight = (maxHeight - 470.dp).coerceIn(180.dp, 560.dp)
+        val portraitFrameHeight = (maxHeight - 310.dp).coerceIn(220.dp, 560.dp)
 
         Column(
             Modifier
                 .fillMaxSize()
                 .then(if (!across) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .padding(horizontal = if (wide) 56.dp else 22.dp, vertical = 16.dp),
+                .padding(horizontal = if (wide) 48.dp else 20.dp, vertical = 14.dp),
         ) {
             OverlayHead(
-                tripName = state.trip?.name ?: "Ariadne",
+                tripName = state.trip?.displayTitle() ?: "Ariadne",
                 paper = paper,
                 glasses = glasses,
+                camSurface = camSurface,
+                camEdge = camEdge,
+                camInk = camInk,
                 onOpenGlasses = { showGlasses = true },
                 onClose = onClose,
             )
@@ -173,55 +175,92 @@ public fun CaptureOverlay(
             if (across) {
                 Row(
                     Modifier.fillMaxWidth().weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(40.dp),
+                    horizontalArrangement = Arrangement.spacedBy(32.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FrameBox(paper, Modifier.weight(1.25f).fillMaxHeight(), fire, onFrame)
-                    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
-                        HintLine(hint, paper)
-                        Spacer(Modifier.height(12.dp))
-                        DayLine(state.shutterDay, state.calendarToday ?: state.today, paper) {
+                    FrameBox(paper, hint, Modifier.weight(1.35f).fillMaxHeight(), fire, onFrame)
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        DayLine(
+                            day = state.shutterDay,
+                            today = state.calendarToday ?: state.today,
+                            paper = paper,
+                            camSurface = camSurface,
+                            camEdge = camEdge,
+                            camInk = camInk,
+                        ) {
                             if (!glassesCapturing && camera?.capturing != true) showDays = true
                         }
                         Spacer(Modifier.height(22.dp))
                         ShutterRow(
                             paper = paper,
+                            camSurface = camSurface,
+                            camEdge = camEdge,
+                            camInk = camInk,
                             fire = fire,
                             onImport = import,
-                            waiting = waiting,
-                            waitingQuiet = state.tripSettled,
-                            onWaiting = onWaiting,
+                            onManual = model::skipPhotoAndEnterManually,
                         )
-                        Spacer(Modifier.height(18.dp))
-                        ImportPhotoCard(paper, import)
-                        Spacer(Modifier.height(16.dp))
-                        SkipPhotoAction(paper, model::skipPhotoAndEnterManually)
-                        FigureNote(paper, state.captureError)
+                        if (state.tripPending.isNotEmpty()) {
+                            Spacer(Modifier.height(14.dp))
+                            WaitingReviewPill(
+                                waiting = waiting,
+                                paper = paper,
+                                camSurface = camSurface,
+                                camEdge = camEdge,
+                                camInk = camInk,
+                                onClick = onWaiting,
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        ImportPhotoCard(paper, camSurface, camEdge, camInk, camSoft, import)
+                        FigureNote(paper, camSoft, state.captureError)
                     }
                 }
             } else {
-                FrameBox(paper, Modifier.fillMaxWidth().height(portraitFrameHeight), fire, onFrame)
+                FrameBox(paper, hint, Modifier.fillMaxWidth().height(portraitFrameHeight), fire, onFrame)
                 Spacer(Modifier.height(14.dp))
-                HintLine(hint, paper)
-                Spacer(Modifier.height(8.dp))
-                DayLine(state.shutterDay, state.calendarToday ?: state.today, paper) {
-                    if (!glassesCapturing && camera?.capturing != true) showDays = true
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    DayLine(
+                        day = state.shutterDay,
+                        today = state.calendarToday ?: state.today,
+                        paper = paper,
+                        camSurface = camSurface,
+                        camEdge = camEdge,
+                        camInk = camInk,
+                    ) {
+                        if (!glassesCapturing && camera?.capturing != true) showDays = true
+                    }
+                    if (state.tripPending.isNotEmpty()) {
+                        WaitingReviewPill(
+                            waiting = waiting,
+                            paper = paper,
+                            camSurface = camSurface,
+                            camEdge = camEdge,
+                            camInk = camInk,
+                            onClick = onWaiting,
+                        )
+                    }
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(18.dp))
                 ShutterRow(
                     paper = paper,
+                    camSurface = camSurface,
+                    camEdge = camEdge,
+                    camInk = camInk,
                     fire = fire,
                     onImport = import,
-                    waiting = waiting,
-                    waitingQuiet = state.tripSettled,
-                    onWaiting = onWaiting,
+                    onManual = model::skipPhotoAndEnterManually,
                 )
-                Spacer(Modifier.height(14.dp))
-                ImportPhotoCard(paper, import)
-                Spacer(Modifier.height(18.dp))
-                SkipPhotoAction(paper, model::skipPhotoAndEnterManually)
-                FigureNote(paper, state.captureError)
-                Spacer(Modifier.height(6.dp))
+                FigureNote(paper, camSoft, state.captureError)
+                Spacer(Modifier.height(8.dp))
             }
         }
 
@@ -257,42 +296,72 @@ private fun OverlayHead(
     tripName: String,
     paper: Paper,
     glasses: WearableCapture?,
+    camSurface: Color,
+    camEdge: Color,
+    camInk: Color,
     onOpenGlasses: () -> Unit,
     onClose: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        QuietAction("Close", paper, onClose, color = paper.ink)
-        Spacer(Modifier.weight(0.15f))
-        // A label, not a pretend journey picker: changing trips is still done outside the overlay.
-        Box(Modifier.weight(1f).clip(CircleShape).background(paper.raised.copy(alpha = 0.8f))
-            .border(Bone.Hairline, paper.edge, CircleShape).padding(horizontal = 16.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center) {
-            Body(tripName, paper, color = paper.ink, size = 14.sp, lineHeight = 19.sp)
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(camSurface, CircleShape)
+                .border(Bone.Hairline, camEdge, CircleShape)
+                .tap("Close camera") { onClose() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Body("✕", paper, color = camInk, size = 16.sp, lineHeight = 18.sp)
+        }
+        Box(
+            Modifier
+                .weight(1f, fill = false)
+                .padding(horizontal = 10.dp)
+                .clip(CircleShape)
+                .background(camSurface, CircleShape)
+                .border(Bone.Hairline, camEdge, CircleShape)
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Body(tripName, paper, color = camInk, size = 13.sp, lineHeight = 17.sp)
         }
         if (glasses?.available == true) {
-            GlassesButton(glasses, paper, onOpenGlasses)
+            GlassesButton(glasses, paper, camSurface, camEdge, camInk, onOpenGlasses)
+        } else {
+            Spacer(Modifier.size(44.dp))
         }
     }
 }
 
-/**
- * The glasses, as one mark: a pair of rims on a 44dp target, blue once they are
- * paired, in the corner where a status belongs. The word for a screen reader is the
- * pairing state itself, so the mark never has to be described twice.
- */
 @Composable
-private fun GlassesButton(wearable: WearableCapture, paper: Paper, onClick: () -> Unit) {
-    Box(
+private fun GlassesButton(
+    wearable: WearableCapture,
+    paper: Paper,
+    camSurface: Color,
+    camEdge: Color,
+    camInk: Color,
+    onClick: () -> Unit,
+) {
+    val active = wearable.connected
+    Row(
         Modifier
-            .size(44.dp)
+            .heightIn(min = 44.dp)
             .clip(CircleShape)
-            .background(if (wearable.connected) paper.blueWash else Color.Transparent)
-            .semantics { contentDescription = "Meta AI glasses: ${wearable.status}" }
-            .tap("Open the glasses panel") { onClick() },
-        contentAlignment = Alignment.Center,
+            .background(if (active) paper.blue else camSurface, CircleShape)
+            .border(Bone.Hairline, if (active) paper.blue else camEdge, CircleShape)
+            .semantics { contentDescription = "AI Glasses: ${wearable.status}" }
+            .tap("Open AI Glasses status") { onClick() }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlassesMark(if (wearable.connected) paper.blue else paper.inkSoft, 18.dp)
+        GlassesMark(if (active) paper.onBlue else camInk, 16.dp)
+        Spacer(Modifier.width(6.dp))
+        Body("AI Glasses", paper, color = if (active) paper.onBlue else camInk, size = 12.sp)
     }
 }
 
@@ -385,56 +454,98 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
 @Composable
 private fun FrameBox(
     paper: Paper,
+    hint: String,
     modifier: Modifier,
     onFire: () -> Unit,
     onFrame: (ByteArray) -> Unit,
 ) {
+    val frameShape = RoundedCornerShape(Bone.RadiusMedium)
     Box(
         modifier
-            .shadow(3.dp, RoundedCornerShape(22.dp))
-            .clip(RoundedCornerShape(22.dp))
-            .background(paper.ink)
+            .clip(frameShape)
+            .background(Color(0xFF06080C))
+            .border(Bone.Hairline, Color.White.copy(alpha = 0.14f), frameShape)
             .semantics { contentDescription = "Viewfinder. Tap to keep the photograph." }
             .tap("Keep the photograph") { onFire() },
     ) {
         CameraPlate(paper, Modifier.fillMaxSize(), live = true, onFrame = onFrame)
-        PlateMarks(Color.White, Modifier.fillMaxSize(), inset = 13.dp, arm = 21.dp, thickness = 2.5.dp)
+        PlateMarks(Color.White.copy(alpha = 0.88f), Modifier.fillMaxSize(), inset = 18.dp, arm = 24.dp, thickness = 2.dp)
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.56f), CircleShape)
+                .border(Bone.Hairline, Color.White.copy(alpha = 0.18f), CircleShape)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        ) {
+            Body(
+                hint,
+                paper,
+                color = Color.White.copy(alpha = 0.90f),
+                size = 12.sp,
+                lineHeight = 16.sp,
+                align = TextAlign.Center,
+            )
+        }
     }
 }
 
-/** The hint, between two hairlines that fade out at the margins. */
 @Composable
-private fun HintLine(text: String, paper: Paper) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        Hairline(paper, Modifier.weight(0.15f))
-        Icon(Glyph.Camera, paper, size = 17.dp, color = paper.inkSoft)
-        Body(text, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp,
-            modifier = Modifier.weight(1f), align = TextAlign.Center)
-        Hairline(paper, Modifier.weight(0.15f))
-    }
-}
-
-/**
- * Which day this photograph will belong to, said out loud.
- *
- * The shutter used to file everything into today without ever saying so, which is
- * fine until the receipt in your hand is yesterday's. It prints the day it will use
- * and it is the way to change it: a tap opens [DaySheet], which lists the trip's days
- * that have happened and nothing else. Today is named rather than dated, because
- * "today" is how a person thinks about the receipt in front of them.
- */
-@Composable
-private fun DayLine(day: LocalDay?, today: LocalDay?, paper: Paper, onChange: () -> Unit) {
+private fun DayLine(
+    day: LocalDay?,
+    today: LocalDay?,
+    paper: Paper,
+    camSurface: Color,
+    camEdge: Color,
+    camInk: Color,
+    onChange: () -> Unit,
+) {
     val text = when {
-        day == null -> "No day to file into yet"
-        today != null && day == today -> "This goes on today, ${spokenDay(day.iso)}"
-        else -> "This goes on ${spokenDay(day.iso)}"
+        day == null -> "Filing on: Select day"
+        today != null && day == today -> "Filing on: Today, ${day.humanShort()}"
+        else -> "Filing on: ${day.humanShort()}"
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(Glyph.Date, paper, size = 12.dp, color = paper.inkFaint)
+    Row(
+        Modifier
+            .heightIn(min = 40.dp)
+            .clip(CircleShape)
+            .background(camSurface, CircleShape)
+            .border(Bone.Hairline, camEdge, CircleShape)
+            .tap("Change filing day") { onChange() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Glyph.Date, paper, size = 14.dp, color = camInk.copy(alpha = 0.8f))
         Spacer(Modifier.width(7.dp))
-        QuietAction(text, paper, onChange, color = paper.inkSoft)
+        Body(text, paper, color = camInk, size = 12.sp, lineHeight = 16.sp)
+        Spacer(Modifier.width(6.dp))
+        Icon(Glyph.Chevron, paper, size = 12.dp, color = camInk.copy(alpha = 0.7f))
+    }
+}
+
+@Composable
+private fun WaitingReviewPill(
+    waiting: String,
+    paper: Paper,
+    camSurface: Color,
+    camEdge: Color,
+    camInk: Color,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .heightIn(min = 40.dp)
+            .clip(CircleShape)
+            .background(camSurface, CircleShape)
+            .border(Bone.Hairline, camEdge, CircleShape)
+            .tap("Review $waiting") { onClick() }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Glyph.Waiting, paper, size = 14.dp, color = camInk.copy(alpha = 0.85f))
+        Spacer(Modifier.width(6.dp))
+        Body(waiting, paper, color = camInk, size = 12.sp, lineHeight = 16.sp, tnum = true)
     }
 }
 
@@ -563,97 +674,133 @@ private fun DayPip(
     }
 }
 
-/** The existing library and waiting-day actions, dressed as the reference's side pills. */
 @Composable
 private fun ShutterRow(
     paper: Paper,
+    camSurface: Color,
+    camEdge: Color,
+    camInk: Color,
     fire: () -> Unit,
     onImport: () -> Unit,
-    waiting: String,
-    waitingQuiet: Boolean,
-    onWaiting: () -> Unit,
+    onManual: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
         Box(Modifier.weight(1f)) {
-            if (pickerAvailable()) CaptureSidePill("Library", Glyph.Photograph, paper, onImport)
+            if (pickerAvailable()) {
+                CaptureSidePill("Library", Glyph.Photograph, paper, camSurface, camEdge, camInk, onImport)
+            }
         }
         Shutter(paper, fire)
         Box(Modifier.weight(1f)) {
-            CaptureSidePill(waiting, Glyph.Waiting, paper, onWaiting, quiet = waitingQuiet)
+            CaptureSidePill("Manual", Glyph.Edit, paper, camSurface, camEdge, camInk, onManual)
         }
     }
 }
 
 @Composable
-private fun CaptureSidePill(text: String, glyph: Glyph, paper: Paper, onClick: () -> Unit, quiet: Boolean = false) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp))
-        .background(paper.raised.copy(alpha = 0.65f))
-        .border(1.dp, paper.edgeStrong, RoundedCornerShape(32.dp))
-        .tap(text, onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(glyph, paper, size = 20.dp, color = paper.blue)
+private fun CaptureSidePill(
+    text: String,
+    glyph: Glyph,
+    paper: Paper,
+    camSurface: Color,
+    camEdge: Color,
+    camInk: Color,
+    onClick: () -> Unit,
+) {
+    val pillShape = RoundedCornerShape(Bone.RadiusFull)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .clip(pillShape)
+            .background(camSurface, pillShape)
+            .border(Bone.Hairline, camEdge, pillShape)
+            .tap(text, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(glyph, paper, size = 18.dp, color = camInk)
         Spacer(Modifier.height(4.dp))
-        Body(text, paper, color = if (quiet) paper.inkSoft else paper.ink, size = 12.sp,
-            lineHeight = 16.sp, align = TextAlign.Center)
+        Body(
+            text,
+            paper,
+            color = camInk,
+            size = 12.sp,
+            lineHeight = 15.sp,
+            align = TextAlign.Center,
+        )
     }
 }
 
-/** A second visual entry to the same receipt picker, not a new memories/gallery feature. */
+/** A second visual entry to the same receipt picker on wide layouts. */
 @Composable
-private fun ImportPhotoCard(paper: Paper, onImport: () -> Unit) {
+private fun ImportPhotoCard(
+    paper: Paper,
+    camSurface: Color,
+    camEdge: Color,
+    camInk: Color,
+    camSoft: Color,
+    onImport: () -> Unit,
+) {
     if (!pickerAvailable()) return
-    val cardRadius = 20.dp
+    val cardRadius = Bone.RadiusMedium
     val cardInset = 14.dp
     val thumbRadius = nestedCornerRadius(cardRadius, cardInset)
     val thumbInset = 3.dp
     val photoRadius = nestedCornerRadius(thumbRadius, thumbInset)
     val shape = RoundedCornerShape(cardRadius)
     val thumbShape = RoundedCornerShape(thumbRadius)
-    Row(Modifier.fillMaxWidth().clip(shape).background(paper.blueWash)
-        .border(Bone.Hairline, paper.edge, shape).tap("Import receipt photos", onClick = onImport)
-        .padding(cardInset), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(48.dp).shadow(3.dp, thumbShape).clip(thumbShape).background(paper.raised)
-            .padding(thumbInset), contentAlignment = Alignment.Center) {
-            TripStockPhoto(7, Modifier.fillMaxSize().clip(RoundedCornerShape(photoRadius)).alpha(if (paper.isNight) 0.65f else 1f))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(camSurface)
+            .border(Bone.Hairline, camEdge, shape)
+            .tap("Import receipt photos", onClick = onImport)
+            .padding(cardInset),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(thumbShape)
+                .background(Color.White.copy(alpha = 0.08f))
+                .padding(thumbInset),
+            contentAlignment = Alignment.Center,
+        ) {
+            TripStockPhoto(7, Modifier.fillMaxSize().clip(RoundedCornerShape(photoRadius)).alpha(0.85f))
         }
         Column(Modifier.weight(1f)) {
-            Body("Keep the little details", paper, size = 15.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(3.dp))
-            Body("Add receipt photos to your journey", paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+            Body("Import from Library", paper, color = camInk, size = 14.sp, lineHeight = 19.sp)
+            Spacer(Modifier.height(2.dp))
+            Body("Add existing receipt photos", paper, color = camSoft, size = 12.sp, lineHeight = 16.sp)
         }
-        Icon(Glyph.Chevron, paper, size = 16.dp, color = paper.blue)
+        Icon(Glyph.Chevron, paper, size = 15.dp, color = camSoft)
     }
 }
 
 @Composable
-private fun SkipPhotoAction(paper: Paper, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
-        .border(1.dp, paper.inkSoft, CircleShape).tap("Skip photo · enter manually", onClick = onClick)
-        .padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-        Icon(Glyph.Edit, paper, size = 18.dp, color = paper.inkSoft)
-        Body("Skip photo · Enter manually", paper, color = paper.ink, size = 13.sp, lineHeight = 19.sp,
-            modifier = Modifier.weight(1f, fill = false), align = TextAlign.Center)
-    }
-}
-
-@Composable
-private fun FigureNote(paper: Paper, error: String?) {
+private fun FigureNote(paper: Paper, camSoft: Color, error: String?) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         error?.let {
-            Body(it, paper, color = paper.inkMid, size = 13.sp, lineHeight = 19.sp)
-            Spacer(Modifier.height(8.dp))
+            Body(it, paper, color = Color.White, size = 12.sp, lineHeight = 17.sp, align = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
         }
-        Body("The amount comes after the photograph.", paper, serif = true, italic = true,
-            color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp, align = TextAlign.Center)
+        Body(
+            "Photograph now · settle the amount later",
+            paper,
+            color = camSoft,
+            size = 11.sp,
+            lineHeight = 16.sp,
+            align = TextAlign.Center,
+        )
     }
-}
-
-@Composable
-private fun Hairline(paper: Paper, modifier: Modifier = Modifier) {
-    Box(modifier.height(1.dp).background(paper.blueEdge.copy(alpha = 0.75f)))
 }
 
 /**
@@ -686,6 +833,6 @@ public fun NoTripForCamera(model: AppModel, paper: Paper, closed: Boolean) {
             tracking = 0.4.sp,
         )
         Spacer(Modifier.height(20.dp))
-        QuietAction("the register", paper, { model.go(com.ariadne.app.Route.Trips) }, color = paper.inkMid)
+        com.ariadne.design.PillButton("Open Your Trips", paper) { model.go(com.ariadne.app.Route.Trips) }
     }
 }

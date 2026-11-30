@@ -246,7 +246,7 @@ internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: 
         LocalReadingTypeface provides OnboardingTypeface(language)) {
         Leaf(paper = paper, inset = 14.dp, radius = 22.dp, tint = paper.raised, edge = paper.edge) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Body(copy(SetupText.Preferences), paper, size = 18.sp)
+                Title(copy(SetupText.Preferences), paper, size = 20.sp)
                 SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
                     onLanguage = { language = it }, onCurrency = { currency = it })
                 SetupButton(copy(SetupText.Save), paper, !state.busy &&

@@ -1,5 +1,7 @@
 package com.ariadne.design
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -11,7 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -269,19 +274,11 @@ public fun Masthead(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Surfaces outside the trip's sequence (the front door and the
-                // register) pass a blank number: no plate mark, just the eyebrow.
-                // That keeps 01..09 meaning one thing - a page of the book - and
-                // stops two pages claiming the same plate.
-                if (number.isNotBlank()) {
-                    Label(number, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
-                    Spacer(Modifier.width(10.dp))
-                    Box(Modifier.width(18.dp).height(Bone.Hairline).background(paper.edgeStrong))
-                    Spacer(Modifier.width(10.dp))
-                }
-                Label(eyebrow, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
-            }
+            Eyebrow(
+                text = eyebrow,
+                paper = paper,
+                number = number.takeIf { it.isNotBlank() },
+            )
             if (trailing != null) trailing()
         }
 
@@ -300,15 +297,15 @@ public fun Masthead(
         )
 
         if (lede != null) {
-            Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
-            Body(
-                lede,
-                paper,
-                serif = true,
-                color = paper.inkSoft,
-                size = if (wide) 18.sp else 16.sp,
-                lineHeight = if (wide) 28.sp else 25.sp,
-            )
+        Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
+        Body(
+            lede,
+            paper,
+            serif = false,
+            color = paper.inkSoft,
+            size = if (wide) 15.sp else 14.sp,
+            lineHeight = if (wide) 23.sp else 21.sp,
+        )
         }
 
         Spacer(Modifier.height(if (wide) 22.dp else if (compact) 12.dp else 18.dp))
@@ -372,10 +369,10 @@ public fun MarkHead(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(2.dp).height(13.dp).background(paper.ink))
                 Spacer(Modifier.width(12.dp))
-                Label(title, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                Label(title, paper, color = paper.inkSoft)
             }
             if (trailing != null) {
-                Label(trailing, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+                Label(trailing, paper, color = paper.inkFaint)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -454,6 +451,16 @@ public fun ScrollRail(
         var held by remember { mutableStateOf(false) }
         // Highlight while the page moves for any reason: a wheel, a key, a drag.
         val live = held || state.isScrollInProgress
+        val reduced = LocalMotionPreference.current.reduced
+        val thumbAlpha by animateFloatAsState(
+            targetValue = when {
+                live -> 0.85f
+                showTrack -> 0.28f
+                else -> 0f
+            },
+            animationSpec = tween(durationMillis = if (reduced) 0 else if (live) 90 else 320, easing = Motion.Ease),
+            label = "scrollThumbAlpha",
+        )
 
         Box(
             Modifier
@@ -470,29 +477,27 @@ public fun ScrollRail(
                     onDragStopped = { held = false },
                 ),
         ) {
-            // The track: a hairline, not a groove. It says where you may go
-            // without pretending to be a control in its own right.
-            // The track is barely there: a suggestion of a rail, so the thumb has
-            // somewhere to have come from. Drawn at 40% so it never competes with
-            // the type it sits beside.
             if (showTrack) {
                 Box(
                     Modifier
                         .offset(x = RailBar.Rule)
                         .fillMaxHeight()
                         .width(Bone.Hairline)
-                        .background(paper.edge.copy(alpha = 0.4f)),
+                        .background(paper.edge.copy(alpha = 0.28f)),
                 )
             }
-            // The thumb is a rule, not a pill: two points wide, square, no radius,
-            // no shadow, no hover growth. It moves; that is the whole interaction.
-            Box(
-                Modifier
-                    .offset(x = RailBar.Rule - 1.dp, y = with(density) { offsetPx.toDp() })
-                    .width(if (live) 3.dp else 2.dp)
-                    .height(with(density) { thumbPx.toDp() })
-                    .background(if (live) paper.ink else paper.inkFaint),
-            )
+            if (thumbAlpha > 0.01f) {
+                val pill = RoundedCornerShape(Bone.RadiusFull)
+                Box(
+                    Modifier
+                        .offset(x = RailBar.Rule - 1.dp, y = with(density) { offsetPx.toDp() })
+                        .width(if (live) 3.dp else 2.dp)
+                        .height(with(density) { thumbPx.toDp() })
+                        .alpha(thumbAlpha)
+                        .clip(pill)
+                        .background(if (live) paper.ink else paper.inkFaint, pill),
+                )
+            }
         }
     }
 }
@@ -535,13 +540,13 @@ public fun ScrollingMargin(
     Box(Modifier.fillMaxSize().background(ground ?: paper.bg).clipToBounds(), contentAlignment = Alignment.TopCenter) {
         if (backdrop != null) Box(Modifier.fillMaxSize()) { backdrop() }
         Row(Modifier.widthIn(max = if (wide) Grid.Spread + Bone.MarginWide * 2 else Dp.Unspecified).fillMaxSize()) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .verticalScroll(scroll)
-                    .padding(horizontal = margin, vertical = vertical),
-            ) { content(scroll) }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxSize()
+                        .verticalScroll(scroll)
+                        .padding(start = margin, end = margin, top = vertical, bottom = Bone.DockClearance),
+                ) { content(scroll) }
             Box(
                 Modifier
                     .fillMaxHeight()

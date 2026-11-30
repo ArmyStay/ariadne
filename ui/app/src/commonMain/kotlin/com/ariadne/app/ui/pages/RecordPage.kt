@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
+import com.ariadne.app.displayTitle
+import com.ariadne.app.humanDate
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -79,7 +81,7 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         backdrop = { RecordBackdrop(paper) }) { _ ->
         Masthead(
             number = "",
-            eyebrow = state.trip?.name ?: "Record",
+            eyebrow = state.trip?.displayTitle() ?: "Record",
             title = "The record",
             paper = paper,
             // The shutter opened from this day files into this day.
@@ -94,7 +96,7 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
         // The day being read, as type rather than as a label: this is the one
         // place the date needs to be large, because it is what you are looking at.
-        Title(shown?.iso ?: "No day yet", paper, size = 24.sp)
+        Title(shown?.let { "${weekdayName(it)}, ${it.humanDate()}" } ?: "No day yet", paper, size = 24.sp)
         Spacer(Modifier.height(14.dp))
 
         // The run of days.

@@ -59,6 +59,8 @@ import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.DataArchiveExporter
 import com.ariadne.app.Route
+import com.ariadne.app.displayTitle
+import com.ariadne.app.humanDate
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -76,6 +78,7 @@ import com.ariadne.design.PillButton
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
 import com.ariadne.design.SectionMark
+import com.ariadne.design.SelectableChip
 import com.ariadne.design.Title
 import com.ariadne.design.tap
 import com.ariadne.model.symbol
@@ -95,7 +98,7 @@ private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: 
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 19.sp, lineHeight = 24.sp)
             Spacer(Modifier.height(3.dp))
-            Body(detail, paper, serif = true, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
+            Body(detail, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
         Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.blue)
     }
@@ -109,7 +112,7 @@ private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
             Title(title, paper, size = 24.sp, lineHeight = 28.sp)
             if (subtitle != null) {
                 Spacer(Modifier.height(3.dp))
-                Body(subtitle, paper, serif = true, color = paper.inkSoft, size = 14.sp)
+                Body(subtitle, paper, color = paper.inkSoft, size = 13.sp)
             }
         }
     }
@@ -125,11 +128,10 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
     }) {
         Column(
             Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
-                .padding(bottom = 40.dp),
+                .padding(bottom = Bone.DockClearance),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Label("01  —  MORE", paper, color = paper.blue, size = 10.sp, tracking = 1.8.sp,
-                    modifier = Modifier.weight(1f))
+            com.ariadne.design.Eyebrow("More", paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
                 Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
                     .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
                     .tap("Open settings and profile") { model.go(Route.Preferences) }, contentAlignment = Alignment.Center) {
@@ -139,8 +141,8 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(12.dp))
             Title("More", paper, italic = true, size = if (wide) 64.sp else 56.sp, lineHeight = 64.sp)
             Spacer(Modifier.height(7.dp))
-            Body("Your journey, preferences, and more.", paper, serif = true,
-                color = paper.inkSoft, size = 15.sp, lineHeight = 22.sp)
+            Body("Your journey, preferences, and more.", paper,
+                color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(32.dp))
             MoreContextStrip(state, paper) {
                 val trip = state.trip
@@ -190,7 +192,7 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 @Composable
 private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Unit) {
     val trip = state.trip
-    val title = trip?.name ?: "No open trip"
+    val title = trip?.displayTitle() ?: "No open trip"
     val detail = trip?.let { "${it.place ?: "Your journey"} · ${it.baseCurrency.code} trip currency" }
         ?: "Your trip register is ready when you are"
     val shape = RoundedCornerShape(22.dp)
@@ -212,10 +214,10 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Spacer(Modifier.height(6.dp))
                 Title(title, paper, size = 22.sp, lineHeight = 26.sp)
                 Spacer(Modifier.height(4.dp))
-                Body(detail, paper, serif = true, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+                Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
                 if (largeType) {
                     Spacer(Modifier.height(8.dp))
-                    Body("View details ›", paper, serif = true, color = paper.blue, size = 12.sp)
+                    Body("View details ›", paper, color = paper.blue, size = 12.sp)
                 }
             }
             if (!largeType) {
@@ -223,10 +225,10 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Box(Modifier.width(1.dp).height(42.dp).background(paper.blueEdge))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.width(52.dp)) {
-                    Label("VIEW", paper, color = paper.inkSoft, size = 8.sp, tracking = 1.sp)
+                    Label("VIEW", paper, color = paper.inkSoft)
                     Spacer(Modifier.height(5.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Body("Details", paper, serif = true, color = paper.blue, size = 12.sp)
+                        Body("Details", paper, color = paper.blue, size = 12.sp)
                         Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
                     }
                 }
@@ -249,7 +251,7 @@ private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Pap
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = if (title == "Trips") 19.sp else 16.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(4.dp))
-            Body(detail, paper, serif = true, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+            Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
         }
         Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
     }
@@ -385,97 +387,154 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
         }
     }
     Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 820.dp).fillMaxWidth().height(360.dp)) {
-            Box(Modifier.fillMaxWidth().height(190.dp).alpha(0.35f)) { FlightSky(paper, Modifier.fillMaxSize()) }
-            com.ariadne.design.TravelGlobeArtwork(Modifier.align(Alignment.TopEnd)
-                .offset(x = 120.dp, y = 85.dp).width(330.dp).height(400.dp), opacity = 0.12f)
-        }
-        Column(Modifier.widthIn(max = 740.dp).fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = if (wide) 36.dp else 20.dp).padding(top = 8.dp, bottom = 24.dp)) {
-            Box(Modifier.size(48.dp).tap("Back from manual entry") {
-                focus.clearFocus(); keyboard?.hide(); model.back()
-            }, contentAlignment = Alignment.CenterStart) { Icon(Glyph.Back, paper, size = 24.dp) }
-            Spacer(Modifier.height(20.dp))
-            Body("YOUR JOURNEY", paper, color = paper.inkSoft, size = 10.sp, lineHeight = 16.sp)
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.width(40.dp).height(1.dp).background(paper.edgeStrong))
-            Spacer(Modifier.height(18.dp))
-            Title("Add an Expense", paper, italic = true, size = if (wide) 48.sp else 38.sp, lineHeight = if (wide) 54.sp else 44.sp)
-            Spacer(Modifier.height(16.dp))
-            Body("Keep track of your travel spending", paper, color = paper.inkSoft, size = 13.sp, lineHeight = 20.sp)
-            Spacer(Modifier.height(30.dp))
-            if (state.trip == null || !state.trip.acceptsCaptures) {
-                Body(if (state.trip == null) "Create or open a trip before adding an expense." else "This trip is closing or closed. Reopen it or cancel closing before adding an expense.", paper)
-                Spacer(Modifier.height(20.dp))
-                OutlineAction("Open trips", paper, { model.go(Route.Trips) })
-                return@Column
-            }
-            Box(Modifier.fillMaxWidth().shadow(5.dp, fieldShape).clip(fieldShape).background(ink)) {
-                com.ariadne.design.TravelGlobeArtwork(Modifier.align(Alignment.CenterEnd).width(180.dp).height(120.dp), opacity = 0.09f)
-                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    Box(Modifier.size(56.dp).background(white.copy(alpha = 0.12f), CircleShape), contentAlignment = Alignment.Center) {
-                        androidx.compose.foundation.Canvas(Modifier.size(27.dp)) {
-                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx())
-                            drawRoundRect(white, topLeft = androidx.compose.ui.geometry.Offset(size.width * .1f, size.height * .25f),
-                                size = androidx.compose.ui.geometry.Size(size.width * .8f, size.height * .62f),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()), style = stroke)
-                            drawRoundRect(white, topLeft = androidx.compose.ui.geometry.Offset(size.width * .62f, size.height * .45f),
-                                size = androidx.compose.ui.geometry.Size(size.width * .33f, size.height * .22f),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx()), style = stroke)
-                            drawLine(white, androidx.compose.ui.geometry.Offset(size.width * .12f, size.height * .23f),
-                                androidx.compose.ui.geometry.Offset(size.width * .73f, size.height * .08f), strokeWidth = 1.5.dp.toPx())
-                            drawLine(white, androidx.compose.ui.geometry.Offset(size.width * .73f, size.height * .08f),
-                                androidx.compose.ui.geometry.Offset(size.width * .80f, size.height * .25f), strokeWidth = 1.5.dp.toPx())
-                        }
+        Column(Modifier.widthIn(max = 740.dp).fillMaxSize()) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = if (wide) 36.dp else Bone.Margin)
+                    .padding(top = 10.dp, bottom = 18.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(paper.raised, CircleShape)
+                            .border(Bone.Hairline, paper.edge, CircleShape)
+                            .tap("Back from manual entry") {
+                                focus.clearFocus(); keyboard?.hide(); model.back()
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Glyph.Back, paper, size = 20.dp)
                     }
-                    Column(Modifier.weight(1f)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Body("AMOUNT", paper, color = white, size = 10.sp, modifier = Modifier.weight(1f))
-                            Box(Modifier.heightIn(min = 44.dp).tap("Choose expense currency") { currencyOpen = !currencyOpen }
-                                .padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                                Body(currency, paper, color = white, size = 11.sp)
+                    PillButton("Day's record", paper) {
+                        model.keepManualDraft(com.ariadne.app.ManualExpenseDraft(tripId, amount, currency, date, merchant, note, categoryName))
+                        focus.clearFocus(); keyboard?.hide()
+                        model.go(Route.Record(com.ariadne.model.LocalDay.parseOrNull(date)))
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                com.ariadne.design.Eyebrow(state.trip?.displayTitle() ?: "Your journey", paper)
+                Spacer(Modifier.height(6.dp))
+                Title("Add Expense", paper, italic = true, size = if (wide) 40.sp else 34.sp, lineHeight = if (wide) 44.sp else 38.sp)
+                Spacer(Modifier.height(18.dp))
+                if (state.trip == null || !state.trip.acceptsCaptures) {
+                    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                        Body(
+                            if (state.trip == null) "Create or open a trip before adding an expense."
+                            else "This trip is closing or closed. Reopen it or cancel closing before adding an expense.",
+                            paper,
+                            color = paper.inkSoft,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        OutlineAction("Open Your Trips", paper, { model.go(Route.Trips) })
+                    }
+                    return@Column
+                }
+
+                // Hero amount card with currency selector pill and mic shortcut.
+                val amountCardShape = androidx.compose.foundation.shape.RoundedCornerShape(Bone.RadiusMedium)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .shadow(if (paper.isNight) 0.dp else 4.dp, amountCardShape)
+                        .clip(amountCardShape)
+                        .background(ink),
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Label("Amount", paper, color = white.copy(alpha = 0.78f))
+                            Row(
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(white.copy(alpha = 0.14f), CircleShape)
+                                    .border(Bone.Hairline, white.copy(alpha = 0.28f), CircleShape)
+                                    .tap("Choose expense currency") { currencyOpen = !currencyOpen }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Body("$currency ▾", paper, color = white, size = 12.sp, lineHeight = 15.sp)
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
                             val code = com.ariadne.model.CurrencyCode.parseOrNull(currency) ?: state.trip.baseCurrency
-                            Body(code.symbol(), paper, color = white, size = 29.sp)
+                            Body(code.symbol(), paper, color = white.copy(alpha = 0.85f), size = 32.sp, lineHeight = 38.sp)
                             Box(Modifier.weight(1f)) {
-                                if (amount.isEmpty()) Body("0.00", paper, color = white, size = 32.sp, lineHeight = 40.sp)
-                                androidx.compose.foundation.text.BasicTextField(value = amount,
-                                    onValueChange = { amount = it; error = null }, singleLine = true,
-                                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Bone.Sans, fontSize = 32.sp, color = white),
+                                if (amount.isEmpty()) {
+                                    Body("0.00", paper, color = white.copy(alpha = 0.42f), size = 36.sp, lineHeight = 42.sp, tnum = true)
+                                }
+                                androidx.compose.foundation.text.BasicTextField(
+                                    value = amount,
+                                    onValueChange = { amount = it; error = null },
+                                    singleLine = true,
+                                    textStyle = androidx.compose.ui.text.TextStyle(
+                                        fontFamily = Bone.Sans,
+                                        fontSize = 36.sp,
+                                        color = white,
+                                        fontFeatureSettings = "tnum",
+                                    ),
                                     cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
                                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Amount" })
+                                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Amount" },
+                                )
                             }
+                            MicDisc(
+                                paper = paper,
+                                listening = listening,
+                                description = "Speak amount or note",
+                                extent = 44.dp,
+                                enabled = !listening,
+                            ) { listen() }
+                        }
+                        if (listening) {
+                            Spacer(Modifier.height(10.dp))
+                            VoiceActivity(voicePhase, paper)
                         }
                     }
                 }
-            }
-            if (currencyOpen) CurrencyField("Currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
-            pendingVoiceAmount?.let { heard ->
-                val heardCurrency = heard.currency
-                    ?: com.ariadne.model.CurrencyCode.parseOrNull(currency)
-                    ?: state.trip.baseCurrency
-                val heardPlace = heard.remainder.trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-                Spacer(Modifier.height(12.dp))
-                Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge, inset = 14.dp) {
-                    Label("HEARD BY VOICE", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
-                    Spacer(Modifier.height(4.dp))
-                    Title(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency), paper, size = 26.sp)
-                    if (heardPlace.isNotBlank()) {
-                        Spacer(Modifier.height(2.dp))
-                        Body("Place or item · $heardPlace", paper, serif = true, italic = true, color = paper.ink, size = 14.sp)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Body("Check what was heard before filling your expense.",
-                        paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
-                    Spacer(Modifier.height(9.dp))
-                    Action(
-                        if (heardPlace.isNotBlank() && merchant.isBlank()) "Use price & place" else "Yes, use this price",
-                        paper,
-                        {
+                if (currencyOpen) {
+                    Spacer(Modifier.height(10.dp))
+                    CurrencyField("Currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
+                }
+
+                pendingVoiceAmount?.let { heard ->
+                    val heardCurrency = heard.currency
+                        ?: com.ariadne.model.CurrencyCode.parseOrNull(currency)
+                        ?: state.trip.baseCurrency
+                    val heardPlace = heard.remainder.trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+                    Spacer(Modifier.height(12.dp))
+                    Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge, inset = 14.dp) {
+                        Label("Heard by voice", paper, color = paper.blue)
+                        Spacer(Modifier.height(4.dp))
+                        Title(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency), paper, size = 26.sp, tnum = true)
+                        if (heardPlace.isNotBlank()) {
+                            Spacer(Modifier.height(2.dp))
+                            Body("Place or item · $heardPlace", paper, color = paper.ink, size = 13.sp)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Body("Check what was heard before filling your expense.", paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+                        Spacer(Modifier.height(10.dp))
+                        PillButton(
+                            label = if (heardPlace.isNotBlank() && merchant.isBlank()) "Use price & place" else "Use this price",
+                            paper = paper,
+                            filled = true,
+                        ) {
                             amount = com.ariadne.model.Money.ofMinor(heard.minor).format(heardCurrency, grouping = false)
                             currency = heardCurrency.code
                             if (heardPlace.isNotBlank() && merchant.isBlank()) {
@@ -483,143 +542,200 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                                 detailsOpen = true
                             }
                             pendingVoiceAmount = null
-                        },
-                        accent = true,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    QuietAction("Keep as note instead", paper, {
-                        val fallbackText = buildString {
-                            if (heardPlace.isNotBlank()) append(heardPlace).append(" · ")
-                            append(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency))
                         }
-                        val result = com.ariadne.app.ExpenseNotes.append(note, fallbackText)
-                        note = result.text
-                        notesOpen = true
-                        pendingVoiceAmount = null
-                    }, color = paper.inkSoft)
-                    QuietAction("Dismiss", paper, { pendingVoiceAmount = null }, color = paper.inkFaint)
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-            Row(Modifier.fillMaxWidth().clip(fieldShape).background(paper.sunk).border(1.dp, paper.edgeStrong, fieldShape)
-                .heightIn(min = 48.dp).tap("Open existing expenses") {
-                    model.keepManualDraft(com.ariadne.app.ManualExpenseDraft(tripId, amount, currency, date, merchant, note, categoryName))
-                    focus.clearFocus(); keyboard?.hide()
-                    model.go(Route.Record(com.ariadne.model.LocalDay.parseOrNull(date)))
-                }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center) {
-                Box(Modifier.size(23.dp).background(ink, CircleShape), contentAlignment = Alignment.Center) {
-                    Body("+", paper, color = white, size = 20.sp, lineHeight = 23.sp)
-                }
-                Spacer(Modifier.width(14.dp))
-                Title("Add from your expenses list", paper, size = 20.sp, lineHeight = 25.sp)
-            }
-            Spacer(Modifier.height(22.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Rule(paper, Modifier.weight(1f)); Body("OR", paper, color = paper.inkSoft, size = 10.sp); Rule(paper, Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(16.dp))
-            ManualChoiceCard("DATE", com.ariadne.model.LocalDay.parseOrNull(date)?.iso ?: "Select date", Glyph.Date, paper) { dateOpen = !dateOpen }
-            if (dateOpen) {
-                Spacer(Modifier.height(12.dp))
-                LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
-                Spacer(Modifier.height(8.dp))
-                QuietAction("Use today", paper, { date = (state.calendarToday ?: state.today)?.iso.orEmpty(); error = null })
-            }
-            Spacer(Modifier.height(12.dp))
-            PaymentChoices(state.trip?.lastPaymentMethod, paper) { model.choosePayment(it) }
-            if (category in state.trip?.receiptRequiredCategories.orEmpty()) {
-                Body("${category?.label} needs a receipt photo. Save keeps this expense for review, outside totals; attach the photo in its details.", paper)
-            }
-            ManualChoiceCard("CATEGORY", category?.label ?: "Choose a category", Glyph.Trip, paper) { categoryOpen = !categoryOpen }
-            if (categoryOpen) {
-                Spacer(Modifier.height(12.dp))
-                ManualCategories(category, paper) { categoryName = if (category == it) null else it.name; categoryOpen = false }
-            }
-            Spacer(Modifier.height(12.dp))
-            Column(Modifier.fillMaxWidth().border(1.dp, paper.edge, fieldShape).padding(horizontal = 20.dp, vertical = 10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Icon(Glyph.Record, paper, size = 22.dp, color = paper.inkSoft)
-                    Column(Modifier.weight(1f).heightIn(min = 52.dp).tap("Edit expense note") { notesOpen = !notesOpen },
-                        verticalArrangement = Arrangement.Center) {
-                        Body("NOTES (OPTIONAL)", paper, color = paper.inkSoft, size = 10.sp, lineHeight = 16.sp)
-                        Spacer(Modifier.height(3.dp))
-                        Body(if (notesOpen) "Edit your note below" else note.take(70).ifBlank { "Add a note…" },
-                            paper, color = paper.inkFaint, size = 14.sp, lineHeight = 20.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            QuietAction("Keep as note instead", paper, {
+                                val fallbackText = buildString {
+                                    if (heardPlace.isNotBlank()) append(heardPlace).append(" · ")
+                                    append(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency))
+                                }
+                                val result = com.ariadne.app.ExpenseNotes.append(note, fallbackText)
+                                note = result.text
+                                notesOpen = true
+                                pendingVoiceAmount = null
+                            }, color = paper.inkSoft)
+                            QuietAction("Dismiss", paper, { pendingVoiceAmount = null }, color = paper.inkFaint)
+                        }
                     }
-                    MicDisc(paper, listening, "Add an offline English voice note", extent = 44.dp,
-                        enabled = !listening) { listen() }
                 }
-                if (listening) {
+
+                Spacer(Modifier.height(16.dp))
+                Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
+                    val parsedDate = com.ariadne.model.LocalDay.parseOrNull(date)
+                    val todayRef = state.calendarToday ?: state.today
+                    val dateShown = when {
+                        parsedDate == null -> "Select date"
+                        todayRef != null && parsedDate == todayRef -> "Today, ${parsedDate.humanDate()}"
+                        else -> parsedDate.humanDate()
+                    }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .tap("Choose date") { dateOpen = !dateOpen }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Glyph.Date, paper, size = 18.dp, color = paper.inkSoft)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Label("Date", paper, color = paper.inkSoft)
+                                Spacer(Modifier.height(2.dp))
+                                Body(dateShown, paper, color = paper.ink, size = 14.sp)
+                            }
+                        }
+                        Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.inkFaint)
+                    }
+                    if (dateOpen) {
+                        Spacer(Modifier.height(10.dp))
+                        val openDays = model.daysOpenForFiling().takeLast(6)
+                        if (openDays.isNotEmpty()) {
+                            @OptIn(ExperimentalLayoutApi::class)
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                openDays.forEach { d ->
+                                    val label = if (todayRef != null && d == todayRef) "Today" else "${d.day} ${listOf("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")[(d.month - 1).coerceIn(0, 11)]}"
+                                    SelectableChip(label = label, selected = d.iso == date, paper = paper) {
+                                        date = d.iso
+                                        error = null
+                                        dateOpen = false
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                        }
+                        LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+                    Rule(paper, color = paper.edge)
+                    Spacer(Modifier.height(14.dp))
+
+                    Label("Category", paper, color = paper.inkSoft)
                     Spacer(Modifier.height(8.dp))
-                    VoiceActivity(voicePhase, paper)
+                    ManualCategories(category, paper) { categoryName = if (category == it) null else it.name }
+                    if (category in state.trip.receiptRequiredCategories) {
+                        Spacer(Modifier.height(8.dp))
+                        Body(
+                            "${category?.label} needs a receipt photo. Save keeps this expense for review until a photo is attached.",
+                            paper,
+                            color = paper.inkSoft,
+                            size = 12.sp,
+                            lineHeight = 17.sp,
+                        )
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+                    Rule(paper, color = paper.edge)
+                    Spacer(Modifier.height(14.dp))
+
+                    PaymentChoices(state.trip.lastPaymentMethod, paper) { model.choosePayment(it) }
                 }
-                if (notesOpen) {
-                    Spacer(Modifier.height(10.dp))
-                    LineField("Your note", note, "Add a note…", paper, onChange = { note = it; error = null },
-                        serif = false, textSize = 14.sp, singleLine = false)
-                    Spacer(Modifier.height(8.dp))
-                    Body("English voice · on-device on Android · detected prices always need your confirmation", paper, color = paper.inkFaint, size = 10.sp, lineHeight = 15.sp)
-                    if (note.length > 1800) Body("${note.length} / 2,000 characters", paper, size = 11.sp)
+
+                Spacer(Modifier.height(14.dp))
+                Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .tap("Toggle merchant and note") { detailsOpen = !detailsOpen; notesOpen = detailsOpen },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Label("Merchant & note (optional)", paper, color = paper.inkSoft)
+                            Spacer(Modifier.height(2.dp))
+                            val summary = listOfNotNull(
+                                merchant.takeIf { it.isNotBlank() },
+                                note.takeIf { it.isNotBlank() }?.take(48),
+                            ).joinToString(" · ").ifBlank { "Add shop name or note…" }
+                            Body(summary, paper, color = if (merchant.isBlank() && note.isBlank()) paper.inkFaint else paper.ink, size = 13.sp)
+                        }
+                        Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.inkFaint)
+                    }
+                    if (detailsOpen || notesOpen || merchant.isNotBlank() || note.isNotBlank()) {
+                        Spacer(Modifier.height(12.dp))
+                        LineField(
+                            "Merchant or place",
+                            merchant,
+                            "Where was it?",
+                            paper,
+                            onChange = { merchant = it.take(60) },
+                            serif = false,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        LineField(
+                            "Note",
+                            note,
+                            "Add a note…",
+                            paper,
+                            onChange = { note = it; error = null },
+                            serif = false,
+                            textSize = 14.sp,
+                            singleLine = false,
+                        )
+                        if (note.length > 1800) {
+                            Spacer(Modifier.height(4.dp))
+                            Body("${note.length} / 2,000 characters", paper, size = 11.sp, tnum = true)
+                        }
+                    }
+                }
+
+                error?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Body(it, paper, color = paper.blue, size = 13.sp, lineHeight = 18.sp)
                 }
             }
-            QuietAction(if (detailsOpen) "Hide optional details" else "More details", paper, { detailsOpen = !detailsOpen })
-            if (detailsOpen) LineField("Merchant or place · optional", merchant, "Where was it?", paper,
-                onChange = { merchant = it.take(60) }, serif = false)
-            error?.let { Body(it, paper, color = paper.ink, size = 12.sp, lineHeight = 18.sp); Spacer(Modifier.height(10.dp)) }
-            Spacer(Modifier.height(18.dp))
-            Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape).background(ink)
-                .tap("Add Expense", enabled = !state.busy && !listening) {
-                    error = model.saveManualEntry(amount, currency, date, merchant, category, note)
-                    if (error == null) { focus.clearFocus(); keyboard?.hide() }
-                }.padding(horizontal = 20.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
-                Title(if (state.busy) "Saving…" else "Add Expense", paper, color = white, size = 23.sp, lineHeight = 28.sp)
+
+            // Sticky bottom CTA bar so Save expense stays immediately reachable.
+            if (state.trip != null && state.trip.acceptsCaptures) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(paper.raised)
+                ) {
+                    Rule(paper, color = paper.edge)
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = if (wide) 36.dp else Bone.Margin, vertical = 12.dp),
+                    ) {
+                        Action(
+                            text = if (state.busy) "Saving…" else "Save expense",
+                            paper = paper,
+                            onClick = {
+                                error = model.saveManualEntry(amount, currency, date, merchant, category, note)
+                                if (error == null) { focus.clearFocus(); keyboard?.hide() }
+                            },
+                            accent = true,
+                            enabled = !state.busy && !listening,
+                            corner = Bone.RadiusFull,
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.height(24.dp))
-            ManualTravelFooter(paper)
         }
     }
 }
 
-@Composable
-private fun ManualChoiceCard(title: String, value: String, glyph: Glyph, paper: Paper, onClick: () -> Unit) {
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(shape).border(1.dp, paper.edge, shape)
-        .tap("Choose ${title.lowercase()}", onClick = onClick).padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        Icon(glyph, paper, size = 22.dp, color = paper.inkSoft)
-        Column(Modifier.weight(1f)) {
-            Body(title, paper, color = paper.inkSoft, size = 10.sp, lineHeight = 16.sp)
-            Spacer(Modifier.height(3.dp))
-            Body(value, paper, color = paper.inkFaint, size = 14.sp, lineHeight = 20.sp)
-        }
-        Icon(Glyph.Chevron, paper, size = 16.dp, color = paper.inkSoft)
-    }
-}
-
-@Composable
-private fun ManualTravelFooter(paper: Paper) {
-    com.ariadne.design.ManualTravelFooterArtwork(paper, Modifier.fillMaxWidth().height(80.dp))
-}
-
-/** Natural-width labels wrap to new rows; none are shortened to fit a three-column grid. */
+/** Natural-width category chips that wrap cleanly at any font scale. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ManualCategories(selected: Category?, paper: Paper, onSelect: (Category) -> Unit) {
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Category.entries.forEach { category ->
-            val chosen = category == selected
-            Box(Modifier.heightIn(min = 48.dp)
-                .background(if (chosen) paper.ink else paper.raised)
-                .border(Bone.Hairline, if (chosen) paper.ink else paper.edgeStrong)
-                .tap("Choose ${category.label}", role = Role.Checkbox) { onSelect(category) }
-                .semantics { toggleableState = if (chosen) ToggleableState.On else ToggleableState.Off }
-                .padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-                // Body allows wrapping at large text sizes, unlike the one-line Label component.
-                Body(category.label, paper, color = if (chosen) paper.onBlue else paper.inkMid,
-                    size = 13.sp, lineHeight = 19.sp)
-            }
+            SelectableChip(
+                label = category.label,
+                selected = category == selected,
+                paper = paper,
+            ) { onSelect(category) }
         }
     }
 }
