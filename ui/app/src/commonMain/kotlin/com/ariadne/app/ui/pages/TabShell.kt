@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ariadne.design.Bone
 import com.ariadne.design.Page
 import com.ariadne.design.Paper
 import com.ariadne.design.ScrollRail
@@ -48,7 +49,7 @@ internal fun TabShellPage(
                 Modifier
                     .weight(1f)
                     .verticalScroll(scroll)
-                    .padding(bottom = 40.dp),
+                    .padding(bottom = Bone.DockClearance),
             ) { content() }
             // The measure hangs in the margin, level with the text it measures and
             // never on top of it.

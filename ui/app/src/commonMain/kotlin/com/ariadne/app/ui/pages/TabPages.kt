@@ -144,7 +144,7 @@ internal fun TabPage(
                         Modifier
                             .weight(1f)
                             .verticalScroll(scroll)
-                            .padding(bottom = 40.dp),
+                            .padding(bottom = Bone.DockClearance),
                     ) { content() }
                     Box(Modifier.fillMaxHeight().padding(start = 10.dp)) {
                         ScrollRail(scroll, paper, Modifier.fillMaxHeight().offset(x = 4.dp))
@@ -156,7 +156,7 @@ internal fun TabPage(
                         Modifier
                             .fillMaxWidth()
                             .verticalScroll(scroll)
-                            .padding(bottom = 40.dp),
+                            .padding(bottom = Bone.DockClearance),
                     ) { content() }
                     ScrollRail(
                         scroll,

@@ -125,7 +125,7 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
     }) {
         Column(
             Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
-                .padding(bottom = 40.dp),
+                .padding(bottom = Bone.DockClearance),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Label("01  —  MORE", paper, color = paper.blue, size = 10.sp, tracking = 1.8.sp,

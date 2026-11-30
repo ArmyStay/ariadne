@@ -535,13 +535,13 @@ public fun ScrollingMargin(
     Box(Modifier.fillMaxSize().background(ground ?: paper.bg).clipToBounds(), contentAlignment = Alignment.TopCenter) {
         if (backdrop != null) Box(Modifier.fillMaxSize()) { backdrop() }
         Row(Modifier.widthIn(max = if (wide) Grid.Spread + Bone.MarginWide * 2 else Dp.Unspecified).fillMaxSize()) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .verticalScroll(scroll)
-                    .padding(horizontal = margin, vertical = vertical),
-            ) { content(scroll) }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxSize()
+                        .verticalScroll(scroll)
+                        .padding(start = margin, end = margin, top = vertical, bottom = Bone.DockClearance),
+                ) { content(scroll) }
             Box(
                 Modifier
                     .fillMaxHeight()

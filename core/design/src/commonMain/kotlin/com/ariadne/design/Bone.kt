@@ -148,6 +148,10 @@ public object Bone {
 
     public val FieldHeight: Dp = 52.dp
     public val ButtonHeight: Dp = 56.dp
+    /** Height of the bottom dock plus its seated shutterclearance, for bottom scroll padding. */
+    public val DockClearance: Dp = 104.dp
+    /** Paper fade band above the bottom dock so scrolling content never clips hard. */
+    public val DockFadeHeight: Dp = 28.dp
     public val Radius: Dp = 10.dp
     public val RadiusLarge: Dp = 16.dp
 
