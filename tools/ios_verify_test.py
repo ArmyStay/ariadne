@@ -77,6 +77,15 @@ class IosVerifyTests(unittest.TestCase):
         picked = choose_device({"runtimes": [r]}, {"devices": {r["identifier"]: [device(available=False), device("iPhone 17")]}})
         self.assertEqual(picked["name"], "iPhone 17")
 
+    def test_prefers_numbered_iphone_over_unnumbered_iphone_air_on_ios_26(self):
+        r = runtime("26.5")
+        picked = choose_device({"runtimes": [r]}, {"devices": {
+            r["identifier"]: [device("iPhone Air"), device("iPhone 17 Pro"), device("iPhone 17")],
+        }})
+        self.assertEqual(picked["name"], "iPhone 17")
+        air_only = choose_device({"runtimes": [r]}, {"devices": {r["identifier"]: [device("iPhone Air")]}})
+        self.assertEqual(air_only["name"], "iPhone Air")
+
     def test_rejects_missing_old_and_unavailable_runtimes(self):
         for r in [runtime("16.4"), runtime(available=False)]:
             with self.assertRaises(RuntimeError):
@@ -147,6 +156,9 @@ class IosVerifyTests(unittest.TestCase):
             probes = [args for args, _, _ in runner.calls if args[0] == "/bin/ps"]
             self.assertEqual(len(probes), 2, "Check the original PID before AND after screenshot")
             self.assertTrue(all(args[args.index("-p") + 1] == "1234" and "-ww" in args for args in probes))
+            launch_cmd = next(args for args, _, _ in runner.calls if "launch" in args)
+            self.assertTrue(any(arg.startswith("--stdout=") for arg in launch_cmd))
+            self.assertTrue(any(arg.startswith("--stderr=") for arg in launch_cmd))
             self.assertFalse(any("booted" in args for args, _, _ in runner.calls))
 
     def test_launch_failure_or_early_crash_never_produces_success_screenshot(self):
