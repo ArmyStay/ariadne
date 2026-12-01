@@ -37,6 +37,8 @@ import com.ariadne.design.Icon
 import com.ariadne.design.Label
 import com.ariadne.design.Motion
 import com.ariadne.design.Numeral
+import androidx.compose.ui.semantics.selected
+import com.ariadne.app.SetupLanguage
 import com.ariadne.design.Optical
 import com.ariadne.design.Paper
 import com.ariadne.design.Rule
@@ -228,6 +230,100 @@ private fun CurrencyRow(
             // A short blue tab under the code: the one mark that says "this one",
             // in the palette's only chromatic value.
             Box(Modifier.width(14.dp).height(2.dp).background(paper.blue))
+        }
+    }
+}
+
+/**
+ * The language, chosen in the same row the currencies are.
+ *
+ * Settings used to answer "which language" twice: once here, as a row, and once
+ * immediately below inside the setup card — a second field, its own Save button, and
+ * a bundled typeface for every script. Two designs for one preference, one of them
+ * shouting. This is the row: what the app is set to, and a list that unfolds under
+ * it when asked, exactly like the currency above and below it.
+ *
+ * The native names are set in the app's own reading typeface. The bundled scripts
+ * are worth their weight on the setup page, where somebody who cannot read English
+ * still has to find their language; inside a list of eight, Latin names in a Latin
+ * face read as one column instead of four alphabets in a sampler.
+ */
+@Composable
+public fun LanguageField(
+    language: String,
+    paper: Paper,
+    onChoose: (String) -> Unit,
+) {
+    var open by remember(language) { mutableStateOf(false) }
+    val chosen = SetupLanguage.of(language)
+
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .tap("Choose a language") { open = !open }
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Glyph.Ledger, paper, size = 16.dp, color = paper.inkSoft)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Title("Language", paper, size = 17.sp)
+                Spacer(Modifier.height(3.dp))
+                Label(
+                    if (chosen == null || chosen.tag == "en") "English · the whole interface" else "The setup pages in another script",
+                    paper,
+                    color = paper.inkFaint,
+                    size = 9.sp,
+                    tracking = 1.1.sp,
+                )
+            }
+            Numeral(chosen?.nativeName ?: "English", paper, size = 15.sp, weight = FontWeight.Medium, color = paper.ink)
+            Spacer(Modifier.width(8.dp))
+            Icon(Glyph.Edit, paper, size = 14.dp, color = paper.inkFaint)
+        }
+
+        AnimatedVisibility(
+            visible = open,
+            enter = expandVertically(motionSpec(Motion.Reveal)) + fadeIn(motionSpec(Motion.Reveal)),
+            exit = shrinkVertically(motionSpec(Motion.Reveal)) + fadeOut(motionSpec(Motion.Reveal)),
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                SetupLanguage.entries.forEach { item ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .tap(item.nativeName) {
+                                onChoose(item.tag)
+                                open = false
+                            }
+                            .semantics { selected = item.tag == language }
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Body(item.nativeName, paper, size = 15.sp, color = paper.ink)
+                        Spacer(Modifier.weight(1f))
+                        if (item.tag == language) Icon(Glyph.Done, paper, size = 15.dp, color = paper.blue)
+                    }
+                    Rule(paper, color = paper.edge.copy(alpha = 0.6f))
+                }
+                Spacer(Modifier.height(8.dp))
+                // The same honesty the setup page prints: the translation is partial,
+                // and a preference that promises a language the app only half speaks is
+                // worse than one that says so.
+                if (language != "en") {
+                    Body(
+                        "The setup pages are translated. The rest of the app is in English.",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
         }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -43,10 +44,15 @@ import com.ariadne.app.SpendingRecord
 import com.ariadne.app.WaitingRecord
 import com.ariadne.app.humanDate
 import com.ariadne.design.Bone
+import com.ariadne.design.TravelGlobeArtwork
+import com.ariadne.design.Fade
 import com.ariadne.design.Body
 import com.ariadne.design.Eyebrow
+import com.ariadne.design.Glyph
+import com.ariadne.design.Icon
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
+import com.ariadne.design.MarkHead
 import com.ariadne.design.Numeral
 import com.ariadne.design.Money
 import com.ariadne.design.PageTitle
@@ -124,6 +130,16 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         }
         .sortedByDescending { it.second.first }
     val chartValues = chartBuckets(inRange, start, today, window.value)
+    // The four figures the summary strip prints. All of them are already in this
+    // frame — nothing here is a second query — and each answers a question the total
+    // alone cannot: how big the biggest day was, what the arithmetic worked out per
+    // day, what is still owed an amount, and what the trip as a whole has come to.
+    val daysWithSpend = converted.groupBy { it.date }.mapValues { (_, rows) -> rows.sumOf { it.homeMinor ?: 0L } }
+    val busiestDay = daysWithSpend.maxByOrNull { it.value }?.let { (day, spent) -> spent to day }
+    val largestRow = converted.maxByOrNull { it.homeMinor ?: 0L }?.homeMinor ?: 0L
+    val daysInWindow = elapsedDays(PaceScope.Window(start, today), today)
+    val tripStretch = scoped.filter { it.date <= today }
+    val tripDays = elapsedDays(PaceScope.Trip(tripStretch.minByOrNull { LocalDay.toEpochDay(it.date) }?.date ?: start, today), today)
     // "3 kept · 1 waiting" for the scope on screen, counted from the same function the
     // timeline and the record use, so the three pages cannot disagree again.
     val scopeCounts = DayCounts(
@@ -137,6 +153,23 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         wide,
         railDocked = state.railDocked,
         onToggleRail = { model.toggleRail() },
+        // The page had no backdrop at all, which is why it read as the plainest of
+        // the four. The same globe the timeline uses, hung off the top corner and
+        // dissolved downwards, so Stats belongs to the book without a second picture
+        // being drawn for it.
+        backdrop = {
+            TravelGlobeArtwork(
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopEnd,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(if (wide) 460.dp else 380.dp)
+                    .offset(x = if (wide) 110.dp else 80.dp, y = if (wide) (-160).dp else (-130).dp),
+                opacity = if (paper.isNight) 0.22f else 0.72f,
+                edgeFade = Fade.Vertical,
+                paper = paper,
+            )
+        },
         rail = {
             RailFigure(
                 if (allTrips.value) "all trips" else "this trip",
@@ -192,6 +225,38 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             // cannot be fixed by setting a rate, and an amount with no rate cannot be
             // fixed by adding a figure; they were once one sentence that named the
             // wrong remedy for both.
+            // The strip: four asked-and-answered pairs, in the same card the rest of
+            // the page uses. It sits under the total rather than above it, because the
+            // total is still the headline and these are the footnotes it earns.
+            Spacer(Modifier.height(14.dp))
+            Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                StatsFigureRow(
+                    left = "Busiest day" to (
+                        busiestDay?.let { (spent, day) ->
+                            "${MoneyValue.ofMinor(spent).formatWithSymbol(state.spendingHomeCurrency)} on ${day.humanShort()}"
+                        } ?: "No day with a figure yet"
+                        ),
+                    right = "Largest expense" to if (largestRow > 0L) {
+                        MoneyValue.ofMinor(largestRow).formatWithSymbol(state.spendingHomeCurrency)
+                    } else {
+                        "—"
+                    },
+                    paper = paper,
+                )
+                Spacer(Modifier.height(12.dp))
+                Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+                Spacer(Modifier.height(12.dp))
+                StatsFigureRow(
+                    left = "Days in this view" to "$daysInWindow ${if (daysInWindow == 1) "day" else "days"}",
+                    right = if (allTrips.value) {
+                        "Trips on device" to "${state.trips.size}"
+                    } else {
+                        "Days with spending" to "${daysWithSpend.size} of $tripDays"
+                    },
+                    paper = paper,
+                )
+            }
+
             UnresolvedNotices(
                 waiting = waitingInRange,
                 unconverted = unconvertedInRange,
@@ -229,6 +294,36 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 CurrencyBreakdown(currencyTotals, paper)
             }
         }
+        // ── Export, beside the figures it exports ─────────────────────────────
+        //
+        // The archive was a Settings concern with a whole page behind it, three taps
+        // from the numbers it contains. It is a Stats concern: this is the page where
+        // somebody looks at what a trip cost and decides they want a copy. The page it
+        // opens has not changed; the shortcut to it now sits where the spending is.
+        Spacer(Modifier.height(24.dp))
+        MarkHead("Export", paper, trailing = "a local copy", topGap = 0.dp)
+        Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Glyph.Share, paper, size = 18.dp, color = paper.blue)
+                Spacer(Modifier.width(12.dp))
+                RowTitle("Keep a copy of this record", paper, size = 16.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            Body(
+                "A ZIP archive of every trip, receipt photograph and rate on this device. " +
+                    "It is not encrypted, and it leaves only when you save it somewhere.",
+                paper,
+                color = paper.inkSoft,
+                size = 12.sp,
+                lineHeight = 17.sp,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillButton("Export archive", paper, solid = true) { model.go(Route.DataExport) }
+                PillButton("Restore", paper) { model.go(Route.DataExport) }
+            }
+        }
+
         if (state.spendingLoaded && records.isEmpty()) {
             Spacer(Modifier.height(16.dp))
             Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
@@ -828,5 +923,19 @@ internal fun SpendingAmount(label: String, amount: Long, currency: CurrencyCode,
             paper,
             size = if (wide) 37.sp else 30.sp,
         )
+    }
+}
+
+/** Two labelled figures side by side: the strip's one row shape. */
+@Composable
+private fun StatsFigureRow(left: Pair<String, String>, right: Pair<String, String>, paper: Paper) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        listOf(left, right).forEach { (label, value) ->
+            Column(Modifier.weight(1f)) {
+                Label(label, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.1.sp)
+                Spacer(Modifier.height(3.dp))
+                Body(value, paper, color = paper.ink, size = 13.sp, lineHeight = 18.sp, tnum = true)
+            }
+        }
     }
 }

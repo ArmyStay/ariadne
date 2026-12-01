@@ -465,34 +465,49 @@ hero's lower third and fades the artwork into the page background. It bleeds 12 
 the scroll rail at the right before fading back to the page stock. The balance panel's
 crop follows the same globe scene beneath its deeper navy overlay.
 
-The hero is **190 dp high on a phone and 218 dp on a wide layout** when a trip is
-selected, matching the roomier source composition. The same 190/218 dp height applies
-to the no-trip introduction.
+The hero's height is its content's, not a fixed box: the block measures a little over
+the display line (62–66 dp) plus the dated subtitle, so the gap between the eyebrow and
+the title is the type's own leading. A fixed 158–190 dp box with the words centred in it
+left a hole under the rule on a short name — "korea" sat under a gap wide enough to read
+as a missing element — and gave back nothing when the name was long.
+
+**Night stock.** `TravelGlobeArtwork` prints one of two paintings: `home_globe` on light
+paper and `home_globe_night` at night, chosen from `Paper.isNight` (or an explicit
+`night` argument). Passing the palette through rather than brightening the day painting
+is what lets the artwork stay at the brightness it was made for while the type over it
+keeps its contrast. The navy balance panel is dark in both themes and keeps the day
+painting, which is why it passes `night = false` explicitly.
 
 **Rail (wide).** `today` = today's ISO or `—`; `days` = the trip's length; `closed N`;
 `waiting today` = `stack.size`; `on this day`.
 
 **Open trip, top to bottom:**
 
-1. a dark, rounded daily-spend panel with the correctly scoped `dayTotalMinor`,
-   `Finished today` or the current day's waiting count, and **Close Day**
-   (`openCloseDay(today)`). Globe artwork is repeated at low opacity inside the panel;
-2. a square-corner outlined action, **Add an expense manually**, opens the photo-free
-   confirmed-entry form, with a **52 dp round microphone** (`MicDisc`) to its right —
-   the home page's voice entry (see below);
-3. an underlined `The Trip` heading with the trip's start and end dates;
-4. four rounded `HomeShortcut` rows:
+1. a dark, rounded balance panel: the correctly scoped `tripTotalMinor`, today's figure,
+   the waiting count when there is one, and **Close Day** (`openCloseDay(today)`) — or
+   **Set a budget** when the trip has no fence. Globe artwork is repeated at low opacity
+   inside the panel. It carries no per-day pace line: the pace belongs on Stats, beside
+   the report window it is measured over, and two figures under one headline read as a
+   dashboard;
+2. one wide **pill**, **Add an expense manually** (filled disc, `Glyph.Plus`), opening the
+   photo-free form, with a **56 dp round microphone** (`MicDisc`) beside it — the home
+   page's voice entry (see below). The card is a pill rather than a panel because it
+   floats between the balance and the ledger;
+3. `MarkHead` **The Trip** with the trip's start and end dates on the right;
+4. four `HomeLedgerRow` rows in one hairline card — a serif name over a tracked caption:
 
-| Row label (serif) | Detail (below, sans) | Lands on |
+| Row (serif name) | Caption | Lands on |
 | --- | --- | --- |
 | `Trips` | `the register` (one trip) / `N in the register` | `Trips` |
 | `Timeline` | `N of M days closed` | `Days` |
-| `The record` | `N kept today` | `Record(today)` |
+| `The record` | `nothing kept today` / `N kept today` | `Record(today)` |
 | `Search what you kept` | `by shop, price, day` | `Search` |
 
-5. a **recent records** section across the trip, with up to four newest items; manual
-   entries use a `MANUAL` placeholder instead of a photograph;
-6. closing line: "No account. No sync. The record stays here."
+5. closing line: "No account. No sync. The record stays here."
+
+The recent-entries strip that used to sit under the ledger is gone: the four rows above
+it already answer "what have I kept", and on a phone the strip pushed the last two rows
+of the index below the fold.
 
 **The home microphone.** Opens the shared `Route.ManualEntry` page and requests an
 offline English dictation. Android uses the bundled Vosk model, never a recognition-service
@@ -766,6 +781,12 @@ Paper, with the page's weather drawn on it (`ScannerArt.kt`, §5.9.1): soft fiel
 plane — all placed in fractions of the canvas, so a tall phone and a wide window get
 the same page composed twice. Nothing is a bitmap and nothing is cropped.
 
+The page follows the theme. It used to be dark in every theme (`Bone.CaptureWell`,
+`CaptureSurface`, white ink) — right for a viewfinder, wrong for a page: on light paper
+it looked like a different app one tap from Home. On light stock the well is now the
+page's own `bg` with the frame inset on `raised` paper and ink at full strength; at night
+it is the dark ground it always was. The frame itself is dark in both.
+
 | Element | Text | Control |
 | --- | --- | --- |
 | top-left | **CLOSE** | `closeShutter()` |
@@ -885,6 +906,17 @@ reduced. Date labels and range selection have their own space.
 5. **Spending over time:** monthly totals (up to the most recent twelve months) for
    `All time`, or daily totals for shorter ranges. Empty days remain in the daily plot so
    gaps are legible.
+6. **The figures strip** (`StatsFigureRow`), directly under the total: busiest day (its
+   figure and date), largest single expense, days in the view, and days with spending
+   out of the trip's elapsed days — or trips on device when the scope is all trips. Every
+   number is read from the records already in frame; none of them is a second query.
+7. **Export,** at the foot of the page: a `Keep a copy of this record` card with
+   **Export archive** and **Restore**, both opening `Route.DataExport`. Export belongs
+   here beside the figures it contains; More keeps a shortcut to the same page.
+
+**Backdrop.** Stats now carries the same globe as the timeline — cropped to the top
+corner and dissolved downwards — instead of bare stock. It is the page's only picture and
+it is the reason the page no longer reads as the plainest of the four.
 
 ### 5.12 Trip — legacy route
 
@@ -973,10 +1005,21 @@ expand on demand, reducing the phone scroll without hiding what each section con
 | `Base currency` | `CurrencyField` → `editTripCurrency` | `Every total is stated in this one` |
 | `Home currency` | `CurrencyField` → `editTripHomeCurrency` | `Shared home currency for every trip and report`; changing it updates all trips' conversion target |
 | `Dates` | read-out | today's ISO date + `, ISO order`; `—, ISO order` when no day is open |
-| `Paper` | three chips | `Light paper, always` · `Follows this device's light or dark setting` · `Night paper: the same design on dark stock` |
+| `Appearance` | `SegmentedControl` | `Light paper, always` · `Follows this device's light or dark setting` · `Night paper: the same design on dark stock` |
+| `Language` | `LanguageField` → `confirmSetup(tag, …)` | `English · the whole interface` or `The setup pages in another script` |
+| `Home currency` | `CurrencyField` → `editTripHomeCurrency` | `Shared across all trips and spending stats` |
+| `Trip base currency` | `CurrencyField` → `editTripCurrency` | `Totals for the current trip` |
 
-The Paper chips read `Light`, `System`, `Night` and call `setTheme(...)`; fresh settings
-default to `Light`, and the chosen one is drawn in `paper.blue`.
+The appearance chips read `Light`, `Dark`, `System` and call `setTheme(...)`; fresh
+settings default to `Light`, and the chosen one is drawn in `paper.blue`. The words are
+the ones every phone uses: the book's own names for the two papers survive in the note
+underneath, where there is room for them.
+
+Language appears once. It used to be offered twice on this page — a row, and then the
+setup card immediately below it with its own field, its own Save button and the bundled
+script typeface — which is two designs for one preference. The card belongs to first run,
+where somebody who cannot read English needs the native names set in their own script;
+`LanguageField` is the row, and it sets its list in the app's reading face.
 
 **Exchange rates.** One row per currency in use, the selected home currency, plus
 `THB`, `USD`, `EUR`, `GBP`, and `JPY`. The home-currency pair is included in the explicit
@@ -1016,20 +1059,32 @@ this is the one action in the app you cannot take back."* Armed, the block becom
 
 ### 5.17 More, manual entry, export, and legal pages
 
-**More.** The hub uses a small `ARIADNE / YOUR BOOK` masthead and a compact current-trip
-strip showing the selected home currency, instead of the large decorative sky/plane at the
-top. Two concise shortcuts—**Trips** and **Add an expense**—lead into **On this device**
-(Settings & profile, Reminders, Export your record) and **About Ariadne** (Privacy policy,
-Terms of use). Settings and legal groups sit side-by-side on wide windows; shortcuts stack
-at larger phone font scales. Navigation continues to use the existing routes and bottom dock.
+**More.** One `PageTitle`, a solid trip card, then groups of `MoreRow`s at 64 dp:
 
-**Feedback.** A **Help make it better** panel offers Problem / Suggestion / Something
-else, a multiline note (up to 2,000 characters), and **COPY FEEDBACK**. The topic and
-message are retained across activity recreation. The button copies the supplied text
-only; no trip names, currencies, counts, amounts or photos are attached automatically.
-It does not send email or submit a ticket. A failed/missing clipboard shows a truthful
-error; editing resets the Copied confirmation. The note remains editable/selectable
-for manual copying. No unconfigured contact address or support-response promise is shown.
+| Group | Rows |
+| --- | --- |
+| — | `Trips` · `Categories` · `Language & currency` · `The evening reminder` |
+| — | `Export & backup` (a shortcut to the same page Stats links to) · `How Ariadne works` |
+| The feedback card | see below |
+| — | `Privacy` · `Terms of use` |
+
+Privacy and Terms sit under the feedback card rather than in a group of their own above
+it: somebody who has just read the privacy note is the person most likely to have
+something to say about it. Export is a Stats concern now — it is the page where a person
+is looking at what a trip cost and wants a copy — and the row here is the shortcut.
+
+**Feedback.** A card, not a form floating on the page: a heart, `Tell us how it went`, then
+one sentence saying plainly that the app has no server and the note is copied for the
+person to paste somewhere they choose. Three chips (`Problem`, `Suggestion`, `Question`),
+a note field (`LineField`, capped at 2,000 characters with a live counter), **Clear** and
+**Copy the note** (`copyFeedbackNote`).
+
+Only the topic and the text are copied; no trip names, currencies, counts, amounts or
+photographs are attached. Nothing is sent, no ticket is opened and no reply is promised.
+The result is printed on the card directly under the control that caused it — `Copied.` or
+the clipboard's own failure — because a button that reports somewhere else is how the old
+form left people pressing it twice. Editing the note clears the confirmation
+(`clearFeedbackCopy`).
 
 **Manual entry.** All entry points use the same reference-led **Add an Expense** page.
 It owns its icon back header and hides the shared dock on this route only. The italic
