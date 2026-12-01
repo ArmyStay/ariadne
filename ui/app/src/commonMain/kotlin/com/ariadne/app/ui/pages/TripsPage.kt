@@ -53,8 +53,13 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
     Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.widthIn(max = 820.dp).fillMaxWidth().height(400.dp)) {
             TripsSky(paper, Modifier.fillMaxWidth().height(220.dp))
-            TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).offset(x = 128.dp, y = 95.dp)
-                .width(290.dp).height(350.dp), opacity = if (paper.isNight) 0.12f else 0.15f)
+            TravelGlobeArtwork(
+                Modifier.align(Alignment.TopEnd).offset(x = 128.dp, y = 95.dp)
+                    .width(340.dp).height(400.dp),
+                opacity = if (paper.isNight) 0.12f else 0.15f,
+                edgeFade = Fade.Vertical,
+                paper = paper,
+            )
         }
         Row(Modifier.widthIn(max = 820.dp).fillMaxSize().padding(horizontal = if (wide) 40.dp else Bone.Margin)) {
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll).padding(top = 8.dp, bottom = Bone.DockClearance)) {

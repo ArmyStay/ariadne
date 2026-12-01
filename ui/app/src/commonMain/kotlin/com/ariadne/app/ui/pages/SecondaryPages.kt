@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.Brush
+import com.ariadne.design.Fade
 import com.ariadne.design.TravelGlobeArtwork
 import com.ariadne.design.TripStockPhoto
 import androidx.compose.ui.draw.shadow
@@ -122,8 +123,16 @@ private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
 public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
     Page(paper, wide, backdrop = {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(paper.blueWash.copy(alpha = 0.48f), paper.bg)))) {
-            TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).offset(x = 80.dp, y = (-80).dp)
-                .width(if (wide) 480.dp else 300.dp).height(350.dp), opacity = if (paper.isNight) 0.12f else 0.48f)
+            // Full bleed behind the page's own inset, faded by alpha rather than by a
+            // rectangle of paper: the washing runs off the edge of the window in both
+            // directions and dissolves into the stock.
+            TravelGlobeArtwork(
+                Modifier.align(Alignment.TopEnd).offset(x = 80.dp, y = (-80).dp)
+                    .width(if (wide) 520.dp else 340.dp).height(380.dp),
+                opacity = if (paper.isNight) 0.12f else 0.48f,
+                edgeFade = Fade.Horizontal,
+                paper = paper,
+            )
         }
     }) {
         Column(

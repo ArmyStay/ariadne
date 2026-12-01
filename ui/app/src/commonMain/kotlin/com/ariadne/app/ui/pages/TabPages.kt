@@ -109,6 +109,7 @@ import com.ariadne.design.QuietAction
 import com.ariadne.design.SegmentedControl
 import com.ariadne.design.Tick
 import com.ariadne.design.Title
+import com.ariadne.design.Fade
 import com.ariadne.design.TravelGlobeArtwork
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.DayCounts
@@ -589,6 +590,11 @@ private fun HomeHero(
             },
     ) {
         Box(Modifier.fillMaxSize()) {
+            // Full bleed to the page edge and faded by an alpha mask rather than by
+            // a rectangle of paper laid over it: a cut edge is a visible seam where
+            // the washing ends, and an alpha mask lets the artwork dissolve into the
+            // stock the way ink does. It is also behind the insets, so the art does
+            // not stop where the safe area starts.
             TravelGlobeArtwork(
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.TopEnd,
@@ -596,10 +602,12 @@ private fun HomeHero(
                     .align(Alignment.TopEnd)
                     .offset(y = 58.dp)
                     .requiredSize(
-                        width = if (wide) 340.dp else 290.dp,
-                        height = if (wide) 638.dp else 544.dp,
+                        width = if (wide) 400.dp else 320.dp,
+                        height = if (wide) 690.dp else 600.dp,
                     ),
                 opacity = if (paper.isNight) 0.24f else 0.78f,
+                edgeFade = Fade.Vertical,
+                paper = paper,
             )
         }
         Box(Modifier.fillMaxSize()) {
@@ -703,6 +711,11 @@ private fun HomeBalancePanel(
             alignment = BiasAlignment(horizontalBias = 1f, verticalBias = 0.42f),
             modifier = Modifier.matchParentSize(),
             opacity = 0.16f,
+            // The panel is a dark ground, so the fade uses the panel's own colour and
+            // the globe ends where the panel does rather than at a rectangle's edge.
+            edgeFade = Fade.Horizontal,
+            paper = paper.copy(bg = navy),
+            grain = true,
         )
         Column(
             Modifier

@@ -31,6 +31,7 @@ import com.ariadne.design.Label
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
 import com.ariadne.design.Title
+import com.ariadne.design.GrainOverlay
 import com.ariadne.design.TravelGlobeArtwork
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -216,6 +217,12 @@ private fun AriadneContent(
                 .imePadding()
                 .onPreviewKeyEvent { event -> handleKey(event, model, route, state) },
         ) {
+            // The stock's tooth, over the whole page ground and under every control.
+            // Paper at 3% is not decoration: a flat #F8FAFC fill at six inches reads as
+            // glass, and the fibre is what makes it read as paper. It is drawn once for
+            // the frame rather than per page, so a page turn does not re-ink it.
+            GrainOverlay()
+
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     val reduceMotion = LocalMotionPreference.current.reduced
