@@ -287,22 +287,41 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     Body(d.error, paper, color = paper.blue, size = 13.sp)
                 }
 
-                Spacer(Modifier.height(22.dp))
-                Action(
-                    text = if (state.busy) "Creating…" else "Create trip",
-                    paper = paper,
-                    onClick = { model.commitDraft() },
-                    accent = true,
-                    enabled = !state.busy,
-                    corner = Bone.RadiusFull,
-                )
-
                 if (state.trips.isEmpty()) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(20.dp))
                     OutlineAction(
                         text = "Explore with a sample trip",
                         paper = paper,
                         onClick = model::startTripDemo,
+                        enabled = !state.busy,
+                        corner = Bone.RadiusFull,
+                    )
+                }
+                // Room for the pinned bar below, so the last field never ends under it.
+                Spacer(Modifier.height(96.dp))
+            }
+
+            // The bar is pinned, not scrolled: filling in a trip is a form, and a form
+            // whose only way out is below the fold makes the person hunt for it. The
+            // same shape as the Save bar on Add Expense and the photograph's page, so
+            // "finish this page" looks the same wherever it happens.
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(paper.bg),
+            ) {
+                Rule(paper, color = paper.edgeStrong)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = if (wide) 36.dp else Bone.Margin, vertical = 12.dp),
+                ) {
+                    Action(
+                        text = if (state.busy) "Creating…" else "Create trip",
+                        paper = paper,
+                        onClick = { model.commitDraft() },
+                        accent = true,
                         enabled = !state.busy,
                         corner = Bone.RadiusFull,
                     )

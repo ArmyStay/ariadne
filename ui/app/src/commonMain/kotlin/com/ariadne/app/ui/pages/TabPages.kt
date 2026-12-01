@@ -695,7 +695,7 @@ private fun HomeBalancePanel(
     /** After 18:00 the day is due to be closed, even before anything is on it. */
     filledWhenDue: Boolean = true,
 ) {
-    val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
+    val navy = if (paper.isNight) paper.bluePressed else paper.navy
     val panelRadius = Bone.RadiusMedium
     val panelVerticalInset = 18.dp
     val shape = RoundedCornerShape(panelRadius)
