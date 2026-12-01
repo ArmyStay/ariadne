@@ -179,15 +179,22 @@ public fun AriadneBar(
                 )
             }
             if (waiting > 0 && captureEnabled) {
-                // Waiting-photo badge seated on the shutter itself, where receipts originate.
-                // It is a control in its own right — 44dp of reach around a 16dp mark —
-                // so the queue is one tap away even for a person who cannot long-press.
+                // The waiting badge rides beside the shutter, not on it.
+                //
+                // It used to sit at the shutter's top-end corner with a 44dp touch box,
+                // which is a reach that a 44dp box can only have by covering the shutter
+                // it is attached to: at every one of the four viewports the demo gate
+                // checks, the badge's box contained the shutter's centre, so a tap on the
+                // middle of the camera — the primary action in the app — opened a
+                // photograph instead. The demo gate caught it as "desktop home: timeout,
+                // route=detail"; the fix is not a smaller touch target but a place to put
+                // it. Anchored to the End and clear of the FAB, with the same 44dp reach.
                 val badgeShape = RoundedCornerShape(Bone.RadiusFull)
                 val openWaiting = onOpenWaiting
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
-                        .offset(x = 6.dp, y = (-4).dp)
+                        .offset(x = 28.dp, y = 14.dp)
                         .heightIn(min = 44.dp)
                         .widthIn(min = 44.dp)
                         .then(

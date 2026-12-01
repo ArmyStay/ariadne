@@ -112,14 +112,20 @@ destinations around the central shutter's reserved slot:
 - Selected item: `paper.ink` icon and text on a `paper.sunk` indicator.
 - The **shutter** is a `FloatingActionButton`: 56dp, `CircleShape`, **`paper.navy`**
   (`#1C3155`, sampled from the supplied dock artwork; `paper.edge` when a trip is
-  closed), aligned top-centre and offset up 20dp. Its mark is a four-point `SparkGlyph`
-  with the circle's own colour cut from its centre. The FAB's accessible name remains
-  `Take a photograph` (with the trip-wide waiting count when present).
-- **Badge** on Timeline only: a `paper.blue` circle containing the trip-wide waiting count, positioned
-  `x = 8dp, y = -6dp` from the icon's top end — a numeral, not a dot.
+  closed), aligned top-centre and offset up 20dp. Its mark is the `ApertureGlyph`.
+  The FAB's accessible name remains `Take a photograph` (with the trip-wide waiting
+  count when present).
+- **Badge** beside the shutter, never over it: a `paper.blue` numeral on `paper.raised`,
+  anchored to the shutter's End and offset `x = 28dp, y = 14dp`, with a **44dp minimum
+  touch box** so it is a control rather than a label. It used to sit at `x = 6dp,
+  y = -4dp` with the same 44dp box, and that box contained the shutter's centre at all
+  four demo viewports — tapping the middle of the camera opened a waiting photograph
+  instead. The demo gate reported it as `desktop home: timeout … route=detail`; the
+  offset, not the touch size, was the fix. `tools/android_build_config_test.py` checks
+  the arithmetic.
 - **Content descriptions**: a stacked Trips or Preferences dock includes its actual
   history parent; the FAB says `"Take a photograph"`,
-  `"Take a photograph. N waiting across this trip"`, or
+  `"Take a photograph. N waiting for a figure"`, or
   `"A closed trip takes no photographs"`.
 
 ### 1.2 Where the bar is, and where it is not
