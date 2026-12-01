@@ -4,13 +4,29 @@ import re
 import sys
 from pathlib import Path
 
-FAILURE = re.compile(r'^e: |error:|FAILED|What went wrong|Execution failed|^> (?!Task |Configure project)|Caused by:|AssertionError|tests? failed')
+# Gradle prints the reason *indented under* "* What went wrong:". Matching only the
+# header produced the useless annotation this tool exists to prevent — the whole message
+# read "* What went wrong:" and nothing else, so a red job named no failing task.
+FAILURE = re.compile(
+    r'^e: |^w: .*error|error:|FAILED|What went wrong|Execution failed|Caused by:|'
+    r'AssertionError|tests? failed|Unresolved reference|does not implement|overrides nothing'
+)
+ACTIONABLE = re.compile(r'^\s*> (?!Run with )')
+
+# Test frameworks report the cause several lines after the header; without these the
+# annotation says "there were failing tests" and names none of them.
+TEST_LINE = re.compile(r'^\s*(?:\S+Test|Test\w*)\.\w+|expected:|Expected|AssertionError|at .*\(.*\.kt:\d+\)')
 
 
 def summary(text):
     lines = text.splitlines()
-    selected = list(dict.fromkeys(line for line in lines if FAILURE.search(line)))
-    return '\n'.join(selected or lines[-20:])[:12000]
+    selected: list[str] = []
+    for line in lines:
+        if FAILURE.search(line) or ACTIONABLE.search(line) or TEST_LINE.search(line):
+            selected.append(line.rstrip())
+    if not selected:
+        selected = lines[-20:]
+    return '\n'.join(dict.fromkeys(selected))[:12000]
 
 
 def annotations(text):
