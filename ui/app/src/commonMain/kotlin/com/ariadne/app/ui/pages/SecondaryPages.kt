@@ -450,11 +450,16 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Amount" },
                                 )
                             }
+                            // A ghost control on the card's own ground rather than a
+                            // second filled disc: the microphone is a shortcut, and on
+                            // navy a 40dp outlined circle reads as an ornament where a
+                            // white disc competed with the figure it sits beside.
                             MicDisc(
                                 paper = paper,
                                 listening = listening,
-                                description = "Speak amount or note",
-                                extent = 44.dp,
+                                description = "Speak the amount or a note",
+                                extent = 40.dp,
+                                ghost = true,
                                 enabled = !listening,
                             ) { listen() }
                         }

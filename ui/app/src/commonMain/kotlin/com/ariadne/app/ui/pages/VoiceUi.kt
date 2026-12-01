@@ -277,14 +277,30 @@ internal fun MicDisc(
     description: String,
     extent: Dp = 52.dp,
     enabled: Boolean = true,
+    /** No fill: a hairline ring on whatever ground it sits on. */
+    ghost: Boolean = false,
     onClick: () -> Unit,
 ) {
     Box(
         Modifier
             .size(extent)
             .clip(CircleShape)
-            .background(if (listening) paper.blueWash else paper.raised)
-            .border(Bone.Hairline, if (listening) paper.blue.copy(alpha = 0.55f) else paper.edgeStrong, CircleShape)
+            .background(
+                when {
+                    listening -> paper.blueWash
+                    ghost -> Color.Transparent
+                    else -> paper.raised
+                },
+            )
+            .border(
+                Bone.Hairline,
+                when {
+                    listening -> paper.blue.copy(alpha = 0.55f)
+                    ghost -> paper.onBlue.copy(alpha = 0.45f)
+                    else -> paper.edgeStrong
+                },
+                CircleShape,
+            )
             .semantics { contentDescription = description }
             .tap("Say the amount", enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center,
@@ -293,6 +309,7 @@ internal fun MicDisc(
             color = when {
                 !enabled -> paper.inkGhost
                 listening -> paper.blue
+                ghost -> paper.onBlue.copy(alpha = 0.9f)
                 else -> paper.inkMid
             },
             extent = extent * 0.36f,
