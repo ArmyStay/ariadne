@@ -40,6 +40,7 @@ import platform.Vision.VNRequestTextRecognitionLevelAccurate
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
+import com.ariadne.store.tuneForLocalRecord
 
 /** Swift installs the native bridges before constructing the shared UI. */
 fun MainViewController(): UIViewController = MainViewController(IosMediaBridge())
