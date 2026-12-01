@@ -1487,7 +1487,6 @@ public fun PreferencesPage(
                     placeholder = "Your name",
                     paper = paper,
                     onChange = model::editProfileName,
-                    serif = false,
                 )
                 Spacer(Modifier.height(8.dp))
             }

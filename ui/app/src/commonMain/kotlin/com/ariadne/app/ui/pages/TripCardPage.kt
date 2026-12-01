@@ -180,7 +180,6 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                 "Why does the record need to change?",
                 paper,
                 onChange = { reopenReason = it.take(500) },
-                serif = false,
             )
             Spacer(Modifier.height(10.dp))
             OutlineAction("Reopen the trip and record the reason", paper, { model.reopenTrip(reopenReason) })
