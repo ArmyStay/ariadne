@@ -209,7 +209,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
             Box(Modifier.width(4.dp).height(57.dp).background(paper.blue, CircleShape))
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
-                Label(when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" },
+                Label(when { trip == null -> "Your travel book"; trip.isClosed -> "Last journey"; else -> "Current journey" },
                     paper, color = paper.inkSoft, size = 8.5.sp, tracking = 1.sp)
                 Spacer(Modifier.height(6.dp))
                 Title(title, paper, size = 22.sp, lineHeight = 26.sp)
@@ -225,7 +225,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Box(Modifier.width(1.dp).height(42.dp).background(paper.blueEdge))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.width(52.dp)) {
-                    Label("VIEW", paper, color = paper.inkSoft)
+                    Label("View", paper, color = paper.inkSoft)
                     Spacer(Modifier.height(5.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Body("Details", paper, color = paper.blue, size = 12.sp)
@@ -277,11 +277,11 @@ private fun MoreTools(state: AppUiState, model: AppModel, paper: Paper) {
 private fun MoreAbout(model: AppModel, paper: Paper) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        QuietAction("Privacy Policy", paper, { model.go(Route.PrivacyPolicy) }, color = paper.inkSoft)
+        QuietAction("Privacy policy", paper, { model.go(Route.PrivacyPolicy) }, color = paper.inkSoft)
         Box(Modifier.height(44.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             Body("|", paper, color = paper.inkFaint, size = 12.sp)
         }
-        QuietAction("Terms of Use", paper, { model.go(Route.Terms) }, color = paper.inkSoft)
+        QuietAction("Terms of use", paper, { model.go(Route.Terms) }, color = paper.inkSoft)
     }
 }
 
@@ -434,7 +434,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             color = paper.inkSoft,
                         )
                         Spacer(Modifier.height(14.dp))
-                        OutlineAction("Open Your Trips", paper, { model.go(Route.Trips) })
+                        OutlineAction("Open your trips", paper, { model.go(Route.Trips) })
                     }
                     return@Column
                 }
@@ -540,7 +540,11 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge, inset = 14.dp) {
                         Label("Heard by voice", paper, color = paper.blue)
                         Spacer(Modifier.height(4.dp))
-                        Title(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency), paper, size = 26.sp, tnum = true)
+                        com.ariadne.design.Money(
+                            com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency),
+                            paper,
+                            size = 26.sp,
+                        )
                         if (heardPlace.isNotBlank()) {
                             Spacer(Modifier.height(2.dp))
                             Body("Place or item · $heardPlace", paper, color = paper.ink, size = 13.sp)
@@ -850,7 +854,7 @@ public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide
 
 @Composable
 private fun ExportContents(paper: Paper) {
-    Label("INSIDE THE ARCHIVE", paper, color = paper.blue, size = 9.sp, tracking = 1.5.sp)
+    Label("Inside the archive", paper, color = paper.blue, size = 9.sp, tracking = 1.5.sp)
     Spacer(Modifier.height(10.dp))
     Title("Your record, together.", paper, size = 24.sp, lineHeight = 29.sp)
     Spacer(Modifier.height(9.dp))
@@ -873,7 +877,7 @@ private fun ExportSafety(
 ) {
     Rule(paper, color = paper.edgeStrong)
     Spacer(Modifier.height(13.dp))
-    Label("BEFORE YOU SAVE OR RESTORE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+    Label("Before you save or restore", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
     Spacer(Modifier.height(8.dp))
     Body("The ZIP is not encrypted and contains sensitive records and photos. A cloud-backed save location may upload it. Store and share it carefully.",
         paper, color = paper.inkMid, size = 13.sp, lineHeight = 20.sp)
@@ -888,7 +892,7 @@ private fun ExportSafety(
             Spacer(Modifier.height(22.dp))
             Rule(paper)
             Spacer(Modifier.height(14.dp))
-            Label("RESTORE FROM ARCHIVE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+            Label("Restore from archive", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
             Spacer(Modifier.height(8.dp))
             Body(
                 if (hasExistingTrips) {
@@ -906,7 +910,7 @@ private fun ExportSafety(
                 OutlineAction("Restore from ZIP archive", paper, onArmRestore)
             } else if (hasExistingTrips) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Action("Choose ZIP & replace", paper, onImport, fill = false, enabled = !busy)
+                    Action("Choose ZIP and replace", paper, onImport, fill = false, enabled = !busy)
                     OutlineAction("Cancel", paper, onCancelRestore)
                 }
             } else {

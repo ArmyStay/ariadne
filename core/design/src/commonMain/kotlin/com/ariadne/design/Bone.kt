@@ -236,9 +236,15 @@ public object Bone {
     public val monoLarge: TextUnit = 48.sp
     public val monoSmall: TextUnit = 13.sp
 
-    /** The eyebrow/label: one size across the book (10sp), uppercase, tracked ~1.5sp. */
-    public val label: TextUnit = 10.sp
-    public val labelTracking: TextUnit = 1.5.sp
+    /**
+     * A field name or a tab: one size across the book, sentence case, barely tracked.
+     *
+     * It was 10sp uppercase with 1.5sp of tracking, which is the eyebrow's voice, not a
+     * label's — see [com.ariadne.design.Label]. 12sp medium at 0.1sp is the smallest
+     * size that still reads as a name rather than as a caption.
+     */
+    public val label: TextUnit = 12.sp
+    public val labelTracking: TextUnit = 0.1.sp
     public val labelWeight: FontWeight = FontWeight.Medium
 }
 
