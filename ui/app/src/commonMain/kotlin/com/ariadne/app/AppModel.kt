@@ -5,6 +5,7 @@ import com.ariadne.extract.ExtractionService
 import com.ariadne.fx.FxTable
 import com.ariadne.fx.Tally
 import com.ariadne.model.Capture
+import com.ariadne.model.entryStatus
 import com.ariadne.model.Category
 import com.ariadne.model.CaptureState
 import com.ariadne.model.CurrencyCode
@@ -3178,14 +3179,50 @@ public class AppModel(
                     homeMinor = spendingAmountInHome(capture, trip, home),
                     sourceMinor = raw,
                     sourceCurrency = currency,
+                    tripId = trip.id,
                 )
             }
         }.sortedBy { LocalDay.toEpochDay(it.date) }
+
+        // A photograph with no figure is not an unconverted amount. It was listed as
+        // one — Stats said "1 amount without a saved rate excluded" about a rupee
+        // receipt that needs no rate at all — because the page counted everything that
+        // had no *home* figure, and a capture with no amount has no home figure either.
+        // It is money that has not been named yet, so it gets its own list, its own
+        // sentence ("1 photograph has no amount yet") and its own button.
+        val waiting = trips.flatMap { trip ->
+            store.capturesForTrip(trip.id)
+                .filter { it.entryStatus.isPending && it.amountMinor == null }
+                .map { capture ->
+                    WaitingRecord(
+                        captureId = capture.id,
+                        tripId = trip.id,
+                        date = capture.localDate,
+                        merchant = capture.merchant,
+                    )
+                }
+        }
         _state.value = _state.value.copy(
             spendingRecords = records,
+            spendingWaiting = waiting,
             spendingHomeCurrency = home,
             spendingLoaded = true,
         )
+    }
+
+    /**
+     * The id of the trip Stats is reporting on by default.
+     *
+     * Stats used to say "Across all trips" while Home and the timeline were both
+     * trip-scoped, which made the three pages look like they described different
+     * records. It now defaults to the current trip and offers "All trips" as a
+     * switch, so each page's default scope is the same trip.
+     */
+    public fun statsTripId(): String? = _state.value.trip?.id
+
+    /** Opens the queue that holds a photograph with no figure, from the Stats notice. */
+    public fun openWaitingPhotograph(captureId: String) {
+        openDetail(captureId)
     }
 
     /** Converts first at the receipt's saved trip rate, then to the home currency. */

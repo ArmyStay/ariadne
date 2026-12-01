@@ -543,38 +543,96 @@ public fun Pill(
 public enum class PillTone { Quiet, Blue, Ink }
 
 /**
- * A status word in a wash: "SETTLED", "IN THE RECORD", "2 TO SETTLE".
+ * A state a row wears: "Closed", "Counted", "Open", "Today", "Upcoming".
  *
  * [Pill] is a ruled tag — a rectangle with an edge, which is what a printed index
- * puts beside a comma. This is the other mark: the state a row *wears*, set in a
- * soft rounded wash with no edge at all, so it reads as a stamp under a date
- * rather than as something to press. It is the only rounded rectangle in the
- * book, and it exists for this one job.
+ * puts beside a comma. This is the other mark: the state of a day, set as a stamp
+ * beside its date rather than as something to press.
+ *
+ * Five states, five treatments, because one grey capsule for all of them was a
+ * capsule that told nobody anything:
+ *
+ * | State | Mark |
+ * | --- | --- |
+ * | Closed | navy tint, with a tick |
+ * | Counted | navy outline, with a tick |
+ * | Open | plain outline |
+ * | Today | brass fill |
+ * | Upcoming | muted text, no mark at all |
+ *
+ * Sentence case, not capitals: capitals are for eyebrows now (see [EyebrowLabel]).
  */
 @Composable
 public fun StatusTag(
     text: String,
     paper: Paper,
     tone: PillTone = PillTone.Blue,
+    /** The state being worn. [DayMark.Upcoming] draws no pill. */
+    mark: DayMark = DayMark.Open,
 ) {
-    val bg = when (tone) {
-        PillTone.Quiet -> paper.sunk
-        PillTone.Blue -> paper.blueWash
-        PillTone.Ink -> paper.ink
+    if (mark == DayMark.Upcoming) {
+        // A day that has not happened yet is not badged. A badge would say "this is
+        // a state of the record"; the honest mark for the future is plain quiet text.
+        Label(
+            text,
+            paper,
+            color = paper.inkFaint,
+            size = 11.sp,
+            tracking = 0.sp,
+        )
+        return
     }
-    val fg = when (tone) {
-        PillTone.Quiet -> paper.inkSoft
-        PillTone.Blue -> paper.blue
-        PillTone.Ink -> paper.onBlue
+    val pillShape = shape(Bone.RadiusFull)
+    val (bg, edge, fg) = when (mark) {
+        DayMark.Closed -> Triple(paper.blueWash, paper.blueWash, paper.blue)
+        DayMark.Counted -> Triple(Color.Transparent, paper.blueEdge, paper.blue)
+        DayMark.Today -> Triple(paper.brass, paper.brass, paper.ink)
+
+        DayMark.Open -> when (tone) {
+            PillTone.Quiet -> Triple(Color.Transparent, paper.edge, paper.inkSoft)
+            PillTone.Blue -> Triple(Color.Transparent, paper.blueEdge, paper.blue)
+            PillTone.Ink -> Triple(paper.ink, paper.ink, paper.onBlue)
+        }
+        DayMark.Upcoming -> Triple(Color.Transparent, Color.Transparent, paper.inkFaint)
     }
-    Box(
+    Row(
         Modifier
-            .background(bg, shape(7.dp))
+            .clip(pillShape)
+            .background(bg, pillShape)
+            .then(if (edge == Color.Transparent) Modifier else Modifier.border(Bone.Hairline, edge, pillShape))
             .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Label(text, paper, color = fg, size = 9.sp, tracking = 1.4.sp)
+        if (mark == DayMark.Closed || mark == DayMark.Counted) {
+            // A tick, drawn rather than typed: a "✓" glyph falls back to whatever the
+            // platform has and lands at the wrong weight beside 11sp text.
+            androidx.compose.foundation.Canvas(Modifier.size(11.dp)) {
+                val ink = if (mark == DayMark.Closed) paper.blue else paper.brass
+                val w = size.width
+                val h = size.height
+                val stroke = 1.6.dp.toPx()
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.12f, h * 0.55f), androidx.compose.ui.geometry.Offset(w * 0.42f, h * 0.86f), stroke)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.42f, h * 0.86f), androidx.compose.ui.geometry.Offset(w * 0.9f, h * 0.16f), stroke)
+            }
+            Spacer(Modifier.width(5.dp))
+        }
+        Text(
+            text = text,
+            style = TextStyle(
+                fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
+                fontSize = 11.sp,
+                fontWeight = if (mark == DayMark.Today) FontWeight.SemiBold else FontWeight.Medium,
+                letterSpacing = 0.sp,
+                lineHeight = 14.sp,
+            ),
+            color = fg,
+            maxLines = 1,
+        )
     }
 }
+
+/** The five marks a day can wear, matching [StatusTag]'s five treatments. */
+public enum class DayMark { Closed, Counted, Open, Today, Upcoming }
 
 /** A row of a matrix: a name on the left, a figure on the right, hairline under. */
 @Composable

@@ -236,6 +236,26 @@ public data class SpendingRecord(
     public val homeMinor: Long?,
     public val sourceMinor: Long,
     public val sourceCurrency: CurrencyCode,
+    /**
+     * Which trip the amount belongs to, so Stats can report on the current trip by
+     * default and offer "All trips" as the other scope rather than the only one.
+     */
+    public val tripId: String? = null,
+)
+
+/**
+ * A photograph on a trip that has no figure yet.
+ *
+ * It is deliberately *not* a [SpendingRecord]: it has no amount to convert, so it can
+ * never be part of a total, and calling it an "unconverted amount" — which is what
+ * Stats used to do — told a person their rupee receipt needed an exchange rate. It
+ * needs a figure, which is a different sentence and a different button.
+ */
+public data class WaitingRecord(
+    public val captureId: String,
+    public val tripId: String?,
+    public val date: LocalDay,
+    public val merchant: String?,
 )
 
 public data class AppUiState(
@@ -323,7 +343,13 @@ public data class AppUiState(
     /** The trip's spending by what it was, in base-currency minor units. */
     public val categoryTotals: List<CategoryTotal> = emptyList(),
     /** Finished expenses across every trip for the Stats date-range dashboard. */
-    public val spendingRecords: List<SpendingRecord> = emptyList(),
+    public val spendingRecords: List<SpendingRecord> = emptyList()
+
+    /**
+     * Photographs that still have no figure, for the Stats sentence that offers to
+     * add one. Kept apart from [spendingRecords] because nothing here is money yet.
+     */
+    public val spendingWaiting: List<WaitingRecord> = emptyList(),
     public val spendingHomeCurrency: CurrencyCode = CurrencyCode.of("INR"),
     public val spendingLoaded: Boolean = false,
     /**
