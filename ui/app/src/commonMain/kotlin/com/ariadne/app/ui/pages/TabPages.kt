@@ -786,22 +786,21 @@ private fun HomeBalancePanel(
             }
             if (budgetFraction != null && budgetLine != null) {
                 Spacer(Modifier.height(10.dp))
-                // The budget bar is the one place brass is a fill. It is the panel's
-                // brass (PanelBrass), not the page's: on navy the page brass is a mark
-                // and this is a bar a person reads at a glance. The sentence under it
-                // stays in white — brass is never running text.
+                // The bar is the same white as everything else on the panel: a full
+                // white track at 18% so the fence is a shape, and the spent part at
+                // full strength, because that is the number it is drawing.
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .height(5.dp)
                         .clip(RoundedCornerShape(Bone.RadiusFull))
-                        .background(Bone.PanelBrass.copy(alpha = 0.26f)),
+                        .background(Color.White.copy(alpha = 0.18f)),
                 ) {
                     Box(
                         Modifier
                             .fillMaxWidth(budgetFraction)
                             .fillMaxHeight()
-                            .background(Bone.PanelBrass, RoundedCornerShape(Bone.RadiusFull)),
+                            .background(Color.White, RoundedCornerShape(Bone.RadiusFull)),
                     )
                 }
                 Spacer(Modifier.height(5.dp))
@@ -810,17 +809,16 @@ private fun HomeBalancePanel(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    // The one place the brass accent is a figure: the pace the app
-                    // thinks you are spending at. It is the panel's brass, at 7.8:1 on
-                    // navy — the page brass would be 3.9:1 and this is a number at 13sp,
-                    // not a mark.
+                    // The pace is a figure, so it is white like every other figure on
+                    // the panel; the word above it steps back to the soft white, which
+                    // is the hierarchy the panel already uses for "Spent so far".
                     Body(
                         "Daily pace",
                         paper,
-                        color = Color.White.copy(alpha = 0.86f),
+                        color = Color.White.copy(alpha = 0.82f),
                         size = 12.sp,
                     )
-                    Body(dailyPace, paper, color = Bone.PanelBrass, size = 13.sp, lineHeight = 18.sp, tnum = true)
+                    Body(dailyPace, paper, color = Color.White, size = 13.sp, lineHeight = 18.sp, tnum = true)
                     Body(status, paper, color = Color.White.copy(alpha = 0.80f), size = 12.sp, lineHeight = 17.sp)
                 }
                 HomeCloseDayAction(
@@ -1257,11 +1255,11 @@ private fun TimelineDayRow(
             }
             val r = if (phase == TimelinePhase.TODAY) 5.5.dp.toPx() else 4.dp.toPx()
             val settled = closed || (phase == TimelinePhase.PAST && kept > 0 && pending == 0)
-            // Brass is where you are in the story, so today's node is brass and nothing
-            // else on the thread is: a past counted day is a filled navy dot, an upcoming
-            // one is a hairline, and the current day is the warm exception.
+            // Today is the widest ring on the thread and the only one with a dot
+            // inside it: a past counted day is a filled navy dot, an upcoming one is a
+            // hairline, and the day you are living is the blue at double weight.
             val markInk = when {
-                phase == TimelinePhase.TODAY -> paper.brass
+                phase == TimelinePhase.TODAY -> paper.blue
                 phase == TimelinePhase.UPCOMING -> paper.edgeStrong
                 else -> paper.blue
             }
@@ -1280,7 +1278,7 @@ private fun TimelineDayRow(
             )
             if (phase == TimelinePhase.TODAY) {
                 drawCircle(
-                    color = paper.brass,
+                    color = paper.blue,
                     radius = 2.dp.toPx(),
                     center = androidx.compose.ui.geometry.Offset(cx, nodeY),
                 )
