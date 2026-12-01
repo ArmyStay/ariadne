@@ -79,14 +79,18 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    BackButton(paper, "Back from the new trip") {
-                        if (state.trips.isEmpty()) {
-                            model.onboardingPage(2)
-                            model.go(Route.Onboarding)
-                        } else if (!model.back()) {
-                            model.go(Route.Home)
-                        }
-                    }
+                    BackButton(
+                        paper,
+                        "Back from the new trip",
+                        onClick = {
+                            if (state.trips.isEmpty()) {
+                                model.onboardingPage(2)
+                                model.go(Route.Onboarding)
+                            } else if (!model.back()) {
+                                model.go(Route.Home)
+                            }
+                        },
+                    )
                     if (state.trips.isEmpty()) {
                         QuietAction("Join with a code", paper, { if (!state.busy) model.openJoinTrip() }, color = paper.inkSoft)
                     }

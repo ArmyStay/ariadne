@@ -41,6 +41,7 @@ import com.ariadne.app.Route
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
 import com.ariadne.design.Paper
+import com.ariadne.design.tap
 
 /**
  * The bottom dock: four primary destinations with the shutter in its own seat.

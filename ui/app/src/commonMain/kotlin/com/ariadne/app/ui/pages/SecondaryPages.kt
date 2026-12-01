@@ -85,6 +85,9 @@ import com.ariadne.design.Title
 import com.ariadne.design.tap
 import com.ariadne.model.symbol
 import com.ariadne.model.Category
+import com.ariadne.design.Eyebrow
+import com.ariadne.design.PageTitle
+import com.ariadne.app.AppVersion
 
 public val LocalDataArchiveExporter = staticCompositionLocalOf<DataArchiveExporter?> { null }
 

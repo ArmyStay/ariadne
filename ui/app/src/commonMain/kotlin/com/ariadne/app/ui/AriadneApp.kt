@@ -102,6 +102,7 @@ import com.ariadne.design.MotionPreference
 import com.ariadne.design.Paper
 import com.ariadne.model.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.ariadne.app.ui.pages.HowItWorksPage
 
 /**
  * The app: four tab destinations, pages that stack on top of them, one state
@@ -267,9 +268,10 @@ private fun AriadneContent(
                                         ),
                                     ) {
                                         BackButton(
-                                            paper,
+                                            paper = paper,
                                             description = "Back to ${parent.backLabel()}",
-                                        ) { model.back() }
+                                            onClick = { model.back() },
+                                        )
                                     }
                                 }
                                 Box(Modifier.weight(1f)) {

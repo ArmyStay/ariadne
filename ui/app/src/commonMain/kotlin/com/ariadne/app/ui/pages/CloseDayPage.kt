@@ -76,7 +76,7 @@ public fun CloseDayPage(
             .background(if (paper.isNight) paper.bg else paper.sunk)
             .padding(horizontal = if (wide) 56.dp else Bone.Margin, vertical = 22.dp),
     ) {
-        BackButton(paper, "Back from closing the day") { model.back() }
+        BackButton(paper, "Back from closing the day", onClick = { model.back() })
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {

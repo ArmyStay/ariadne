@@ -85,12 +85,13 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                 .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(paper, "Back from the budget") { model.back() }
+                BackButton(paper = paper, description = "Back from the budget", onClick = { model.back() })
                 Spacer(Modifier.weight(1f))
             }
             Spacer(Modifier.height(18.dp))
+            val budgetSet = trip?.budgetMinor.let { it != null && it > 0L }
             PageTitle(
-                if (trip?.budgetMinor != null && trip.budgetMinor > 0L) "Change the budget" else "Set a budget",
+                if (budgetSet) "Change the budget" else "Set a budget",
                 paper,
                 size = if (wide) 46.sp else 36.sp,
             )
