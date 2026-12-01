@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -78,6 +80,8 @@ public fun AriadneBar(
     barDescription: String? = null,
     /** False on a closed trip: a finished record takes no photographs. */
     captureEnabled: Boolean = true,
+    /** What a long press on the shutter does; the badge offers the same thing. */
+    onOpenWaiting: (() -> Unit)? = null,
 ) {
     val described = barDescription
     val observeCaptureBounds = LocalCaptureBoundsObserver.current
@@ -148,7 +152,7 @@ public fun AriadneBar(
                     .semantics {
                         contentDescription = when {
                             !captureEnabled -> "A closed trip takes no photographs"
-                            waiting > 0 -> "Take a photograph. $waiting waiting to review across this trip"
+                            waiting > 0 -> "Take a photograph. $waiting waiting for a figure"
                             else -> "Take a photograph"
                         }
                     },
@@ -166,15 +170,27 @@ public fun AriadneBar(
             }
             if (waiting > 0 && captureEnabled) {
                 // Waiting-photo badge seated on the shutter itself, where receipts originate.
+                // It is a control in its own right — 44dp of reach around a 16dp mark —
+                // so the queue is one tap away even for a person who cannot long-press.
                 val badgeShape = RoundedCornerShape(50)
+                val openWaiting = onOpenWaiting
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
                         .offset(x = 6.dp, y = (-4).dp)
+                        .heightIn(min = 44.dp)
+                        .widthIn(min = 44.dp)
+                        .then(
+                            if (openWaiting != null) {
+                                Modifier.tap("Open the $waiting waiting ${if (waiting == 1) "photograph" else "photographs"}") { openWaiting() }
+                            } else {
+                                Modifier
+                            }
+                        )
                         .background(paper.raised, badgeShape)
                         .border(Bone.Hairline, paper.blueEdge, badgeShape)
-                        .padding(horizontal = 5.dp, vertical = 1.dp)
-                        .semantics { contentDescription = "$waiting waiting photos" },
+                        .padding(horizontal = 7.dp, vertical = 4.dp)
+                        .semantics { contentDescription = "$waiting waiting for a figure" },
                     contentAlignment = Alignment.Center,
                 ) {
                     Label("$waiting", paper, color = paper.blue, size = 9.sp, tracking = 0.4.sp)

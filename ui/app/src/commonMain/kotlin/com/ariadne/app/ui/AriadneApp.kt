@@ -345,6 +345,9 @@ private fun AriadneContent(
                         onCapture = { model.openCapture() },
                         waiting = state.tripPending.size,
                         captureEnabled = state.trip?.isClosed == false,
+                        // The badge is the queue: one tap opens the photographs that
+                        // still need a figure, wherever in the app you are.
+                        onOpenWaiting = { model.openWaitingPhotograph() },
                     )
                 }
             }
