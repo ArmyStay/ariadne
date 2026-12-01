@@ -327,10 +327,11 @@ public fun SelectableChip(
             maxLines = 1,
         )
         if (selected) {
-            // Brass says "this is the one you chose" — the same metal as today's
-            // node on the thread, and the only warm mark a chip is allowed.
+            // The tick says "this is the one you chose": the same blue as the edge
+            // around the chip, so the whole control is one colour and the mark reads as
+            // part of it rather than as a second thing stuck on top.
             Spacer(Modifier.width(6.dp))
-            Icon(Glyph.Done, paper, size = 12.dp, color = paper.brass)
+            Icon(Glyph.Done, paper, size = 12.dp, color = paper.blue)
         }
     }
 }

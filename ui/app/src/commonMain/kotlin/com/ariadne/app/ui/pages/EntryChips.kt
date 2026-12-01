@@ -25,8 +25,8 @@ import com.ariadne.model.PaymentMethod
  *
  * Every row is a [FlowRow] at 8dp across and 10dp down: a chip never wraps mid-word,
  * and the rows breathe without a fixed grid pushing the widest label to the edge.
- * Selection is navy with a brass tick ([SelectableChip]); the chips are 48dp tall, so
- * the print can stay small and the target can stay a finger's width.
+ * Selection is navy, with the same navy in the tick ([SelectableChip]); the chips are
+ * 48dp tall, so the print can stay small and the target can stay a finger's width.
  *
  * Order matters and is not alphabetical: the catalogue's own order roughly follows a
  * day (a coffee before a museum), and the currency row leads with the code actually on

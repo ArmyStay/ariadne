@@ -581,7 +581,7 @@ public enum class PillTone { Quiet, Blue, Ink }
  * | Closed | navy tint, with a tick |
  * | Counted | navy outline, with a tick |
  * | Open | plain outline |
- * | Today | brass fill |
+ * | Today | solid navy, white text |
  * | Upcoming | muted text, no mark at all |
  *
  * Sentence case, not capitals: capitals are for eyebrows now (see [EyebrowLabel]).
@@ -610,10 +610,10 @@ public fun StatusTag(
     val (bg, edge, fg) = when (mark) {
         DayMark.Closed -> Triple(paper.blueWash, paper.blueWash, paper.blue)
         DayMark.Counted -> Triple(Color.Transparent, paper.blueEdge, paper.blue)
-        // Today is the one brass fill in the book, and the word on it is the ink the
-        // rest of the book prints with: #1F1F20 on #B38446 is 4.95:1, where the navy
-        // would be 3.9:1 and fail the text floor at 11sp.
-        DayMark.Today -> Triple(paper.brass, paper.brass, paper.ink)
+        // Today is the one solid fill in the book: the navy the panel is printed on,
+        // with white on it. A day you are living is the darkest chip on the page, which
+        // is exactly the weight it should have — no second hue is needed to say it.
+        DayMark.Today -> Triple(paper.navy, paper.navy, paper.onBlue)
 
         DayMark.Open -> when (tone) {
             PillTone.Quiet -> Triple(Color.Transparent, paper.edge, paper.inkSoft)
@@ -634,7 +634,7 @@ public fun StatusTag(
             // A tick, drawn rather than typed: a "✓" glyph falls back to whatever the
             // platform has and lands at the wrong weight beside 11sp text.
             androidx.compose.foundation.Canvas(Modifier.size(11.dp)) {
-                val ink = if (mark == DayMark.Closed) paper.blue else paper.brass
+                val ink = paper.blue
                 val w = size.width
                 val h = size.height
                 val stroke = 1.6.dp.toPx()

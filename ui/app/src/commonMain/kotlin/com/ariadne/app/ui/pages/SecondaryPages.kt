@@ -885,7 +885,7 @@ public fun HowItWorksPage(paper: Paper, wide: Boolean) {
 @Composable
 private fun HowSection(title: String, lines: List<String>, paper: Paper) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ThreadMark(paper.brassInk, 18.dp)
+        ThreadMark(paper.blue, 18.dp)
         Spacer(Modifier.width(10.dp))
         RowTitle(title, paper, size = 18.sp)
     }

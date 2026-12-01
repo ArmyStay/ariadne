@@ -37,15 +37,19 @@ a page means one of them is wrong.
 | `BlueWash` | `#E9EEF6` | `#1A2436` | A count pill, a selected row, an armed delete. |
 | `Navy` | `#1C3155` | `#1C3155` | The shutter's seat and the docked circle. The same value as `Blue`: the one control pressed without looking is not a different colour from the buttons. |
 | `TripGround` | `#F5F2E7` | `#14181E` | The kept card's warmer stock. |
-| `Brass` | `#B38446` | `#CFA268` | Today's node on the thread, the active dock dot, the tick in a chosen chip, the pace figure. **Never a background, never running text.** |
-| `BrassInk` | `#8A6430` | `#D9B27C` | The same metal, printed dark enough to read: 4.8:1 on `Paper`. |
 | `CaptureWell` | `#0B0E14` | same | The capture surface. A viewfinder is black because anything else is a cast on the photograph. |
 | `CaptureSurface` | `#151A23` | same | Controls on the capture surface. |
 | `CaptureLens` | `#06080C` | same | The viewfinder's own well. |
 | `CaptureInk` | `#F3F6FA` | same | Ink on the capture surface. |
 
+**Three values do all the work: navy, white, grey.** There is no second accent hue. A
+state that needs to shout uses the navy as a fill with white on it (today's chip on the
+timeline, the daily panel, the shutter); a state that only needs to be seen uses the
+grey ladder; and the one action is the same navy as the fill, because a control pressed
+without looking should not be a different colour from a button.
+
 **Every pair is measured, not assumed.** `python3 tools/contrast-check.py` reads the
-palette out of `Bone.kt`, computes the 24 pairs the app actually prints, and fails
+palette out of `Bone.kt`, computes the 20 pairs the app actually prints, and fails
 below 4.5:1 for text or 3:1 for a mark. It also fails any `Color(0x…)` hand-written
 outside the theme package, because a hex in a page is a colour that skipped the check.
 

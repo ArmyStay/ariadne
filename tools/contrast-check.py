@@ -64,14 +64,8 @@ PAIRS = [
     ("Blue", "BlueWash", BODY_MIN, "action on its own wash"),
     ("Blue", "PaperRaised", BODY_MIN, "action on a card"),
     ("PaperRaised", "Blue", BODY_MIN, "filled action label"),
-    ("PaperRaised", "Navy", BODY_MIN, "white on the daily panel"),
+    ("PaperRaised", "Navy", BODY_MIN, "white on the daily panel and on today's chip"),
     ("Navy", "PaperRaised", BODY_MIN, "the label on the filled close-day pill"),
-    ("BrassInk", "Paper", BODY_MIN, "brass as text"),
-    ("BrassInk", "PaperRaised", BODY_MIN, "brass as text on a card"),
-    ("Brass", "Paper", LARGE_MIN, "brass as a mark, never small text"),
-    ("Ink", "Brass", BODY_MIN, "the word on today's brass chip"),
-    ("PanelBrass", "Navy", BODY_MIN, "the pace figure on the daily panel"),
-    ("PanelBrass", "NightBlueEdge", BODY_MIN, "the pace figure on the night panel"),
     ("NightInk", "Night", BODY_MIN, "night body ink"),
     ("NightInkMid", "Night", BODY_MIN, "night secondary ink"),
     ("NightInkSoft", "Night", BODY_MIN, "night running text"),
@@ -79,8 +73,6 @@ PAIRS = [
     ("NightBlue", "Night", BODY_MIN, "night action label"),
     ("NightBlue", "NightRaised", BODY_MIN, "night action on a card"),
     ("Night", "NightBlue", BODY_MIN, "label on a lifted night action"),
-    ("NightBrassInk", "Night", BODY_MIN, "brass as text at night"),
-    ("NightBrass", "Night", LARGE_MIN, "brass as a mark at night"),
 ]
 
 
