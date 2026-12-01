@@ -525,6 +525,7 @@ private fun Destination(
         Route.ManualEntry -> ManualEntryPage(state, model, paper, wide)
         Route.DataExport -> DataExportPage(state, model, paper, wide)
         Route.PrivacyPolicy -> LegalPage(state, paper, wide, terms = false)
+        Route.HowItWorks -> HowItWorksPage(paper, wide)
         Route.Terms -> LegalPage(state, paper, wide, terms = true)
 
         Route.Capture -> CapturePage(
@@ -619,6 +620,7 @@ private fun Route.backLabel(): String = when (this) {
     Route.ManualEntry -> "manual entry"
     Route.DataExport -> "data export"
     Route.PrivacyPolicy -> "privacy"
+    Route.HowItWorks -> "how Ariadne works"
     Route.Terms -> "terms"
     Route.Onboarding -> "the first page"
     Route.Capture -> "the shutter"
