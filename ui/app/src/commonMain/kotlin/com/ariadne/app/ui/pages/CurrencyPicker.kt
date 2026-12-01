@@ -106,12 +106,12 @@ public fun CurrencyField(
             exit = shrinkVertically(motionSpec(Motion.Reveal)) + fadeOut(motionSpec(Motion.Reveal)),
         ) {
             Column(Modifier.fillMaxWidth()) {
-                CurrencySearch(query, paper) { query = it }
+                CurrencySearchLine(query, paper) { query = it }
                 val results = CurrencyCatalog.search(query, limit = 6)
                 if (results.isEmpty()) {
                     Body(
-                        "Nothing matches “$query”. A photograph's own currency is still read " +
-                            "from the receipt, whatever this list holds.",
+                        if (query.trim().length == 3) "No name here for “$query” — choose it below to use the code as it is."
+                        else "Nothing matches “$query”. Type the three-letter code to use it as it is.",
                         paper,
                         color = paper.inkFaint,
                         size = 12.sp,
@@ -131,26 +131,45 @@ public fun CurrencyField(
                         )
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                // The scope stated once, in the same words in all three places
-                // this field appears: the list is the catalogue, not a keyboard,
-                // and a code it does not hold can still arrive from a receipt.
-                Label(
-                    "the ${CurrencyCatalog.all.size} codes the arithmetic reads",
-                    paper,
-                    color = paper.inkFaint,
-                    size = 9.sp,
-                    tracking = 1.2.sp,
-                )
-                Spacer(Modifier.height(6.dp))
-                Body(
-                    "A receipt in any other code is still read and shown as it is; " +
-                        "it simply cannot be a trip's own currency.",
-                    paper,
-                    color = paper.inkFaint,
-                    size = 12.sp,
-                    lineHeight = 18.sp,
-                )
+                Spacer(Modifier.height(10.dp))
+                // A code this build has no name for is still a currency, and typing it
+                // is how somebody in a country the catalogue forgot gets anywhere. The
+                // old field called its own list "the codes the arithmetic reads" and
+                // stopped there, which made the app the authority on which money exists.
+                Column(
+                    Modifier.fillMaxWidth(),
+                ) {
+                    val typed = query.trim().uppercase()
+                    val unknown = typed.takeIf { it.length == 3 && it.all { c -> c in 'A'..'Z' } }
+                        ?.takeIf { CurrencyCatalog.of(it) == null }
+                    if (unknown != null && unknown != code) {
+                        CurrencyRow(
+                            option = CurrencyOption(code = unknown, name = "Not in this build's list", symbol = ""),
+                            selected = false,
+                            paper = paper,
+                            onTap = {
+                                onChoose(unknown)
+                                open = false
+                                query = ""
+                            },
+                        )
+                    }
+                    Label(
+                        "the ${CurrencyCatalog.all.size} named here · any other three-letter code works",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 9.sp,
+                        tracking = 1.2.sp,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Body(
+                        "Everything the arithmetic understands is a code, not a list. The names are here to help you find one.",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 12.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
             }
         }
@@ -161,7 +180,7 @@ public fun CurrencyField(
 
 /** One line of search, ruled like every other field in the book. */
 @Composable
-private fun CurrencySearch(query: String, paper: Paper, onChange: (String) -> Unit) {
+internal fun CurrencySearchLine(query: String, paper: Paper, onChange: (String) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth()) {
@@ -193,10 +212,11 @@ private fun CurrencySearch(query: String, paper: Paper, onChange: (String) -> Un
 
 /** One currency, as a printable row: code, name, sign. */
 @Composable
-private fun CurrencyRow(
+internal fun CurrencyRow(
     option: CurrencyOption,
     selected: Boolean,
     paper: Paper,
+    note: String? = null,
     onTap: () -> Unit,
 ) {
     Row(
@@ -217,13 +237,18 @@ private fun CurrencyRow(
             )
         }
         Spacer(Modifier.width(12.dp))
-        Body(
-            option.name,
-            paper,
-            color = paper.inkSoft,
-            size = 13.sp,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            Body(
+                option.name,
+                paper,
+                color = paper.inkSoft,
+                size = 13.sp,
+            )
+            if (note != null) {
+                Spacer(Modifier.height(2.dp))
+                Label(note, paper, color = paper.blue, size = 9.sp, tracking = 0.8.sp)
+            }
+        }
         Label(option.symbol, paper, color = paper.inkFaint, size = 10.sp, tracking = 1.2.sp)
         if (selected) {
             Spacer(Modifier.width(10.dp))
@@ -272,7 +297,11 @@ public fun LanguageField(
                 Title("Language", paper, size = 17.sp)
                 Spacer(Modifier.height(3.dp))
                 Label(
-                    if (chosen == null || chosen.tag == "en") "English · the whole interface" else "The setup pages in another script",
+                    when {
+                        chosen == null || chosen.tag == "en" -> "English · the whole interface"
+                        SetupLanguage.isTranslated(chosen.tag) -> "Written out for the setup pages"
+                        else -> "Listed, not written out yet"
+                    },
                     paper,
                     color = paper.inkFaint,
                     size = 9.sp,
@@ -290,40 +319,104 @@ public fun LanguageField(
             exit = shrinkVertically(motionSpec(Motion.Reveal)) + fadeOut(motionSpec(Motion.Reveal)),
         ) {
             Column(Modifier.fillMaxWidth()) {
-                SetupLanguage.entries.forEach { item ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .tap(item.nativeName) {
-                                onChoose(item.tag)
-                                open = false
-                            }
-                            .semantics { selected = item.tag == language }
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Body(item.nativeName, paper, size = 15.sp, color = paper.ink)
-                        Spacer(Modifier.weight(1f))
-                        if (item.tag == language) Icon(Glyph.Done, paper, size = 15.dp, color = paper.blue)
+                // A list of eighty languages is a wall; a search is a door. The query
+                // matches the name in the language's own script, which is what somebody
+                // who cannot read English is actually looking for.
+                var languageQuery by remember(language) { mutableStateOf("") }
+                CurrencySearchLine(languageQuery, paper) { languageQuery = it.take(40) }
+                Spacer(Modifier.height(4.dp))
+
+                val results = SetupLanguage.search(languageQuery)
+                val translated = results.filter { SetupLanguage.isTranslated(it.tag) }
+                val pending = results.filter { !SetupLanguage.isTranslated(it.tag) }
+
+                translated.forEach { item -> LanguageRow(item, item.tag == language, paper) {
+                    onChoose(item.tag)
+                    open = false
+                } }
+
+                if (pending.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Label(
+                        "not written out yet",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 9.sp,
+                        tracking = 1.3.sp,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    pending.take(24).forEach { item ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp)
+                                .padding(vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Body(item.nativeName, paper, size = 14.sp, color = paper.inkFaint)
+                            Spacer(Modifier.weight(1f))
+                            Label("soon", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.1.sp)
+                        }
                     }
-                    Rule(paper, color = paper.edge.copy(alpha = 0.6f))
+                    if (pending.size > 24) {
+                        Body(
+                            "and ${pending.size - 24} more — type to narrow the list",
+                            paper,
+                            color = paper.inkFaint,
+                            size = 11.sp,
+                        )
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                // The same honesty the setup page prints: the translation is partial,
-                // and a preference that promises a language the app only half speaks is
-                // worse than one that says so.
-                if (language != "en") {
+                if (results.isEmpty()) {
                     Body(
-                        "The setup pages are translated. The rest of the app is in English.",
+                        "No language here is written that way. Setup is translated into eleven; " +
+                            "the other names are listed as their speakers write them.",
                         paper,
                         color = paper.inkFaint,
                         size = 12.sp,
                         lineHeight = 17.sp,
                     )
-                    Spacer(Modifier.height(8.dp))
                 }
+                Spacer(Modifier.height(8.dp))
+                // The same honesty the setup page prints: the translation is partial,
+                // and a preference that promises a language the app only half speaks is
+                // worse than one that says so.
+                Body(
+                    "${SetupLanguage.translated.size} languages are written out, for the setup pages. " +
+                        "The rest of the interface is English, and the list above says which is which.",
+                    paper,
+                    color = paper.inkFaint,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
+                )
+                Spacer(Modifier.height(8.dp))
             }
         }
     }
+}
+
+/** One language that can actually be chosen, with its own name in its own script. */
+@Composable
+private fun LanguageRow(
+    item: SetupLanguage,
+    selected: Boolean,
+    paper: Paper,
+    onTap: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .tap(item.nativeName, onClick = onTap)
+            .semantics { this.selected = selected }
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Body(item.nativeName, paper, size = 15.sp, color = paper.ink)
+        Spacer(Modifier.width(10.dp))
+        Label(item.tag, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.1.sp)
+        Spacer(Modifier.weight(1f))
+        if (selected) Icon(Glyph.Done, paper, size = 15.dp, color = paper.blue)
+    }
+    Rule(paper, color = paper.edge.copy(alpha = 0.6f))
 }

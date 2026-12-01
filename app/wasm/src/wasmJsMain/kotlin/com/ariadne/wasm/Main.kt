@@ -168,7 +168,7 @@ private class WasmServices : PlatformServices {
             "Clearing site data removes this record; export a ZIP archive to keep a separate copy or restore one here. Trip Card PNGs download to your device."
 
     override val rateDisclosure: String =
-        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available in this browser."
+        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.dev. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available in this browser."
 
     override fun rateSource(): com.ariadne.fx.RateSource = BrowserRateSource
 

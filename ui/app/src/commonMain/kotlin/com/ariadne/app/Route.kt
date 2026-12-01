@@ -432,6 +432,15 @@ public data class AppUiState(
     public val canFetchRates: Boolean = false,
 
     /**
+     * True while an outbound rate request is in flight.
+     *
+     * Held in state as well as in a private field because the button that starts the
+     * request has to be able to say "Fetching…": a control that looks identical before
+     * and after a press is how somebody presses it four times.
+     */
+    public val fetchingRates: Boolean = false,
+
+    /**
      * The last error the app caught, as one line, for the diagnostic on
      * Preferences. Null almost always — it is here so that a failure is written
      * down somewhere a person can find rather than only in a console.
