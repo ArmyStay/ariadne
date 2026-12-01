@@ -1015,7 +1015,7 @@ code is the currency.
 
 `LanguageField` is a search too, over **every language by its own name** — ภาษาไทย,
 ქართული, Kiswahili — because somebody looking for their language cannot type "Thai".
-The eleven languages the first-run pages are written out in sit at the top and are
+The twelve languages the first-run pages are written out in sit at the top and are
 selectable; the rest are listed underneath under a `not written out yet` rule and are
 not chips. That asymmetry is the honesty: a preference the app cannot keep is worse than
 a list that says which is which.
@@ -1025,7 +1025,7 @@ settings default to `Light`, and the chosen one is drawn in `paper.blue`. The wo
 the ones every phone uses: the book's own names for the two papers survive in the note
 underneath, where there is room for them.
 
-The list is deliberately two-tiered. The eleven languages whose first-run copy exists are
+The list is deliberately two-tiered. The twelve languages whose first-run copy exists are
 selectable; the other seventy-three are named in their own script under a
 `not written out yet` rule and cannot be chosen. Anything else would be a promise: a
 settings row that switches the app to Thai and then leaves every screen in English is
