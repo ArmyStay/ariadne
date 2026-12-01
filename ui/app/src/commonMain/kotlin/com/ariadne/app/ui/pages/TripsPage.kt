@@ -68,7 +68,7 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    BackButton(paper, "Back from the trip register") { model.back() }
+                    BackButton(paper, "Back from the trip register", onClick = { model.back() })
                     PillButton("+ New trip", paper, filled = false) { model.startNewTrip() }
                 }
                 Spacer(Modifier.height(18.dp))

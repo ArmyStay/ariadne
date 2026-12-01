@@ -21,7 +21,15 @@ import kotlin.test.assertTrue
  */
 class OpenOrMigrateTest {
 
-    /** A schema that records what was asked of it and reports [version]. */
+    /**
+     * A schema that records what was asked of it and reports [version].
+     *
+     * `SqlSchema<QueryResult.Value<Unit>>` also inherits `lastMigration` and the two
+     * `QueryResult.Value` helpers, so overriding the three members by hand is not enough —
+     * the real interface has grown and this fake is written against it, not against the
+     * last time somebody compiled it. That mismatch is exactly what `:core:store:jvmTest`
+     * caught in CI while the offline harness (which stubs `SqlSchema` itself) did not.
+     */
     private class RecordingSchema(override val version: Long) : SqlSchema<QueryResult.Value<Unit>> {
         var creates = 0
         var migrateFrom: Long? = null
@@ -41,6 +49,9 @@ class OpenOrMigrateTest {
             migrateTo = newVersion
             return QueryResult.Value(Unit)
         }
+
+        /** The highest migration number the schema carries; not part of any decision here. */
+        override val lastMigration: QueryResult.Value<Long>? = QueryResult.Value(11L)
     }
 
     /**

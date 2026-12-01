@@ -86,7 +86,7 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     fun money(minor: Long) = Money.ofMinor(minor).formatWithSymbol(trip.baseCurrency)
 
     ScrollingMargin(paper, wide, margin = if (wide) 72.dp else 20.dp, vertical = 24.dp, ground = paper.tripGround) { _ ->
-        BackButton(paper, "Back from the trip card") { model.back() }
+        BackButton(paper, "Back from the trip card", onClick = { model.back() })
         Spacer(Modifier.height(10.dp))
         Label(
             when {

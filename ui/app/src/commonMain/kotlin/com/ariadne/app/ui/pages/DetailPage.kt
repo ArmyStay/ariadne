@@ -80,6 +80,8 @@ import com.ariadne.design.Title
 import com.ariadne.design.tap
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.symbol
+import com.ariadne.model.CurrencyCatalog
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 
 /**
  * Page — one capture, open in the hand.
@@ -191,11 +193,15 @@ public fun DetailPage(
             // control parked beside a reading surface. Deleting is now the quiet line
             // at the foot of the page, which is where a person is when they have
             // finished reading and decided they do not want the thing.
-            BackButton(paper, description = "Close the photograph") {
-                focusManager.clearFocus(force = true)
-                keyboard?.hide()
-                model.closeDetail()
-            }
+            BackButton(
+                paper,
+                description = "Close the photograph",
+                onClick = {
+                    focusManager.clearFocus(force = true)
+                    keyboard?.hide()
+                    model.closeDetail()
+                },
+            )
             Spacer(Modifier.height(18.dp))
             Eyebrow(capture?.localDate?.humanDate() ?: "Photograph", paper)
             Spacer(Modifier.height(8.dp))

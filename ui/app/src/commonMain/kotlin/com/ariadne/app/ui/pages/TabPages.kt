@@ -125,6 +125,7 @@ import com.ariadne.model.Money
 import com.ariadne.model.Settings
 import com.ariadne.model.dayRange
 import com.ariadne.design.tap
+import androidx.compose.ui.text.font.FontWeight
 
 /**
  * Wraps every tab view in the same page furniture.
@@ -1454,7 +1455,7 @@ public fun PreferencesPage(
             Label("no account · no sync", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
-        BackButton(paper, "Back from settings") { model.back() }
+        BackButton(paper, "Back from settings", onClick = { model.back() })
         Spacer(Modifier.height(12.dp))
         Masthead(
             number = "04",
