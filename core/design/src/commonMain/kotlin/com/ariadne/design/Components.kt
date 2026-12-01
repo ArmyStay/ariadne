@@ -610,6 +610,9 @@ public fun StatusTag(
     val (bg, edge, fg) = when (mark) {
         DayMark.Closed -> Triple(paper.blueWash, paper.blueWash, paper.blue)
         DayMark.Counted -> Triple(Color.Transparent, paper.blueEdge, paper.blue)
+        // Today is the one brass fill in the book, and the word on it is the ink the
+        // rest of the book prints with: #1F1F20 on #B38446 is 4.95:1, where the navy
+        // would be 3.9:1 and fail the text floor at 11sp.
         DayMark.Today -> Triple(paper.brass, paper.brass, paper.ink)
 
         DayMark.Open -> when (tone) {

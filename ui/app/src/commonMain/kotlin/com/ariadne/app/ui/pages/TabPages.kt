@@ -1048,7 +1048,9 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             titleSize = if (wide) 62.sp else 40.sp,
             lede = "The journey and every day in it.",
             trailing = {
-                com.ariadne.design.PillButton("Today", paper) { model.go(Route.Record(state.today)) }
+                // Solid paper fill, top right: the timeline's one live control, and the
+                // one thing on the page that is always about *now*.
+                com.ariadne.design.PillButton("Today", paper, solid = true) { model.go(Route.Record(state.today)) }
             },
         )
 
@@ -1277,13 +1279,21 @@ private fun TimelineDayRow(
             }
             val r = if (phase == TimelinePhase.TODAY) 5.5.dp.toPx() else 4.dp.toPx()
             val settled = closed || (phase == TimelinePhase.PAST && kept > 0 && pending == 0)
+            // Brass is where you are in the story, so today's node is brass and nothing
+            // else on the thread is: a past counted day is a filled navy dot, an upcoming
+            // one is a hairline, and the current day is the warm exception.
+            val markInk = when {
+                phase == TimelinePhase.TODAY -> paper.brass
+                phase == TimelinePhase.UPCOMING -> paper.edgeStrong
+                else -> paper.blue
+            }
             drawCircle(
                 color = if (settled) paper.blue else paper.bg,
                 radius = r,
                 center = androidx.compose.ui.geometry.Offset(cx, nodeY),
             )
             drawCircle(
-                color = if (phase == TimelinePhase.UPCOMING) paper.edgeStrong else paper.blue,
+                color = markInk,
                 radius = r,
                 center = androidx.compose.ui.geometry.Offset(cx, nodeY),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(
@@ -1292,7 +1302,7 @@ private fun TimelineDayRow(
             )
             if (phase == TimelinePhase.TODAY) {
                 drawCircle(
-                    color = paper.blue,
+                    color = paper.brass,
                     radius = 2.dp.toPx(),
                     center = androidx.compose.ui.geometry.Offset(cx, nodeY),
                 )

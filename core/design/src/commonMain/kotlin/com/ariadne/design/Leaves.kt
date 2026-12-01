@@ -342,15 +342,30 @@ public fun PillButton(
     paper: Paper,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
+    /** Paper fill, hairline edge: the third state, for a control on a busy page. */
+    solid: Boolean = false,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(50)
+    // `solid` fills with paper rather than with a wash of blue: a small control that
+    // has to be found on a page of type (the timeline's "Today") reads as a printed
+    // button, not as another tag. Outlined stays the resting state.
     Box(
         modifier
             .tap(label) { onClick() }
             .clip(shape)
-            .then(if (filled) Modifier.background(paper.blue) else Modifier)
-            .border(Bone.Hairline, if (filled) paper.blue else paper.blueEdge, shape)
+            .then(
+                when {
+                    filled -> Modifier.background(paper.blue)
+                    solid -> Modifier.background(paper.raised)
+                    else -> Modifier
+                },
+            )
+            .border(
+                Bone.Hairline,
+                if (filled) paper.blue else if (solid) paper.edgeStrong else paper.blueEdge,
+                shape,
+            )
             .heightIn(min = 44.dp)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
@@ -363,7 +378,7 @@ public fun PillButton(
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.2.sp,
             ),
-            color = if (filled) paper.onBlue else paper.blue,
+            color = if (filled) paper.onBlue else if (solid) paper.ink else paper.blue,
             maxLines = 1,
         )
     }
