@@ -98,11 +98,13 @@ import com.ariadne.design.SectionHead
 import com.ariadne.design.Glyph
 import com.ariadne.design.MarkHead
 import com.ariadne.design.StatusTag
+import com.ariadne.design.DayMark
 import com.ariadne.design.Icon
 import com.ariadne.design.Paper
 import com.ariadne.design.PillButton
 import com.ariadne.design.PageTitle
 import com.ariadne.design.RowTitle
+import com.ariadne.design.Money
 import com.ariadne.design.QuietAction
 import com.ariadne.design.SegmentedControl
 import com.ariadne.design.Tick
@@ -110,6 +112,7 @@ import com.ariadne.design.Title
 import com.ariadne.design.TravelGlobeArtwork
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.DayCounts
+import com.ariadne.model.DayState
 import com.ariadne.model.DaySummary
 import com.ariadne.model.PaceScope
 import com.ariadne.model.dailyPace
@@ -1076,11 +1079,11 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                         color = paper.inkFaint,
                     )
                     Spacer(Modifier.height(2.dp))
-                    Numeral(
+                    Money(
                         Money.ofMinor(state.tripTotalMinor).formatWithSymbol(currency),
                         paper,
                         size = if (wide) 26.sp else 22.sp,
-                        serif = true,
+                        display = true,
                     )
                     val homeCurrency = CurrencyCode.of(state.homeCurrency)
                     if (homeCurrency != currency) {
@@ -1100,10 +1103,15 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             }
             Spacer(Modifier.height(12.dp))
             progress?.let { journey ->
+                // "0 closed" beside a row stamped SETTLED was two words for one day;
+                // the card now names the three states it actually counts.
+                val countedDays = days.count { card ->
+                    dayStateOf(card.isClosed, DayCounts.of(state.dayCapturesAll[card.localDate.iso].orEmpty())) == DayState.Counted
+                }
                 val label = when {
                     journey.reached == 0 -> "Upcoming · ${days.size} days"
                     calendarDay != null && calendarDay > trip.endDate -> "$closed of ${days.size} days closed"
-                    else -> "Day ${journey.reached} of ${journey.total} · $closed closed"
+                    else -> "Day ${journey.reached} of ${journey.total} · $countedDays counted · $closed closed"
                 }
                 Row(
                     Modifier.fillMaxWidth(),
@@ -1149,13 +1157,14 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             val captures = state.dayCapturesAll[card.localDate.iso].orEmpty()
             val minor = state.dayFigures[card.localDate.iso] ?: 0L
             val phase = timelinePhase(card.localDate, calendarDay ?: trip.startDate)
-            val pending = DaySummary.of(captures).pending
+            val counts = DayCounts.of(captures)
             TimelineDayRow(
                 day = card.localDate,
                 closed = card.isClosed,
                 phase = phase,
-                pending = pending,
-                kept = captures.size,
+                pending = counts.waiting,
+                kept = counts.kept,
+                counts = counts,
                 figure = if (captures.isEmpty()) null else {
                     Money.ofMinor(minor).formatWithSymbol(currency)
                 },
@@ -1184,6 +1193,7 @@ private fun TimelineDayRow(
     pending: Int,
     kept: Int,
     figure: String?,
+    counts: DayCounts = DayCounts(kept = kept, withAmount = kept - pending, waiting = pending),
     canAddOrReview: Boolean = false,
     isFirst: Boolean = false,
     isLast: Boolean = false,
@@ -1192,23 +1202,29 @@ private fun TimelineDayRow(
     onAdd: () -> Unit = {},
     onClick: () -> Unit,
 ) {
-    val word = when {
-        phase == TimelinePhase.UPCOMING -> "Upcoming"
-        phase == TimelinePhase.TODAY -> when {
-            closed -> "Closed"
-            pending > 0 -> "Today"
-            else -> "Today"
-        }
-        closed -> "Closed"
-        kept == 0 -> "Open"
-        pending == 0 -> "Settled"
-        else -> "Open"
+    // The three states, once: Open / Counted / Closed. "Settled" is retired — it was
+    // being used for counted days and for closed ones, so it meant neither.
+    val state = dayStateOf(closed, counts)
+    val mark = when {
+        phase == TimelinePhase.UPCOMING -> DayMark.Upcoming
+        phase == TimelinePhase.TODAY && state != DayState.Closed -> DayMark.Today
+        state == DayState.Closed -> DayMark.Closed
+        state == DayState.Counted -> DayMark.Counted
+        else -> DayMark.Open
     }
+    val word = when (mark) {
+        DayMark.Upcoming -> "Upcoming"
+        DayMark.Today -> "Today"
+        DayMark.Closed -> "Closed"
+        DayMark.Counted -> "Counted"
+        DayMark.Open -> "Open"
+    }
+    // "3 expenses" became four different counts on four pages. One sentence, the one
+    // the Home hero and the FAB badge also use.
     val line = when {
         phase == TimelinePhase.UPCOMING -> "Upcoming day"
-        kept == 0 -> "No expenses"
-        kept == 1 -> "1 expense"
-        else -> "$kept expenses"
+        kept == 0 -> "Nothing kept"
+        else -> counts.summary
     }
     val spoken = "${weekdayName(day)}, ${day.humanShort()}, ${word.lowercase()}, ${line.lowercase()}" +
         (if (figure != null) ", $figure" else "")
@@ -1278,13 +1294,12 @@ private fun TimelineDayRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Title(
+                        RowTitle(
                             "${weekdayName(day)}, ${day.humanShort()}",
                             paper,
-                            size = 19.sp,
-                            lineHeight = 23.sp,
+                            size = 18.sp,
                         )
-                        StatusTag(word, paper)
+                        StatusTag(word, paper, mark = mark)
                     }
                     Spacer(Modifier.height(4.dp))
                     Body(line, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
@@ -1292,7 +1307,7 @@ private fun TimelineDayRow(
                 Spacer(Modifier.width(10.dp))
                 Column(horizontalAlignment = Alignment.End) {
                     if (figure != null) {
-                        Numeral(figure, paper, size = 16.sp)
+                        Money(figure, paper, size = 16.sp)
                     }
                     if (canAddOrReview && !closed) {
                         if (figure != null) Spacer(Modifier.height(4.dp))
@@ -1304,12 +1319,26 @@ private fun TimelineDayRow(
                                 onClick = onReview,
                             )
                         } else if (kept == 0) {
-                            TimelineInlinePill(
-                                label = "+ Add",
-                                filled = false,
-                                paper = paper,
-                                onClick = onAdd,
-                            )
+                            // A past day with nothing on it does not need a call to
+                            // action — there is nothing to add to it that the record
+                            // cannot take. "Nothing kept" is the honest, quiet mark;
+                            // tapping the row still offers Add inside the record.
+                            if (phase == TimelinePhase.TODAY) {
+                                TimelineInlinePill(
+                                    label = "Add",
+                                    filled = false,
+                                    paper = paper,
+                                    onClick = onAdd,
+                                )
+                            } else {
+                                Body(
+                                    "Nothing kept",
+                                    paper,
+                                    color = paper.inkFaint,
+                                    size = 12.sp,
+                                    lineHeight = 16.sp,
+                                )
+                            }
                         }
                     }
                 }

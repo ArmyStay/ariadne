@@ -279,7 +279,11 @@ private fun TripEntry(
                             lineHeight = 24.sp,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        StatusTag(status, paper)
+                        StatusTag(
+                            status,
+                            paper,
+                            mark = if (status.equals("Closed", true)) DayMark.Closed else DayMark.Open,
+                        )
                     }
                     Spacer(Modifier.height(3.dp))
                     val daysCount = metrics?.days ?: (trip.startDate.daysUntil(trip.endDate) + 1)
