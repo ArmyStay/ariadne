@@ -132,10 +132,21 @@ controls and 1dp on tags**: enough to survive a renderer without
 antialiasing, too little to read as a card. Capsule pills became
 rule-bordered rectangles; the keypad became a grid of hairlines with no fills.
 Panels are a separate role: rounded containers (`Leaf`, sheets, trip cards, and the
-Home spending panel) obey the concentric nested corner rule (`inner = max(2dp, outer - inset)`),
+Home spending panel) obey the concentric nested corner rule (`inner = max(3dp, outer - inset)`),
 so buttons, thumbnails, badges, and chips nested inside a rounded panel share its
-centre of curvature while controls on flat ruled pages keep their crisp 2dp printing corner.
+centre of curvature while controls on flat ruled pages keep their crisp printing corner.
 The circular shutter and microphone remain circular because their shape identifies those distinct actions.
+
+**Four radii, and a page names one of them.** `Bone.HairlineRadius` (3dp),
+`RadiusSmall` (12dp), `RadiusMedium` (20dp), `RadiusFull` (999dp). No call site
+passes a bare `14.dp` or an `18.dp`: two cards at 14 and 18 beside each other read
+as two different systems, and a reader cannot say why one is rounder than the other.
+Anything that nests — a photograph in a card, a badge on a photograph, a bar in a
+readout — is derived from its container with `nestedCornerRadius(outer, inset)`, so
+the set stays four deep however many boxes are inside one another. 63 call sites
+were reduced to those four during the round-two pass; `tools/contrast-check.py`'s
+sibling rule applies to shapes as it does to colour — a number in a page is a
+decision that skipped the vocabulary.
 
 ### The grid
 
