@@ -46,7 +46,7 @@ public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
     val step = state.onboardingStep
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     val direction = if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
-    val stock = paper.copy(ground = if (paper.isNight) paper.bg else if (step == 0) Color(0xFFF2F2F2) else Color(0xFFF7F7FA))
+    val stock = paper.copy(ground = if (paper.isNight) paper.bg else if (step == 0) Bone.OnboardingStockOpen else Bone.OnboardingStock)
     val typeface = if (language in listOf("ta", "hi", "ar", "ja", "ko", "zh-Hans")) OnboardingTypeface(language) else null
     CompositionLocalProvider(LocalLayoutDirection provides direction, LocalReadingTypeface provides typeface) {
         Box(Modifier.fillMaxSize().background(stock.bg).windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), contentAlignment = Alignment.TopCenter) {

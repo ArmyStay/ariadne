@@ -459,8 +459,10 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
     val voice = LocalVoiceEntry.current
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val ink = if (paper.isNight) paper.blueWash else androidx.compose.ui.graphics.Color(0xFF233B60)
-    val white = androidx.compose.ui.graphics.Color(0xFFF7F8FC)
+    // The hero card is the book's own navy, not a hand-written shade of it: one blue
+    // means one blue, and the ink on it is the palette's own onBlue.
+    val ink = if (paper.isNight) paper.bluePressed else paper.navy
+    val white = paper.onBlue
     val fieldShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
     var active by remember { mutableStateOf(true) }
     androidx.compose.runtime.DisposableEffect(voice) {

@@ -71,7 +71,7 @@ public object Bone {
     public val InkSoft: Color = Color(0xFF475569)
 
     /** Metadata a person reads only when looking for it. */
-    public val InkFaint: Color = Color(0xFF64748B)
+    public val InkFaint: Color = Color(0xFF5F6E85)
     public val InkGhost: Color = Color(0xFFCBD5E1)
 
     /**
@@ -114,7 +114,7 @@ public object Bone {
      * It never carries running text at body size on paper (#B8894A on `Paper` is
      * about 2.6:1), which is what [BrassInk] is for.
      */
-    public val Brass: Color = Color(0xFFB8894A)
+    public val Brass: Color = Color(0xFFB38446)
 
     /**
      * The AA-safe brass, for text on paper: 4.9:1 on `Paper`, 4.7:1 on `PaperRaised`.
@@ -134,7 +134,7 @@ public object Bone {
     public val NightInk: Color = Color(0xFFF2F5F9)
     public val NightInkMid: Color = Color(0xFFB6C0CC)
     public val NightInkSoft: Color = Color(0xFF8794A3)
-    public val NightInkFaint: Color = Color(0xFF616C7A)
+    public val NightInkFaint: Color = Color(0xFF7F8B9A)
     public val NightInkGhost: Color = Color(0xFF3A404A)
 
     /**
@@ -151,6 +151,27 @@ public object Bone {
     /** Brass on night stock: lifted so a mark still reads, and a word still can. */
     public val NightBrass: Color = Color(0xFFCFA268)
     public val NightBrassInk: Color = Color(0xFFD9B27C)
+
+    /**
+     * The capture surface: a dark room the shutter opens into.
+     *
+     * Not night stock and not the page: the camera is a viewfinder, and a viewfinder is
+     * black because everything else in it would be a colour cast on the photograph. It
+     * has its own four values — a well, a surface, a hairline and an ink — so the one
+     * screen that is deliberately not paper does not have to borrow the palette's
+     * grounds and then hand-write hex to get out of them.
+     */
+    public val CaptureWell: Color = Color(0xFF0B0E14)
+    public val CaptureSurface: Color = Color(0xFF151A23)
+    public val CaptureLens: Color = Color(0xFF06080C)
+    public val CaptureInk: Color = Color(0xFFF3F6FA)
+
+    /**
+     * The first page's stock: a shade or two off the page so the onboarding sheet reads
+     * as a printed card laid on the paper rather than as part of the page.
+     */
+    public val OnboardingStock: Color = Color(0xFFF7F7FA)
+    public val OnboardingStockOpen: Color = Color(0xFFF2F2F2)
 
     /**
      * The veil over a photograph when a sheet rises in front of it.
