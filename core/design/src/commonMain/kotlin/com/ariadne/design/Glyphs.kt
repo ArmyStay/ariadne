@@ -80,6 +80,8 @@ public enum class Glyph {
     Heart,
     /** A studio microphone capsule on a stand: spoken expense note. */
     Mic,
+    /** Two crossed strokes: add, at the weight of the row it sits on. */
+    Plus,
 }
 
 @Composable
@@ -353,6 +355,11 @@ private fun DrawScope.drawGlyph(glyph: Glyph, color: Color, stroke: Float) {
         Glyph.Edit -> {
             path(true, 0.24f, 0.76f, 0.30f, 0.58f, 0.68f, 0.20f, 0.80f, 0.32f, 0.42f, 0.70f)
             line(0.24f, 0.76f, 0.42f, 0.70f)
+        }
+
+        Glyph.Plus -> {
+            line(0.50f, 0.24f, 0.50f, 0.76f)
+            line(0.24f, 0.50f, 0.76f, 0.50f)
         }
 
         Glyph.Mic -> {
