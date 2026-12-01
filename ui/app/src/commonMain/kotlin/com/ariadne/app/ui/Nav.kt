@@ -299,7 +299,7 @@ private fun ApertureGlyph(ink: Color) {
 /** Which destination a route belongs to, or none for a page stacked over all. */
 public fun Route.tab(): Tab? = when (this) {
     Route.Home -> Tab.Home
-    Route.Days, Route.Trip, is Route.Record, is Route.CloseDay, Route.Handoff -> Tab.Timeline
+    Route.Days, Route.Trip, Route.Budget, is Route.Record, is Route.CloseDay, Route.Handoff -> Tab.Timeline
     Route.Stats -> Tab.Stats
     Route.More -> Tab.More
     Route.Trips, Route.Search, is Route.Detail, Route.ManualEntry,
