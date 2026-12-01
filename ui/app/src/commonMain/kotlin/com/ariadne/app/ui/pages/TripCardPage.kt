@@ -53,6 +53,7 @@ import com.ariadne.design.Rule
 import com.ariadne.design.ScrollingMargin
 import com.ariadne.design.SectionBreak
 import com.ariadne.design.Tick
+import com.ariadne.design.PageTitle
 import com.ariadne.design.Title
 import com.ariadne.fx.TripSummary
 import com.ariadne.model.LocalDay
@@ -84,6 +85,8 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     fun money(minor: Long) = Money.ofMinor(minor).formatWithSymbol(trip.baseCurrency)
 
     ScrollingMargin(paper, wide, margin = if (wide) 72.dp else 20.dp, vertical = 24.dp, ground = paper.tripGround) { _ ->
+        BackButton(paper, "Back from the trip card") { model.back() }
+        Spacer(Modifier.height(10.dp))
         Label(
             when {
                 trip.isClosed -> "CLOSED KEEPSAKE · READ-ONLY"
@@ -96,15 +99,14 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             tracking = 1.8.sp,
         )
         Spacer(Modifier.height(10.dp))
-        Title(
+        PageTitle(
             when {
                 trip.phase == TripPhase.CLOSING -> "Close the trip"
-                trip.isClosed -> "The Trip Card"
+                trip.isClosed -> "The trip card"
                 else -> "Trip summary"
             },
             paper,
             size = if (wide) 42.sp else 34.sp,
-            italic = trip.isClosed,
         )
         Spacer(Modifier.height(8.dp))
         Body(
@@ -246,7 +248,8 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             Body(it, paper, color = paper.blue, size = 13.sp)
         }
         Spacer(Modifier.height(8.dp))
-        QuietAction("Back to the trip", paper, { model.go(Route.Trip) })
+        // No "back to..." link: the one back control is the circular arrow at the
+        // top left of the page. Leaving is the arrow, and only the arrow.
         Spacer(Modifier.height(28.dp))
     }
 }

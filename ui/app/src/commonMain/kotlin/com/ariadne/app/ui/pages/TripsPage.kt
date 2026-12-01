@@ -63,23 +63,13 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(paper.raised, CircleShape)
-                            .border(Bone.Hairline, paper.edge, CircleShape)
-                            .tap("Back from Trips") { model.back() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Glyph.Back, paper, size = 20.dp)
-                    }
+                    BackButton(paper, "Back from the trip register") { model.back() }
                     PillButton("+ New trip", paper, filled = false) { model.startNewTrip() }
                 }
                 Spacer(Modifier.height(18.dp))
                 Eyebrow("Register", paper)
                 Spacer(Modifier.height(10.dp))
-                Title("Your Trips", paper, italic = true, size = if (wide) 52.sp else 42.sp, lineHeight = if (wide) 56.sp else 46.sp)
+                PageTitle("Your trips", paper, size = if (wide) 52.sp else 42.sp)
                 Spacer(Modifier.height(6.dp))
                 Body("Active and settled journeys on this device.", paper, color = paper.inkSoft, size = 14.sp, lineHeight = 20.sp)
                 Spacer(Modifier.height(20.dp))

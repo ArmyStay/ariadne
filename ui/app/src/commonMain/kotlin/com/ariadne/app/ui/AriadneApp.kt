@@ -64,6 +64,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.ariadne.app.AppModel
 import com.ariadne.app.Route
+import com.ariadne.app.ui.pages.BackButton
+import com.ariadne.app.ui.pages.BudgetPage
 import com.ariadne.app.ui.pages.CaptureOverlay
 import com.ariadne.app.ui.pages.CapturePage
 import com.ariadne.app.ui.pages.DetailPage
@@ -241,19 +243,27 @@ private fun AriadneContent(
                                 if (!reduceMotion) progress.animateTo(1f, spec)
                             }
                             Column(Modifier.fillMaxSize()) {
+                                // One back control in the whole app: the 44dp circular
+                                // outlined arrow at the top left. There used to be three
+                                // (an underlined "BACK TO X", a circular arrow, and both
+                                // stacked on New Trip), and the text one had to be told
+                                // where it came from — which is how a photograph opened
+                                // from a day ended up saying "BACK TO PREFERENCES".
+                                // A page that draws its own arrow sets `drawsOwnBack`.
                                 val parent = state.history.lastOrNull()
-                                if (parent != null && target.needsParentBack()) {
-                                    QuietAction(
-                                        "Back to ${parent.backLabel()}",
-                                        paper,
-                                        { model.back() },
-                                        modifier = Modifier.padding(
+                                if (parent != null && target.needsParentBack() && !target.drawsOwnBack()) {
+                                    Box(
+                                        Modifier.padding(
                                             start = if (wide) Bone.MarginWide else Bone.Margin,
-                                            top = 8.dp,
-                                            bottom = 4.dp,
+                                            top = 10.dp,
+                                            bottom = 2.dp,
                                         ),
-                                        color = paper.inkSoft,
-                                    )
+                                    ) {
+                                        BackButton(
+                                            paper,
+                                            description = "Back to ${parent.backLabel()}",
+                                        ) { model.back() }
+                                    }
                                 }
                                 Box(Modifier.weight(1f)) {
                                     val transitionMod = if (isDetailExpansion) {
@@ -560,6 +570,17 @@ private fun Route.stackedFrom(parent: Route?): String? = when (this) {
     Route.Preferences, Route.Settings ->
         "Preferences, stacked over ${parent?.backLabel() ?: "the current page"}"
     else -> null
+}
+
+/**
+ * Pages that put their own arrow at the top left of their own column, because the
+ * arrow belongs beside their own masthead rather than in the shell above it. Exactly
+ * these, and the flag says which so the shell does not draw a second one.
+ */
+private fun Route.drawsOwnBack(): Boolean = when (this) {
+    Route.NewTrip, Route.ManualEntry, Route.Preferences, Route.Settings, Route.Trips,
+    Route.Budget, Route.DataExport, Route.JoinTrip, Route.Handoff, Route.Search -> true
+    else -> false
 }
 
 private fun Route.needsParentBack(): Boolean = when (this) {
