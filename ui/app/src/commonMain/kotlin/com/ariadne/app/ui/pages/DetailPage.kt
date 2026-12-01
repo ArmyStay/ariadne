@@ -208,7 +208,6 @@ public fun DetailPage(
                 Body(
                     "That photograph is not in the record any more.",
                     paper,
-                    serif = true,
                     color = paper.inkSoft,
                     size = 16.sp,
                 )
@@ -704,7 +703,6 @@ private fun Fields(
                 Body(
                     "Is it $extractedAmount?",
                     paper,
-                    serif = true,
                     color = paper.inkSoft,
                     size = 15.sp,
                 )
@@ -781,7 +779,6 @@ private fun Fields(
             paper = paper,
             enabled = !readOnly,
             onChange = model::editDetailMerchant,
-            serif = false,
         )
         Spacer(Modifier.height(20.dp))
         LineField(
@@ -791,7 +788,6 @@ private fun Fields(
             paper = paper,
             enabled = !readOnly,
             onChange = model::editDetailNote,
-            serif = true,
         )
 
         Spacer(Modifier.height(28.dp))
@@ -839,10 +835,9 @@ internal fun LineField(
     placeholder: String,
     paper: Paper,
     onChange: (String) -> Unit,
-    serif: Boolean,
     enabled: Boolean = true,
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
-    textSize: androidx.compose.ui.unit.TextUnit = if (serif) 22.sp else 18.sp,
+    textSize: androidx.compose.ui.unit.TextUnit = 19.sp,
     singleLine: Boolean = true,
 ) {
     val focusManager = LocalFocusManager.current
@@ -860,19 +855,17 @@ internal fun LineField(
         Label(label, paper, color = paper.inkSoft)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth()) {
+            // Placeholder, printed value and typed value are the same type at the same
+            // weight, so opening a field does not reshuffle the line: the word the
+            // person wrote stays where their eye left it, in the same shape.
             if (value.isEmpty()) {
-                Title(placeholder, paper, size = textSize, color = paper.inkFaint)
+                Body(placeholder, paper, color = paper.inkFaint, size = textSize)
             }
             // A closed trip's fields are printed, not typed: the same type in the
             // same place, without a cursor, because a cursor promises a change.
             if (!enabled) {
                 if (value.isNotEmpty()) {
-                    Title(
-                        value,
-                        paper,
-                        size = textSize,
-                        color = paper.inkMid,
-                    )
+                    Body(value, paper, color = paper.inkMid, size = textSize)
                 }
             } else BasicTextField(
                 value = value,
@@ -881,7 +874,10 @@ internal fun LineField(
                 minLines = if (singleLine) 1 else 3,
                 maxLines = if (singleLine) 1 else 6,
                 textStyle = TextStyle(
-                    fontFamily = if (serif) Bone.Serif else Bone.Sans,
+                    // One face for a line of typed text: a field the person is about
+                    // to edit should not change shape when they open it. The serif is
+                    // for a masthead that is read, not for a line that is written.
+                    fontFamily = Bone.Sans,
                     fontSize = textSize,
                     color = paper.ink,
                 ),
