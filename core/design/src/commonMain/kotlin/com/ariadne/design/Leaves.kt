@@ -301,7 +301,9 @@ public fun SelectableChip(
     }
     Row(
         modifier
-            .heightIn(min = 40.dp)
+            // A chip is a small printed tag; the control around it is a finger's
+            // width. Density and reach are separate decisions (WCAG 2.5.5).
+            .heightIn(min = 48.dp)
             .clip(chipShape)
             .background(bg, chipShape)
             .border(Bone.Hairline, border, chipShape)
@@ -324,6 +326,12 @@ public fun SelectableChip(
             color = fg,
             maxLines = 1,
         )
+        if (selected) {
+            // Brass says "this is the one you chose" — the same metal as today's
+            // node on the thread, and the only warm mark a chip is allowed.
+            Spacer(Modifier.width(6.dp))
+            Icon(Glyph.Done, paper, size = 12.dp, color = paper.brass)
+        }
     }
 }
 

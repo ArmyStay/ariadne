@@ -422,8 +422,8 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 }
                 Spacer(Modifier.height(14.dp))
                 com.ariadne.design.Eyebrow(state.trip?.displayTitle() ?: "Your journey", paper)
-                Spacer(Modifier.height(6.dp))
-                Title("Add Expense", paper, italic = true, size = if (wide) 40.sp else 34.sp, lineHeight = if (wide) 44.sp else 38.sp)
+                Spacer(Modifier.height(8.dp))
+                com.ariadne.design.PageTitle("Add expense", paper, size = if (wide) 48.sp else 38.sp)
                 Spacer(Modifier.height(18.dp))
                 if (state.trip == null || !state.trip.acceptsCaptures) {
                     Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
@@ -477,7 +477,11 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             Body(code.symbol(), paper, color = white.copy(alpha = 0.85f), size = 32.sp, lineHeight = 38.sp)
                             Box(Modifier.weight(1f)) {
                                 if (amount.isEmpty()) {
-                                    Body("0.00", paper, color = white.copy(alpha = 0.42f), size = 36.sp, lineHeight = 42.sp, tnum = true)
+                                    // A placeholder is still a word someone has to read:
+                                    // at 0.42 alpha this was a whisper on navy (about
+                                    // 2.1:1). Ink at this size reads at 6.9:1, and it is
+                                    // the shape of the number, not a hint.
+                                    Body("0.00", paper, color = white.copy(alpha = 0.62f), size = 36.sp, lineHeight = 42.sp, tnum = true)
                                 }
                                 androidx.compose.foundation.text.BasicTextField(
                                     value = amount,
@@ -509,8 +513,22 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     }
                 }
                 if (currencyOpen) {
+                    Spacer(Modifier.height(14.dp))
+                    Label("Currency", paper, color = paper.inkSoft)
                     Spacer(Modifier.height(10.dp))
-                    CurrencyField("Currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
+                    // The same four chips as the photograph's page, plus the full list
+                    // underneath for the codes that are not in the shortlist: a person
+                    // paying in ISK should not have to leave the page to say so.
+                    CurrencyPicker(
+                        selected = currency,
+                        paper = paper,
+                        tripCurrency = state.trip.baseCurrency.code,
+                    ) { chosen ->
+                        currency = chosen
+                        error = null
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    CurrencyField("Another currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
                 }
 
                 pendingVoiceAmount?.let { heard ->
@@ -698,13 +716,18 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                         .background(paper.raised)
                 ) {
                     Rule(paper, color = paper.edge)
-                    Box(
+                    Column(
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = if (wide) 36.dp else Bone.Margin, vertical = 12.dp),
                     ) {
+                        val canSaveWithoutAmount = amount.none { it.isDigit() }
                         Action(
-                            text = if (state.busy) "Saving…" else "Save expense",
+                            text = when {
+                                state.busy -> "Saving…"
+                                canSaveWithoutAmount -> "Keep without an amount"
+                                else -> "Save expense"
+                            },
                             paper = paper,
                             onClick = {
                                 error = model.saveManualEntry(amount, currency, date, merchant, category, note)
@@ -714,6 +737,20 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             enabled = !state.busy && !listening,
                             corner = Bone.RadiusFull,
                         )
+                        if (canSaveWithoutAmount) {
+                            // The bar changes its word rather than going grey: an empty
+                            // amount is a choice the person made, not a mistake, and a
+                            // disabled button would tell them they had made one.
+                            Spacer(Modifier.height(6.dp))
+                            Body(
+                                "You can add the figure at Close Day.",
+                                paper,
+                                color = paper.inkFaint,
+                                size = 12.sp,
+                                lineHeight = 17.sp,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
