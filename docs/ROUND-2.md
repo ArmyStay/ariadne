@@ -158,9 +158,19 @@ nothing here has been compiled as a whole module, rendered, or run. No screensho
 approval of the current build. The type-argument-level correctness of every edited
 Composable rests on parsing plus review, not on a compiler.
 
-Two known-open items, both small and neither hidden:
+**One known-open item**, small and not hidden: `Glyph.Place`'s KDoc carries the pin's
+comment twice — a rewrite left the old paragraph above the new one. It is a comment, not
+behaviour, and it is the only loose thread the round leaves behind.
 
-- `Glyph.Place`'s KDoc has a duplicated sentence where the pin's comment was rewritten.
-- The type scale's `Money` still lets three pages pick their own face via
-  `Numeral(serif = true)`; the rule is stated, the last three call sites are not yet
-  folded into it.
+### After the report was first drafted
+
+Two follow-ups landed on the same branch, both from the list above rather than from the
+defect list:
+
+- **D4, the serif as a masthead.** Four `Body(serif = true)` sentences were running text
+  in the display serif at 15–18sp, and `LineField` drew a value in the serif in one state
+  and the sans in another, so a line changed shape when you opened it to edit. All five
+  are sans now; `LineField` has no `serif` parameter at all. `23c2954`.
+- **D5, the shape rule written down.** `docs/DESIGN.md` still described 2dp controls and
+  a 1dp tag corner from the previous round while the code had been on
+  `HairlineRadius`/`Small`/`Medium`/`Full` since D1. `bbc2f12`.
