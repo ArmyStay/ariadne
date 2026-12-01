@@ -37,6 +37,18 @@ class AndroidBuildConfigTest(unittest.TestCase):
         for file in ('build.gradle.kts', 'app/android/build.gradle.kts'):
             self.assertNotIn('libs.plugins.kotlin.android', (ROOT / file).read_text())
 
+    def test_configuration_cache_stays_off_until_the_compose_plugin_is_ready(self):
+        # Turned on in 74c5f19 and turned back off here: the Compose plugin's hot-reload
+        # runtime resolves a configuration during configuration, which the cache cannot
+        # store, so every Gradle job failed while configuring — before any test ran. This
+        # test is the tripwire: re-enabling it is a deliberate act that must also delete
+        # the comment explaining why it is off.
+        properties = (ROOT / 'gradle.properties').read_text()
+        self.assertIn('org.gradle.configuration-cache=false', properties)
+        self.assertNotIn('org.gradle.configuration-cache=true', properties)
+        self.assertIn('hot-reload', (ROOT / 'docs/BUILD.md').read_text(),
+                      'the reason this setting is off belongs next to it')
+
     def test_manifest_keeps_privacy_without_unnecessary_merge_override(self):
         text = (ROOT / 'app/android/src/main/AndroidManifest.xml').read_text()
         self.assertIn('android:usesPermissionFlags="neverForLocation"', text)
