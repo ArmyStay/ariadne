@@ -80,9 +80,16 @@ jobs:
         run: |
           set -o pipefail
           [ -f "$RUNNER_TEMP/build.log" ] || exit 0
-          summary=$(sed 's|file:///home/runner/work/ariadne/ariadne/||' "$RUNNER_TEMP/build.log" \
-            | grep -E "^e: |FAILED|AssertionError|expected:|Expected|Caused by:|What went wrong|> Task .*FAILED|demo-check|a11y-check" \
-            | head -40 | paste -sd '\n' -)
+          # One summariser, shared with the release job, so the two cannot drift apart.
+          # The old inline grep kept "* What went wrong:" and dropped the indented reason
+          # under it, which is the line that names the failing task.
+          summary=$(python3 - "$RUNNER_TEMP/build.log" <<'PY_SUMMARY'
+          import sys
+          sys.path.insert(0, "tools")
+          from ci_failure_summary import summary
+          print(summary(open(sys.argv[1], errors="replace").read()))
+          PY_SUMMARY
+          )
           if [ -z "$summary" ]; then
             summary=$(tail -n 25 "$RUNNER_TEMP/build.log")
           fi
