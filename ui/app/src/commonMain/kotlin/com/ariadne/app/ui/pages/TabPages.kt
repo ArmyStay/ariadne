@@ -786,18 +786,22 @@ private fun HomeBalancePanel(
             }
             if (budgetFraction != null && budgetLine != null) {
                 Spacer(Modifier.height(10.dp))
+                // The budget bar is the one place brass is a fill, and it is a mark
+                // rather than a background: 3.2:1 against the panel's navy, which is the
+                // floor for a graphic. The sentence under it stays in white — brass is
+                // never running text.
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .height(5.dp)
                         .clip(RoundedCornerShape(Bone.RadiusFull))
-                        .background(Color.White.copy(alpha = 0.18f)),
+                        .background(Bone.Brass.copy(alpha = 0.30f)),
                 ) {
                     Box(
                         Modifier
                             .fillMaxWidth(budgetFraction)
                             .fillMaxHeight()
-                            .background(Color.White.copy(alpha = 0.90f), RoundedCornerShape(Bone.RadiusFull)),
+                            .background(Bone.Brass, RoundedCornerShape(Bone.RadiusFull)),
                     )
                 }
                 Spacer(Modifier.height(5.dp))
