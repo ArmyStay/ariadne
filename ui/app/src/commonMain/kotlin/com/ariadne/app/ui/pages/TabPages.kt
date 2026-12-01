@@ -48,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -73,6 +72,7 @@ import com.ariadne.app.journeyProgress
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
+import com.ariadne.app.displayPlace
 import com.ariadne.app.displayTitle
 import com.ariadne.app.formatHumanRange
 import com.ariadne.app.humanDate
@@ -98,21 +98,34 @@ import com.ariadne.design.SectionHead
 import com.ariadne.design.Glyph
 import com.ariadne.design.MarkHead
 import com.ariadne.design.StatusTag
+import com.ariadne.design.DayMark
 import com.ariadne.design.Icon
 import com.ariadne.design.Paper
 import com.ariadne.design.PillButton
+import com.ariadne.design.PageTitle
+import com.ariadne.design.RowTitle
+import com.ariadne.design.Money
 import com.ariadne.design.QuietAction
 import com.ariadne.design.SegmentedControl
 import com.ariadne.design.Tick
 import com.ariadne.design.Title
+import com.ariadne.design.Fade
 import com.ariadne.design.TravelGlobeArtwork
 import com.ariadne.model.CurrencyCode
+import com.ariadne.model.DayCounts
+import com.ariadne.model.DayState
 import com.ariadne.model.DaySummary
+import com.ariadne.model.PaceScope
+import com.ariadne.model.dailyPace
+import com.ariadne.model.dayStateOf
+import com.ariadne.model.elapsedDays
+import com.ariadne.model.homeDayLine
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
 import com.ariadne.model.Settings
 import com.ariadne.model.dayRange
 import com.ariadne.design.tap
+import androidx.compose.ui.text.font.FontWeight
 
 /**
  * Wraps every tab view in the same page furniture.
@@ -307,14 +320,19 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             return@TabPage
         }
 
-        val elapsedDays = state.today?.let { today ->
-            when {
-                today < trip.startDate -> 0
-                today > trip.endDate -> dayRange(trip.startDate, trip.endDate).size
-                else -> trip.startDate.daysUntil(today) + 1
-            }
-        }?.coerceAtLeast(1) ?: 1
-        val dailyPaceMinor = state.tripTotalMinor / elapsedDays
+        // One pace, one arithmetic. The divisor is the days of *this trip* that have
+        // been lived — the same function Stats calls over the same scope, so the two
+        // pages can no longer quote different figures for the same money.
+        val paceToday = state.today ?: trip.startDate
+        val tripScope = PaceScope.Trip(trip.startDate, trip.endDate)
+        val paceDays = elapsedDays(tripScope, paceToday)
+        val dailyPaceMinor = dailyPace(state.tripTotalMinor, tripScope, paceToday)
+        // The Home hero's second line: what is on the day, never a word borrowed from
+        // another screen's vocabulary. "Today settled" beside a Close Day button on a
+        // day holding nothing was the sentence this replaces.
+        val todayCounts = DayCounts.of(state.dayCaptures)
+        val todayState = dayStateOf(closed = state.dayCards.any { it.localDate == state.today && it.isClosed }, counts = todayCounts)
+        val dayLine = homeDayLine(todayState, todayCounts)
         val budgetMinor = trip.budgetMinor
         val budgetFraction = if (budgetMinor != null && budgetMinor > 0L) {
             (state.tripTotalMinor.toFloat() / budgetMinor.toFloat()).coerceIn(0f, 1f)
@@ -333,14 +351,13 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             amount = Money.ofMinor(state.tripTotalMinor).formatWithSymbol(trip.baseCurrency),
             todayAmount = Money.ofMinor(state.dayTotalMinor)
                 .formatWithSymbol(CurrencyCode.of(state.dayCurrency)),
-            dailyPace = "${Money.ofMinor(dailyPaceMinor).formatWithSymbol(trip.baseCurrency)} / day",
+            dailyPace = "${Money.ofMinor(dailyPaceMinor).formatWithSymbol(trip.baseCurrency)} a day over $paceDays ${if (paceDays == 1) "day" else "days"}",
             budgetFraction = budgetFraction,
             budgetLine = budgetLine,
-            status = when {
-                !model.hasHappened(state.today) -> "Trip not started yet"
-                state.stack.isEmpty() -> "Today settled"
-                else -> "${state.stack.size} waiting to review"
-            },
+            status = if (!model.hasHappened(state.today)) "The trip has not started yet" else dayLine,
+            hasBudget = budgetMinor != null && budgetMinor > 0L,
+            onSetBudget = { model.go(Route.Budget) },
+            waiting = todayCounts.waiting,
             homeAmount = if (trip.baseCurrency == CurrencyCode.of(state.homeCurrency)) null else if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
                 "No home estimate yet"
             } else {
@@ -349,7 +366,11 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             homeNote = if (state.tripHomeUnconvertedCount > 0) "${state.tripHomeUnconvertedCount} without a saved rate" else null,
             paper = paper,
             wide = wide,
+            // The day is due at nightfall, or the moment it has something on it.
+            filledWhenDue = todayCounts.kept > 0 ||
+                (model.hasHappened(state.today) && (model.hourOfDay() ?: 12) >= 18),
             onCloseDay = { model.openCloseDay(state.today) },
+            onOpenWaiting = { model.go(Route.Record(state.today)) },
         )
         Spacer(Modifier.height(14.dp))
         Row(
@@ -377,10 +398,16 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Spacer(Modifier.height(20.dp))
 
         Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
+            val closedDays = state.dayCards.count { it.isClosed }
+            // A row's fact belongs on the right, in the column a ledger puts it in:
+            // "2 of 7 days closed" as a whole sentence under the name made three
+            // rows of prose where three figures would do.
             HomeShortcut(
                 glyph = Glyph.Date,
                 title = "Timeline",
-                detail = "${state.dayCards.count { it.isClosed }} of ${state.dayCards.size} days closed",
+                detail = "The journey, day by day",
+                value = "$closedDays of ${state.dayCards.size}",
+                spokenValue = "$closedDays of ${state.dayCards.size} days closed",
                 paper = paper,
                 onClick = { model.go(Route.Days) },
             )
@@ -388,7 +415,9 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             HomeShortcut(
                 glyph = Glyph.Record,
                 title = "Today's record",
-                detail = "${state.dayCaptures.size} kept today",
+                detail = todayCounts.summary,
+                value = if (todayCounts.kept == 0) "0 kept" else "${todayCounts.kept} kept",
+                spokenValue = todayCounts.summary,
                 paper = paper,
                 onClick = { model.go(Route.Record(state.today)) },
             )
@@ -396,7 +425,9 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             HomeShortcut(
                 glyph = Glyph.Trip,
                 title = "Your trips",
-                detail = if (state.trips.size <= 1) "1 trip on device" else "${state.trips.size} trips on device",
+                detail = "Everything on this device",
+                value = "${state.trips.size}",
+                spokenValue = if (state.trips.size == 1) "1 trip on device" else "${state.trips.size} trips on device",
                 paper = paper,
                 onClick = { model.go(Route.Trips) },
             )
@@ -560,6 +591,11 @@ private fun HomeHero(
             },
     ) {
         Box(Modifier.fillMaxSize()) {
+            // Full bleed to the page edge and faded by an alpha mask rather than by
+            // a rectangle of paper laid over it: a cut edge is a visible seam where
+            // the washing ends, and an alpha mask lets the artwork dissolve into the
+            // stock the way ink does. It is also behind the insets, so the art does
+            // not stop where the safe area starts.
             TravelGlobeArtwork(
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.TopEnd,
@@ -567,10 +603,12 @@ private fun HomeHero(
                     .align(Alignment.TopEnd)
                     .offset(y = 58.dp)
                     .requiredSize(
-                        width = if (wide) 340.dp else 290.dp,
-                        height = if (wide) 638.dp else 544.dp,
+                        width = if (wide) 400.dp else 320.dp,
+                        height = if (wide) 690.dp else 600.dp,
                     ),
                 opacity = if (paper.isNight) 0.24f else 0.78f,
+                edgeFade = Fade.Vertical,
+                paper = paper,
             )
         }
         Box(Modifier.fillMaxSize()) {
@@ -649,8 +687,16 @@ private fun HomeBalancePanel(
     paper: Paper,
     wide: Boolean,
     onCloseDay: () -> Unit,
+    /** "1 waiting" beside the figure, tapping through to the queue that holds it. */
+    waiting: Int = 0,
+    onOpenWaiting: () -> Unit = {},
+    /** False when the trip has no fence: the panel offers to set one instead. */
+    hasBudget: Boolean = true,
+    onSetBudget: () -> Unit = {},
+    /** After 18:00 the day is due to be closed, even before anything is on it. */
+    filledWhenDue: Boolean = true,
 ) {
-    val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
+    val navy = if (paper.isNight) paper.bluePressed else paper.navy
     val panelRadius = Bone.RadiusMedium
     val panelVerticalInset = 18.dp
     val shape = RoundedCornerShape(panelRadius)
@@ -666,6 +712,11 @@ private fun HomeBalancePanel(
             alignment = BiasAlignment(horizontalBias = 1f, verticalBias = 0.42f),
             modifier = Modifier.matchParentSize(),
             opacity = 0.16f,
+            // The panel is a dark ground, so the fade uses the panel's own colour and
+            // the globe ends where the panel does rather than at a rectangle's edge.
+            edgeFade = Fade.Horizontal,
+            paper = paper.copy(ground = navy),
+            grain = true,
         )
         Column(
             Modifier
@@ -682,7 +733,37 @@ private fun HomeBalancePanel(
                     Spacer(Modifier.width(8.dp))
                     Label("Spent so far", paper, color = Color.White.copy(alpha = 0.82f))
                 }
-                Body("Today $todayAmount", paper, color = Color.White.copy(alpha = 0.78f), size = 12.sp, tnum = true)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // "1 waiting" belongs on the hero: the figure above it is the trip's,
+                    // and the one thing that could still change it is the photograph
+                    // nobody has priced. Tapping it opens the queue that holds it.
+                    if (waiting > 0) {
+                        val chipShape = RoundedCornerShape(Bone.RadiusFull)
+                        Row(
+                            Modifier
+                                .heightIn(min = 44.dp)
+                                .clip(chipShape)
+                                .background(Color.White.copy(alpha = 0.16f), chipShape)
+                                .border(Bone.Hairline, Color.White.copy(alpha = 0.34f), chipShape)
+                                .tap("Open the $waiting waiting ${if (waiting == 1) "photograph" else "photographs"}") { onOpenWaiting() }
+                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Body(
+                                "$waiting waiting",
+                                paper,
+                                color = Color.White,
+                                size = 11.sp,
+                                lineHeight = 13.sp,
+                                tnum = true,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    // Full white at 14sp: "Today ₹0.00" was being printed at 76% alpha
+                    // on navy, which is a figure nobody can read across a table.
+                    Body("Today $todayAmount", paper, color = Color.White, size = 14.sp, tnum = true)
+                }
             }
             Spacer(Modifier.height(6.dp))
             Title(
@@ -699,8 +780,17 @@ private fun HomeBalancePanel(
                     Body(homeNote, paper, color = Color.White.copy(alpha = 0.56f), size = 10.sp, lineHeight = 14.sp)
                 }
             }
+            if (!hasBudget) {
+                Spacer(Modifier.height(8.dp))
+                // No fence set is a state, not an absence: the panel says so once and
+                // offers the one tap that fixes it, rather than drawing an empty bar.
+                QuietAction("Set a budget", paper, onSetBudget, color = Color.White.copy(alpha = 0.82f))
+            }
             if (budgetFraction != null && budgetLine != null) {
                 Spacer(Modifier.height(10.dp))
+                // The bar is the same white as everything else on the panel: a full
+                // white track at 18% so the fence is a shape, and the spent part at
+                // full strength, because that is the number it is drawing.
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -712,7 +802,7 @@ private fun HomeBalancePanel(
                         Modifier
                             .fillMaxWidth(budgetFraction)
                             .fillMaxHeight()
-                            .background(Color.White.copy(alpha = 0.90f), RoundedCornerShape(Bone.RadiusFull)),
+                            .background(Color.White, RoundedCornerShape(Bone.RadiusFull)),
                     )
                 }
                 Spacer(Modifier.height(5.dp))
@@ -721,31 +811,66 @@ private fun HomeBalancePanel(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Body("Daily pace $dailyPace", paper, color = Color.White.copy(alpha = 0.86f), size = 12.sp, tnum = true)
-                    Body(status, paper, color = Color.White.copy(alpha = 0.64f), size = 11.sp)
+                    // The pace is a figure, so it is white like every other figure on
+                    // the panel; the word above it steps back to the soft white, which
+                    // is the hierarchy the panel already uses for "Spent so far".
+                    Body(
+                        "Daily pace",
+                        paper,
+                        color = Color.White.copy(alpha = 0.82f),
+                        size = 12.sp,
+                    )
+                    Body(dailyPace, paper, color = Color.White, size = 13.sp, lineHeight = 18.sp, tnum = true)
+                    Body(status, paper, color = Color.White.copy(alpha = 0.80f), size = 12.sp, lineHeight = 17.sp)
                 }
-                HomeCloseDayAction(paper, onCloseDay, corner = nestedCornerRadius(panelRadius, panelVerticalInset))
+                HomeCloseDayAction(
+                    paper,
+                    onCloseDay,
+                    filled = filledWhenDue,
+                )
             }
         }
     }
 }
 
+/**
+ * Close the day: a pill, filled once there is something to close.
+ *
+ * It was a sharp 1dp rectangle inside a rounded panel, which read as a box drawn on
+ * a card rather than as the panel's own action. Filled when the day has entries on it
+ * or the evening has arrived (after 18:00), outlined otherwise — the ritual offers
+ * itself when it is due and waits politely when it is not.
+ */
 @Composable
-private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit, corner: Dp = 2.dp) {
-    val outline = Color.White.copy(alpha = 0.72f)
-    val shape = RoundedCornerShape(corner)
+private fun HomeCloseDayAction(
+    paper: Paper,
+    onClick: () -> Unit,
+    filled: Boolean = true,
+) {
+    val shape = RoundedCornerShape(Bone.RadiusFull)
+    // Night inverts the ladder the same way the rest of the app does: a fill that is
+    // white by day is a lifted blue at night, because a white slab on a dark panel is
+    // the brightest thing on the screen and this is an invitation, not an alarm.
+    // Navy on white and Night on NightBlue are both in the contrast gate.
+    val fill = if (paper.isNight) paper.blue else Color.White
+    val label = if (paper.isNight) paper.onBlue else Bone.Navy
     Row(
         Modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
-            .border(1.dp, outline, shape)
-            .tap("Close today") { onClick() }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .then(if (filled) Modifier.background(fill) else Modifier)
+            .border(1.dp, Color.White.copy(alpha = if (filled) 1f else 0.72f), shape)
+            .tap("Close the day") { onClick() }
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Body("Close Day", paper, color = Color.White, size = 12.sp)
-        Spacer(Modifier.width(6.dp))
-        Icon(Glyph.Chevron, paper, color = Color.White, size = 14.dp)
+        Body(
+            "Close the day",
+            paper,
+            color = if (filled) label else Color.White,
+            size = 13.sp,
+            lineHeight = 17.sp,
+        )
     }
 }
 
@@ -793,21 +918,33 @@ private fun HomeShortcut(
     detail: String,
     paper: Paper,
     onClick: () -> Unit,
+    /** The live figure for the right-hand column ("2 of 7", "0 kept"). */
+    value: String? = null,
+    /** What a screen reader should read for that figure, when the short form is terse. */
+    spokenValue: String? = null,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .tap(title) { onClick() }
+            .heightIn(min = 56.dp)
+            .tap(if (spokenValue != null) "$title, $spokenValue" else title) { onClick() }
             .padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(glyph, paper, size = 19.dp, color = paper.inkSoft)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = 17.sp)
+            // A row's name is a card title: sans, semibold, 17sp. The serif is for
+            // headlines, and a list of five serif names read as five headlines.
+            RowTitle(title, paper, size = 17.sp)
             Spacer(Modifier.height(2.dp))
             Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
         }
+        if (value != null) {
+            Spacer(Modifier.width(10.dp))
+            Numeral(value, paper, color = paper.inkMid, size = 13.sp, weight = FontWeight.Medium)
+        }
+        Spacer(Modifier.width(4.dp))
         Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
     }
 }
@@ -858,54 +995,25 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             Label("the trip as a run of days", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
         backdrop = {
-            Box(
-                Modifier
+            // The globe is dissolved into the page rather than cut by a box: the fade
+            // is an alpha mask on the picture's own bottom edge, so there is no
+            // rectangle of paper to show as a band, and no clip to catch the
+            // masthead's descenders. What bleeds to the window edge is the picture;
+            // what ends early is its ink.
+            TravelGlobeArtwork(
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopEnd,
+                modifier = Modifier
                     .fillMaxWidth()
                     .height(if (wide) 520.dp else 420.dp)
-                    .clipToBounds(),
-                contentAlignment = Alignment.TopEnd,
-            ) {
-                TravelGlobeArtwork(
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.TopEnd,
-                    modifier = Modifier
-                        .offset(
-                            x = if (wide) 90.dp else 70.dp,
-                            y = if (wide) (-150).dp else (-120).dp,
-                        )
-                        .width(if (wide) 430.dp else 360.dp)
-                        .aspectRatio(0.5333f),
-                    opacity = if (paper.isNight) 0.28f else 0.92f,
-                )
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.horizontalGradient(
-                                colorStops = arrayOf(
-                                    0f to paper.bg,
-                                    0.34f to paper.bg,
-                                    0.56f to paper.bg.copy(alpha = 0.72f),
-                                    0.8f to Color.Transparent,
-                                    1f to Color.Transparent,
-                                ),
-                            ),
-                        ),
-                )
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0f to Color.Transparent,
-                                    0.68f to Color.Transparent,
-                                    1f to paper.bg,
-                                ),
-                            ),
-                        ),
-                )
-            }
+                    .offset(
+                        x = if (wide) 90.dp else 70.dp,
+                        y = if (wide) (-150).dp else (-120).dp,
+                    ),
+                opacity = if (paper.isNight) 0.28f else 0.92f,
+                edgeFade = Fade.Vertical,
+                paper = paper,
+            )
         },
     ) {
         Masthead(
@@ -918,7 +1026,9 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             titleSize = if (wide) 62.sp else 40.sp,
             lede = "The journey and every day in it.",
             trailing = {
-                com.ariadne.design.PillButton("Today", paper) { model.go(Route.Record(state.today)) }
+                // Solid paper fill, top right: the timeline's one live control, and the
+                // one thing on the page that is always about *now*.
+                com.ariadne.design.PillButton("Today", paper, solid = true) { model.go(Route.Record(state.today)) }
             },
         )
 
@@ -949,7 +1059,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                     Spacer(Modifier.height(4.dp))
                     Body(
                         listOfNotNull(
-                            trip.place?.takeIf { it.isNotBlank() && !it.equals(trip.name, ignoreCase = true) },
+                            trip.displayPlace()?.takeIf { !it.equals(trip.name, ignoreCase = true) },
                             formatHumanRange(trip.startDate, trip.endDate),
                         ).joinToString(" · "),
                         paper,
@@ -966,11 +1076,11 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                         color = paper.inkFaint,
                     )
                     Spacer(Modifier.height(2.dp))
-                    Numeral(
+                    Money(
                         Money.ofMinor(state.tripTotalMinor).formatWithSymbol(currency),
                         paper,
                         size = if (wide) 26.sp else 22.sp,
-                        serif = true,
+                        display = true,
                     )
                     val homeCurrency = CurrencyCode.of(state.homeCurrency)
                     if (homeCurrency != currency) {
@@ -990,10 +1100,15 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             }
             Spacer(Modifier.height(12.dp))
             progress?.let { journey ->
+                // "0 closed" beside a row stamped SETTLED was two words for one day;
+                // the card now names the three states it actually counts.
+                val countedDays = days.count { card ->
+                    dayStateOf(card.isClosed, DayCounts.of(state.dayCapturesAll[card.localDate.iso].orEmpty())) == DayState.Counted
+                }
                 val label = when {
                     journey.reached == 0 -> "Upcoming · ${days.size} days"
                     calendarDay != null && calendarDay > trip.endDate -> "$closed of ${days.size} days closed"
-                    else -> "Day ${journey.reached} of ${journey.total} · $closed closed"
+                    else -> "Day ${journey.reached} of ${journey.total} · $countedDays counted · $closed closed"
                 }
                 Row(
                     Modifier.fillMaxWidth(),
@@ -1039,13 +1154,14 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             val captures = state.dayCapturesAll[card.localDate.iso].orEmpty()
             val minor = state.dayFigures[card.localDate.iso] ?: 0L
             val phase = timelinePhase(card.localDate, calendarDay ?: trip.startDate)
-            val pending = DaySummary.of(captures).pending
+            val counts = DayCounts.of(captures)
             TimelineDayRow(
                 day = card.localDate,
                 closed = card.isClosed,
                 phase = phase,
-                pending = pending,
-                kept = captures.size,
+                pending = counts.waiting,
+                kept = counts.kept,
+                counts = counts,
                 figure = if (captures.isEmpty()) null else {
                     Money.ofMinor(minor).formatWithSymbol(currency)
                 },
@@ -1074,6 +1190,7 @@ private fun TimelineDayRow(
     pending: Int,
     kept: Int,
     figure: String?,
+    counts: DayCounts = DayCounts(kept = kept, withAmount = kept - pending, waiting = pending),
     canAddOrReview: Boolean = false,
     isFirst: Boolean = false,
     isLast: Boolean = false,
@@ -1082,23 +1199,29 @@ private fun TimelineDayRow(
     onAdd: () -> Unit = {},
     onClick: () -> Unit,
 ) {
-    val word = when {
-        phase == TimelinePhase.UPCOMING -> "Upcoming"
-        phase == TimelinePhase.TODAY -> when {
-            closed -> "Closed"
-            pending > 0 -> "Today"
-            else -> "Today"
-        }
-        closed -> "Closed"
-        kept == 0 -> "Open"
-        pending == 0 -> "Settled"
-        else -> "Open"
+    // The three states, once: Open / Counted / Closed. "Settled" is retired — it was
+    // being used for counted days and for closed ones, so it meant neither.
+    val state = dayStateOf(closed, counts)
+    val mark = when {
+        phase == TimelinePhase.UPCOMING -> DayMark.Upcoming
+        phase == TimelinePhase.TODAY && state != DayState.Closed -> DayMark.Today
+        state == DayState.Closed -> DayMark.Closed
+        state == DayState.Counted -> DayMark.Counted
+        else -> DayMark.Open
     }
+    val word = when (mark) {
+        DayMark.Upcoming -> "Upcoming"
+        DayMark.Today -> "Today"
+        DayMark.Closed -> "Closed"
+        DayMark.Counted -> "Counted"
+        DayMark.Open -> "Open"
+    }
+    // "3 expenses" became four different counts on four pages. One sentence, the one
+    // the Home hero and the FAB badge also use.
     val line = when {
         phase == TimelinePhase.UPCOMING -> "Upcoming day"
-        kept == 0 -> "No expenses"
-        kept == 1 -> "1 expense"
-        else -> "$kept expenses"
+        kept == 0 -> "Nothing kept"
+        else -> counts.summary
     }
     val spoken = "${weekdayName(day)}, ${day.humanShort()}, ${word.lowercase()}, ${line.lowercase()}" +
         (if (figure != null) ", $figure" else "")
@@ -1134,13 +1257,21 @@ private fun TimelineDayRow(
             }
             val r = if (phase == TimelinePhase.TODAY) 5.5.dp.toPx() else 4.dp.toPx()
             val settled = closed || (phase == TimelinePhase.PAST && kept > 0 && pending == 0)
+            // Today is the widest ring on the thread and the only one with a dot
+            // inside it: a past counted day is a filled navy dot, an upcoming one is a
+            // hairline, and the day you are living is the blue at double weight.
+            val markInk = when {
+                phase == TimelinePhase.TODAY -> paper.blue
+                phase == TimelinePhase.UPCOMING -> paper.edgeStrong
+                else -> paper.blue
+            }
             drawCircle(
                 color = if (settled) paper.blue else paper.bg,
                 radius = r,
                 center = androidx.compose.ui.geometry.Offset(cx, nodeY),
             )
             drawCircle(
-                color = if (phase == TimelinePhase.UPCOMING) paper.edgeStrong else paper.blue,
+                color = markInk,
                 radius = r,
                 center = androidx.compose.ui.geometry.Offset(cx, nodeY),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(
@@ -1168,13 +1299,12 @@ private fun TimelineDayRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Title(
+                        RowTitle(
                             "${weekdayName(day)}, ${day.humanShort()}",
                             paper,
-                            size = 19.sp,
-                            lineHeight = 23.sp,
+                            size = 18.sp,
                         )
-                        StatusTag(word, paper)
+                        StatusTag(word, paper, mark = mark)
                     }
                     Spacer(Modifier.height(4.dp))
                     Body(line, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
@@ -1182,7 +1312,7 @@ private fun TimelineDayRow(
                 Spacer(Modifier.width(10.dp))
                 Column(horizontalAlignment = Alignment.End) {
                     if (figure != null) {
-                        Numeral(figure, paper, size = 16.sp)
+                        Money(figure, paper, size = 16.sp)
                     }
                     if (canAddOrReview && !closed) {
                         if (figure != null) Spacer(Modifier.height(4.dp))
@@ -1194,12 +1324,26 @@ private fun TimelineDayRow(
                                 onClick = onReview,
                             )
                         } else if (kept == 0) {
-                            TimelineInlinePill(
-                                label = "+ Add",
-                                filled = false,
-                                paper = paper,
-                                onClick = onAdd,
-                            )
+                            // A past day with nothing on it does not need a call to
+                            // action — there is nothing to add to it that the record
+                            // cannot take. "Nothing kept" is the honest, quiet mark;
+                            // tapping the row still offers Add inside the record.
+                            if (phase == TimelinePhase.TODAY) {
+                                TimelineInlinePill(
+                                    label = "Add",
+                                    filled = false,
+                                    paper = paper,
+                                    onClick = onAdd,
+                                )
+                            } else {
+                                Body(
+                                    "Nothing kept",
+                                    paper,
+                                    color = paper.inkFaint,
+                                    size = 12.sp,
+                                    lineHeight = 16.sp,
+                                )
+                            }
                         }
                     }
                 }
@@ -1311,6 +1455,8 @@ public fun PreferencesPage(
             Label("no account · no sync", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
+        BackButton(paper, "Back from settings", onClick = { model.back() })
+        Spacer(Modifier.height(12.dp))
         Masthead(
             number = "04",
             eyebrow = "Ariadne",
@@ -1341,7 +1487,6 @@ public fun PreferencesPage(
                     placeholder = "Your name",
                     paper = paper,
                     onChange = model::editProfileName,
-                    serif = false,
                 )
                 Spacer(Modifier.height(8.dp))
             }
@@ -1482,7 +1627,7 @@ public fun PreferencesPage(
             SettingsRow(
                 glyph = Glyph.Trip,
                 title = state.trip?.displayTitle() ?: "No trip open",
-                value = state.trip?.place ?: "Trip overview",
+                value = state.trip?.displayPlace() ?: "Trip overview",
                 paper = paper,
                 onClick = { model.go(Route.Trip) },
             )
@@ -1682,7 +1827,7 @@ private fun RateRow(
                 Spacer(Modifier.width(12.dp))
                 // The field is the thing you have to find and hit, so it is a ruled
                 // box with a visible baseline rather than a line of floating type.
-                val rateFieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 2.dp)
+                val rateFieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.HairlineRadius)
                 Box(
                     Modifier
                         .width(104.dp)

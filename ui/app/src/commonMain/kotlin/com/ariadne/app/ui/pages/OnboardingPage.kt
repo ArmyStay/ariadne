@@ -46,7 +46,7 @@ public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
     val step = state.onboardingStep
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     val direction = if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
-    val stock = paper.copy(ground = if (paper.isNight) paper.bg else if (step == 0) Color(0xFFF2F2F2) else Color(0xFFF7F7FA))
+    val stock = paper.copy(ground = if (paper.isNight) paper.bg else if (step == 0) Bone.OnboardingStockOpen else Bone.OnboardingStock)
     val typeface = if (language in listOf("ta", "hi", "ar", "ja", "ko", "zh-Hans")) OnboardingTypeface(language) else null
     CompositionLocalProvider(LocalLayoutDirection provides direction, LocalReadingTypeface provides typeface) {
         Box(Modifier.fillMaxSize().background(stock.bg).windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), contentAlignment = Alignment.TopCenter) {
@@ -180,7 +180,7 @@ internal fun SetupPreferenceFields(
         }
         Body(copy(if (suggested) SetupText.Suggested else SetupText.CurrencyHelp), paper, size = 12.sp)
         if (currenciesOpen) {
-            val searchShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 8.dp)
+            val searchShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.RadiusSmall)
             // Search uses stable ISO codes, not English-only currency names.
             Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, searchShape).padding(14.dp)) {
                 if (query.isEmpty()) Body(copy(SetupText.SearchCurrency), paper, size = 14.sp, color = paper.inkFaint)
@@ -208,7 +208,7 @@ internal fun SetupPreferenceFields(
 
 @Composable
 private fun SetupField(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
-    val fieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 20.dp)
+    val fieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.RadiusMedium)
     Column(Modifier.fillMaxWidth().clip(fieldShape).border(1.dp, paper.edge, fieldShape).background(paper.raised, fieldShape)
         .tap(label, enabled = enabled, onClick = onClick).padding(14.dp)) {
         Body(label, paper, size = 12.sp)
@@ -222,7 +222,7 @@ private fun SetupField(label: String, value: String, paper: Paper, enabled: Bool
 
 @Composable
 internal fun SetupButton(text: String, paper: Paper, enabled: Boolean = true, onClick: () -> Unit) {
-    val buttonShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 10.dp)
+    val buttonShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.RadiusSmall)
     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(buttonShape).background(if (enabled) paper.blue else paper.sunk, buttonShape)
         .tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
         Text(text, color = if (enabled) paper.onBlue else paper.inkFaint, fontSize = 16.sp, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,

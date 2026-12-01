@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
+import com.ariadne.app.displayPlace
 import com.ariadne.app.displayTitle
 import com.ariadne.app.formatHumanRange
 import com.ariadne.app.humanShort
@@ -65,7 +66,7 @@ import com.ariadne.design.tap
 public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean = false) {
     val trip = state.trip ?: return
     val currency = trip.baseCurrency
-    val place = trip.place
+    val place = trip.displayPlace()
     val spent = state.tripTotalMinor
     val days = state.dayCards.size
     val closed = state.dayCards.count { it.isClosed }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,6 +41,7 @@ import com.ariadne.app.Route
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
 import com.ariadne.design.Paper
+import com.ariadne.design.tap
 
 /**
  * The bottom dock: four primary destinations with the shutter in its own seat.
@@ -78,6 +81,17 @@ public fun AriadneBar(
     barDescription: String? = null,
     /** False on a closed trip: a finished record takes no photographs. */
     captureEnabled: Boolean = true,
+    /** Which photograph the badge opens; null when the queue is empty. */
+    waitingId: String? = null,
+    /**
+     * What the waiting badge opens: the first photograph that still has no figure.
+     *
+     * It takes the id rather than nothing because the badge is a control that names one
+     * item — the queue is ordered oldest first everywhere else, and a badge that opened
+     * an arbitrary member of it would be the one place that order did not hold. The bar
+     * passes the id it was given by the shell, which is where the queue lives.
+     */
+    onOpenWaiting: ((String) -> Unit)? = null,
 ) {
     val described = barDescription
     val observeCaptureBounds = LocalCaptureBoundsObserver.current
@@ -148,7 +162,7 @@ public fun AriadneBar(
                     .semantics {
                         contentDescription = when {
                             !captureEnabled -> "A closed trip takes no photographs"
-                            waiting > 0 -> "Take a photograph. $waiting waiting to review across this trip"
+                            waiting > 0 -> "Take a photograph. $waiting waiting for a figure"
                             else -> "Take a photograph"
                         }
                     },
@@ -166,15 +180,29 @@ public fun AriadneBar(
             }
             if (waiting > 0 && captureEnabled) {
                 // Waiting-photo badge seated on the shutter itself, where receipts originate.
-                val badgeShape = RoundedCornerShape(50)
+                // It is a control in its own right — 44dp of reach around a 16dp mark —
+                // so the queue is one tap away even for a person who cannot long-press.
+                val badgeShape = RoundedCornerShape(Bone.RadiusFull)
+                val openWaiting = onOpenWaiting
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
                         .offset(x = 6.dp, y = (-4).dp)
+                        .heightIn(min = 44.dp)
+                        .widthIn(min = 44.dp)
+                        .then(
+                            if (openWaiting != null) {
+                                Modifier.tap("Open the $waiting waiting ${if (waiting == 1) "photograph" else "photographs"}") {
+                                    waitingId?.let(openWaiting)
+                                }
+                            } else {
+                                Modifier
+                            }
+                        )
                         .background(paper.raised, badgeShape)
                         .border(Bone.Hairline, paper.blueEdge, badgeShape)
-                        .padding(horizontal = 5.dp, vertical = 1.dp)
-                        .semantics { contentDescription = "$waiting waiting photos" },
+                        .padding(horizontal = 7.dp, vertical = 4.dp)
+                        .semantics { contentDescription = "$waiting waiting for a figure" },
                     contentAlignment = Alignment.Center,
                 ) {
                     Label("$waiting", paper, color = paper.blue, size = 9.sp, tracking = 0.4.sp)
@@ -299,12 +327,12 @@ private fun ApertureGlyph(ink: Color) {
 /** Which destination a route belongs to, or none for a page stacked over all. */
 public fun Route.tab(): Tab? = when (this) {
     Route.Home -> Tab.Home
-    Route.Days, Route.Trip, is Route.Record, is Route.CloseDay, Route.Handoff -> Tab.Timeline
+    Route.Days, Route.Trip, Route.Budget, is Route.Record, is Route.CloseDay, Route.Handoff -> Tab.Timeline
     Route.Stats -> Tab.Stats
     Route.More -> Tab.More
     Route.Trips, Route.Search, is Route.Detail, Route.ManualEntry,
     is Route.TripCard -> Tab.More
-    Route.DataExport, Route.PrivacyPolicy, Route.Terms,
+    Route.DataExport, Route.PrivacyPolicy, Route.Terms, Route.HowItWorks,
     Route.Onboarding, Route.NewTrip, Route.JoinTrip, Route.Capture, is Route.Frame -> null
     Route.Preferences, Route.Settings -> Tab.More
 }

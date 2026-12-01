@@ -20,12 +20,16 @@ import kotlinx.coroutines.withContext
 
 internal object AndroidPhotoImageRenderer : PhotoImageRenderer {
     @Composable
-    override fun Render(photoPath: String, modifier: Modifier) {
+    override fun Render(photoPath: String, modifier: Modifier, onMissing: () -> Unit) {
         var bitmap by remember(photoPath) { mutableStateOf<Bitmap?>(null) }
         val context = LocalContext.current
 
         LaunchedEffect(photoPath) {
             bitmap = withContext(Dispatchers.IO) { loadPhoto(context, photoPath) }
+            // Say so once the read has finished and there is nothing to draw: the
+            // page then prints "Photograph not on this device" instead of an empty
+            // frame that looks like a rendering bug.
+            if (bitmap == null) onMissing()
         }
 
         bitmap?.let {

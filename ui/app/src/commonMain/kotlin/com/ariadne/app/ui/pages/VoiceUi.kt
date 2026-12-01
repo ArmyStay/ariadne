@@ -116,7 +116,7 @@ internal fun VoiceActivity(phase: VoiceEntryPhase, paper: Paper) {
             )
             Box(
                 Modifier.width(3.dp).height((5f + level * 9f).dp)
-                    .background(paper.blue, RoundedCornerShape(2.dp)),
+                    .background(paper.blue, RoundedCornerShape(Bone.HairlineRadius)),
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -177,7 +177,7 @@ private fun VoiceWaveformStrip(
                             speaking -> paper.blue
                             else -> paper.blue.copy(alpha = 0.55f)
                         },
-                        shape = RoundedCornerShape(1.5.dp),
+                        shape = RoundedCornerShape(Bone.HairlineRadius),
                     ),
             )
         }
@@ -277,14 +277,30 @@ internal fun MicDisc(
     description: String,
     extent: Dp = 52.dp,
     enabled: Boolean = true,
+    /** No fill: a hairline ring on whatever ground it sits on. */
+    ghost: Boolean = false,
     onClick: () -> Unit,
 ) {
     Box(
         Modifier
             .size(extent)
             .clip(CircleShape)
-            .background(if (listening) paper.blueWash else paper.raised)
-            .border(Bone.Hairline, if (listening) paper.blue.copy(alpha = 0.55f) else paper.edgeStrong, CircleShape)
+            .background(
+                when {
+                    listening -> paper.blueWash
+                    ghost -> Color.Transparent
+                    else -> paper.raised
+                },
+            )
+            .border(
+                Bone.Hairline,
+                when {
+                    listening -> paper.blue.copy(alpha = 0.55f)
+                    ghost -> paper.onBlue.copy(alpha = 0.45f)
+                    else -> paper.edgeStrong
+                },
+                CircleShape,
+            )
             .semantics { contentDescription = description }
             .tap("Say the amount", enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center,
@@ -293,6 +309,7 @@ internal fun MicDisc(
             color = when {
                 !enabled -> paper.inkGhost
                 listening -> paper.blue
+                ghost -> paper.onBlue.copy(alpha = 0.9f)
                 else -> paper.inkMid
             },
             extent = extent * 0.36f,
@@ -311,7 +328,7 @@ internal fun MicAction(
     paper: Paper,
     listening: Boolean,
     enabled: Boolean = true,
-    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: 14.dp,
+    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: Bone.RadiusSmall,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(corner)
@@ -555,7 +572,7 @@ public fun VoiceOverlay(
                                         .tap("Clear spoken words") { voice.clearTranscript() }
                                         .padding(horizontal = 4.dp, vertical = 2.dp),
                                 ) {
-                                    Label("CLEAR", paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
+                                    Label("Clear", paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
                                 }
                             }
                         }
@@ -599,7 +616,7 @@ public fun VoiceOverlay(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Label("DETECTED", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+                                Label("Detected", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
                                 Body(
                                     if (remainder.isNotBlank()) "$formatted · $remainder" else formatted,
                                     paper,
@@ -662,7 +679,7 @@ public fun VoiceOverlay(
                         .border(Bone.Hairline, paper.edgeStrong)
                         .padding(horizontal = 26.dp, vertical = 24.dp),
                 ) {
-                    Label("OFFLINE VOICE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                    Label("Offline voice", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
                     Spacer(Modifier.height(10.dp))
                     Title("Voice note unavailable", paper, size = 24.sp, italic = true)
                     Spacer(Modifier.height(12.dp))

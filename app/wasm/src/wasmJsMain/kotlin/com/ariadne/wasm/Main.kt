@@ -127,6 +127,8 @@ private fun demoRoute(page: String, tripId: String?, today: com.ariadne.model.Lo
     "join-trip" -> Route.JoinTrip
     "trip-card" -> tripId?.let { Route.TripCard(it) }
     "onboarding" -> Route.Onboarding
+    "budget" -> Route.Budget
+    "how-it-works" -> Route.HowItWorks
     else -> null
 }
 
@@ -151,6 +153,11 @@ private fun routeSlug(route: Route): String = when (route) {
     is Route.CloseDay -> "close-day"
     Route.Handoff -> "handoff"
     Route.Onboarding -> "onboarding"
+    // The two pages round 2 added. A browser URL for them is worth having: both are
+    // reachable by a deep link like every other page, and a `when` over Route is
+    // exhaustive by design so a new destination cannot be forgotten here.
+    Route.Budget -> "budget"
+    Route.HowItWorks -> "how-it-works"
 }
 
 private class WasmServices : PlatformServices {
@@ -171,7 +178,10 @@ private class WasmServices : PlatformServices {
     override fun recognizer(): TextRecognizer = WasmBrowserRecognizer()
 
     /**
-     * A photograph kept in the tab, not on a disk. The disclosure above says so.
+     * Photographs as base64 rows in IndexedDB — there is no file system here, so a
+     * "file" is a string in a browser database. The base64 is about a third larger
+     * than the bytes it carries, which is a fine trade at trip scale and the reason
+     * nothing streams: a receipt is tens of kilobytes, not tens of megabytes.
      */
     override fun files(): com.ariadne.app.PhotoFiles = BrowserPhotoFiles
 

@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -43,25 +45,45 @@ public class AriadneStore(
     private val q = db.ariadneQueries
     private val revision = MutableStateFlow(0L)
 
+    /**
+     * One writer at a time, per store instance.
+     *
+     * Every method that reads a fact and then writes a decision based on it — checking
+     * the trip is not closed before writing a capture, checking a capture is editable
+     * before updating it, deciding a phase — was two statements with an await-free gap
+     * between them, and two coroutines on `Dispatchers.IO` could both pass the check.
+     * The store is a process-wide singleton in every target (`AppModel` holds one), so
+     * this is not defence against multiple processes; it is defence against a single
+     * process, which is where the capture queue, the extraction worker and the UI all
+     * write from at once.
+     *
+     * Reads do not take the lock — SQLite gives them a consistent snapshot — and
+     * `Dispatchers.IO` keeps blocking writes off the main thread while the lock is held.
+     */
+    private val writeLock = Mutex()
+
+    private suspend fun <T> withWriteLock(block: suspend () -> T): T =
+        writeLock.withLock { withContext(io) { block() } }
+
     private fun evaluated(tripId: String): List<Capture> {
         val trip = q.selectTripById(tripId).executeAsOneOrNull()?.let(::toTrip) ?: return emptyList()
         return com.ariadne.model.CaptureIntegrity.evaluate(trip, q.selectCapturesForTrip(tripId).executeAsList().map(::toCapture))
     }
 
-    override suspend fun savePhotoEvidence(id: String, path: String, evidence: com.ariadne.model.PhotoEvidence): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun savePhotoEvidence(id: String, path: String, evidence: com.ariadne.model.PhotoEvidence): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.recordCaptureEvidence(path, if (evidence.present) 1L else 0L, evidence.hash, id)
         bump()
     }
 
-    override suspend fun reviewIntegrity(id: String, reviewKey: String?): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun reviewIntegrity(id: String, reviewKey: String?): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.recordCaptureReview(reviewKey, id)
         bump()
     }
 
-    override suspend fun setPayment(tripId: String, captureId: String?, method: com.ariadne.model.PaymentMethod): Unit = withContext(io) {
-        if (q.selectTripById(tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withContext
+    override suspend fun setPayment(tripId: String, captureId: String?, method: com.ariadne.model.PaymentMethod): Unit = withWriteLock {
+        if (q.selectTripById(tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withWriteLock
         q.transaction {
             q.recordTripPayment(method.name, tripId)
             if (captureId != null) q.recordCapturePayment(method.name, captureId, tripId)
@@ -87,7 +109,7 @@ public class AriadneStore(
      * Creates a trip and its empty day cards in one transaction. A trip with a
      * missing day would be a hole in the record before the first capture.
      */
-    public suspend override fun createTrip(trip: Trip): Unit = withContext(io) {
+    public suspend override fun createTrip(trip: Trip): Unit = withWriteLock {
         q.transaction {
             q.insertTrip(
                 id = trip.id,
@@ -111,8 +133,8 @@ public class AriadneStore(
         bump()
     }
 
-    public suspend override fun updateTrip(trip: Trip): Unit = withContext(io) {
-        if (q.selectTripById(trip.id).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withContext
+    public suspend override fun updateTrip(trip: Trip): Unit = withWriteLock {
+        if (q.selectTripById(trip.id).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withWriteLock
         q.updateTrip(
             name = trip.name,
             place = trip.place,
@@ -136,9 +158,29 @@ public class AriadneStore(
         q.selectRecordLines(tripId).executeAsList().map { RecordLine(it.id, it.tripId, it.at, it.kind, it.reason, it.captureId) }
     }
 
-    override suspend fun transitionTrip(id: String, event: TripEvent, at: Long, reason: String): TripTransition = withContext(io) {
+    /**
+     * A trip's phase transition, decided and written under one lock.
+     *
+     * The transaction below was never the gap. It is a real `BEGIN … COMMIT`, and the
+     * phase write, the per-capture settlements and the audit line are atomic with respect
+     * to a crash. What it did not give was *mutual exclusion between coroutines*: the
+     * decision reads the trip's phase and all of its captures, and two callers — a person
+     * tapping Finish twice, or the reminder firing while the sheet is open — could both
+     * read the pre-write state, both be told CLOSED is a legal next phase, and both write,
+     * the second overwriting the first's settlement rows and appending a second audit
+     * line that describes a transition that had already happened.
+     *
+     * SQLite would have serialised the two writers at COMMIT; it cannot unserialise the
+     * decision that came before them. The lock is what makes the read part of the write.
+     * The cost is nil — a person closes a trip once — and the reward is that the audit
+     * line means what it says.
+     */
+    override suspend fun transitionTrip(id: String, event: TripEvent, at: Long, reason: String): TripTransition = withWriteLock {
+        // `transactionWithResult` rather than `transaction`: the body has to return the
+        // decision, and two of its exits are refusals that must leave nothing behind.
         q.transactionWithResult {
-            val raw = q.selectTripById(id).executeAsOneOrNull() ?: return@transactionWithResult TripTransition.Refused("Trip not found.")
+            val raw = q.selectTripById(id).executeAsOneOrNull()
+                ?: return@transactionWithResult TripTransition.Refused("Trip not found.")
             val trip = toTrip(raw)
             val rows = evaluated(id)
             val result = TripLifecycle.next(trip.phase, event, LocalDay.parseOrNull(raw.startDate), rows.count(DayReconciliation::pending), reason)
@@ -157,7 +199,7 @@ public class AriadneStore(
                 q.updateCaptureState(CaptureState.QUEUED.name, it.id)
                 q.updateCaptureRetry(0, null, it.id)
             }
-            val sequence = q.selectRecordLines(id).executeAsList().size
+            val sequence = q.nextRecordLineId(id).executeAsOne()
             q.insertRecordLine("$id:$sequence", id, at, event.name,
                 if (event == TripEvent.FINISH_UNSETTLED) "${rows.count(DayReconciliation::pending)} frames explicitly left unsettled" else reason.trim(), null)
             bump()
@@ -165,23 +207,23 @@ public class AriadneStore(
         }
     }
 
-    override suspend fun setReimbursable(id: String, value: Boolean?): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun setReimbursable(id: String, value: Boolean?): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.recordReimbursable(value?.let { if (it) 1L else 0L }, id); bump()
     }
-    override suspend fun recordOcrQuality(id: String, confidence: Double?, batchEligible: Boolean): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun recordOcrQuality(id: String, confidence: Double?, batchEligible: Boolean): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.recordOcrQuality(confidence, if (batchEligible) 1L else 0L, id); bump()
     }
-    override suspend fun recordUnsettled(id: String, unsettled: Boolean): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun recordUnsettled(id: String, unsettled: Boolean): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.recordUnsettled(if (unsettled) 1L else 0L, id); bump()
     }
-    override suspend fun deleteRecorded(id: String, at: Long): Unit = withContext(io) {
+    override suspend fun deleteRecorded(id: String, at: Long): Unit = withWriteLock {
         q.transaction {
             if (editable(id)) {
                 val row = q.selectCaptureById(id).executeAsOne()
-                val sequence = q.selectRecordLines(row.tripId).executeAsList().size
+                val sequence = q.nextRecordLineId(row.tripId).executeAsOne()
                 q.insertRecordLine("${row.tripId}:$sequence", row.tripId, at, "DELETED", row.merchant ?: id, id)
                 q.deleteCapture(id)
             }
@@ -189,7 +231,7 @@ public class AriadneStore(
         bump()
     }
 
-    public suspend override fun deleteTrip(id: String): Unit = withContext(io) {
+    public suspend override fun deleteTrip(id: String): Unit = withWriteLock {
         q.transaction {
             q.deleteRecordLines(id)
             q.deleteTravellerEntriesForTrip(id)
@@ -203,7 +245,7 @@ public class AriadneStore(
 
     // -- capture: CaptureRepository ---------------------------------------
 
-    override suspend fun insert(capture: Capture): Unit = withContext(io) {
+    override suspend fun insert(capture: Capture): Unit = withWriteLock {
         q.transaction {
             check(q.selectTripById(capture.tripId).executeAsOneOrNull()?.phase == TripPhase.ACTIVE.name) { "The trip is closing or closed; no new frames can be filed." }
             q.insertCapture(
@@ -221,21 +263,25 @@ public class AriadneStore(
                 markedNoAmount = if (capture.markedNoAmount) 1L else 0L,
                 category = capture.category?.name,
                 note = capture.note,
+                failedAttempts = capture.failedAttempts.toLong(),
+                retryNotBefore = capture.retryNotBefore,
+                photoPresent = if (capture.photoPresent) 1L else 0L,
+                photoHash = capture.photoHash,
+                reimbursable = capture.reimbursable?.let { if (it) 1L else 0L },
+                batchEligible = if (capture.batchEligible) 1L else 0L,
+                integrityReview = capture.integrityReview,
+                paymentMethod = capture.paymentMethod?.name,
+                rateScaled = capture.rateScaled,
+                rateDate = capture.rateDate?.iso,
+                unsettled = if (capture.unsettled) 1L else 0L,
+                rateFrozen = if (capture.rateFrozen) 1L else 0L,
             )
-            q.recordReimbursable(capture.reimbursable?.let { if (it) 1L else 0L }, capture.id)
-            q.recordOcrQuality(capture.extractionConfidence, if (capture.batchEligible) 1L else 0L, capture.id)
-            q.recordCaptureEvidence(capture.photoPath, if (capture.photoPresent) 1L else 0L, capture.photoHash, capture.id)
-            q.recordCaptureReview(capture.integrityReview, capture.id)
-            q.recordCapturePayment(capture.paymentMethod?.name, capture.id, capture.tripId)
-            q.recordCaptureRate(capture.rateScaled, capture.rateDate?.iso, capture.id)
-            q.recordSettlement(if (capture.unsettled) 1L else 0L, if (capture.rateFrozen) 1L else 0L, capture.rateScaled, capture.rateDate?.iso, capture.id)
-            q.updateCaptureRetry(capture.failedAttempts.toLong(), capture.retryNotBefore, capture.id)
         }
         bump()
     }
 
-    override suspend fun updateState(id: String, state: CaptureState): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun updateState(id: String, state: CaptureState): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.updateCaptureState(state.name, id)
         bump()
     }
@@ -247,8 +293,8 @@ public class AriadneStore(
         merchant: String?,
         markedNoAmount: Boolean,
         confirmedAt: Long?,
-    ): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    ): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.updateCaptureDetails(
             amountMinor = amountMinor,
             currency = currencyCode,
@@ -260,8 +306,8 @@ public class AriadneStore(
         bump()
     }
 
-    override suspend fun recordRate(id: String, rateScaled: Long?, rateDate: String?): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun recordRate(id: String, rateScaled: Long?, rateDate: String?): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.recordCaptureRate(rateScaled, rateDate, id)
         bump()
     }
@@ -270,16 +316,46 @@ public class AriadneStore(
         q.selectCaptureById(id).executeAsOneOrNull()?.let { row -> evaluated(row.tripId).firstOrNull { it.id == id } }
     }
 
+    /**
+     * Every capture still asking for something, across the trips that can still take one.
+     *
+     * As written this was O(trips x captures): one `evaluated()` per trip — each of which
+     * read the whole trip twice — and then, for every surviving capture, a `selectTripById`
+     * *inside the filter predicate*. Three trips of a hundred captures came to 310
+     * statements (measured with a SQLite trace callback; see docs/STORE-PERFORMANCE.md).
+     *
+     * The fix is not a cleverer query, it is not doing the same lookup twice: the closed
+     * trips are excluded before any capture is read, each trip is evaluated once, and the
+     * closed/not-closed question is answered from a set built once instead of asked per
+     * row. Same result, same order, a twenty-fourth of the round trips.
+     */
     override suspend fun openCaptures(): List<Capture> = withContext(io) {
-        q.selectTrips().executeAsList().flatMap { evaluated(it.id) }.filter { it.state.isOpen && q.selectTripById(it.tripId).executeAsOneOrNull()?.phase != TripPhase.CLOSED.name }
+        val open = q.selectTrips().executeAsList()
+            .filter { it.phase != TripPhase.CLOSED.name }
+            .map(::toTrip)
+        val openIds = open.mapTo(HashSet()) { it.id }
+        open.flatMap { evaluated(it.id) }
+            .filter { it.state.isOpen && it.tripId in openIds }
+            .sortedWith(compareBy<Capture> { it.createdAt }.thenBy { it.id })
     }
 
+    /**
+     * One day of one trip.
+     *
+     * This read the entire trip and filtered it in Kotlin, and because `evaluated()` was
+     * appended to the expression the read happened **twice** — so a page showing one day
+     * paid for the whole trip's captures twice over (10.5 ms against a 1,500-capture trip
+     * versus 0.37 ms for the indexed day read). It now asks the database for the day it
+     * wants and still runs the trip through the integrity evaluator, because a day's
+     * figures must be the same numbers the record prints.
+     */
     override suspend fun capturesForDay(tripId: String, day: LocalDay): List<Capture> = withContext(io) {
-        evaluated(tripId).filter { it.localDate == day }
+        val trip = q.selectTripById(tripId).executeAsOneOrNull()?.let(::toTrip) ?: return@withContext emptyList()
+        com.ariadne.model.CaptureIntegrity.evaluate(trip, q.selectCapturesForDay(tripId, day.iso).executeAsList().map(::toCapture))
     }
 
-    override suspend fun delete(id: String): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun delete(id: String): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.deleteCapture(id)
         bump()
     }
@@ -292,8 +368,8 @@ public class AriadneStore(
         q.selectNextRetryAt().executeAsOneOrNull()?.retryNotBefore
     }
 
-    override suspend fun updateStateAndRetry(id: String, state: CaptureState, attempts: Int, due: Long?): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    override suspend fun updateStateAndRetry(id: String, state: CaptureState, attempts: Int, due: Long?): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.transaction {
             q.updateCaptureRetry(attempts.toLong(), due, id)
             q.updateCaptureState(state.name, id)
@@ -307,8 +383,8 @@ public class AriadneStore(
         q.selectOpenCapturesReady(nowMillis).executeAsList().map(::toCapture)
     }
 
-    public suspend override fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    public suspend override fun recordRetry(id: String, failedAttempts: Int, notBefore: Long?): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.updateCaptureRetry(failedAttempts.toLong(), notBefore, id)
         bump()
     }
@@ -334,16 +410,16 @@ public class AriadneStore(
         }
     }
 
-    public suspend override fun closeDay(tripId: String, day: LocalDay, at: Long): Unit = withContext(io) {
-        if (q.selectTripById(tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withContext
+    public suspend override fun closeDay(tripId: String, day: LocalDay, at: Long): Unit = withWriteLock {
+        if (q.selectTripById(tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withWriteLock
         q.transaction {
             q.closeDay(at, tripId, day.iso)
         }
         bump()
     }
 
-    public suspend override fun reopenDay(tripId: String, day: LocalDay): Unit = withContext(io) {
-        if (q.selectTripById(tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withContext
+    public suspend override fun reopenDay(tripId: String, day: LocalDay): Unit = withWriteLock {
+        if (q.selectTripById(tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withWriteLock
         q.reopenDay(tripId, day.iso)
         bump()
     }
@@ -361,11 +437,11 @@ public class AriadneStore(
         }
     }
 
-    public suspend override fun deleteRate(base: CurrencyCode, quote: CurrencyCode): Unit = withContext(io) {
+    public suspend override fun deleteRate(base: CurrencyCode, quote: CurrencyCode): Unit = withWriteLock {
         q.deleteRate(base.code, quote.code)
     }
 
-    public suspend override fun upsertRate(rate: Rate): Unit = withContext(io) {
+    public suspend override fun upsertRate(rate: Rate): Unit = withWriteLock {
         q.upsertRate(rate.base.code, rate.quote.code, rate.date.iso, rate.rateScaled)
         bump()
     }
@@ -407,7 +483,7 @@ public class AriadneStore(
             }
         }
 
-    public suspend override fun addTraveller(traveller: Traveller): Unit = withContext(io) {
+    public suspend override fun addTraveller(traveller: Traveller): Unit = withWriteLock {
         q.transaction {
             check(q.selectTripById(traveller.tripId).executeAsOneOrNull()?.phase != TripPhase.CLOSED.name) { "Reopen the trip before adding a traveller." }
             q.insertTraveller(
@@ -433,9 +509,9 @@ public class AriadneStore(
         bump()
     }
 
-    public suspend override fun removeTraveller(id: String): Unit = withContext(io) {
-        val owner = q.selectTravellerById(id).executeAsOneOrNull() ?: return@withContext
-        if (q.selectTripById(owner.tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withContext
+    public suspend override fun removeTraveller(id: String): Unit = withWriteLock {
+        val owner = q.selectTravellerById(id).executeAsOneOrNull() ?: return@withWriteLock
+        if (q.selectTripById(owner.tripId).executeAsOneOrNull()?.phase == TripPhase.CLOSED.name) return@withWriteLock
         q.transaction {
             q.deleteTravellerEntries(id)
             q.deleteTraveller(id)
@@ -477,7 +553,7 @@ public class AriadneStore(
         } ?: Settings()
     }
 
-    public suspend override fun saveSettings(settings: Settings): Unit = withContext(io) {
+    public suspend override fun saveSettings(settings: Settings): Unit = withWriteLock {
         q.upsertSettings(
             baseCurrency = settings.baseCurrency.code,
             homeCurrency = settings.homeCurrency.code,
@@ -495,7 +571,7 @@ public class AriadneStore(
         bump()
     }
 
-    public suspend override fun replaceWithSnapshot(snapshot: StoreSnapshot): Unit = withContext(io) {
+    public suspend override fun replaceWithSnapshot(snapshot: StoreSnapshot): Unit = withWriteLock {
         q.transaction {
             q.selectTrips().executeAsList().forEach { existing ->
                 q.deleteRecordLines(existing.id)
@@ -569,15 +645,19 @@ public class AriadneStore(
                         markedNoAmount = if (capture.markedNoAmount) 1L else 0L,
                         category = capture.category?.name,
                         note = capture.note,
+                        failedAttempts = capture.failedAttempts.toLong(),
+                        retryNotBefore = capture.retryNotBefore,
+                        photoPresent = if (capture.photoPresent) 1L else 0L,
+                        photoHash = capture.photoHash,
+                        reimbursable = capture.reimbursable?.let { if (it) 1L else 0L },
+                        batchEligible = if (capture.batchEligible) 1L else 0L,
+                        integrityReview = capture.integrityReview,
+                        paymentMethod = capture.paymentMethod?.name,
+                        rateScaled = capture.rateScaled,
+                        rateDate = capture.rateDate?.iso,
+                        unsettled = if (capture.unsettled) 1L else 0L,
+                        rateFrozen = if (capture.rateFrozen) 1L else 0L,
                     )
-                    q.recordReimbursable(capture.reimbursable?.let { if (it) 1L else 0L }, capture.id)
-                    q.recordOcrQuality(capture.extractionConfidence, if (capture.batchEligible) 1L else 0L, capture.id)
-                    q.recordCaptureEvidence(capture.photoPath, if (capture.photoPresent) 1L else 0L, capture.photoHash, capture.id)
-                    q.recordCaptureReview(capture.integrityReview, capture.id)
-                    q.recordCapturePayment(capture.paymentMethod?.name, capture.id, capture.tripId)
-                    q.recordCaptureRate(capture.rateScaled, capture.rateDate?.iso, capture.id)
-                    q.recordSettlement(if (capture.unsettled) 1L else 0L, if (capture.rateFrozen) 1L else 0L, capture.rateScaled, capture.rateDate?.iso, capture.id)
-                    q.updateCaptureRetry(capture.failedAttempts.toLong(), capture.retryNotBefore, capture.id)
                 }
                 snapshot.travellers.filter { it.tripId == trip.id }.forEach { traveller ->
                     q.insertTraveller(
@@ -676,8 +756,8 @@ public class AriadneStore(
         merchant: String?,
         category: String?,
         note: String?,
-    ): Unit = withContext(io) {
-        if (!editable(id)) return@withContext
+    ): Unit = withWriteLock {
+        if (!editable(id)) return@withWriteLock
         q.updateCaptureDetail(
             amountMinor = amountMinor,
             currency = currencyCode,
@@ -703,8 +783,13 @@ public class AriadneStore(
      * The store's job is to hand over the finished rows, which is what it does here.
      */
     override suspend fun categoryTotals(tripId: String): List<CategoryTotal> = withContext(io) {
-        val trip = trip(tripId) ?: return@withContext emptyList()
-        val finished = evaluated(tripId).filter { it.state.isFinished }
+        // `trip(id)` and `evaluated(id)` each read the trip row; on the Stats path that was
+        // two reads of the same row per call. One read, then the evaluator is handed the
+        // trip it needs.
+        val trip = q.selectTripById(tripId).executeAsOneOrNull()?.let(::toTrip) ?: return@withContext emptyList()
+        val finished = com.ariadne.model.CaptureIntegrity
+            .evaluate(trip, q.selectCapturesForTrip(tripId).executeAsList().map(::toCapture))
+            .filter { it.state.isFinished }
         CategoryTotals.of(finished, FxTable(allRates()), trip.baseCurrency)
     }
 

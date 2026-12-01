@@ -52,7 +52,7 @@ jobs:
           trap 'rm -f "$ARIADNE_KEYSTORE_PATH"' EXIT
           umask 077
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ARIADNE_KEYSTORE_PATH"
-          ./gradlew :app:android:assembleRelease --console=plain --stacktrace
+          ./gradlew :app:android:assembleRelease --no-configuration-cache --console=plain --stacktrace
           shopt -s nullglob
           apks=(app/android/build/outputs/apk/release/*.apk)
           [ "${#apks[@]}" -eq 1 ] || { echo 'Expected one signed release APK' >&2; exit 1; }

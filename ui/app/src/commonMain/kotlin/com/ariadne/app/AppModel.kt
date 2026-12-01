@@ -5,6 +5,7 @@ import com.ariadne.extract.ExtractionService
 import com.ariadne.fx.FxTable
 import com.ariadne.fx.Tally
 import com.ariadne.model.Capture
+import com.ariadne.model.entryStatus
 import com.ariadne.model.Category
 import com.ariadne.model.CaptureState
 import com.ariadne.model.CurrencyCode
@@ -444,11 +445,31 @@ public class AppModel(
     ): String? {
         val trip = _state.value.trip ?: return "Create or open a trip before adding an expense."
         if (!trip.acceptsCaptures) return "This trip is ${trip.phase.name.lowercase()}. Reopen it or cancel closing before adding an expense."
+        // An expense with no figure is a real thing — a market stall that took cash and
+        // gave no slip, a gift — and refusing it here only pushed people to type a zero,
+        // which is a different claim and a wrong one. An empty field means "add the
+        // figure at Close Day, or never"; text that is there but unreadable is still an
+        // error, because that is a typo rather than a decision.
+        //
+        // This is decided *before* the currency, because a figure is what needs a
+        // currency. Asking somebody with no amount to pick one first is the same refusal
+        // in a different order.
+        val blankAmount = amountText.none { it.isDigit() }
         val currency = CurrencyCode.parseOrNull(currencyCode)
-            ?: return "Choose a supported currency."
-        if (amountText.none { it.isDigit() }) return "Enter an amount."
-        val amount = Money.parseOrNull(amountText, currency)
-            ?: return "Enter an amount using ${currency.code}'s decimal places."
+            ?: return if (blankAmount) {
+                "Leave the amount empty to file this without a figure."
+            } else {
+                "Choose a supported currency."
+            }
+        if (blankAmount && amountText.any { it.isLetter() }) {
+            return "Enter an amount using ${currency.code}'s decimal places, or leave it empty."
+        }
+        val amount = if (blankAmount) {
+            null
+        } else {
+            Money.parseOrNull(amountText, currency)
+                ?: return "Enter an amount using ${currency.code}'s decimal places."
+        }
         val day = LocalDay.parseOrNull(dateText.trim())
             ?: return "Enter the date as YYYY-MM-DD."
         if (day < trip.startDate || day > trip.endDate) {
@@ -472,8 +493,10 @@ public class AppModel(
                     photoPath = "",
                     createdAt = createdAt,
                     state = CaptureState.CONFIRMED,
-                    amountMinor = amount.minorUnits,
-                    currency = currency,
+                    amountMinor = amount?.minorUnits,
+                    // With no figure there is no currency claim either: a row that says
+                    // "0.00 THB" would be a figure, and it is not one.
+                    currency = if (amount == null) null else currency,
                     merchant = merchant.trim().take(60).ifBlank { null },
                     confirmedAt = createdAt,
                     category = category,
@@ -481,7 +504,7 @@ public class AppModel(
                     note = note.trim().ifBlank { null },
                 )
                 store.insert(capture)
-                pinRate(capture, capture.amountMinor, currency)
+                if (amount != null) pinRate(capture, capture.amountMinor, currency)
                 index.rebuild(store.confirmedForTrip(trip.id))
                 refreshDay(day)
                 loadTripDays(trip)
@@ -489,7 +512,13 @@ public class AppModel(
                 go(Route.Home)
                 _state.value = _state.value.copy(manualDraft = null)
                 val held = store.findById(capture.id)?.integrityIssues?.isNotEmpty() == true
-                say(if (held) "Saved for review; not included in totals. Open the expense to resolve it." else "Manual expense saved.")
+                say(
+                    when {
+                        held -> "Saved for review; not included in totals. Open the expense to resolve it."
+                        amount == null -> "Kept without an amount. Add the figure at Close Day."
+                        else -> "Manual expense saved."
+                    },
+                )
                 if (held) openDetail(capture.id)
             } catch (failure: CancellationException) {
                 throw failure
@@ -2549,6 +2578,16 @@ public class AppModel(
         day != null && RecordDates.isFiled(day, clock.today())
 
     /**
+     * The hour of the day it is, or null before the clock has been read.
+     *
+     * Home fills the Close-day pill once the evening has arrived; that is one rule
+     * about one threshold ("after 18:00") and it needed a number from the clock
+     * rather than a page guessing from the system time behind the model's back.
+     */
+    public fun hourOfDay(): Int? =
+        if (_state.value.calendarToday == null) null else clock.hourOf(clock.nowMillis())
+
+    /**
      * The days the shutter may file into, newest first.
      *
      * The day sheet is this list and nothing else, which is why a future day is not
@@ -3168,14 +3207,50 @@ public class AppModel(
                     homeMinor = spendingAmountInHome(capture, trip, home),
                     sourceMinor = raw,
                     sourceCurrency = currency,
+                    tripId = trip.id,
                 )
             }
         }.sortedBy { LocalDay.toEpochDay(it.date) }
+
+        // A photograph with no figure is not an unconverted amount. It was listed as
+        // one — Stats said "1 amount without a saved rate excluded" about a rupee
+        // receipt that needs no rate at all — because the page counted everything that
+        // had no *home* figure, and a capture with no amount has no home figure either.
+        // It is money that has not been named yet, so it gets its own list, its own
+        // sentence ("1 photograph has no amount yet") and its own button.
+        val waiting = trips.flatMap { trip ->
+            store.capturesForTrip(trip.id)
+                .filter { it.entryStatus.isPending && it.amountMinor == null }
+                .map { capture ->
+                    WaitingRecord(
+                        captureId = capture.id,
+                        tripId = trip.id,
+                        date = capture.localDate,
+                        merchant = capture.merchant,
+                    )
+                }
+        }
         _state.value = _state.value.copy(
             spendingRecords = records,
+            spendingWaiting = waiting,
             spendingHomeCurrency = home,
             spendingLoaded = true,
         )
+    }
+
+    /**
+     * The id of the trip Stats is reporting on by default.
+     *
+     * Stats used to say "Across all trips" while Home and the timeline were both
+     * trip-scoped, which made the three pages look like they described different
+     * records. It now defaults to the current trip and offers "All trips" as a
+     * switch, so each page's default scope is the same trip.
+     */
+    public fun statsTripId(): String? = _state.value.trip?.id
+
+    /** Opens the queue that holds a photograph with no figure, from the Stats notice. */
+    public fun openWaitingPhotograph(captureId: String) {
+        openDetail(captureId)
     }
 
     /** Converts first at the receipt's saved trip rate, then to the home currency. */

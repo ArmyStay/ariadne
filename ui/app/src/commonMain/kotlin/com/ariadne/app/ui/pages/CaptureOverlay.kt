@@ -144,10 +144,10 @@ public fun CaptureOverlay(
     var showGlasses by remember { mutableStateOf(false) }
     var showDays by remember { mutableStateOf(false) }
 
-    val camBg = Color(0xFF0B0E14)
-    val camSurface = Color(0xFF151A23)
+    val camBg = Bone.CaptureWell
+    val camSurface = Bone.CaptureSurface
     val camEdge = Color.White.copy(alpha = 0.16f)
-    val camInk = Color(0xFFF3F6FA)
+    val camInk = Bone.CaptureInk
     val camSoft = Color.White.copy(alpha = 0.70f)
 
     BoxWithConstraints(Modifier.fillMaxSize().background(camBg)) {
@@ -374,7 +374,7 @@ private fun GlassesButton(
 private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -> Unit) {
     val connected = wearable?.connected == true
     val state = wearable?.status ?: "Not on this device"
-    val sheetRadius = 24.dp
+    val sheetRadius = Bone.RadiusMedium
     val sheetInset = 18.dp
     val actionRadius = nestedCornerRadius(sheetRadius, sheetInset)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
@@ -463,7 +463,7 @@ private fun FrameBox(
     Box(
         modifier
             .clip(frameShape)
-            .background(Color(0xFF06080C))
+            .background(Bone.CaptureLens)
             .border(Bone.Hairline, Color.White.copy(alpha = 0.14f), frameShape)
             .semantics { contentDescription = "Viewfinder. Tap to keep the photograph." }
             .tap("Keep the photograph") { onFire() },

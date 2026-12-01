@@ -48,6 +48,11 @@ public fun openOrMigrate(
     driver: SqlDriver,
     schema: SqlSchema<QueryResult.Value<Unit>> = AriadneDb.Schema,
 ): SqlDriver {
+    // Journal mode, busy timeout, foreign keys. Done before the schema questions,
+    // because `migrate` runs dozens of ALTERs and, without a busy timeout, a reader on
+    // another connection turns any of them into an immediate failure.
+    driver.tuneForLocalRecord()
+
     val current = schema.version
     val reported = driver.userVersion()
 
@@ -126,6 +131,8 @@ private val CurrentTables: List<String> = listOf(
     )""",
     "CREATE INDEX IF NOT EXISTS traveller_trip ON traveller(tripId)",
     "CREATE INDEX IF NOT EXISTS traveller_entry_trip ON travellerEntry(travellerId)",
+    // Not `capture_state (state)`: 12.sqm drops it as a prefix of this one, and a
+    // repair list that put it back would undo the migration on the next launch.
     "CREATE INDEX IF NOT EXISTS capture_state_created ON capture(state, createdAt)",
     "CREATE INDEX IF NOT EXISTS traveller_trip_fingerprint ON traveller(tripId, codeFingerprint)",
 )

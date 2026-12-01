@@ -21,7 +21,7 @@ Version numbers apply to code and release candidates, not a claim of store appro
 - Release notes incorrectly describing a release-signed APK as a debug build.
 
 ### Still limited
-- Browser records/photos remain session-local; service-worker caching is not IndexedDB persistence.
+- Browser trips, rates, settings and photographs persist in IndexedDB (see README); the service worker caches the app, it does not store records.
 - Native picker/glasses, notification delivery and production-key upgrades need device verification.
 - No Play/App Store/TestFlight distribution is offered. GitHub Releases, Pages and source are the supported routes.
 

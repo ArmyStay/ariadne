@@ -96,7 +96,8 @@ Android uses the document-save picker with CSV/text MIME types; desktop uses a f
 save dialog, browser a download and iPhone a document-export picker for text files.
 The app itself uploads nothing. The destination chosen in an OS picker remains
 under the person's control. The existing user-initiated PNG platform surface is
-retained. Browser records are still session-local, not durable across a reload.
+retained. Browser records live in IndexedDB and survive a reload; a blocked store
+falls back to memory for the session.
 ZIP archives also include phase, reimbursement, unsettled/frozen metadata and audit.
 
 ## Android OCR: reproduced shared-code failures
