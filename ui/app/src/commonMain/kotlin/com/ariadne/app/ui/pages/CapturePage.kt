@@ -78,8 +78,9 @@ public fun CapturePage(
             )
         } else {
             Column(Modifier.fillMaxSize().padding(Bone.Margin)) {
+                BackButton(paper, "Back from the shutter", onClick = { model.back() })
+                Spacer(Modifier.height(16.dp))
                 Body("This journey has not started yet. Add expenses on its first day or later.", paper)
-                QuietAction("Back", paper, { model.back() })
             }
         }
         return
@@ -140,7 +141,6 @@ public fun CapturePage(
             Body(
                 "No trip is open. A photograph needs a journey to belong to.",
                 paper,
-                serif = true,
                 color = paper.inkSoft,
                 size = 18.sp,
             )
@@ -154,7 +154,6 @@ public fun CapturePage(
             Body(
                 "This trip is closed. Its photographs are still here, and its card is still yours.",
                 paper,
-                serif = true,
                 color = paper.inkSoft,
                 size = 18.sp,
             )

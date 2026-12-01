@@ -55,8 +55,8 @@ internal fun TravelButton(text: String, paper: Paper, enabled: Boolean = true, o
     val observer = LocalOnboardingBoundsObserver.current
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
         .then(if (observe && observer != null) Modifier.onGloballyPositioned { observer(it.boundsInWindow()) } else Modifier)
-        .shadow(8.dp, RoundedCornerShape(40.dp), ambientColor = paper.blue.copy(alpha = .12f), spotColor = paper.blue.copy(alpha = .1f))
-        .background(if (enabled) paper.blue else paper.sunk, RoundedCornerShape(40.dp))
+        .shadow(8.dp, RoundedCornerShape(Bone.RadiusFull), ambientColor = paper.blue.copy(alpha = .12f), spotColor = paper.blue.copy(alpha = .1f))
+        .background(if (enabled) paper.blue else paper.sunk, RoundedCornerShape(Bone.RadiusFull))
         .tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         Text(text, color = if (enabled) paper.onBlue else paper.inkFaint,
@@ -69,12 +69,12 @@ internal fun TravelButton(text: String, paper: Paper, enabled: Boolean = true, o
 
 @Composable
 internal fun TravelPanel(paper: Paper, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val outer = 24.dp
+    val outer = Bone.RadiusMedium
     val inset = 18.dp
     androidx.compose.runtime.CompositionLocalProvider(LocalContainerInnerRadius provides nestedCornerRadius(outer, inset)) {
         Column(modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(outer),
             ambientColor = paper.blue.copy(alpha = .05f), spotColor = paper.blue.copy(alpha = .04f))
-            .background(if (paper.isNight) paper.raised else Color(0xFFF9F9FC), RoundedCornerShape(outer))
+            .background(paper.raised, RoundedCornerShape(outer))
             .padding(horizontal = inset, vertical = 6.dp), content = content)
     }
 }
@@ -119,8 +119,16 @@ internal fun TravelFlight(paper: Paper, modifier: Modifier = Modifier) {
 @Composable
 internal fun TravelLink(text: String, paper: Paper, enabled: Boolean = true, underline: Boolean = false, onClick: () -> Unit) {
     Box(Modifier.heightIn(min = 44.dp).tap(text, enabled = enabled, onClick = onClick).padding(vertical = 10.dp, horizontal = 8.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = paper.inkSoft, fontFamily = LocalReadingTypeface.current ?: if (underline) Bone.Sans else Bone.Serif,
-            fontSize = if (underline) 14.sp else 17.sp,
-            textDecoration = if (underline) androidx.compose.ui.text.style.TextDecoration.Underline else null)
+        // A link is a control, so it is a sentence in the sans at reading size. It was
+        // set in the display serif at 17sp when un-underlined, which is the masthead's
+        // voice doing a button's job.
+        Text(
+            text,
+            color = paper.inkSoft,
+            fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
+            fontSize = 14.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            textDecoration = if (underline) androidx.compose.ui.text.style.TextDecoration.Underline else null,
+        )
     }
 }

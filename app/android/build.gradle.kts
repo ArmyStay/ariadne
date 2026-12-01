@@ -80,9 +80,16 @@ android {
 }
 
 dependencies {
-    // Bundled English dictation: native engine, no speech-provider intent or cloud fallback.
-    implementation("com.alphacephei:vosk-android:0.3.75@aar")
-    implementation("net.java.dev.jna:jna:5.18.1@aar")
+    // Bundled English dictation: native engine, no speech-provider intent or cloud
+    // fallback.
+    //
+    // `artifact { type = "aar" }` rather than the `group:name:version@aar` shorthand the
+    // string form used. The shorthand is Gradle's "artifact-only" notation, which also
+    // switches off transitive resolution — so JNA, Vosk's JNI glue, silently came from the
+    // explicit line below rather than from Vosk's own metadata. Keeping the aar type while
+    // resolving transitively, and keeping JNA declared, means either source of truth works.
+    implementation(libs.vosk.android) { artifact { type = "aar" } }
+    implementation(libs.jna) { artifact { type = "aar" } }
     implementation(project(":ui:app"))
     implementation(project(":core:store"))
     implementation(project(":core:model"))

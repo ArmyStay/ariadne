@@ -412,12 +412,26 @@ class ModelAdversarialTest {
             withTimeout(3000) { while (rig.model.state.value.isStartingUp) delay(10) }
             // CurrencyCode deliberately accepts any three letters, even outside the catalogue.
             // Use a malformed code, not an unknown-but-syntactically-valid one.
-            for ((amount, code, date) in listOf(Triple("", "INR", day.iso),
+            //
+            // An empty amount is *not* in this list: a stall that took cash and gave no
+            // slip is a real expense, and `saveManualEntry` files it with no figure and no
+            // currency rather than pushing the person to type a zero. That is asserted
+            // separately below; what must never happen is a refused form leaving a row.
+            for ((amount, code, date) in listOf(
                 Triple("ten", "INR", day.iso), Triple("10", "12", day.iso),
                 Triple("10", "INR", "bad-date"), Triple("10", "INR", "2026-11-29"))) {
                 assertNotNull(rig.model.saveManualEntry(amount, code, date, "", null, ""))
                 assertTrue(store.capturesForTrip("current").isEmpty())
             }
+            // A refused currency with no amount is still a refusal, in either order.
+            assertNotNull(rig.model.saveManualEntry("", "12", day.iso, "", null, ""))
+            assertTrue(store.capturesForTrip("current").isEmpty())
+            // The refusal has to leave nothing behind, so the empty-amount case runs after
+            // the loop and is expected to file exactly one row with no amount.
+            assertNull(rig.model.saveManualEntry("", "INR", day.iso, "Market stall", null, ""))
+            val blank = store.capturesForTrip("current").single()
+            assertNull(blank.amountMinor)
+            assertNull(blank.currency)
         } finally { rig.close() }
     }
 

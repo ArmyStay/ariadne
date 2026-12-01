@@ -18,8 +18,20 @@ kotlin {
     wasmJs { browser(); nodejs() }
 
     sourceSets {
-        commonTest.dependencies { implementation(libs.kotlin.test) }
-        commonMain.dependencies { implementation(project(":core:model")); implementation(project(":core:queue")); implementation(project(":core:fx")); implementation(libs.sqldelight.runtime); implementation(libs.sqldelight.coroutines); implementation(libs.kotlinx.coroutines.core); implementation(libs.okio) }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        commonMain.dependencies {
+            implementation(project(":core:model"))
+            implementation(project(":core:queue"))
+            implementation(project(":core:fx"))
+            implementation(libs.sqldelight.runtime)
+            implementation(libs.kotlinx.coroutines.core)
+            // Deliberately absent: `sqldelight-coroutines` (no `asFlow` is used here; the
+            // store exposes its own `changes` flow) and `okio` (nothing imports it, and the
+            // SQLDelight drivers bring the version they were built against).
+        }
         androidMain.dependencies { implementation(libs.sqldelight.android) }
         jvmMain.dependencies { implementation(libs.sqldelight.jvm) }
         iosMain.dependencies { implementation(libs.sqldelight.native) }

@@ -206,10 +206,13 @@ internal class IosWearable(private val media: IosMediaBridge) : WearableCapture 
 
 internal class IosPhotoRenderer(private val media: IosMediaBridge) : PhotoImageRenderer {
     @Composable
-    override fun Render(photoPath: String, modifier: Modifier) {
-        key(photoPath) {
-            UIKitView(factory = { media.makePhotoView?.invoke(photoPath) ?: UIView() }, modifier = modifier)
-        }
+    override fun Render(photoPath: String, modifier: Modifier, onMissing: () -> Unit) {
+        // The bridge hands back null when the file is not there any more — a photo the
+        // person deleted, or an archive restored without its images. Saying so is the
+        // caller's job, so the callback is reported once rather than showing an empty box.
+        val view = remember(photoPath) { media.makePhotoView?.invoke(photoPath) }
+        LaunchedEffect(photoPath, view) { if (view == null) onMissing() }
+        if (view != null) key(photoPath) { UIKitView(factory = { view }, modifier = modifier) }
     }
 }
 

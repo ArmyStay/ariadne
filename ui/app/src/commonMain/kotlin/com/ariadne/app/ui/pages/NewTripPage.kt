@@ -79,24 +79,18 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(paper.raised, CircleShape)
-                            .border(Bone.Hairline, paper.edge, CircleShape)
-                            .tap("Back") {
-                                if (state.trips.isEmpty()) {
-                                    model.onboardingPage(2)
-                                    model.go(Route.Onboarding)
-                                } else if (!model.back()) {
-                                    model.go(Route.Home)
-                                }
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Glyph.Back, paper, size = 20.dp)
-                    }
+                    BackButton(
+                        paper,
+                        "Back from the new trip",
+                        onClick = {
+                            if (state.trips.isEmpty()) {
+                                model.onboardingPage(2)
+                                model.go(Route.Onboarding)
+                            } else if (!model.back()) {
+                                model.go(Route.Home)
+                            }
+                        },
+                    )
                     if (state.trips.isEmpty()) {
                         QuietAction("Join with a code", paper, { if (!state.busy) model.openJoinTrip() }, color = paper.inkSoft)
                     }
@@ -105,12 +99,14 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 Spacer(Modifier.height(16.dp))
                 Eyebrow("Ariadne", paper)
                 Spacer(Modifier.height(8.dp))
-                Title(
-                    if (state.trips.isEmpty()) "Your First Trip" else "New Trip",
+                // Every page title in the book: the italic display serif, in
+                // sentence case. "New Trip" and "Trip" were alternating between the
+                // upright condensed serif and the italic one, which made one product
+                // look like two.
+                PageTitle(
+                    if (state.trips.isEmpty()) "Your first trip" else "New trip",
                     paper,
-                    italic = true,
                     size = if (wide) 44.sp else 38.sp,
-                    lineHeight = if (wide) 48.sp else 42.sp,
                 )
                 Spacer(Modifier.height(6.dp))
                 Body(
@@ -295,22 +291,41 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     Body(d.error, paper, color = paper.blue, size = 13.sp)
                 }
 
-                Spacer(Modifier.height(22.dp))
-                Action(
-                    text = if (state.busy) "Creating…" else "Create trip",
-                    paper = paper,
-                    onClick = { model.commitDraft() },
-                    accent = true,
-                    enabled = !state.busy,
-                    corner = Bone.RadiusFull,
-                )
-
                 if (state.trips.isEmpty()) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(20.dp))
                     OutlineAction(
                         text = "Explore with a sample trip",
                         paper = paper,
                         onClick = model::startTripDemo,
+                        enabled = !state.busy,
+                        corner = Bone.RadiusFull,
+                    )
+                }
+                // Room for the pinned bar below, so the last field never ends under it.
+                Spacer(Modifier.height(96.dp))
+            }
+
+            // The bar is pinned, not scrolled: filling in a trip is a form, and a form
+            // whose only way out is below the fold makes the person hunt for it. The
+            // same shape as the Save bar on Add Expense and the photograph's page, so
+            // "finish this page" looks the same wherever it happens.
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(paper.bg),
+            ) {
+                Rule(paper, color = paper.edgeStrong)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = if (wide) 36.dp else Bone.Margin, vertical = 12.dp),
+                ) {
+                    Action(
+                        text = if (state.busy) "Creating…" else "Create trip",
+                        paper = paper,
+                        onClick = { model.commitDraft() },
+                        accent = true,
                         enabled = !state.busy,
                         corner = Bone.RadiusFull,
                     )
@@ -369,6 +384,9 @@ private fun TripInput(
             Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth()) {
                 if (value.isEmpty()) {
+                    // A placeholder is a suggestion, not a value: inkFaint is 4.8:1 on
+                    // paper, so it is readable *and* visibly different from a filled
+                    // field, which is printed in full ink.
                     Body(placeholder, paper, color = paper.inkFaint, size = 16.sp)
                 }
                 BasicTextField(

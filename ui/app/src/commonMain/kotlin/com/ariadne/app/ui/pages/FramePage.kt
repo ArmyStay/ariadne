@@ -336,7 +336,7 @@ private fun SheetReadout(headline: String, subline: String, paper: Paper) {
     // A compact status module, visually separate from the photograph and the
     // decisions below. The inset rail makes the reassurance feel like a receipt
     // annotation rather than another headline competing with the image.
-    val outerRadius = 14.dp
+    val outerRadius = Bone.RadiusSmall
     val verticalInset = 12.dp
     val barRadius = nestedCornerRadius(outerRadius, verticalInset, minRadius = 1.5.dp)
     Row(
@@ -355,7 +355,7 @@ private fun SheetReadout(headline: String, subline: String, paper: Paper) {
         )
         Spacer(Modifier.width(13.dp))
         Column {
-            Label("PHOTOGRAPH KEPT", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.1.sp)
+            Label("Photograph kept", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.1.sp)
             Spacer(Modifier.height(4.dp))
             Title(headline, paper, size = 20.sp, lineHeight = 25.sp)
             Spacer(Modifier.height(2.dp))
@@ -429,7 +429,7 @@ private fun VoicePriceReview(
     onEdit: () -> Unit,
 ) {
     val code = amount.currency ?: CurrencyCode.of("INR")
-    val outerRadius = 18.dp
+    val outerRadius = Bone.RadiusMedium
     val inset = 14.dp
     val shape = RoundedCornerShape(outerRadius)
     Column(
@@ -439,7 +439,7 @@ private fun VoicePriceReview(
             .border(Bone.Hairline, paper.blueEdge, shape)
             .padding(inset),
     ) {
-        Label("PRICE HEARD", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+        Label("Price heard", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
         Spacer(Modifier.height(4.dp))
         Title(Money.ofMinor(amount.minor).formatWithSymbol(code), paper, size = 25.sp)
         Spacer(Modifier.height(3.dp))

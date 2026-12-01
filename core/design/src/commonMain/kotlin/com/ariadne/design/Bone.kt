@@ -71,7 +71,7 @@ public object Bone {
     public val InkSoft: Color = Color(0xFF475569)
 
     /** Metadata a person reads only when looking for it. */
-    public val InkFaint: Color = Color(0xFF64748B)
+    public val InkFaint: Color = Color(0xFF5F6E85)
     public val InkGhost: Color = Color(0xFFCBD5E1)
 
     /**
@@ -101,6 +101,7 @@ public object Bone {
     /** The hairline weight of blue, for a ring or a tick's frame. */
     public val BlueEdge: Color = Color(0xFFB9C7DC)
 
+    // ── the warm accent ──────────────────────────────────────────────────────
     // ── night ────────────────────────────────────────────────────────────────
     /** Night is the same design on dark stock: blue lifts, ink inverts. */
     public val Night: Color = Color(0xFF111318)
@@ -113,7 +114,7 @@ public object Bone {
     public val NightInk: Color = Color(0xFFF2F5F9)
     public val NightInkMid: Color = Color(0xFFB6C0CC)
     public val NightInkSoft: Color = Color(0xFF8794A3)
-    public val NightInkFaint: Color = Color(0xFF616C7A)
+    public val NightInkFaint: Color = Color(0xFF7F8B9A)
     public val NightInkGhost: Color = Color(0xFF3A404A)
 
     /**
@@ -126,6 +127,27 @@ public object Bone {
     public val NightBlue: Color = Color(0xFF9DB4D8)
     public val NightBlueWash: Color = Color(0xFF1A2436)
     public val NightBlueEdge: Color = Color(0xFF2E4470)
+
+    /**
+     * The capture surface: a dark room the shutter opens into.
+     *
+     * Not night stock and not the page: the camera is a viewfinder, and a viewfinder is
+     * black because everything else in it would be a colour cast on the photograph. It
+     * has its own four values — a well, a surface, a hairline and an ink — so the one
+     * screen that is deliberately not paper does not have to borrow the palette's
+     * grounds and then hand-write hex to get out of them.
+     */
+    public val CaptureWell: Color = Color(0xFF0B0E14)
+    public val CaptureSurface: Color = Color(0xFF151A23)
+    public val CaptureLens: Color = Color(0xFF06080C)
+    public val CaptureInk: Color = Color(0xFFF3F6FA)
+
+    /**
+     * The first page's stock: a shade or two off the page so the onboarding sheet reads
+     * as a printed card laid on the paper rather than as part of the page.
+     */
+    public val OnboardingStock: Color = Color(0xFFF7F7FA)
+    public val OnboardingStockOpen: Color = Color(0xFFF2F2F2)
 
     /**
      * The veil over a photograph when a sheet rises in front of it.
@@ -152,7 +174,18 @@ public object Bone {
     public val DockClearance: Dp = 104.dp
     /** Paper fade band above the bottom dock so scrolling content never clips hard. */
     public val DockFadeHeight: Dp = 28.dp
-    /** Three shared corner radii across the app: Small (12dp), Medium (20dp), Full (999dp). */
+    /**
+     * The whole corner vocabulary: Hairline (3dp), Small (12dp), Medium (20dp),
+     * Full (999dp).
+     *
+     * A page may say RadiusSmall or RadiusMedium, never 14.dp. The reason is not
+     * tidiness — two cards at 14dp and 18dp beside each other read as two different
+     * systems, and a reader cannot say why one is rounder than the other. Radii that
+     * need to nest (a photograph inside a card, a bar inside a readout) are derived
+     * from the outer radius with `nestedCornerRadius`, so the set stays four deep
+     * however many boxes are inside one another.
+     */
+    public val HairlineRadius: Dp = 3.dp
     public val RadiusSmall: Dp = 12.dp
     public val RadiusMedium: Dp = 20.dp
     public val RadiusFull: Dp = 999.dp
@@ -211,9 +244,15 @@ public object Bone {
     public val monoLarge: TextUnit = 48.sp
     public val monoSmall: TextUnit = 13.sp
 
-    /** The eyebrow/label: one size across the book (10sp), uppercase, tracked ~1.5sp. */
-    public val label: TextUnit = 10.sp
-    public val labelTracking: TextUnit = 1.5.sp
+    /**
+     * A field name or a tab: one size across the book, sentence case, barely tracked.
+     *
+     * It was 10sp uppercase with 1.5sp of tracking, which is the eyebrow's voice, not a
+     * label's — see [com.ariadne.design.Label]. 12sp medium at 0.1sp is the smallest
+     * size that still reads as a name rather than as a caption.
+     */
+    public val label: TextUnit = 12.sp
+    public val labelTracking: TextUnit = 0.1.sp
     public val labelWeight: FontWeight = FontWeight.Medium
 }
 

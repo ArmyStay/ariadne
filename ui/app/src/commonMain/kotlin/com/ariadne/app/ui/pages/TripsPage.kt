@@ -53,8 +53,13 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
     Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.widthIn(max = 820.dp).fillMaxWidth().height(400.dp)) {
             TripsSky(paper, Modifier.fillMaxWidth().height(220.dp))
-            TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).offset(x = 128.dp, y = 95.dp)
-                .width(290.dp).height(350.dp), opacity = if (paper.isNight) 0.12f else 0.15f)
+            TravelGlobeArtwork(
+                Modifier.align(Alignment.TopEnd).offset(x = 128.dp, y = 95.dp)
+                    .width(340.dp).height(400.dp),
+                opacity = if (paper.isNight) 0.12f else 0.15f,
+                edgeFade = Fade.Vertical,
+                paper = paper,
+            )
         }
         Row(Modifier.widthIn(max = 820.dp).fillMaxSize().padding(horizontal = if (wide) 40.dp else Bone.Margin)) {
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll).padding(top = 8.dp, bottom = Bone.DockClearance)) {
@@ -63,23 +68,13 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(paper.raised, CircleShape)
-                            .border(Bone.Hairline, paper.edge, CircleShape)
-                            .tap("Back from Trips") { model.back() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Glyph.Back, paper, size = 20.dp)
-                    }
+                    BackButton(paper, "Back from the trip register", onClick = { model.back() })
                     PillButton("+ New trip", paper, filled = false) { model.startNewTrip() }
                 }
                 Spacer(Modifier.height(18.dp))
                 Eyebrow("Register", paper)
                 Spacer(Modifier.height(10.dp))
-                Title("Your Trips", paper, italic = true, size = if (wide) 52.sp else 42.sp, lineHeight = if (wide) 56.sp else 46.sp)
+                PageTitle("Your trips", paper, size = if (wide) 52.sp else 42.sp)
                 Spacer(Modifier.height(6.dp))
                 Body("Active and settled journeys on this device.", paper, color = paper.inkSoft, size = 14.sp, lineHeight = 20.sp)
                 Spacer(Modifier.height(20.dp))
@@ -279,7 +274,11 @@ private fun TripEntry(
                             lineHeight = 24.sp,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        StatusTag(status, paper)
+                        StatusTag(
+                            status,
+                            paper,
+                            mark = if (status.equals("Closed", true)) DayMark.Closed else DayMark.Open,
+                        )
                     }
                     Spacer(Modifier.height(3.dp))
                     val daysCount = metrics?.days ?: (trip.startDate.daysUntil(trip.endDate) + 1)

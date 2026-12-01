@@ -40,6 +40,7 @@ import platform.Vision.VNRequestTextRecognitionLevelAccurate
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
+import com.ariadne.store.tuneForLocalRecord
 
 /** Swift installs the native bridges before constructing the shared UI. */
 fun MainViewController(): UIViewController = MainViewController(IosMediaBridge())
@@ -86,12 +87,19 @@ private class IosServices(private val media: IosMediaBridge) : PlatformServices 
     override fun rateSource(): com.ariadne.fx.RateSource? =
         IosRateSource(media).takeIf { media.fetchRates != null }
 
+    /**
+     * The pragmas are applied here rather than through `openOrMigrate`, because on this
+     * platform the driver does its own create/migrate at construction (it is handed the
+     * schema) and has already decided the shape of the file before a caller can see it.
+     * That difference is worth knowing: on Android and desktop the open-or-migrate
+     * decision is this repo's (see `Open.kt`), on iOS it is the driver's.
+     */
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
         io = kotlinx.coroutines.Dispatchers.IO,
         driver = NativeSqliteDriver(
             schema = com.ariadne.store.db.AriadneDb.Schema,
             name = "ariadne.db",
-        ),
+        ).also { it.tuneForLocalRecord() },
     )
 
     override fun recognizer(): TextRecognizer = VisionTextRecognizer()
