@@ -141,7 +141,6 @@ public fun CapturePage(
             Body(
                 "No trip is open. A photograph needs a journey to belong to.",
                 paper,
-                serif = true,
                 color = paper.inkSoft,
                 size = 18.sp,
             )
@@ -155,7 +154,6 @@ public fun CapturePage(
             Body(
                 "This trip is closed. Its photographs are still here, and its card is still yours.",
                 paper,
-                serif = true,
                 color = paper.inkSoft,
                 size = 18.sp,
             )
