@@ -555,7 +555,7 @@ public fun VoiceOverlay(
                                         .tap("Clear spoken words") { voice.clearTranscript() }
                                         .padding(horizontal = 4.dp, vertical = 2.dp),
                                 ) {
-                                    Label("CLEAR", paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
+                                    Label("Clear", paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
                                 }
                             }
                         }
@@ -599,7 +599,7 @@ public fun VoiceOverlay(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Label("DETECTED", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+                                Label("Detected", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
                                 Body(
                                     if (remainder.isNotBlank()) "$formatted · $remainder" else formatted,
                                     paper,
@@ -662,7 +662,7 @@ public fun VoiceOverlay(
                         .border(Bone.Hairline, paper.edgeStrong)
                         .padding(horizontal = 26.dp, vertical = 24.dp),
                 ) {
-                    Label("OFFLINE VOICE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                    Label("Offline voice", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
                     Spacer(Modifier.height(10.dp))
                     Title("Voice note unavailable", paper, size = 24.sp, italic = true)
                     Spacer(Modifier.height(12.dp))

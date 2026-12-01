@@ -58,12 +58,13 @@ public fun Eyebrow(
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (!number.isNullOrBlank()) {
-            Label(number, paper, color = paper.inkFaint, size = Bone.label, tracking = Bone.labelTracking)
+            EyebrowLabel(number, paper, color = paper.inkFaint)
             Spacer(Modifier.width(10.dp))
             Box(Modifier.width(18.dp).height(Bone.Hairline).background(paper.edgeStrong))
             Spacer(Modifier.width(10.dp))
         }
-        Label(text, paper, color = color, size = Bone.label, tracking = Bone.labelTracking)
+        // The one place capitals are allowed: 11sp, 1.5sp, medium — see [EyebrowLabel].
+        EyebrowLabel(text, paper, color = color)
     }
 }
 
@@ -98,7 +99,18 @@ public fun Tick(paper: Paper, width: Dp = 28.dp, color: Color = paper.ink) {
     )
 }
 
-/** Uppercase, tracked, 10px. Every field name, every tab, every eyebrow. */
+/**
+ * A field name or a tab: sans, medium, 12sp, sentence case.
+ *
+ * This used to shout. Every field name, every button, every chip and every dock label
+ * was set in capitals at 10sp with 1.5sp of tracking, so a page of six controls read as
+ * six announcements and there was no quiet left for the one word that mattered. Capitals
+ * now belong to [EyebrowLabel] alone — 11sp, tracked, one per page — and everything a
+ * person presses or reads as a name is written the way they would say it.
+ *
+ * [tracking] survives only so a caller can ask for the old voice deliberately. Nothing
+ * in the app should.
+ */
 @Composable
 public fun Label(
     text: String,
@@ -109,7 +121,7 @@ public fun Label(
     tracking: TextUnit = Bone.labelTracking,
 ) {
     Text(
-        text = text.uppercase(),
+        text = text,
         style = TextStyle(
             fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
             fontSize = size,
@@ -178,13 +190,19 @@ public fun Title(
 ) {
     // Italic serif is reserved for display/accent words (>= 24sp) and never tracked negative.
     val useItalic = italic && size.value >= 24f
+    // And the display serif is reserved for display sizes. Below 24sp this is a card
+    // title, a row name, a day label or a section heading — the things that are read
+    // many times per page — and the high-contrast serif set small reads as a masthead
+    // that has been shrunk until it is hard to read rather than as a name. Sans,
+    // semibold, from the same family as the body: one book, two voices.
+    val displayFace = size.value >= 24f
     Text(
         text = text,
         style = TextStyle(
-            fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
+            fontFamily = LocalReadingTypeface.current ?: if (displayFace) Bone.Serif else Bone.Sans,
             fontSize = size,
+            fontWeight = if (displayFace) FontWeight.Normal else FontWeight.SemiBold,
             lineHeight = lineHeight,
-            fontWeight = FontWeight.Normal,
             fontStyle = if (useItalic) FontStyle.Italic else FontStyle.Normal,
             fontFeatureSettings = if (tnum) "tnum" else null,
             letterSpacing = when {
@@ -316,18 +334,21 @@ public fun Action(
             .padding(horizontal = 20.dp, vertical = 17.dp),
         contentAlignment = Alignment.Center,
     ) {
+        // Sentence case, 15sp semibold: the filled action is a sentence a person acts
+        // on, not a placard. 11sp capitals with 2sp of tracking made every button in
+        // the app shout at the same volume, including the ones that were not important.
         if (icon == null) {
             Text(
-                text = text.uppercase(),
+                text = text,
                 style = TextStyle(
                     fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                    fontSize = 11.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 2.sp,
+                    letterSpacing = 0.1.sp,
                 ),
                 color = fg,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
             )
         } else {
             androidx.compose.foundation.layout.Row(
@@ -336,15 +357,15 @@ public fun Action(
                 Icon(icon, paper, size = 17.dp, color = fg)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = text.uppercase(),
+                    text = text,
                     style = TextStyle(
                         fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                        fontSize = 11.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 2.sp,
+                        letterSpacing = 0.1.sp,
                     ),
                     color = fg,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
             }
         }
@@ -374,16 +395,18 @@ public fun OutlineAction(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text.uppercase(),
+            // Sentence case and 15sp: a second action is a sentence a person reads,
+            // not a placard. Capitals and 2sp of tracking are the eyebrow's voice.
+            text = text,
             style = TextStyle(
                 fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                fontSize = 11.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                letterSpacing = 2.sp,
+                letterSpacing = 0.1.sp,
             ),
             color = if (enabled) paper.ink else paper.inkFaint,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
         )
     }
 }
@@ -414,10 +437,11 @@ public fun QuietAction(
         contentAlignment = Alignment.CenterStart,
     ) {
         Column {
-            // 11sp and a full-weight rule. At 10sp with a 1dp mark this read as a
-            // caption rather than as something you can press, which is exactly why
-            // the top of every page felt dead.
-            Label(text, paper, color = c, size = 11.sp, tracking = 1.4.sp)
+            // 13sp sentence case over a full-weight rule. It read as a caption before
+            // because it was set as one: 10sp capitals, 1.4sp apart, which is the
+            // eyebrow's voice and not a control's. The rule under it is what makes it
+            // pressable, and a rule is cheap.
+            Label(text, paper, color = c, size = 13.sp, tracking = 0.1.sp)
             if (underline) {
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.width(if (text.length > 8) 44.dp else 26.dp).height(1.5.dp).background(c))
