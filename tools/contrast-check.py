@@ -68,6 +68,7 @@ PAIRS = [
     ("BrassInk", "Paper", BODY_MIN, "brass as text"),
     ("BrassInk", "PaperRaised", BODY_MIN, "brass as text on a card"),
     ("Brass", "Paper", LARGE_MIN, "brass as a mark, never small text"),
+    ("Ink", "Brass", BODY_MIN, "the word on today's brass chip"),
     ("NightInk", "Night", BODY_MIN, "night body ink"),
     ("NightInkMid", "Night", BODY_MIN, "night secondary ink"),
     ("NightInkSoft", "Night", BODY_MIN, "night running text"),
