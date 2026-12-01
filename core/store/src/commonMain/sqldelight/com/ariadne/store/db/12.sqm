@@ -1,0 +1,34 @@
+-- Migration 12: the reading order the queries actually use, and one index that was
+-- never doing anything.
+--
+-- Two findings from measuring this schema with `EXPLAIN QUERY PLAN` and a 20,000-row
+-- capture table (the numbers are in docs/STORE-PERFORMANCE.md; they are measurements,
+-- not estimates):
+--
+-- 1. Every read of a whole trip sorts.
+--
+--    `selectCapturesForTrip` is the query behind `evaluated()`, and `evaluated()` is
+--    behind the day stack, the record, the trip total, Stats and integrity review — it
+--    is the single hottest read in the app. It asked for `WHERE tripId = ? ORDER BY
+--    createdAt ASC` while the only index on that column pair was `capture_trip_day
+--    (tripId, localDate, createdAt)`: the trip prefix is matchable, the ordering is not,
+--    so SQLite built a temporary B-tree for every call. `capture_trip_created` gives it
+--    a sequence it can walk instead.
+--
+-- 2. `capture_state` was redundant.
+--
+--    9.sqm added `capture_state_created (state, createdAt)`, which has `capture_state
+--    (state)` as its leftmost prefix. Every query that could use the narrow one used
+--    the wide one — verified with the planner, before and after dropping it. It was not
+--    free: an index is a row written on every capture insert and a B-tree page in the
+--    file, and this one bought nothing.
+--
+-- Deliberately *not* added, because the planner ignored them when measured: a covering
+-- index for `confirmedForTrip (tripId, state, localDate, createdAt)`, and a partial
+-- index on `createdAt` for the open-state queue. Both were tried against 1,500 and
+-- 20,000 rows and neither changed the plan; an index nobody reads is a write cost with
+-- no benefit, which is the mistake 9.sqm's second index already made once.
+
+CREATE INDEX capture_trip_created ON capture(tripId, createdAt);
+
+DROP INDEX capture_state;
