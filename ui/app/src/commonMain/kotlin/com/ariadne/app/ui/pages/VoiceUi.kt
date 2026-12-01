@@ -116,7 +116,7 @@ internal fun VoiceActivity(phase: VoiceEntryPhase, paper: Paper) {
             )
             Box(
                 Modifier.width(3.dp).height((5f + level * 9f).dp)
-                    .background(paper.blue, RoundedCornerShape(2.dp)),
+                    .background(paper.blue, RoundedCornerShape(Bone.HairlineRadius)),
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -177,7 +177,7 @@ private fun VoiceWaveformStrip(
                             speaking -> paper.blue
                             else -> paper.blue.copy(alpha = 0.55f)
                         },
-                        shape = RoundedCornerShape(1.5.dp),
+                        shape = RoundedCornerShape(Bone.HairlineRadius),
                     ),
             )
         }
@@ -328,7 +328,7 @@ internal fun MicAction(
     paper: Paper,
     listening: Boolean,
     enabled: Boolean = true,
-    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: 14.dp,
+    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: Bone.RadiusSmall,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(corner)

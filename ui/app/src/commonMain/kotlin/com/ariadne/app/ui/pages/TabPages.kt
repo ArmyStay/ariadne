@@ -48,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -714,7 +713,7 @@ private fun HomeBalancePanel(
             // The panel is a dark ground, so the fade uses the panel's own colour and
             // the globe ends where the panel does rather than at a rectangle's edge.
             edgeFade = Fade.Horizontal,
-            paper = paper.copy(bg = navy),
+            paper = paper.copy(ground = navy),
             grain = true,
         )
         Column(
@@ -740,11 +739,12 @@ private fun HomeBalancePanel(
                         val chipShape = RoundedCornerShape(Bone.RadiusFull)
                         Row(
                             Modifier
+                                .heightIn(min = 44.dp)
                                 .clip(chipShape)
                                 .background(Color.White.copy(alpha = 0.16f), chipShape)
                                 .border(Bone.Hairline, Color.White.copy(alpha = 0.34f), chipShape)
                                 .tap("Open the $waiting waiting ${if (waiting == 1) "photograph" else "photographs"}") { onOpenWaiting() }
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                                .padding(horizontal = 12.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Body(
@@ -786,22 +786,22 @@ private fun HomeBalancePanel(
             }
             if (budgetFraction != null && budgetLine != null) {
                 Spacer(Modifier.height(10.dp))
-                // The budget bar is the one place brass is a fill, and it is a mark
-                // rather than a background: 3.2:1 against the panel's navy, which is the
-                // floor for a graphic. The sentence under it stays in white — brass is
-                // never running text.
+                // The budget bar is the one place brass is a fill. It is the panel's
+                // brass (PanelBrass), not the page's: on navy the page brass is a mark
+                // and this is a bar a person reads at a glance. The sentence under it
+                // stays in white — brass is never running text.
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .height(5.dp)
                         .clip(RoundedCornerShape(Bone.RadiusFull))
-                        .background(Bone.Brass.copy(alpha = 0.30f)),
+                        .background(Bone.PanelBrass.copy(alpha = 0.26f)),
                 ) {
                     Box(
                         Modifier
                             .fillMaxWidth(budgetFraction)
                             .fillMaxHeight()
-                            .background(Bone.Brass, RoundedCornerShape(Bone.RadiusFull)),
+                            .background(Bone.PanelBrass, RoundedCornerShape(Bone.RadiusFull)),
                     )
                 }
                 Spacer(Modifier.height(5.dp))
@@ -811,15 +811,16 @@ private fun HomeBalancePanel(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     // The one place the brass accent is a figure: the pace the app
-                    // thinks you are spending at. #B8894A on the panel's navy clears
-                    // 4.5:1, so it can carry a number rather than only a mark.
+                    // thinks you are spending at. It is the panel's brass, at 7.8:1 on
+                    // navy — the page brass would be 3.9:1 and this is a number at 13sp,
+                    // not a mark.
                     Body(
                         "Daily pace",
                         paper,
                         color = Color.White.copy(alpha = 0.86f),
                         size = 12.sp,
                     )
-                    Body(dailyPace, paper, color = Bone.Brass, size = 13.sp, lineHeight = 18.sp, tnum = true)
+                    Body(dailyPace, paper, color = Bone.PanelBrass, size = 13.sp, lineHeight = 18.sp, tnum = true)
                     Body(status, paper, color = Color.White.copy(alpha = 0.80f), size = 12.sp, lineHeight = 17.sp)
                 }
                 HomeCloseDayAction(
@@ -847,11 +848,17 @@ private fun HomeCloseDayAction(
     filled: Boolean = true,
 ) {
     val shape = RoundedCornerShape(Bone.RadiusFull)
+    // Night inverts the ladder the same way the rest of the app does: a fill that is
+    // white by day is a lifted blue at night, because a white slab on a dark panel is
+    // the brightest thing on the screen and this is an invitation, not an alarm.
+    // Navy on white and Night on NightBlue are both in the contrast gate.
+    val fill = if (paper.isNight) paper.blue else Color.White
+    val label = if (paper.isNight) paper.onBlue else Bone.Navy
     Row(
         Modifier
             .heightIn(min = 48.dp)
             .clip(shape)
-            .then(if (filled) Modifier.background(Color.White) else Modifier)
+            .then(if (filled) Modifier.background(fill) else Modifier)
             .border(1.dp, Color.White.copy(alpha = if (filled) 1f else 0.72f), shape)
             .tap("Close the day") { onClick() }
             .padding(horizontal = 18.dp, vertical = 10.dp),
@@ -860,7 +867,7 @@ private fun HomeCloseDayAction(
         Body(
             "Close the day",
             paper,
-            color = if (filled) Bone.BluePressed else Color.White,
+            color = if (filled) label else Color.White,
             size = 13.sp,
             lineHeight = 17.sp,
         )
@@ -988,54 +995,25 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             Label("the trip as a run of days", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
         backdrop = {
-            Box(
-                Modifier
+            // The globe is dissolved into the page rather than cut by a box: the fade
+            // is an alpha mask on the picture's own bottom edge, so there is no
+            // rectangle of paper to show as a band, and no clip to catch the
+            // masthead's descenders. What bleeds to the window edge is the picture;
+            // what ends early is its ink.
+            TravelGlobeArtwork(
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopEnd,
+                modifier = Modifier
                     .fillMaxWidth()
                     .height(if (wide) 520.dp else 420.dp)
-                    .clipToBounds(),
-                contentAlignment = Alignment.TopEnd,
-            ) {
-                TravelGlobeArtwork(
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.TopEnd,
-                    modifier = Modifier
-                        .offset(
-                            x = if (wide) 90.dp else 70.dp,
-                            y = if (wide) (-150).dp else (-120).dp,
-                        )
-                        .width(if (wide) 430.dp else 360.dp)
-                        .aspectRatio(0.5333f),
-                    opacity = if (paper.isNight) 0.28f else 0.92f,
-                )
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.horizontalGradient(
-                                colorStops = arrayOf(
-                                    0f to paper.bg,
-                                    0.34f to paper.bg,
-                                    0.56f to paper.bg.copy(alpha = 0.72f),
-                                    0.8f to Color.Transparent,
-                                    1f to Color.Transparent,
-                                ),
-                            ),
-                        ),
-                )
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0f to Color.Transparent,
-                                    0.68f to Color.Transparent,
-                                    1f to paper.bg,
-                                ),
-                            ),
-                        ),
-                )
-            }
+                    .offset(
+                        x = if (wide) 90.dp else 70.dp,
+                        y = if (wide) (-150).dp else (-120).dp,
+                    ),
+                opacity = if (paper.isNight) 0.28f else 0.92f,
+                edgeFade = Fade.Vertical,
+                paper = paper,
+            )
         },
     ) {
         Masthead(
@@ -1850,7 +1828,7 @@ private fun RateRow(
                 Spacer(Modifier.width(12.dp))
                 // The field is the thing you have to find and hit, so it is a ruled
                 // box with a visible baseline rather than a line of floating type.
-                val rateFieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 2.dp)
+                val rateFieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.HairlineRadius)
                 Box(
                     Modifier
                         .width(104.dp)

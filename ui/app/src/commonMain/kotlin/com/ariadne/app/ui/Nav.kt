@@ -172,7 +172,7 @@ public fun AriadneBar(
                 // Waiting-photo badge seated on the shutter itself, where receipts originate.
                 // It is a control in its own right — 44dp of reach around a 16dp mark —
                 // so the queue is one tap away even for a person who cannot long-press.
-                val badgeShape = RoundedCornerShape(50)
+                val badgeShape = RoundedCornerShape(Bone.RadiusFull)
                 val openWaiting = onOpenWaiting
                 Box(
                     Modifier

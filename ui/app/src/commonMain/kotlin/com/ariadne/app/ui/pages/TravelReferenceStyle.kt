@@ -55,8 +55,8 @@ internal fun TravelButton(text: String, paper: Paper, enabled: Boolean = true, o
     val observer = LocalOnboardingBoundsObserver.current
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
         .then(if (observe && observer != null) Modifier.onGloballyPositioned { observer(it.boundsInWindow()) } else Modifier)
-        .shadow(8.dp, RoundedCornerShape(40.dp), ambientColor = paper.blue.copy(alpha = .12f), spotColor = paper.blue.copy(alpha = .1f))
-        .background(if (enabled) paper.blue else paper.sunk, RoundedCornerShape(40.dp))
+        .shadow(8.dp, RoundedCornerShape(Bone.RadiusFull), ambientColor = paper.blue.copy(alpha = .12f), spotColor = paper.blue.copy(alpha = .1f))
+        .background(if (enabled) paper.blue else paper.sunk, RoundedCornerShape(Bone.RadiusFull))
         .tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         Text(text, color = if (enabled) paper.onBlue else paper.inkFaint,
@@ -69,7 +69,7 @@ internal fun TravelButton(text: String, paper: Paper, enabled: Boolean = true, o
 
 @Composable
 internal fun TravelPanel(paper: Paper, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val outer = 24.dp
+    val outer = Bone.RadiusMedium
     val inset = 18.dp
     androidx.compose.runtime.CompositionLocalProvider(LocalContainerInnerRadius provides nestedCornerRadius(outer, inset)) {
         Column(modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(outer),

@@ -374,7 +374,7 @@ private fun GlassesButton(
 private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -> Unit) {
     val connected = wearable?.connected == true
     val state = wearable?.status ?: "Not on this device"
-    val sheetRadius = 24.dp
+    val sheetRadius = Bone.RadiusMedium
     val sheetInset = 18.dp
     val actionRadius = nestedCornerRadius(sheetRadius, sheetInset)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
