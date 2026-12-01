@@ -325,10 +325,10 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
         guard let url = URL(string: raw),
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme == "https",
-              components.host == "api.frankfurter.app",
+              components.host == "api.frankfurter.dev",
               components.port == nil || components.port == 443,
               components.user == nil, components.password == nil, components.fragment == nil,
-              raw.range(of: #"^https://api\.frankfurter\.app(?::443)?/(?:latest|\d{4}-\d{2}-\d{2})\?from=[A-Z]{3}&to=[A-Z]{3}(?:,[A-Z]{3})*$"#, options: .regularExpression) != nil else {
+              raw.range(of: #"^https://api\.frankfurter\.dev(?::443)?/v2/rates\?base=[A-Z]{3}&quotes=[A-Z]{3}(?:,[A-Z]{3})*(?:&date=\d{4}-\d{2}-\d{2})?$"#, options: .regularExpression) != nil else {
             return nil
         }
         return url

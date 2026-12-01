@@ -7,9 +7,68 @@ public enum class SetupLanguage(public val tag: String, public val nativeName: S
     English("en", "English"), Tamil("ta", "தமிழ்"), Hindi("hi", "हिन्दी"),
     French("fr", "Français"), German("de", "Deutsch"), Polish("pl", "Polski"),
     Spanish("es", "Español"), Korean("ko", "한국어"), Japanese("ja", "日本語"),
-    Chinese("zh-Hans", "简体中文"), Arabic("ar", "العربية");
+    Chinese("zh-Hans", "简体中文"), Arabic("ar", "العربية"),
+
+    // ── spoken, and not yet written out ──────────────────────────────────────────
+    //
+    // A person scrolling for their own language in a list of eleven does not see their
+    // own language *because the interface is in English*: the row they are looking for
+    // says ภาษาไทย, not "Thai". So the list is drawn twice — a ready translation in its
+    // own script, and below it every other language by its own name, saying plainly
+    // that only the first-run pages are covered and the rest is on its way.
+    //
+    // These are not selectable and do not pretend to be: choosing one would be a
+    // preference the app cannot keep, which is worse than a list that says so.
+    Portuguese("pt", "Português"), Italian("it", "Italiano"), Dutch("nl", "Nederlands"),
+    Russian("ru", "Русский"), Ukrainian("uk", "Українська"), Turkish("tr", "Türkçe"),
+    Vietnamese("vi", "Tiếng Việt"), Thai("th", "ไทย"), Indonesian("id", "Bahasa Indonesia"),
+    Malay("ms", "Bahasa Melayu"), Filipino("fil", "Filipino"), Bengali("bn", "বাংলা"),
+    Telugu("te", "తెలుగు"), Marathi("mr", "मराठी"), Gujarati("gu", "ગુજરાતી"),
+    Kannada("kn", "ಕನ್ನಡ"), Malayalam("ml", "മലയാളം"), Punjabi("pa", "ਪੰਜਾਬੀ"),
+    Urdu("ur", "اردو"), Persian("fa", "فارسی"), Hebrew("he", "עברית"),
+    Swahili("sw", "Kiswahili"), Amharic("am", "አማርኛ"), Yoruba("yo", "Yorùbá"),
+    Hausa("ha", "Hausa"), Zulu("zu", "isiZulu"), Afrikaans("af", "Afrikaans"),
+    Romanian("ro", "Română"), Greek("el", "Ελληνικά"), Czech("cs", "Čeština"),
+    Hungarian("hu", "Magyar"), Swedish("sv", "Svenska"), Norwegian("no", "Norsk"),
+    Danish("da", "Dansk"), Finnish("fi", "Suomi"), Icelandic("is", "Íslenska"),
+    Croatian("hr", "Hrvatski"), Serbian("sr", "Српски"), Bulgarian("bg", "Български"),
+    Slovak("sk", "Slovenčina"), Slovenian("sl", "Slovenščina"), Lithuanian("lt", "Lietuvių"),
+    Latvian("lv", "Latviešu"), Estonian("et", "Eesti"), Georgian("ka", "ქართული"),
+    Armenian("hy", "Հայերեն"), Kazakh("kk", "Қазақша"), Mongolian("mn", "Монгол"),
+    Nepali("ne", "नेपाली"), Sinhala("si", "සිංහල"), Burmese("my", "မြန်မာ"),
+    Khmer("km", "ខ្មែរ"), Lao("lo", "ລາວ"), Catalan("ca", "Català"), Basque("eu", "Euskara"),
+    Galician("gl", "Galego"), Irish("ga", "Gaeilge"), Welsh("cy", "Cymraeg"),
+    Albanian("sq", "Shqip"), Macedonian("mk", "Македонски"), Bosnian("bs", "Bosanski"),
+    Belarusian("be", "Беларуская"), Azerbaijani("az", "Azərbaycan"), Uzbek("uz", "Oʻzbekcha"),
+    Kyrgyz("ky", "Кыргызча"), Tajik("tg", "Тоҷикӣ"), Turkmen("tk", "Türkmençe"),
+    Pashto("ps", "پښتو"), Kurdish("ku", "Kurdî"), AzerbaijaniCyrillic("az-Cyrl", "Азәрбајҹан"),
+    Tagalog("tl", "Tagalog"), Javanese("jv", "Jawa"), Sundanese("su", "Basa Sunda"),
+    Cebuano("ceb", "Cebuano");
     public companion object {
+        /**
+         * The eleven languages the first-run pages are written out in.
+         *
+         * `onboardingCopy` has a catalogue per entry here, and [coverage] is asserted
+         * against `SetupText.entries.size`; a language outside this set has no strings and
+         * must not be offered as a choice the app can honour.
+         */
+        public val translated: List<SetupLanguage> =
+            listOf(English, Tamil, Hindi, French, German, Polish, Spanish, Korean, Japanese, Chinese, Arabic)
+
+        /** The entry for a stored tag, translated or not: an archive must survive a restore. */
         public fun of(tag: String): SetupLanguage? = entries.firstOrNull { it.tag == tag }
+
+        /** True when the first-run pages are written out in this language. */
+        public fun isTranslated(tag: String): Boolean = translated.any { it.tag == tag }
+
+        /** Every language whose own name matches [query], translated or not. */
+        public fun search(query: String): List<SetupLanguage> {
+            val q = query.trim().lowercase()
+            if (q.isEmpty()) return entries
+            return entries.filter {
+                it.nativeName.lowercase().contains(q) || it.tag.lowercase().startsWith(q)
+            }
+        }
         public fun match(tag: String): SetupLanguage? {
             val parts = tag.replace('_', '-').lowercase().split('-')
             if (parts.first() == "zh") {

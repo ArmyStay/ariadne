@@ -1002,18 +1002,34 @@ expand on demand, reducing the phone scroll without hiding what each section con
 
 | Row | Type | Note under it |
 | --- | --- | --- |
-| `Base currency` | `CurrencyField` → `editTripCurrency` | `Every total is stated in this one` |
-| `Home currency` | `CurrencyField` → `editTripHomeCurrency` | `Shared home currency for every trip and report`; changing it updates all trips' conversion target |
+| `Home currency` | `CurrencyField` → `editTripHomeCurrency` | `Shared across all trips and spending stats` |
+| `Trip base currency` | `CurrencyField` → `editTripCurrency` | `Totals for the current trip`; picked from the same searchable list |
+| `Language` | `LanguageField` → `confirmSetup(tag, …)` | `English · the whole interface`, `Written out for the setup pages`, or `Listed, not written out yet` |
 | `Dates` | read-out | today's ISO date + `, ISO order`; `—, ISO order` when no day is open |
 | `Appearance` | `SegmentedControl` | `Light paper, always` · `Follows this device's light or dark setting` · `Night paper: the same design on dark stock` |
-| `Language` | `LanguageField` → `confirmSetup(tag, …)` | `English · the whole interface` or `The setup pages in another script` |
-| `Home currency` | `CurrencyField` → `editTripHomeCurrency` | `Shared across all trips and spending stats` |
-| `Trip base currency` | `CurrencyField` → `editTripCurrency` | `Totals for the current trip` |
+
+`CurrencyField` is a search over **153 named currencies** plus an escape hatch: a
+three-letter code the list has never heard of is offered as a row of its own, so the
+picker is never the authority on which money exists. Names are for finding a code; the
+code is the currency.
+
+`LanguageField` is a search too, over **every language by its own name** — ภาษาไทย,
+ქართული, Kiswahili — because somebody looking for their language cannot type "Thai".
+The eleven languages the first-run pages are written out in sit at the top and are
+selectable; the rest are listed underneath under a `not written out yet` rule and are
+not chips. That asymmetry is the honesty: a preference the app cannot keep is worse than
+a list that says which is which.
 
 The appearance chips read `Light`, `Dark`, `System` and call `setTheme(...)`; fresh
 settings default to `Light`, and the chosen one is drawn in `paper.blue`. The words are
 the ones every phone uses: the book's own names for the two papers survive in the note
 underneath, where there is room for them.
+
+The list is deliberately two-tiered. The eleven languages whose first-run copy exists are
+selectable; the other seventy-three are named in their own script under a
+`not written out yet` rule and cannot be chosen. Anything else would be a promise: a
+settings row that switches the app to Thai and then leaves every screen in English is
+worse than a list that says, in Thai, that Thai is coming.
 
 Language appears once. It used to be offered twice on this page — a row, and then the
 setup card immediately below it with its own field, its own Save button and the bundled
@@ -1021,10 +1037,19 @@ script typeface — which is two designs for one preference. The card belongs to
 where somebody who cannot read English needs the native names set in their own script;
 `LanguageField` is the row, and it sets its list in the app's reading face.
 
-**Exchange rates.** One row per currency in use, the selected home currency, plus
-`THB`, `USD`, `EUR`, `GBP`, and `JPY`. The home-currency pair is included in the explicit
-fetch request too, so the trip's base total can show a saved-rate home estimate. Each row,
-top to bottom:
+**Exchange rates.** The list is what the trip asked for: every currency already used on a
+receipt, the selected home currency, and anything added by hand with **Add a currency** —
+a search with 150 names behind it and a plain three-letter box for the rest. Nothing is
+guessed from a shortlist any more; a trip to Georgia adds GEL once and keeps it.
+
+**Update rates** asks the provider for every pair on the list in one request. It reports
+what came back, by name: `Rates updated · 6 pairs on 2026-12-01`, or `Updated 5 of 7. No
+published rate for XOF, XAF.` The second sentence matters — the old code could not tell
+the difference between "fetched" and "fetched nothing you asked for", because the v1
+endpoint it called priced only thirty currencies and answered a request for the rest with
+a `200` that omitted them.
+
+Each row, top to bottom:
 
 - a budget glyph, the currency **code** as a serif `Title` (e.g. `SGD`), a blue tick when
   the currency is actually in use, and **CLEAR** (`clearFxRate(code)`) — only when a rate
@@ -1235,7 +1260,7 @@ no surface has been read at 200% text. Two screens have been seen on a phone
 
 | | Camera | Photo picker | OCR | Rates | Storage | Review |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Android** | CameraX binding via `LocalCamera` | `PickMultipleVisualMedia(12)` | ML Kit on-device | `HttpURLConnection` → frankfurter.app, 5s timeouts | SQLDelight + private files | none |
+| **Android** | CameraX binding via `LocalCamera` | `PickMultipleVisualMedia(12)` | ML Kit on-device | `HttpURLConnection` → api.frankfurter.dev/v2, 5s timeouts, 64 KB cap, no redirects | SQLDelight + private files | none |
 | **Desktop** | none — the engraved plate | system file dialog | Tess4J | none | SQLDelight (`~/.ariadne/ariadne.db`) | none |
 | **Wasm** | none | `BrowserPhotoPicker` — an `<input type="file" accept="image/*">` built by a `@JsFun`, read as data URLs, rescaled to 1600px on a canvas, up to twelve | **none** — `WasmBrowserRecognizer` returns a failure by design, so a card waits for a figure at Close Day | none | in memory, photographs included (`BrowserPhotoFiles`; `BrowserPhotoImageRenderer` draws them) | none |
 | **iOS native host** | AVFoundation | PHPickerViewController | Vision | none | native SQLite + private Application Support photo files | StoreKit |

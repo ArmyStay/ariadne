@@ -115,6 +115,7 @@ import com.ariadne.design.Tick
 import com.ariadne.design.Title
 import com.ariadne.design.Fade
 import com.ariadne.design.TravelGlobeArtwork
+import com.ariadne.model.CurrencyCatalog
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.DayCounts
 import com.ariadne.model.DayState
@@ -1456,7 +1457,6 @@ public fun PreferencesPage(
     lastFailure: String? = null,
 ) {
     var editingName by rememberSaveable { mutableStateOf(false) }
-    var manageRates by rememberSaveable { mutableStateOf(false) }
 
     TabPage(
         paper,
@@ -1542,10 +1542,12 @@ public fun PreferencesPage(
 
         PreferencesGroup("Exchange Rates", "Offline conversion", paper) {
             val inUse = model.currenciesInUse()
-            val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
-                .filter { it != state.trip?.baseCurrency?.code }
-                .distinct()
-            val savedCount = foreign.count { model.rateLabel(it) != null }
+            val base = state.trip?.baseCurrency?.code ?: state.homeCurrency
+            // The list is what the trip asked for, not five guesses. A currency added
+            // here is fetched with the rest and stays until it is removed, so the rate
+            // is already on file the day a receipt in that currency turns up.
+            val listed = model.trackedRateCodes().filter { it != base }
+            val savedCount = listed.count { model.rateLabel(it) != null }
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1555,7 +1557,11 @@ public fun PreferencesPage(
                     Title("Saved rates", paper, size = 17.sp)
                     Spacer(Modifier.height(2.dp))
                     Body(
-                        if (savedCount == 0) "No foreign rates pinned yet" else "$savedCount currency ${if (savedCount == 1) "rate" else "rates"} pinned locally",
+                        when {
+                            listed.isEmpty() -> "Nothing to convert yet — every total is in $base"
+                            savedCount == 0 -> "${listed.size} listed, none priced yet"
+                            else -> "$savedCount of ${listed.size} priced · against $base"
+                        },
                         paper,
                         color = paper.inkSoft,
                         size = 12.sp,
@@ -1564,51 +1570,150 @@ public fun PreferencesPage(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.canFetchRates) {
-                        PillButton("Update rates", paper) { model.refreshRates() }
+                        PillButton(if (state.fetchingRates) "Fetching…" else "Update rates", paper) { model.refreshRates() }
                     }
-                    PillButton(if (manageRates) "Hide" else "Edit", paper) { manageRates = !manageRates }
                 }
             }
 
-            if (manageRates) {
-                Rule(paper, color = paper.edge)
-                var openCode by remember { mutableStateOf<String?>(null) }
-                if (foreign.isEmpty()) {
+            // ── add a currency ────────────────────────────────────────────────────
+            //
+            // A text field and a list, because "the rates I need" is not a fixed set of
+            // five. The catalogue supplies names; any three-letter code is accepted,
+            // because the picker is not the authority on which currencies exist — the
+            // person holding the receipt is.
+            var query by rememberSaveable { mutableStateOf("") }
+            var addOpen by rememberSaveable { mutableStateOf(false) }
+            Rule(paper, color = paper.edge)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .tap(if (addOpen) "Close currency search" else "Add a currency to the rate list") { addOpen = !addOpen }
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(if (addOpen) Glyph.Remove else Glyph.Plus, paper, size = 15.dp, color = paper.blue)
+                Spacer(Modifier.width(10.dp))
+                Body(if (addOpen) "Close" else "Add a currency", paper, color = paper.blue, size = 14.sp)
+                Spacer(Modifier.weight(1f))
+                Label("${CurrencyCatalog.all.size} named", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            }
+            if (addOpen) {
+                CurrencySearchLine(query, paper) { query = it.take(40) }
+                Spacer(Modifier.height(4.dp))
+                val typed = query.trim().uppercase()
+                val matches = CurrencyCatalog.search(query, limit = if (query.isBlank()) 6 else 8)
+                    .filter { it.code != base && it.code !in listed }
+                matches.forEach { option ->
+                    CurrencyRow(
+                        option = option,
+                        selected = false,
+                        paper = paper,
+                        note = CurrencyCatalog.describe(option.code)?.let { model.rateLabel(option.code) },
+                        onTap = {
+                            model.trackCurrency(option.code)
+                            query = ""
+                            addOpen = false
+                        },
+                    )
+                }
+                // A code the catalogue has never heard of is still a code. Offer it
+                // rather than answering "no match" to a fact.
+                val unknown = typed.takeIf { it.length == 3 && it.all { c -> c in 'A'..'Z' } }
+                    ?.takeIf { CurrencyCatalog.of(it) == null && it != base && it !in listed }
+                if (unknown != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Body(
+                        "$unknown is not in this build's list. It can still be added — a receipt's " +
+                            "currency is read whatever the list holds.",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
+                    )
                     Spacer(Modifier.height(8.dp))
-                    Body("Everything so far is already in the base currency.", paper, color = paper.inkSoft, size = 12.sp)
-                } else {
-                    foreign.forEachIndexed { index, code ->
-                        key(code) {
-                            RateRow(
-                                code = code,
-                                label = model.rateLabel(code),
-                                effectiveDate = model.rateDateLabel(code),
-                                used = inUse.contains(code),
-                                paper = paper,
-                                base = state.trip?.baseCurrency?.code ?: "INR",
-                                open = openCode == code,
-                                onOpen = { openCode = code },
-                                onDone = { openCode = null },
-                                onSet = { text ->
-                                    val accepted = model.setFxRate(code, text)
-                                    if (accepted) openCode = null
-                                    accepted
-                                },
-                                onClear = {
-                                    model.clearFxRate(code)
-                                    openCode = null
-                                },
-                            )
-                        }
-                        if (index < foreign.lastIndex) Rule(paper, color = paper.edge)
+                    OutlineAction("Add $unknown", paper, { model.trackCurrency(unknown); query = ""; addOpen = false }, corner = Bone.RadiusFull)
+                }
+                if (matches.isEmpty() && unknown == null && query.isNotBlank()) {
+                    Body(
+                        "Nothing matches “$query”. Type a three-letter code to add it anyway.",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
+            // ── the list, with its rates ──────────────────────────────────────────
+            Rule(paper, color = paper.edge)
+            var openCode by remember { mutableStateOf<String?>(null) }
+            if (listed.isEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Body(
+                    "Everything so far is already in $base. Add a currency above to keep its rate before you travel.",
+                    paper,
+                    color = paper.inkSoft,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
+                )
+            } else {
+                listed.forEachIndexed { index, code ->
+                    key(code) {
+                        RateRow(
+                            code = code,
+                            label = model.rateLabel(code),
+                            effectiveDate = model.rateDateLabel(code),
+                            used = inUse.contains(code),
+                            paper = paper,
+                            base = base,
+                            open = openCode == code,
+                            onOpen = { openCode = code },
+                            onDone = { openCode = null },
+                            onSet = { text ->
+                                val accepted = model.setFxRate(code, text)
+                                if (accepted) openCode = null
+                                accepted
+                            },
+                            onClear = {
+                                model.clearFxRate(code)
+                                openCode = null
+                            },
+                            onRemove = { model.untrackCurrency(code) },
+                        )
                     }
+                    if (index < listed.lastIndex) Rule(paper, color = paper.edge)
                 }
             }
 
             if (state.rateError != null) {
-                Spacer(Modifier.height(8.dp))
-                Body(state.rateError, paper, color = paper.inkMid, size = 12.sp)
+                Spacer(Modifier.height(10.dp))
+                Body(
+                    state.rateError!!,
+                    paper,
+                    color = if (state.rateError!!.startsWith("Rates could not") || state.rateError!!.contains("No published"))
+                        paper.blue else paper.inkMid,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
+                )
+                if (state.rateError!!.startsWith("Rates could not") && state.canFetchRates) {
+                    Spacer(Modifier.height(6.dp))
+                    QuietAction("Try again", paper, { model.refreshRates() }, color = paper.blue)
+                }
             }
+            Spacer(Modifier.height(4.dp))
+            Body(
+                if (state.canFetchRates) {
+                    "Rates come from frankfurter.dev — reference rates from central banks, a few times a day. " +
+                        "Only the pairs above are asked for, and only when you press Update. A saved rate keeps working offline."
+                } else {
+                    "This build cannot reach the network, so rates are entered by hand. A saved rate keeps working offline."
+                },
+                paper,
+                color = paper.inkFaint,
+                size = 11.sp,
+                lineHeight = 16.sp,
+            )
         }
 
         PreferencesGroup("Local Data", "Private on device", paper) {
@@ -1785,6 +1890,7 @@ private fun RateRow(
     onDone: () -> Unit,
     onSet: (String) -> Boolean,
     onClear: () -> Unit,
+    onRemove: () -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
     var refused by remember { mutableStateOf(false) }
@@ -1815,6 +1921,11 @@ private fun RateRow(
             if (label != null) {
                 QuietAction("Clear", paper, onClear, color = paper.inkFaint)
             }
+            // Removing a currency from the list is not the same as clearing its rate:
+            // one forgets a figure, the other stops asking for it. Two verbs, adjacent,
+            // and neither is hidden behind the other.
+            Spacer(Modifier.width(12.dp))
+            QuietAction("Remove", paper, onRemove, color = paper.inkFaint)
         }
         Spacer(Modifier.height(8.dp))
         if (!open) {
