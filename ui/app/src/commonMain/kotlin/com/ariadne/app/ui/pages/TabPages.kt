@@ -72,6 +72,7 @@ import com.ariadne.app.journeyProgress
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
+import com.ariadne.app.displayPlace
 import com.ariadne.app.displayTitle
 import com.ariadne.app.formatHumanRange
 import com.ariadne.app.humanDate
@@ -1057,7 +1058,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                     Spacer(Modifier.height(4.dp))
                     Body(
                         listOfNotNull(
-                            trip.place?.takeIf { it.isNotBlank() && !it.equals(trip.name, ignoreCase = true) },
+                            trip.displayPlace()?.takeIf { !it.equals(trip.name, ignoreCase = true) },
                             formatHumanRange(trip.startDate, trip.endDate),
                         ).joinToString(" · "),
                         paper,
@@ -1626,7 +1627,7 @@ public fun PreferencesPage(
             SettingsRow(
                 glyph = Glyph.Trip,
                 title = state.trip?.displayTitle() ?: "No trip open",
-                value = state.trip?.place ?: "Trip overview",
+                value = state.trip?.displayPlace() ?: "Trip overview",
                 paper = paper,
                 onClick = { model.go(Route.Trip) },
             )

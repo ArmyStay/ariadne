@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.roundToIntSize
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
+import com.ariadne.app.displayPlace
 import com.ariadne.app.displayTitle
 import com.ariadne.app.humanDate
 import com.ariadne.app.Route
@@ -287,7 +288,7 @@ private fun KeepsakeSheet(
                 Label(
                     buildString {
                         append("ARIADNE LEDGER")
-                        trip.place?.takeIf { it.isNotBlank() }?.let { append(" · ").append(it) }
+                        trip.displayPlace()?.let { append(" · ").append(it) }
                     },
                     paper,
                     color = paper.blue,

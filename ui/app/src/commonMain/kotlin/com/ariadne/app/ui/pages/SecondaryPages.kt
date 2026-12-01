@@ -60,6 +60,7 @@ import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.DataArchiveExporter
 import com.ariadne.app.Route
+import com.ariadne.app.displayPlace
 import com.ariadne.app.displayTitle
 import com.ariadne.app.humanDate
 import com.ariadne.design.Action
@@ -249,7 +250,7 @@ private fun MoreTripCard(state: AppUiState, paper: Paper, onClick: () -> Unit) {
         // The same progress the timeline draws, so "Day 3 of 7" is not a second count.
         val day = if (today == null) null else com.ariadne.app.journeyProgress(it.startDate, it.endDate, today)
         listOfNotNull(
-            it.place,
+            it.displayPlace(),
             day?.let { progress -> "Day ${progress.reached} of ${progress.total}" },
             it.baseCurrency.code,
         ).joinToString(" · ").ifBlank { it.baseCurrency.code }
