@@ -176,8 +176,11 @@ public class AriadneStore(
      * line means what it says.
      */
     override suspend fun transitionTrip(id: String, event: TripEvent, at: Long, reason: String): TripTransition = withWriteLock {
-        q.transaction {
-            val raw = q.selectTripById(id).executeAsOneOrNull() ?: return@transactionWithResult TripTransition.Refused("Trip not found.")
+        // `transactionWithResult` rather than `transaction`: the body has to return the
+        // decision, and two of its exits are refusals that must leave nothing behind.
+        q.transactionWithResult {
+            val raw = q.selectTripById(id).executeAsOneOrNull()
+                ?: return@transactionWithResult TripTransition.Refused("Trip not found.")
             val trip = toTrip(raw)
             val rows = evaluated(id)
             val result = TripLifecycle.next(trip.phase, event, LocalDay.parseOrNull(raw.startDate), rows.count(DayReconciliation::pending), reason)

@@ -445,14 +445,22 @@ public class AppModel(
     ): String? {
         val trip = _state.value.trip ?: return "Create or open a trip before adding an expense."
         if (!trip.acceptsCaptures) return "This trip is ${trip.phase.name.lowercase()}. Reopen it or cancel closing before adding an expense."
-        val currency = CurrencyCode.parseOrNull(currencyCode)
-            ?: return "Choose a supported currency."
         // An expense with no figure is a real thing — a market stall that took cash and
         // gave no slip, a gift — and refusing it here only pushed people to type a zero,
         // which is a different claim and a wrong one. An empty field means "add the
         // figure at Close Day, or never"; text that is there but unreadable is still an
         // error, because that is a typo rather than a decision.
+        //
+        // This is decided *before* the currency, because a figure is what needs a
+        // currency. Asking somebody with no amount to pick one first is the same refusal
+        // in a different order.
         val blankAmount = amountText.none { it.isDigit() }
+        val currency = CurrencyCode.parseOrNull(currencyCode)
+            ?: return if (blankAmount) {
+                "Leave the amount empty to file this without a figure."
+            } else {
+                "Choose a supported currency."
+            }
         if (blankAmount && amountText.any { it.isLetter() }) {
             return "Enter an amount using ${currency.code}'s decimal places, or leave it empty."
         }
