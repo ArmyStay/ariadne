@@ -45,7 +45,12 @@ class OpenOrMigrateTest {
             return QueryResult.Value(Unit)
         }
 
-        override fun migrate(driver: SqlDriver, oldVersion: Long, newVersion: Long): QueryResult.Value<Unit> {
+        override fun migrate(
+            driver: SqlDriver,
+            oldVersion: Long,
+            newVersion: Long,
+            vararg callbacks: app.cash.sqldelight.db.AfterVersion,
+        ): QueryResult.Value<Unit> {
             if (failMigrate) throw IllegalStateException("duplicate column name: category")
             migrateFrom = oldVersion
             migrateTo = newVersion
