@@ -101,6 +101,27 @@ public object Bone {
     /** The hairline weight of blue, for a ring or a tick's frame. */
     public val BlueEdge: Color = Color(0xFFB9C7DC)
 
+    // ── the warm accent ──────────────────────────────────────────────────────
+    /**
+     * Brass: the thread's own colour, and the only warm value in the palette.
+     *
+     * Blue says *this is the thing to do*; brass says **this is where you are in the
+     * story** — the node for today on the journey thread, the chip that means today,
+     * the dot under the dock's active destination, the pace figure, the tick in a
+     * selected chip. It is never a background: a warm fill behind white paper is a
+     * second theme, and this book has exactly one of those already.
+     *
+     * It never carries running text at body size on paper (#B8894A on `Paper` is
+     * about 2.6:1), which is what [BrassInk] is for.
+     */
+    public val Brass: Color = Color(0xFFB8894A)
+
+    /**
+     * The AA-safe brass, for text on paper: 4.9:1 on `Paper`, 4.7:1 on `PaperRaised`.
+     * The same metal, printed darker, rather than a second colour.
+     */
+    public val BrassInk: Color = Color(0xFF8A6430)
+
     // ── night ────────────────────────────────────────────────────────────────
     /** Night is the same design on dark stock: blue lifts, ink inverts. */
     public val Night: Color = Color(0xFF111318)
@@ -126,6 +147,10 @@ public object Bone {
     public val NightBlue: Color = Color(0xFF9DB4D8)
     public val NightBlueWash: Color = Color(0xFF1A2436)
     public val NightBlueEdge: Color = Color(0xFF2E4470)
+
+    /** Brass on night stock: lifted so a mark still reads, and a word still can. */
+    public val NightBrass: Color = Color(0xFFCFA268)
+    public val NightBrassInk: Color = Color(0xFFD9B27C)
 
     /**
      * The veil over a photograph when a sheet rises in front of it.
@@ -262,6 +287,12 @@ public data class Paper(
     public val blue: Color get() = if (isNight) Bone.NightBlue else Bone.Blue
     public val blueWash: Color get() = if (isNight) Bone.NightBlueWash else Bone.BlueWash
     public val blueEdge: Color get() = if (isNight) Bone.NightBlueEdge else Bone.BlueEdge
+
+    /** The warm accent, on this stock. A mark or a figure; never a background. */
+    public val brass: Color get() = if (isNight) Bone.NightBrass else Bone.Brass
+
+    /** The warm accent at a weight that can carry text on this stock. */
+    public val brassInk: Color get() = if (isNight) Bone.NightBrassInk else Bone.BrassInk
 
     /** The pressed state of blue. Exposed so a control can ring itself in it. */
     public val bluePressed: Color get() = if (isNight) Bone.NightBlueEdge else Bone.BluePressed

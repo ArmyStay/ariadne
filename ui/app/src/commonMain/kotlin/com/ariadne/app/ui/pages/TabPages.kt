@@ -101,13 +101,21 @@ import com.ariadne.design.StatusTag
 import com.ariadne.design.Icon
 import com.ariadne.design.Paper
 import com.ariadne.design.PillButton
+import com.ariadne.design.PageTitle
+import com.ariadne.design.RowTitle
 import com.ariadne.design.QuietAction
 import com.ariadne.design.SegmentedControl
 import com.ariadne.design.Tick
 import com.ariadne.design.Title
 import com.ariadne.design.TravelGlobeArtwork
 import com.ariadne.model.CurrencyCode
+import com.ariadne.model.DayCounts
 import com.ariadne.model.DaySummary
+import com.ariadne.model.PaceScope
+import com.ariadne.model.dailyPace
+import com.ariadne.model.dayStateOf
+import com.ariadne.model.elapsedDays
+import com.ariadne.model.homeDayLine
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
 import com.ariadne.model.Settings
@@ -307,14 +315,19 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             return@TabPage
         }
 
-        val elapsedDays = state.today?.let { today ->
-            when {
-                today < trip.startDate -> 0
-                today > trip.endDate -> dayRange(trip.startDate, trip.endDate).size
-                else -> trip.startDate.daysUntil(today) + 1
-            }
-        }?.coerceAtLeast(1) ?: 1
-        val dailyPaceMinor = state.tripTotalMinor / elapsedDays
+        // One pace, one arithmetic. The divisor is the days of *this trip* that have
+        // been lived — the same function Stats calls over the same scope, so the two
+        // pages can no longer quote different figures for the same money.
+        val paceToday = state.today ?: trip.startDate
+        val tripScope = PaceScope.Trip(trip.startDate, trip.endDate)
+        val paceDays = elapsedDays(tripScope, paceToday)
+        val dailyPaceMinor = dailyPace(state.tripTotalMinor, tripScope, paceToday)
+        // The Home hero's second line: what is on the day, never a word borrowed from
+        // another screen's vocabulary. "Today settled" beside a Close Day button on a
+        // day holding nothing was the sentence this replaces.
+        val todayCounts = DayCounts.of(state.dayCaptures)
+        val todayState = dayStateOf(closed = state.dayCards.any { it.localDate == state.today && it.isClosed }, counts = todayCounts)
+        val dayLine = homeDayLine(todayState, todayCounts)
         val budgetMinor = trip.budgetMinor
         val budgetFraction = if (budgetMinor != null && budgetMinor > 0L) {
             (state.tripTotalMinor.toFloat() / budgetMinor.toFloat()).coerceIn(0f, 1f)
@@ -333,14 +346,13 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             amount = Money.ofMinor(state.tripTotalMinor).formatWithSymbol(trip.baseCurrency),
             todayAmount = Money.ofMinor(state.dayTotalMinor)
                 .formatWithSymbol(CurrencyCode.of(state.dayCurrency)),
-            dailyPace = "${Money.ofMinor(dailyPaceMinor).formatWithSymbol(trip.baseCurrency)} / day",
+            dailyPace = "${Money.ofMinor(dailyPaceMinor).formatWithSymbol(trip.baseCurrency)} a day over $paceDays ${if (paceDays == 1) "day" else "days"}",
             budgetFraction = budgetFraction,
             budgetLine = budgetLine,
-            status = when {
-                !model.hasHappened(state.today) -> "Trip not started yet"
-                state.stack.isEmpty() -> "Today settled"
-                else -> "${state.stack.size} waiting to review"
-            },
+            status = if (!model.hasHappened(state.today)) "The trip has not started yet" else dayLine,
+            hasBudget = budgetMinor != null && budgetMinor > 0L,
+            onSetBudget = { model.go(Route.Budget) },
+            waiting = todayCounts.waiting,
             homeAmount = if (trip.baseCurrency == CurrencyCode.of(state.homeCurrency)) null else if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
                 "No home estimate yet"
             } else {
@@ -349,7 +361,11 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             homeNote = if (state.tripHomeUnconvertedCount > 0) "${state.tripHomeUnconvertedCount} without a saved rate" else null,
             paper = paper,
             wide = wide,
+            // The day is due at nightfall, or the moment it has something on it.
+            filledWhenDue = todayCounts.kept > 0 ||
+                (model.hasHappened(state.today) && (model.hourOfDay() ?: 12) >= 18),
             onCloseDay = { model.openCloseDay(state.today) },
+            onOpenWaiting = { model.go(Route.Record(state.today)) },
         )
         Spacer(Modifier.height(14.dp))
         Row(
@@ -377,10 +393,16 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Spacer(Modifier.height(20.dp))
 
         Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
+            val closedDays = state.dayCards.count { it.isClosed }
+            // A row's fact belongs on the right, in the column a ledger puts it in:
+            // "2 of 7 days closed" as a whole sentence under the name made three
+            // rows of prose where three figures would do.
             HomeShortcut(
                 glyph = Glyph.Date,
                 title = "Timeline",
-                detail = "${state.dayCards.count { it.isClosed }} of ${state.dayCards.size} days closed",
+                detail = "The journey, day by day",
+                value = "$closedDays of ${state.dayCards.size}",
+                spokenValue = "$closedDays of ${state.dayCards.size} days closed",
                 paper = paper,
                 onClick = { model.go(Route.Days) },
             )
@@ -388,7 +410,9 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             HomeShortcut(
                 glyph = Glyph.Record,
                 title = "Today's record",
-                detail = "${state.dayCaptures.size} kept today",
+                detail = todayCounts.summary,
+                value = if (todayCounts.kept == 0) "0 kept" else "${todayCounts.kept} kept",
+                spokenValue = todayCounts.summary,
                 paper = paper,
                 onClick = { model.go(Route.Record(state.today)) },
             )
@@ -396,7 +420,9 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             HomeShortcut(
                 glyph = Glyph.Trip,
                 title = "Your trips",
-                detail = if (state.trips.size <= 1) "1 trip on device" else "${state.trips.size} trips on device",
+                detail = "Everything on this device",
+                value = "${state.trips.size}",
+                spokenValue = if (state.trips.size == 1) "1 trip on device" else "${state.trips.size} trips on device",
                 paper = paper,
                 onClick = { model.go(Route.Trips) },
             )
@@ -649,6 +675,14 @@ private fun HomeBalancePanel(
     paper: Paper,
     wide: Boolean,
     onCloseDay: () -> Unit,
+    /** "1 waiting" beside the figure, tapping through to the queue that holds it. */
+    waiting: Int = 0,
+    onOpenWaiting: () -> Unit = {},
+    /** False when the trip has no fence: the panel offers to set one instead. */
+    hasBudget: Boolean = true,
+    onSetBudget: () -> Unit = {},
+    /** After 18:00 the day is due to be closed, even before anything is on it. */
+    filledWhenDue: Boolean = true,
 ) {
     val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
     val panelRadius = Bone.RadiusMedium
@@ -682,7 +716,36 @@ private fun HomeBalancePanel(
                     Spacer(Modifier.width(8.dp))
                     Label("Spent so far", paper, color = Color.White.copy(alpha = 0.82f))
                 }
-                Body("Today $todayAmount", paper, color = Color.White.copy(alpha = 0.78f), size = 12.sp, tnum = true)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // "1 waiting" belongs on the hero: the figure above it is the trip's,
+                    // and the one thing that could still change it is the photograph
+                    // nobody has priced. Tapping it opens the queue that holds it.
+                    if (waiting > 0) {
+                        val chipShape = RoundedCornerShape(Bone.RadiusFull)
+                        Row(
+                            Modifier
+                                .clip(chipShape)
+                                .background(Color.White.copy(alpha = 0.16f), chipShape)
+                                .border(Bone.Hairline, Color.White.copy(alpha = 0.34f), chipShape)
+                                .tap("Open the $waiting waiting ${if (waiting == 1) "photograph" else "photographs"}") { onOpenWaiting() }
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Body(
+                                "$waiting waiting",
+                                paper,
+                                color = Color.White,
+                                size = 11.sp,
+                                lineHeight = 13.sp,
+                                tnum = true,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    // Full white at 14sp: "Today ₹0.00" was being printed at 76% alpha
+                    // on navy, which is a figure nobody can read across a table.
+                    Body("Today $todayAmount", paper, color = Color.White, size = 14.sp, tnum = true)
+                }
             }
             Spacer(Modifier.height(6.dp))
             Title(
@@ -698,6 +761,12 @@ private fun HomeBalancePanel(
                 if (homeNote != null) {
                     Body(homeNote, paper, color = Color.White.copy(alpha = 0.56f), size = 10.sp, lineHeight = 14.sp)
                 }
+            }
+            if (!hasBudget) {
+                Spacer(Modifier.height(8.dp))
+                // No fence set is a state, not an absence: the panel says so once and
+                // offers the one tap that fixes it, rather than drawing an empty bar.
+                QuietAction("Set a budget", paper, onSetBudget, color = Color.White.copy(alpha = 0.82f))
             }
             if (budgetFraction != null && budgetLine != null) {
                 Spacer(Modifier.height(10.dp))
@@ -721,31 +790,60 @@ private fun HomeBalancePanel(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Body("Daily pace $dailyPace", paper, color = Color.White.copy(alpha = 0.86f), size = 12.sp, tnum = true)
-                    Body(status, paper, color = Color.White.copy(alpha = 0.64f), size = 11.sp)
+                    // The one place the brass accent is a figure: the pace the app
+                    // thinks you are spending at. #B8894A on the panel's navy clears
+                    // 4.5:1, so it can carry a number rather than only a mark.
+                    Body(
+                        "Daily pace",
+                        paper,
+                        color = Color.White.copy(alpha = 0.86f),
+                        size = 12.sp,
+                    )
+                    Body(dailyPace, paper, color = Bone.Brass, size = 13.sp, lineHeight = 18.sp, tnum = true)
+                    Body(status, paper, color = Color.White.copy(alpha = 0.80f), size = 12.sp, lineHeight = 17.sp)
                 }
-                HomeCloseDayAction(paper, onCloseDay, corner = nestedCornerRadius(panelRadius, panelVerticalInset))
+                HomeCloseDayAction(
+                    paper,
+                    onCloseDay,
+                    filled = filledWhenDue,
+                )
             }
         }
     }
 }
 
+/**
+ * Close the day: a pill, filled once there is something to close.
+ *
+ * It was a sharp 1dp rectangle inside a rounded panel, which read as a box drawn on
+ * a card rather than as the panel's own action. Filled when the day has entries on it
+ * or the evening has arrived (after 18:00), outlined otherwise — the ritual offers
+ * itself when it is due and waits politely when it is not.
+ */
 @Composable
-private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit, corner: Dp = 2.dp) {
-    val outline = Color.White.copy(alpha = 0.72f)
-    val shape = RoundedCornerShape(corner)
+private fun HomeCloseDayAction(
+    paper: Paper,
+    onClick: () -> Unit,
+    filled: Boolean = true,
+) {
+    val shape = RoundedCornerShape(Bone.RadiusFull)
     Row(
         Modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
-            .border(1.dp, outline, shape)
-            .tap("Close today") { onClick() }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .then(if (filled) Modifier.background(Color.White) else Modifier)
+            .border(1.dp, Color.White.copy(alpha = if (filled) 1f else 0.72f), shape)
+            .tap("Close the day") { onClick() }
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Body("Close Day", paper, color = Color.White, size = 12.sp)
-        Spacer(Modifier.width(6.dp))
-        Icon(Glyph.Chevron, paper, color = Color.White, size = 14.dp)
+        Body(
+            "Close the day",
+            paper,
+            color = if (filled) Bone.BluePressed else Color.White,
+            size = 13.sp,
+            lineHeight = 17.sp,
+        )
     }
 }
 
@@ -793,21 +891,33 @@ private fun HomeShortcut(
     detail: String,
     paper: Paper,
     onClick: () -> Unit,
+    /** The live figure for the right-hand column ("2 of 7", "0 kept"). */
+    value: String? = null,
+    /** What a screen reader should read for that figure, when the short form is terse. */
+    spokenValue: String? = null,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .tap(title) { onClick() }
+            .heightIn(min = 56.dp)
+            .tap(if (spokenValue != null) "$title, $spokenValue" else title) { onClick() }
             .padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(glyph, paper, size = 19.dp, color = paper.inkSoft)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = 17.sp)
+            // A row's name is a card title: sans, semibold, 17sp. The serif is for
+            // headlines, and a list of five serif names read as five headlines.
+            RowTitle(title, paper, size = 17.sp)
             Spacer(Modifier.height(2.dp))
             Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
         }
+        if (value != null) {
+            Spacer(Modifier.width(10.dp))
+            Numeral(value, paper, color = paper.inkMid, size = 13.sp, weight = FontWeight.Medium)
+        }
+        Spacer(Modifier.width(4.dp))
         Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
     }
 }

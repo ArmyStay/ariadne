@@ -501,6 +501,7 @@ private fun Destination(
         Route.Home -> HomePage(state, model, paper, wide)
         Route.Days -> TimelinePage(state, model, paper, wide)
         Route.Trip -> TimelinePage(state, model, paper, wide)
+        Route.Budget -> BudgetPage(state, model, paper, wide)
         Route.Stats -> StatsPage(state, model, paper, wide)
         Route.Preferences -> PreferencesPage(state, model, paper, wide, state.failureNote)
         Route.More -> MorePage(state, model, paper, wide)
@@ -563,13 +564,14 @@ private fun Route.stackedFrom(parent: Route?): String? = when (this) {
 
 private fun Route.needsParentBack(): Boolean = when (this) {
     // Trips owns the reference's icon-only back/add header; do not add a second back row.
-    Route.Home, Route.Days, Route.Trip, Route.Trips, Route.ManualEntry, Route.Stats, Route.More, Route.Capture, is Route.Frame -> false
+    Route.Home, Route.Days, Route.Trip, Route.Trips, Route.ManualEntry, Route.Stats, Route.More, Route.Capture, Route.Budget, is Route.Frame -> false
     else -> true
 }
 
 private fun Route.backLabel(): String = when (this) {
     Route.Home -> "Home"
     Route.Days, Route.Trip -> "Timeline"
+    Route.Budget -> "the trip"
     Route.Stats -> "Stats"
     Route.More -> "More"
     Route.Trips -> "the register"

@@ -2549,6 +2549,16 @@ public class AppModel(
         day != null && RecordDates.isFiled(day, clock.today())
 
     /**
+     * The hour of the day it is, or null before the clock has been read.
+     *
+     * Home fills the Close-day pill once the evening has arrived; that is one rule
+     * about one threshold ("after 18:00") and it needed a number from the clock
+     * rather than a page guessing from the system time behind the model's back.
+     */
+    public fun hourOfDay(): Int? =
+        if (_state.value.calendarToday == null) null else clock.hourOf(clock.nowMillis())
+
+    /**
      * The days the shutter may file into, newest first.
      *
      * The day sheet is this list and nothing else, which is why a future day is not

@@ -95,6 +95,16 @@ public sealed interface Route {
     /** Legacy route retained as a Timeline alias. */
     public data object Trip : Route
 
+    /**
+     * The day's budget editor: reached from "Set a budget" on Home, and from the
+     * pace card on Stats when a trip has no fence to measure itself against.
+     *
+     * A route rather than a sheet because it is a small page with one field and a
+     * sentence explaining what a fence is for, and because a trip can be given one
+     * at any point in its run rather than only when it is created.
+     */
+    public data object Budget : Route
+
     /** 4. The shutter. */
     public data object Capture : Route
 
