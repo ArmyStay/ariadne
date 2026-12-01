@@ -168,7 +168,7 @@ public fun Note(text: String, paper: Paper, modifier: Modifier = Modifier) {
 @Composable
 public fun SectionMark(label: String, paper: Paper, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(3.dp).height(13.dp).background(paper.navy, RoundedCornerShape(2.dp)))
+        Box(Modifier.width(3.dp).height(13.dp).background(paper.navy, RoundedCornerShape(Bone.HairlineRadius)))
         Spacer(Modifier.width(10.dp))
         Label(label, paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
     }
@@ -346,7 +346,7 @@ public fun PillButton(
     solid: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(Bone.RadiusFull)
     // `solid` fills with paper rather than with a wash of blue: a small control that
     // has to be found on a page of type (the timeline's "Today") reads as a printed
     // button, not as another tag. Outlined stays the resting state.

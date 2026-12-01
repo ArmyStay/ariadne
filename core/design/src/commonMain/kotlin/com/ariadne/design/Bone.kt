@@ -122,6 +122,17 @@ public object Bone {
      */
     public val BrassInk: Color = Color(0xFF8A6430)
 
+    /**
+     * Brass printed on a dark ground, by day.
+     *
+     * The daily panel is navy #1C3155 in both palettes, and #B38446 on it is 3.9:1 —
+     * enough for a mark, not enough for the pace figure, which is a number at 13sp.
+     * Night already handles this for itself ([NightBrass]); this is the same answer for
+     * the one dark ground the light palette has. 7.8:1 on the navy panel and 5.8:1 on
+     * the night one, so a single value serves both.
+     */
+    public val PanelBrass: Color = Color(0xFFE3C49A)
+
     // ── night ────────────────────────────────────────────────────────────────
     /** Night is the same design on dark stock: blue lifts, ink inverts. */
     public val Night: Color = Color(0xFF111318)
@@ -198,7 +209,18 @@ public object Bone {
     public val DockClearance: Dp = 104.dp
     /** Paper fade band above the bottom dock so scrolling content never clips hard. */
     public val DockFadeHeight: Dp = 28.dp
-    /** Three shared corner radii across the app: Small (12dp), Medium (20dp), Full (999dp). */
+    /**
+     * The whole corner vocabulary: Hairline (3dp), Small (12dp), Medium (20dp),
+     * Full (999dp).
+     *
+     * A page may say RadiusSmall or RadiusMedium, never 14.dp. The reason is not
+     * tidiness — two cards at 14dp and 18dp beside each other read as two different
+     * systems, and a reader cannot say why one is rounder than the other. Radii that
+     * need to nest (a photograph inside a card, a bar inside a readout) are derived
+     * from the outer radius with `nestedCornerRadius`, so the set stays four deep
+     * however many boxes are inside one another.
+     */
+    public val HairlineRadius: Dp = 3.dp
     public val RadiusSmall: Dp = 12.dp
     public val RadiusMedium: Dp = 20.dp
     public val RadiusFull: Dp = 999.dp

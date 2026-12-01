@@ -336,7 +336,7 @@ private fun SheetReadout(headline: String, subline: String, paper: Paper) {
     // A compact status module, visually separate from the photograph and the
     // decisions below. The inset rail makes the reassurance feel like a receipt
     // annotation rather than another headline competing with the image.
-    val outerRadius = 14.dp
+    val outerRadius = Bone.RadiusSmall
     val verticalInset = 12.dp
     val barRadius = nestedCornerRadius(outerRadius, verticalInset, minRadius = 1.5.dp)
     Row(
@@ -429,7 +429,7 @@ private fun VoicePriceReview(
     onEdit: () -> Unit,
 ) {
     val code = amount.currency ?: CurrencyCode.of("INR")
-    val outerRadius = 18.dp
+    val outerRadius = Bone.RadiusMedium
     val inset = 14.dp
     val shape = RoundedCornerShape(outerRadius)
     Column(

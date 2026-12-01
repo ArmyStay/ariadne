@@ -300,7 +300,9 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
     // means one blue, and the ink on it is the palette's own onBlue.
     val ink = if (paper.isNight) paper.bluePressed else paper.navy
     val white = paper.onBlue
-    val fieldShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+    // The card is Medium (20dp); the fields inside it nest one size down from it
+    // rather than inventing a 22dp radius of their own.
+    val fieldShape = androidx.compose.foundation.shape.RoundedCornerShape(Bone.RadiusSmall)
     var active by remember { mutableStateOf(true) }
     androidx.compose.runtime.DisposableEffect(voice) {
         active = true
