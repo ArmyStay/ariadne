@@ -308,7 +308,7 @@ public fun Action(
      * (`outer - inset`, clamped to 2 dp) when inside a rounded card/sheet, or 2 dp
      * when sitting directly on a ruled page.
      */
-    corner: Dp = LocalContainerInnerRadius.current ?: Bone.HairlineRadius,
+    corner: Dp = LocalContainerInnerRadius.current ?: 2.dp,
 ) {
     // A blue action claims its surface's one blue. Disabled actions are drawn on
     // sunk paper, so they do not claim it: an inert bar is not the thing to do.

@@ -18,6 +18,29 @@ assert len(labels) == len(set(labels)), 'duplicate SQLDelight query names: ' + s
 def query(name):
     return re.search(r'^' + name + r':\s*(.*?);', queries, re.M | re.S).group(1)
 
+def capture_row(cid, trip, day, path, created, state='QUEUED', **overrides):
+    """A bind tuple for `insertCapture`, sized from the statement itself.
+
+    The probe used to spell out fourteen positional values for a statement with sixteen
+    columns, and then a statement with twenty-six. A tuple written by hand drifts the
+    moment a column is added; reading the column list out of `Ariadne.sq` cannot.
+    """
+    # `--[^\n]*` rather than `--.*` with DOTALL: a greedy dot can span the whole file and
+    # the backtracking over ten comment lines takes minutes rather than microseconds.
+    columns = re.search(r'insertCapture:\s*(?:--[^\n]*\n)*INSERT INTO capture\(([^)]*)\)', queries).group(1)
+    names = [name.strip() for name in columns.split(',')]
+    defaults = dict(id=cid, tripId=trip, localDate=day, photoPath=path, createdAt=created,
+                    state=state, amountMinor=None, currency=None, merchant=None,
+                    extractionConfidence=None, confirmedAt=None, markedNoAmount=0,
+                    category=None, note=None, failedAttempts=0, retryNotBefore=None,
+                    photoPresent=0, photoHash=None, reimbursable=None, batchEligible=0,
+                    integrityReview=None, paymentMethod=None, rateScaled=None, rateDate=None,
+                    unsettled=0, rateFrozen=0)
+    defaults.update(overrides)
+    missing = [name for name in names if name not in defaults]
+    assert not missing, 'insertCapture has columns this probe cannot fill: ' + str(missing)
+    return tuple(defaults[name] for name in names)
+
 def connect(path):
     db = sqlite3.connect(path)
     db.execute('PRAGMA foreign_keys=ON')
@@ -91,8 +114,8 @@ with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
     for i in range(5000):
         # Dates are deliberately valid; the first 28 days recur across 11 months.
         day = f'2026-{1 + (i % 300) // 28:02}-{1 + (i % 300) % 28:02}'
-        db.execute(query('insertCapture'), (f'c{i}', 'current', day, f'c{i}.jpg', i, 'QUEUED', None, None, None, None, None, 0, None, None))
-    db.execute(query('insertCapture'), ('old', 'previous', '2026-01-01', 'old.jpg', -1, 'QUEUED', None, None, None, None, None, 0, None, None))
+        db.execute(query('insertCapture'), capture_row(f'c{i}', 'current', day, f'c{i}.jpg', i))
+    db.execute(query('insertCapture'), capture_row('old', 'previous', '2026-01-01', 'old.jpg', -1))
     db.execute(query('recordCaptureEvidence'), ('c0.jpg', 1, -9223372036854775808, 'c0'))
     db.execute(query('recordCaptureReview'), ('v1|saved-facts', 'c0'))
     db.execute(query('recordCapturePayment'), ('CASH', 'c0', 'current'))
@@ -135,8 +158,9 @@ with tempfile.TemporaryDirectory(prefix='ariadne-sqlite-') as directory:
     assert db.execute('SELECT COUNT(*) FROM capture').fetchone()[0] == 5000
     # Restored records retain rate pins and retry fields, with all writes in one transaction.
     with db:
-        db.execute(query('insertCapture'), ('restored', 'current', '2026-01-01', 'restored.jpg', 10,
-            'ARCHIVED', 12345, 'INR', 'Cafe', .9, 11, 0, 'Food', 'Original note'))
+        db.execute(query('insertCapture'), capture_row('restored', 'current', '2026-01-01', 'restored.jpg', 10,
+            state='ARCHIVED', amountMinor=12345, currency='INR', merchant='Cafe',
+            extractionConfidence=.9, confirmedAt=11, category='Food', note='Original note'))
         db.execute(query('recordCaptureRate'), (1234567, '2026-01-01', 'restored'))
         db.execute(query('updateCaptureRetry'), (2, 42000, 'restored'))
     assert db.execute("SELECT amountMinor, category, note, rateScaled, rateDate, failedAttempts, retryNotBefore FROM capture WHERE id='restored'").fetchone() == (12345, 'Food', 'Original note', 1234567, '2026-01-01', 2, 42000)

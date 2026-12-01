@@ -18,7 +18,10 @@ kotlin {
     wasmJs { browser(); nodejs() }
 
     sourceSets {
-        commonTest.dependencies { implementation(libs.kotlin.test) }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
         commonMain.dependencies {
             implementation(project(":core:model"))
             implementation(project(":core:queue"))

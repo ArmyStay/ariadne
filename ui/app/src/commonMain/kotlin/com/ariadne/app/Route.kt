@@ -352,7 +352,7 @@ public data class AppUiState(
     /** The trip's spending by what it was, in base-currency minor units. */
     public val categoryTotals: List<CategoryTotal> = emptyList(),
     /** Finished expenses across every trip for the Stats date-range dashboard. */
-    public val spendingRecords: List<SpendingRecord> = emptyList()
+    public val spendingRecords: List<SpendingRecord> = emptyList(),
 
     /**
      * Photographs that still have no figure, for the Stats sentence that offers to
