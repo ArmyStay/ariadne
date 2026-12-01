@@ -119,8 +119,28 @@ private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
     }
 }
 
+/**
+ * More: the back of the book.
+ *
+ * It used to be a mood board — a photographic context strip, a "Quick Access" panel of
+ * two shadowed cards, a "On this device" card of three rows, a feedback form, and one
+ * of those controls opened a page for adding an expense that the shutter already owns.
+ * Everything on it was true and none of it was organised: a person looking for their
+ * trips had to read four headings to find the word "Trips".
+ *
+ * So it is a list now, grouped the way a traveller thinks about the app rather than the
+ * way the modules are named:
+ *
+ *   Trips · Categories · Language & currency · The evening reminder ·
+ *   Export & backup · How Ariadne works · Privacy · Version
+ *
+ * One row shape at 64dp, an icon, a name, a line saying what is behind it, a chevron.
+ * No shadows, no second colour, no shortcut panel: a destination appears once, where a
+ * person would look for it.
+ */
 @Composable
 public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val trip = state.trip
     Page(paper, wide, backdrop = {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(paper.blueWash.copy(alpha = 0.48f), paper.bg)))) {
             // Full bleed behind the page's own inset, faded by alpha rather than by a
@@ -140,60 +160,144 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 .padding(bottom = Bone.DockClearance),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            com.ariadne.design.Eyebrow("More", paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
-                Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
-                    .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
-                    .tap("Open settings and profile") { model.go(Route.Preferences) }, contentAlignment = Alignment.Center) {
+                Eyebrow("More", paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
+                Box(
+                    Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
+                        .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
+                        .tap("Open settings and profile") { model.go(Route.Preferences) },
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(Glyph.Gear, paper, size = 22.dp, color = paper.blue)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Title("More", paper, italic = true, size = if (wide) 64.sp else 56.sp, lineHeight = 64.sp)
-            Spacer(Modifier.height(7.dp))
-            Body("Your journey, preferences, and more.", paper,
-                color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(32.dp))
-            MoreContextStrip(state, paper) {
-                val trip = state.trip
+            PageTitle("More", paper, size = if (wide) 56.sp else 48.sp)
+            Spacer(Modifier.height(8.dp))
+            Body(
+                "Everything about this book that is not the book itself.",
+                paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp,
+            )
+            Spacer(Modifier.height(26.dp))
+
+            // The journey, once: a solid card with a chevron. It used to be a photograph
+            // with a graded wash over it and a two-column "View / Details ›" tail, which
+            // was three ways of saying "this opens the trip" in one card.
+            MoreTripCard(state, paper) {
                 when {
                     trip == null -> model.go(Route.Trips)
                     trip.isClosed -> model.go(Route.TripCard(trip.id))
                     else -> model.go(Route.Trip)
                 }
             }
-            Spacer(Modifier.height(28.dp))
-            MoreSection("Quick Access", paper, "Jump right in")
-            Spacer(Modifier.height(14.dp))
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stacked = maxWidth < 320.dp || (!wide && LocalDensity.current.fontScale > 1.3f)
-                if (stacked) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
-                        MoreShortcut(Glyph.Budget, "Add an expense", "Enter an amount without a photo", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
-                    }
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.weight(1f)) { model.go(Route.Trips) }
-                        MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.weight(1f)) { model.go(Route.ManualEntry) }
-                    }
+
+            Spacer(Modifier.height(26.dp))
+
+            MoreGroup(paper) {
+                MoreRow(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper) { model.go(Route.Trips) }
+                MoreRow(Glyph.Record, "Categories", "What your money is filed under", paper) {
+                    if (trip == null) model.go(Route.NewTrip) else model.go(Route.Trip)
+                }
+                MoreRow(Glyph.Place, "Language & currency", "One currency for every total", paper) {
+                    model.go(Route.Preferences)
+                }
+                MoreRow(
+                    Glyph.Night,
+                    "The evening reminder",
+                    if (state.reminder.enabled) "On at ${state.reminder.clock}" else "Off — nothing leaves this phone",
+                    paper,
+                ) { model.openReminderSheet() }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            MoreGroup(paper) {
+                MoreRow(Glyph.Share, "Export & backup", "Save or restore a local ZIP archive", paper) {
+                    model.go(Route.DataExport)
+                }
+                MoreRow(Glyph.Record, "How Ariadne works", "The ritual, the record, and what it will not do", paper) {
+                    model.go(Route.HowItWorks)
+                }
+                MoreRow(Glyph.Shield, "Privacy", "Nothing leaves this phone", paper) {
+                    model.go(Route.PrivacyPolicy)
                 }
             }
-            Spacer(Modifier.height(30.dp))
-            if (wide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) { MoreTools(state, model, paper); Spacer(Modifier.height(18.dp)); MoreAbout(model, paper) }
-                    Column(Modifier.weight(1f)) { FeedbackCard(state, model, paper) }
-                }
-            } else {
-                MoreTools(state, model, paper)
-                Spacer(Modifier.height(18.dp))
-                MoreAbout(model, paper)
-                Spacer(Modifier.height(24.dp))
-                FeedbackCard(state, model, paper)
+
+            Spacer(Modifier.height(24.dp))
+
+            // The version is a fact about the copy in your hand, not a destination, so it
+            // is the one row that does not open anything.
+            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(2.dp))
+                Body("Ariadne ${AppVersion.name}", paper, color = paper.inkFaint, size = 12.sp, lineHeight = 17.sp)
+                Spacer(Modifier.weight(1f))
+                Body("Made for one trip at a time", paper, color = paper.inkGhost, size = 12.sp, lineHeight = 17.sp)
             }
-            Spacer(Modifier.height(18.dp))
-            Body("No Ariadne account or account-based sync. Optional services and exports have their own privacy boundaries.",
-                paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** One group of rows: a hairline card, no shadow, rows separated by rules. */
+@Composable
+private fun MoreGroup(paper: Paper, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(Bone.RadiusMedium)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(paper.raised)
+            .border(Bone.Hairline, paper.edge, shape).padding(horizontal = 16.dp),
+    ) {
+        content()
+    }
+}
+
+/** A destination: icon, name, one line, chevron. Sixty-four dp tall, never taller. */
+@Composable
+private fun MoreRow(glyph: Glyph, title: String, detail: String, paper: Paper, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .tap("Open $title", onClick = onClick).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(glyph, paper, size = 20.dp, color = paper.inkSoft)
+        Column(Modifier.weight(1f)) {
+            RowTitle(title, paper, size = 16.sp)
+            Spacer(Modifier.height(2.dp))
+            Body(detail, paper, color = paper.inkFaint, size = 12.sp, lineHeight = 17.sp)
+        }
+        Icon(Glyph.Chevron, paper, size = 13.dp, color = paper.inkFaint)
+    }
+    Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+}
+
+/** The journey: one solid card, the day's number and the currency, and a chevron. */
+@Composable
+private fun MoreTripCard(state: AppUiState, paper: Paper, onClick: () -> Unit) {
+    val trip = state.trip
+    val shape = RoundedCornerShape(Bone.RadiusMedium)
+    val title = trip?.displayTitle() ?: "No trip open"
+    val detail = trip?.let {
+        val today = state.calendarToday ?: state.today
+        // The same progress the timeline draws, so "Day 3 of 7" is not a second count.
+        val day = if (today == null) null else com.ariadne.app.journeyProgress(it.startDate, it.endDate, today)
+        listOfNotNull(
+            it.place,
+            day?.let { progress -> "Day ${progress.reached} of ${progress.total}" },
+            it.baseCurrency.code,
+        ).joinToString(" · ").ifBlank { it.baseCurrency.code }
+    } ?: "Start one, and the record begins"
+    Box(
+        Modifier.fillMaxWidth().clip(shape).background(paper.ink)
+            .tap(if (trip == null) "Start a trip" else "Open $title", onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Icon(Glyph.Trip, paper, size = 24.dp, color = paper.onBlue.copy(alpha = 0.85f))
+            Column(Modifier.weight(1f)) {
+                Body(detail, paper, color = paper.onBlue.copy(alpha = 0.7f), size = 12.sp, lineHeight = 17.sp)
+                Spacer(Modifier.height(3.dp))
+                RowTitle(title, paper, size = 19.sp, color = paper.onBlue)
+            }
+            Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.onBlue.copy(alpha = 0.8f))
         }
     }
 }
@@ -859,6 +963,92 @@ public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide
             state.notice?.let { Body(it.text, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp) }
         }
     }
+}
+
+/**
+ * How the book works: the ritual, the record, and the things it refuses to do.
+ *
+ * Three short sections, in the order a person meets them: what the shutter does and
+ * when the day closes; what the three states of a day mean (so "Counted" and "Closed"
+ * are not a puzzle); and what this app will never do — no account, no server, no
+ * currency conversion it cannot state the rate for.
+ *
+ * It exists because the first page explains the app once, on day one, and a person
+ * three weeks into a trip has no way to re-read any of it. The copy is the app's own
+ * voice: short sentences, no feature list, no promises about the future.
+ */
+@Composable
+public fun HowItWorksPage(paper: Paper, wide: Boolean) {
+    Page(paper = paper, wide = wide, railDocked = false, onToggleRail = {}) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
+        ) {
+            // No arrow here: this page is reached from More and the shell draws the one
+            // back control, in the same place as on every other stacked page.
+            Spacer(Modifier.height(6.dp))
+            Eyebrow("How it works", paper)
+            Spacer(Modifier.height(8.dp))
+            PageTitle("One trip at a time", paper, size = if (wide) 48.sp else 40.sp)
+            Spacer(Modifier.height(16.dp))
+            Rule(paper, color = paper.ink)
+            Spacer(Modifier.height(22.dp))
+
+            HowSection(
+                "The ritual",
+                listOf(
+                    "The shutter takes the photograph. Nothing is typed here unless you want to.",
+                    "An amount read from the photograph is a guess until you say it is right, and the app says so.",
+                    "At night the day closes: every frame is kept, priced, or left open, and then the page is signed.",
+                ),
+                paper,
+            )
+            HowSection(
+                "The three states of a day",
+                listOf(
+                    "Open — there are photographs, or it is today, and nobody has closed it.",
+                    "Counted — every kept photograph has an amount. The arithmetic is complete.",
+                    "Closed — you closed the day. It is part of the record now; it can still be edited, deliberately.",
+                ),
+                paper,
+            )
+            HowSection(
+                "What it will not do",
+                listOf(
+                    "No account, no sync, no upload. Everything stays in this app's own folder.",
+                    "No currency total without the rate it used: an amount it cannot convert is named, never silently dropped.",
+                    "No zeros in place of unknowns. A photograph without a figure says it has none.",
+                ),
+                paper,
+            )
+
+            Spacer(Modifier.height(26.dp))
+            Rule(paper, color = paper.edge)
+            Spacer(Modifier.height(14.dp))
+            Body(
+                "Ariadne ${com.ariadne.app.AppVersion.name} · kept locally on this device",
+                paper,
+                color = paper.inkFaint,
+                size = 12.sp,
+                lineHeight = 17.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HowSection(title: String, lines: List<String>, paper: Paper) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        ThreadMark(paper.brassInk, 18.dp)
+        Spacer(Modifier.width(10.dp))
+        RowTitle(title, paper, size = 18.sp)
+    }
+    Spacer(Modifier.height(10.dp))
+    lines.forEach { line ->
+        Body(line, paper, color = paper.inkMid, size = 14.sp, lineHeight = 21.sp)
+        Spacer(Modifier.height(8.dp))
+    }
+    Spacer(Modifier.height(18.dp))
 }
 
 @Composable

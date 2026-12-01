@@ -304,7 +304,7 @@ public fun Route.tab(): Tab? = when (this) {
     Route.More -> Tab.More
     Route.Trips, Route.Search, is Route.Detail, Route.ManualEntry,
     is Route.TripCard -> Tab.More
-    Route.DataExport, Route.PrivacyPolicy, Route.Terms,
+    Route.DataExport, Route.PrivacyPolicy, Route.Terms, Route.HowItWorks,
     Route.Onboarding, Route.NewTrip, Route.JoinTrip, Route.Capture, is Route.Frame -> null
     Route.Preferences, Route.Settings -> Tab.More
 }

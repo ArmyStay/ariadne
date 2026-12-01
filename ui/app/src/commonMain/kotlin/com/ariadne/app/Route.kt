@@ -72,6 +72,15 @@ public sealed interface Route {
 
     public data object Terms : Route
 
+    /**
+     * How the book works: the ritual, the record, and the things it refuses to do.
+     *
+     * Reached from More by the row that used to be missing — the app explains itself on
+     * the first page and then never again, so a person three weeks into a trip had no
+     * way to re-read what "Closed" means or why nothing is synced.
+     */
+    public data object HowItWorks : Route
+
     /** 2. First run: what this is, in one page. */
     public data object Onboarding : Route
 
