@@ -31,6 +31,7 @@ import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
 import com.ariadne.design.RuledKeypad
 import com.ariadne.design.Rule
+import com.ariadne.design.PageTitle
 import com.ariadne.design.Title
 import com.ariadne.model.Capture
 import com.ariadne.model.DaySummary
@@ -75,9 +76,11 @@ public fun CloseDayPage(
             .background(if (paper.isNight) paper.bg else paper.sunk)
             .padding(horizontal = if (wide) 56.dp else Bone.Margin, vertical = 22.dp),
     ) {
+        BackButton(paper, "Back from closing the day") { model.back() }
+        Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Title("Close day", paper, size = if (wide) 40.sp else 30.sp, italic = true)
+                PageTitle("Close the day", paper, size = if (wide) 40.sp else 32.sp)
                 Spacer(Modifier.height(4.dp))
                 Label(
                     day?.let { spokenDay(it.iso) } ?: "today",
@@ -494,12 +497,8 @@ private fun DaySummaryPanel(
                 color = paper.inkFaint,
                 size = 12.sp,
             )
-            Spacer(Modifier.height(12.dp))
-            QuietAction("Back to the day", paper, { model.openRecord(day) })
         } else {
             Action("Close the day", paper, { model.closeDay(day) }, accent = true)
-            Spacer(Modifier.height(10.dp))
-            QuietAction("Back to the day", paper, { model.openRecord(day) })
         }
         // The bar is hidden on this page, so the last action needs its own room
         // rather than a spacer sized for a bar that is not there.

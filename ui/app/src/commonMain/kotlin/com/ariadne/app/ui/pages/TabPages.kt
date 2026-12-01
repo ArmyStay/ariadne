@@ -1450,6 +1450,8 @@ public fun PreferencesPage(
             Label("no account · no sync", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
+        BackButton(paper, "Back from settings") { model.back() }
+        Spacer(Modifier.height(12.dp))
         Masthead(
             number = "04",
             eyebrow = "Ariadne",

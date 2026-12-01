@@ -78,8 +78,9 @@ public fun CapturePage(
             )
         } else {
             Column(Modifier.fillMaxSize().padding(Bone.Margin)) {
+                BackButton(paper, "Back from the shutter") { model.back() }
+                Spacer(Modifier.height(16.dp))
                 Body("This journey has not started yet. Add expenses on its first day or later.", paper)
-                QuietAction("Back", paper, { model.back() })
             }
         }
         return
