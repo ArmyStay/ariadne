@@ -7,7 +7,7 @@ public enum class SetupLanguage(public val tag: String, public val nativeName: S
     English("en", "English"), Tamil("ta", "தமிழ்"), Hindi("hi", "हिन्दी"),
     French("fr", "Français"), German("de", "Deutsch"), Polish("pl", "Polski"),
     Spanish("es", "Español"), Korean("ko", "한국어"), Japanese("ja", "日本語"),
-    Chinese("zh-Hans", "简体中文"), Arabic("ar", "العربية"),
+    Chinese("zh-Hans", "简体中文"), Arabic("ar", "العربية"), Russian("ru", "Русский"),
 
     // ── spoken, and not yet written out ──────────────────────────────────────────
     //
@@ -20,7 +20,7 @@ public enum class SetupLanguage(public val tag: String, public val nativeName: S
     // These are not selectable and do not pretend to be: choosing one would be a
     // preference the app cannot keep, which is worse than a list that says so.
     Portuguese("pt", "Português"), Italian("it", "Italiano"), Dutch("nl", "Nederlands"),
-    Russian("ru", "Русский"), Ukrainian("uk", "Українська"), Turkish("tr", "Türkçe"),
+    Ukrainian("uk", "Українська"), Turkish("tr", "Türkçe"),
     Vietnamese("vi", "Tiếng Việt"), Thai("th", "ไทย"), Indonesian("id", "Bahasa Indonesia"),
     Malay("ms", "Bahasa Melayu"), Filipino("fil", "Filipino"), Bengali("bn", "বাংলা"),
     Telugu("te", "తెలుగు"), Marathi("mr", "मराठी"), Gujarati("gu", "ગુજરાતી"),
@@ -46,14 +46,25 @@ public enum class SetupLanguage(public val tag: String, public val nativeName: S
     Cebuano("ceb", "Cebuano");
     public companion object {
         /**
-         * The eleven languages the first-run pages are written out in.
+         * The twelve languages the first-run pages are written out in.
          *
          * `onboardingCopy` has a catalogue per entry here, and [coverage] is asserted
          * against `SetupText.entries.size`; a language outside this set has no strings and
          * must not be offered as a choice the app can honour.
+         *
+         * Twelve, not eleven: the ask was the eleven most-spoken with Polish and Tamil
+         * kept, and Russian — the eighth most-spoken language in the world and the one
+         * this list was missing — makes twelve.
          */
-        public val translated: List<SetupLanguage> =
-            listOf(English, Tamil, Hindi, French, German, Polish, Spanish, Korean, Japanese, Chinese, Arabic)
+        public val translated: List<SetupLanguage> = listOf(
+            // The eleven, in rough order of how many people speak them: Mandarin,
+            // Spanish, English, Hindi, Arabic, Portuguese... we stop at these because
+            // these are the ones with copy. Polish and Tamil are smaller by number and
+            // stay because this app is used in Poland and in Tamil Nadu, and a list
+            // built only from world totals would drop the people actually holding it.
+            English, Chinese, Spanish, Hindi, Arabic, Russian,
+            French, German, Japanese, Korean, Polish, Tamil,
+        )
 
         /** The entry for a stored tag, translated or not: an archive must survive a restore. */
         public fun of(tag: String): SetupLanguage? = entries.firstOrNull { it.tag == tag }

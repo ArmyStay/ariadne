@@ -30,7 +30,9 @@ Version numbers apply to code and release candidates, not a claim of store appro
   was true. An expense typed in a currency with no rate fetches that one pair at save time.
 - **Every language is listed, by its own name.** The language row searched eleven; it now
   searches eighty-five, and says which are written out and which are not yet, so nobody
-  scrolls a list that cannot show them ภาษาไทย.
+  scrolls a list that cannot show them ภาษาไทย. **Russian is the twelfth written-out
+  language**, completing the MVP set — the eleven most-spoken with Polish and Tamil kept,
+  plus the eighth most-spoken language in the world, which the old list had no column for.
 - Background OCR now fills untouched open receipt fields; weak numeric candidates remain visible as unconfirmed suggestions rather than being discarded.
 - Sample-trip reminder overlay intercepting the centre dock action.
 - Android migration CI shell invocation and test-APK fixture loading.

@@ -22,7 +22,7 @@ class OnboardingTest {
     @Test fun all_setup_catalogues_have_every_key_without_empty_or_placeholder_copy() {
         // The enum now names every language a traveller might look for; only the
         // translated eleven have a catalogue, and the UI offers exactly those.
-        assertEquals(11, SetupLanguage.translated.size)
+        assertEquals(12, SetupLanguage.translated.size)
         for (language in SetupLanguage.translated) {
             assertEquals(SetupText.entries.size, OnboardingCopy.coverage(language.tag), language.tag)
             for (key in SetupText.entries) {
