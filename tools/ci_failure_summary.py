@@ -11,7 +11,14 @@ FAILURE = re.compile(
     r'^e: |^w: .*error|error:|FAILED|What went wrong|Execution failed|Caused by:|'
     r'AssertionError|tests? failed|Unresolved reference|does not implement|overrides nothing'
 )
-ACTIONABLE = re.compile(r'^\s*> (?!Run with )')
+# `> ` lines are how Gradle indents a cause, but they are also how it prints progress
+# (`> Task :x FROM-CACHE`). Only the cause forms are kept: a failure, a sub-reason, or
+# an indented sentence that is not a task line. The existing migration test pins this
+# distinction, and dropping progress is the whole point of the summariser.
+ACTIONABLE = re.compile(
+    r'^\s*> (?!Run with )(?!Configure project )(?!Task )|'
+    r'^\s*> Task .*FAILED'
+)
 
 # Test frameworks report the cause several lines after the header; without these the
 # annotation says "there were failing tests" and names none of them.
