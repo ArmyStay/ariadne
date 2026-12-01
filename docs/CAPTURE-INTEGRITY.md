@@ -74,10 +74,14 @@ silently release a known duplicate; that retained hash never satisfies photo pre
 the completed photo for recovery. Attaching a manual receipt preserves identity
 and amount, and recovery can finish a file-before-metadata interruption.
 
-Browser storage is still session-local: metadata survives native database restarts,
-not a browser reload. Recovery of an orphan photo without any row cannot recover
-payment/amount information that never reached the database. Fingerprints are
-heuristics, not cryptographic verification of stored bytes.
+Browser storage is durable on the same terms as the native database: the manifest
+and the photographs are written to IndexedDB after every change, so they survive a
+reload and an offline launch, and clearing site data removes them exactly as
+uninstalling the app does. Where IndexedDB is blocked (strict private browsing) the
+session falls back to memory and the record is lost on reload. Recovery of an orphan
+photo without any row cannot recover payment/amount information that never reached
+the database. Fingerprints are heuristics, not cryptographic verification of stored
+bytes.
 
 ## Evidence and limits
 

@@ -22,8 +22,9 @@ source receipts changes future results; a null category on the latest matching
 settled receipt suppresses an older category. An inherited category only becomes
 history once its receipt is settled. No manual category choice is required.
 Memory survives restarting the extraction service because it is rebuilt from the
-store. It lasts only as long as the platform's records: browser records are still
-session-local. It is not a separate persistent profile or a shared profile.
+store. It lasts only as long as the platform's records, and in the browser those
+records are IndexedDB-backed and survive a reload. It is not a separate persistent
+profile or a shared profile.
 
 ## 2. Ranked OCR amounts
 

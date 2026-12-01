@@ -51,6 +51,36 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 1b. Browser persistence claims
+# ---------------------------------------------------------------------------
+# The browser build has written trips and photographs to IndexedDB since
+# `BrowserPersistentStore` / `BrowserPhotoFiles` landed, but six documents and one
+# README paragraph went on saying the record was session-local, and this script
+# passed all of them because it only checked routes, hooks, paths and permissions.
+# A stale sentence about where a person's data lives is the most expensive kind of
+# stale sentence there is, so it is now a checked claim in both directions.
+if grep -rqE 'idbPutText\("photos"' app/wasm/src 2>/dev/null \
+   && grep -rq 'DataArchiveCodec.parseManifest' app/wasm/src 2>/dev/null; then
+  # The code persists. No document may say otherwise.
+  while read -r line; do
+    [ -n "$line" ] || continue
+    file=${line%%:*}
+    # A document is allowed to describe the *fallback* or the history.
+    if printf '%s\n' "$line" | grep -qiE 'fallback|blocked|private mode|memory|used to|no longer|did not'; then continue; fi
+    note "$file: says browser records are session-local, but app/wasm persists them to IndexedDB"
+  done < <(grep -rniE 'session-local|session local|reload(ing)? (still )?clears|kept in the tab|data lives in the tab' \
+             --include='*.md' . 2>/dev/null | grep -v '^./.github/' | grep -v '^./build/')
+else
+  # The code does not persist. Then no document may claim it does.
+  while read -r line; do
+    [ -n "$line" ] || continue
+    file=${line%%:*}
+    note "$file: claims IndexedDB persistence, but app/wasm has no IndexedDB writer"
+  done < <(grep -rniE 'persist(s|ed)? in IndexedDB|IndexedDB-backed' --include='*.md' . 2>/dev/null \
+             | grep -v '^./.github/' | grep -v '^./build/' | grep -v '^./docs/ROUND-2.md')
+fi
+
+# ---------------------------------------------------------------------------
 # 2. Hooks into the host runtime (`window.something`)
 # ---------------------------------------------------------------------------
 while read -r hook; do

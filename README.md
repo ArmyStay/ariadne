@@ -30,7 +30,7 @@ same shared Compose UI used on Android, iOS and desktop.
 | Android | `:app:android:assembleDebug` | camera, photo library, offline English voice notes and Meta SDK wiring (glasses hardware unverified) |
 | Desktop | `:app:desktop:compileKotlinJvm` | the record, import from a file dialog, Tesseract |
 | iOS | `:app:ios:compileKotlinIosArm64` + `compileKotlinIosSimulatorArm64`; native host CI | shared app + camera, picker, private photos and Meta SDK wiring (device verification pending) |
-| WebAssembly | `:app:wasm:compileKotlinWasmJs` | the record, import from a file input, no OCR; data lives in the tab |
+| WebAssembly | `:app:wasm:compileKotlinWasmJs` | the record, import from a file input, no OCR; trips and photos in IndexedDB |
 
 The iPhone host is in `app/iosHost`, with AVFoundation camera access, PhotosUI selection,
 private receipt storage and the iOS Meta DAT SDK. See [iPhone build and test steps](docs/IPHONE.md).
@@ -172,9 +172,12 @@ change: that deletes private data. The release workflow creates drafts for revie
 this PR does not publish a new APK. Changes are in [CHANGELOG.md](CHANGELOG.md).
 
 The browser has standalone install metadata and app-asset offline caching after a
-successful first load. **This is not persistent trip storage:** reload still clears
-records/photos. IndexedDB and restore remain outstanding; export before leaving.
-Installed/offline launch must not be advertised as a durable personal ledger.
+successful first load. **Trips and photographs persist in IndexedDB**, so a reload and
+an offline launch both come back to the same record; the service worker caches the app,
+not the ledger. Clearing site data deletes the record the way uninstalling does, so
+export a ZIP if you want a second copy. A browser in which IndexedDB is blocked (strict
+private mode) falls back to memory for that session, and the app says which of the two
+you are in rather than promising the first and delivering the second.
 
 
 **In a browser, one click:** [armystay.github.io/ariadne](https://armystay.github.io/ariadne/).
@@ -182,9 +185,11 @@ The updated source opens with a reference-led welcome, an expense introduction, 
 language/home currency before the first-trip form (see [onboarding references](docs/ONBOARDING-REFERENCES.md)). Publishing this flow requires
 a successful deployment; a working-branch change does not update the live site. Add
 [`?seed=demo`](https://armystay.github.io/ariadne/?seed=demo) to land on a trip that has
-already been kept instead. No install, no account; the browser build keeps its data in
-the tab, so reloading clears trips. Setup preferences are remembered in this browser when
-local storage is available; they contain no receipt or trip data.
+already been kept instead. No install, no account; the browser build keeps trips, days
+and photographs in IndexedDB, so reloading comes back to them. Setup preferences are
+additionally remembered in this browser when local storage is available, so the setup
+screen opens in the right language before the record loads; they contain no receipt or
+trip data.
 
 **On a phone:** the [releases](https://github.com/ArmyStay/ariadne/releases) carry
 `ariadne.apk`, a debug build signed with the debug key. It is large — around 120 MB —
@@ -278,11 +283,11 @@ build running on a phone; they are not screenshots of the native Android build.
   whole reason, and it is the only feature in the app that costs a device generation.
 - **Speech** needs a device with a recogniser app; where there is none, the control says
   `No microphone in this build` and **Type it instead** stays available.
-- **The browser's file dialog.** It compiles, and the photograph it returns is kept in
-  the tab's memory and drawn in the record like any other (`app/wasm`: `BrowserPhotoPicker`,
-  `BrowserPhotoFiles`, `BrowserPhotoImageRenderer`). It has not been driven from a
-  browser in this build, so "open the chooser, keep the photo, see it in the record" is
-  not among the things tested on a device.
+- **The browser's file dialog.** It compiles, and the photograph it returns is stored as
+  a base64 row in IndexedDB and drawn in the record like any other (`app/wasm`:
+  `BrowserPhotoPicker`, `BrowserPhotoFiles`, `BrowserPhotoImageRenderer`). It has not
+  been driven from a browser in this build, so "open the chooser, keep the photo, reload,
+  see it in the record" is not among the things tested on a device.
 - **iOS device verification.** Native camera, picker, photo storage and Meta bindings are
   provisioned in the iPhone host. Real permission dialogs, camera/glasses capture, process-kill
   recovery and native layout still require the device/simulator checks in `docs/IPHONE.md`.

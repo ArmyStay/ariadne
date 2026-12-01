@@ -171,7 +171,10 @@ private class WasmServices : PlatformServices {
     override fun recognizer(): TextRecognizer = WasmBrowserRecognizer()
 
     /**
-     * A photograph kept in the tab, not on a disk. The disclosure above says so.
+     * Photographs as base64 rows in IndexedDB — there is no file system here, so a
+     * "file" is a string in a browser database. The base64 is about a third larger
+     * than the bytes it carries, which is a fine trade at trip scale and the reason
+     * nothing streams: a receipt is tens of kilobytes, not tens of megabytes.
      */
     override fun files(): com.ariadne.app.PhotoFiles = BrowserPhotoFiles
 

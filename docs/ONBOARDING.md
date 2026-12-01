@@ -41,10 +41,12 @@ trip can use PLN while the person's home currency remains INR, for example.
 Native persistence uses settings migration **8.sqm** with safe defaults; the migration
 itself does not rewrite stored trips. When the traveller later changes the shared home
 currency, existing trips' conversion target is updated while each trip's base currency and
-expense values are preserved. Data export includes the settings. Browser trips remain session-local;
-only language, home currency and setup/intro completion use `ariadne.setup.v1` localStorage.
-Blocked browser storage falls back to session-only preferences. No financial/user text is
-written into that browser preference record. The browser storage disclosure was updated.
+expense values are preserved. Data export includes the settings. Browser trips, days,
+photographs and rates persist in IndexedDB alongside the settings; language, home
+currency and setup/intro completion additionally live in `ariadne.setup.v1` localStorage,
+which is what lets the setup screen open on the right language before the record loads.
+Blocked browser storage falls back to session-only data, and the browser storage
+disclosure says which of the two you are in.
 
 ## Translation scope — explicitly incomplete
 
