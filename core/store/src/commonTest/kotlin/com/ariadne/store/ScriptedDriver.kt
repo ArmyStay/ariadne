@@ -1,5 +1,6 @@
 package com.ariadne.store
 
+import app.cash.sqldelight.Query
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
@@ -125,6 +126,10 @@ class ScriptedDriver(
     )
 
     override fun currentTransaction(): SqlDriver.Transaction? = null
+
+    override fun addListener(vararg queryKeys: String, listener: Query.Listener) = Unit
+    override fun removeListener(vararg queryKeys: String, listener: Query.Listener) = Unit
+    override fun notifyListeners(vararg queryKeys: String) = Unit
 
     override fun close() = Unit
 

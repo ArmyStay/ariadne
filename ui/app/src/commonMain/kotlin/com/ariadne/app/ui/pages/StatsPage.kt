@@ -67,6 +67,7 @@ import com.ariadne.design.animatedLong
 import com.ariadne.design.tap
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import com.ariadne.app.humanShort
 import com.ariadne.model.Category
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.LocalDay

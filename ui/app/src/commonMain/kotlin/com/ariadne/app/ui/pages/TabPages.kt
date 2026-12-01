@@ -561,12 +561,18 @@ private fun HomeHero(
     // name that the name itself could not fill: "korea" sat under the rule with a
     // gap big enough to look like a missing element. The height is now the height of
     // what is in it, and the artwork is what gets the space back.
-    val titleSize = when {
-        title.length > 18 -> if (wide) 46.sp else 36.sp
-        title.length > 12 -> if (wide) 54.sp else 42.sp
-        else -> if (wide) 64.sp else 52.sp
+    // One number, used twice: as the type size and as the height the block reserves.
+    // `titleSize.value + 74f` was neither — `.value` is the number the caller wrote, so
+    // the sum was a raw float that `height()` cannot take, and it was only a height by
+    // coincidence of 1sp equalling 1dp at font scale 1. A large-text phone would have
+    // grown the type and not the box.
+    val titleSp = when {
+        title.length > 18 -> if (wide) 46 else 36
+        title.length > 12 -> if (wide) 54 else 42
+        else -> if (wide) 64 else 52
     }
-    val heroHeight = if (compact) titleSize.value + (if (wide) 66f else 62f) else titleSize.value + 74f
+    val titleSize = titleSp.sp
+    val heroHeight = if (compact) titleSp.dp + (if (wide) 66.dp else 62.dp) else titleSp.dp + 74.dp
     Box(
         Modifier
             .fillMaxWidth()
