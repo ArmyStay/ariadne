@@ -580,6 +580,10 @@ private fun Route.stackedFrom(parent: Route?): String? = when (this) {
 private fun Route.drawsOwnBack(): Boolean = when (this) {
     Route.NewTrip, Route.ManualEntry, Route.Preferences, Route.Settings, Route.Trips,
     Route.Budget, Route.DataExport, Route.JoinTrip, Route.Handoff, Route.Search -> true
+    // The photograph draws its own arrow inside its own column, because the page also
+    // carries a save bar and its own margins; a shell arrow above it would be a second
+    // arrow in a different place.
+    is Route.Detail -> true
     else -> false
 }
 

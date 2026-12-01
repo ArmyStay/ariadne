@@ -447,9 +447,21 @@ public class AppModel(
         if (!trip.acceptsCaptures) return "This trip is ${trip.phase.name.lowercase()}. Reopen it or cancel closing before adding an expense."
         val currency = CurrencyCode.parseOrNull(currencyCode)
             ?: return "Choose a supported currency."
-        if (amountText.none { it.isDigit() }) return "Enter an amount."
-        val amount = Money.parseOrNull(amountText, currency)
-            ?: return "Enter an amount using ${currency.code}'s decimal places."
+        // An expense with no figure is a real thing — a market stall that took cash and
+        // gave no slip, a gift — and refusing it here only pushed people to type a zero,
+        // which is a different claim and a wrong one. An empty field means "add the
+        // figure at Close Day, or never"; text that is there but unreadable is still an
+        // error, because that is a typo rather than a decision.
+        val blankAmount = amountText.none { it.isDigit() }
+        if (blankAmount && amountText.any { it.isLetter() }) {
+            return "Enter an amount using ${currency.code}'s decimal places, or leave it empty."
+        }
+        val amount = if (blankAmount) {
+            null
+        } else {
+            Money.parseOrNull(amountText, currency)
+                ?: return "Enter an amount using ${currency.code}'s decimal places."
+        }
         val day = LocalDay.parseOrNull(dateText.trim())
             ?: return "Enter the date as YYYY-MM-DD."
         if (day < trip.startDate || day > trip.endDate) {
@@ -473,8 +485,10 @@ public class AppModel(
                     photoPath = "",
                     createdAt = createdAt,
                     state = CaptureState.CONFIRMED,
-                    amountMinor = amount.minorUnits,
-                    currency = currency,
+                    amountMinor = amount?.minorUnits,
+                    // With no figure there is no currency claim either: a row that says
+                    // "0.00 THB" would be a figure, and it is not one.
+                    currency = if (amount == null) null else currency,
                     merchant = merchant.trim().take(60).ifBlank { null },
                     confirmedAt = createdAt,
                     category = category,
@@ -482,7 +496,7 @@ public class AppModel(
                     note = note.trim().ifBlank { null },
                 )
                 store.insert(capture)
-                pinRate(capture, capture.amountMinor, currency)
+                if (amount != null) pinRate(capture, capture.amountMinor, currency)
                 index.rebuild(store.confirmedForTrip(trip.id))
                 refreshDay(day)
                 loadTripDays(trip)
@@ -490,7 +504,13 @@ public class AppModel(
                 go(Route.Home)
                 _state.value = _state.value.copy(manualDraft = null)
                 val held = store.findById(capture.id)?.integrityIssues?.isNotEmpty() == true
-                say(if (held) "Saved for review; not included in totals. Open the expense to resolve it." else "Manual expense saved.")
+                say(
+                    when {
+                        held -> "Saved for review; not included in totals. Open the expense to resolve it."
+                        amount == null -> "Kept without an amount. Add the figure at Close Day."
+                        else -> "Manual expense saved."
+                    },
+                )
                 if (held) openDetail(capture.id)
             } catch (failure: CancellationException) {
                 throw failure
