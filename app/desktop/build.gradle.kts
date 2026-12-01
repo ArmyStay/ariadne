@@ -23,12 +23,14 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.swing)
                 implementation(libs.androidx.datastore.preferences.core)
                 implementation(compose.desktop.currentOs)
-                implementation("net.sourceforge.tess4j:tess4j:5.12.0")
+                // The desktop OCR fallback. JVM-only on purpose: nothing in :core:extract
+                // may depend on it, or the wasm and native targets stop building.
+                implementation(libs.tess4j)
             }
         }
         val jvmTest by getting {
             dependencies {
-                implementation(kotlin("test"))
+                implementation(libs.kotlin.test)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(project(":core:extract"))
                 implementation(project(":core:model"))
