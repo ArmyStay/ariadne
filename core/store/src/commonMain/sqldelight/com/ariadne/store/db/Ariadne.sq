@@ -89,11 +89,21 @@ WHERE tripId = ? AND state IN ('CONFIRMED', 'ARCHIVED')
 ORDER BY localDate ASC, createdAt ASC;
 
 insertCapture:
+-- One row, one statement.
+--
+-- Capture was filed with an INSERT and then eight UPDATEs against the row that INSERT
+-- had just written — one per optional column family — because those families grow by
+-- their own methods later in the day and somebody wanted the INSERT to stay readable.
+-- It cost nine statements and nine index maintenance passes per capture, on the one
+-- path a person repeats dozens of times on a trip. Every column is known at construction
+-- here, so every column goes in the INSERT.
 INSERT INTO capture(
     id, tripId, localDate, photoPath, createdAt, state, amountMinor, currency,
     merchant, extractionConfidence, confirmedAt, markedNoAmount, category, note,
-    failedAttempts, retryNotBefore
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL);
+    failedAttempts, retryNotBefore, photoPresent, photoHash, reimbursable,
+    batchEligible, integrityReview, paymentMethod, rateScaled, rateDate, unsettled,
+    rateFrozen
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateCaptureState:
 UPDATE capture SET state = ? WHERE id = ? AND tripId IN (SELECT id FROM trip WHERE phase != 'CLOSED');
@@ -257,6 +267,17 @@ SELECT * FROM recordLine WHERE tripId = ? ORDER BY at, id;
 
 insertRecordLine:
 INSERT INTO recordLine(id, tripId, at, kind, reason, captureId) VALUES (?, ?, ?, ?, ?, ?);
+
+nextRecordLineId:
+-- The audit line's identity, computed by the database instead of by the caller.
+--
+-- It used to be `"$tripId:$sequence"` where the sequence was the number of lines already
+-- stored, which meant every append was a read of the whole trip's audit trail plus an
+-- insert — and, worse, two appends racing for the same count would have produced the
+-- same id and the second one would have failed the primary key. This is the same string,
+-- so ids already on disk keep their meaning and their order, but it costs a `COUNT(*)`
+-- on an index, and it is evaluated inside the same write lock as the insert.
+SELECT CAST(COUNT(*) AS TEXT) FROM recordLine WHERE tripId = ?;
 
 deleteRecordLines:
 DELETE FROM recordLine WHERE tripId = ?;
