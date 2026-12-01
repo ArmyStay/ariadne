@@ -1,6 +1,7 @@
 package com.ariadne.store
 
 import app.cash.sqldelight.Query
+import app.cash.sqldelight.Transacter
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
@@ -48,16 +49,14 @@ class ScriptedDriver(
         if (failing.any { sql.contains(it) }) throw IllegalStateException("scripted failure: $sql")
     }
 
-    override fun executeQuery(
-        identifier: Int?,
-        sql: String,
-        parameters: Int,
-        binders: (SqlPreparedStatement.() -> Unit)?,
-    ): QueryResult<SqlCursor> = QueryResult.Value(cursor(sql))
-
     /**
-     * The mapper overload is the one `Open.kt` uses (`userVersion`, `hasColumn`,
-     * `hasTable` all map inside the driver). Both are implemented because both exist.
+     * The mapper overload, which is now the only `executeQuery` on `SqlDriver`.
+     *
+     * SQLDelight 2.4.1's interface has one query method — the one that maps inside the
+     * driver — and this fake used to declare a second, four-argument version "because
+     * both exist". They did, in an older runtime. Against 2.4.1 that second declaration
+     * overrides nothing, which is a compile error in `:core:store:compileTestKotlinJvm`
+     * and is what kept the shared-tests job red.
      */
     override fun <R> executeQuery(
         identifier: Int?,
@@ -116,16 +115,27 @@ class ScriptedDriver(
     val createdTables = mutableSetOf<String>()
     val addedColumns = mutableMapOf<String, Set<String>>()
 
-    override fun newTransaction(): QueryResult<SqlDriver.Transaction> = QueryResult.Value(
-        object : SqlDriver.Transaction {
-            override fun commit() = Unit
-            override fun rollback() = Unit
-            override fun afterCommit(block: () -> Unit) { block() }
-            override fun afterRollback(block: () -> Unit) = Unit
+    /**
+     * A transaction that only counts depth.
+     *
+     * `Transacter.Transaction` is an **abstract class**, not an interface, and it lives on
+     * `Transacter` rather than on `SqlDriver` — both of which this fake had wrong until
+     * the 2.4.1 interface was read rather than remembered. `object : Interface` cannot
+     * satisfy an abstract class that owns state, so this subclasses it. `close()` is the
+     * only member of the class's hierarchy a driver has to honour; the hooks are already
+     * implemented by the base.
+     */
+    override fun newTransaction(): QueryResult<Transacter.Transaction> = QueryResult.Value(
+        object : Transacter.Transaction() {
+            // The two abstract members the base leaves to a driver. Neither has anything
+            // to do here: the fake has no connection to end and no parent to nest in.
+            override val enclosingTransaction: Transacter.Transaction? get() = null
+            override fun endTransaction(successful: Boolean): QueryResult<Unit> =
+                QueryResult.AsyncValue { }
         },
     )
 
-    override fun currentTransaction(): SqlDriver.Transaction? = null
+    override fun currentTransaction(): Transacter.Transaction? = null
 
     override fun addListener(vararg queryKeys: String, listener: Query.Listener) = Unit
     override fun removeListener(vararg queryKeys: String, listener: Query.Listener) = Unit
@@ -146,6 +156,5 @@ class ScriptedDriver(
         override fun getDouble(index: Int): Double? = rows.getOrNull(row)?.get(index) as? Double
         override fun getBoolean(index: Int): Boolean? = rows.getOrNull(row)?.get(index) as? Boolean
         override fun getBytes(index: Int): ByteArray? = null
-        override fun <R> getBytes(index: Int, mapper: (ByteArray) -> R): R? = null
     }
 }

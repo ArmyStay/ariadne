@@ -114,10 +114,21 @@ jobs:
       - name: Build and inspect the release variant without production secrets
         run: |
           set -o pipefail
-          bash tools/release-smoke.sh 2>&1 | tee release-smoke.log
+          bash tools/release-smoke.sh > release-smoke.log 2>&1 || status=$?
+          # Print the log before failing, so a job whose full log cannot be downloaded
+          # (results-receiver 500s are common) still shows the actual compiler line.
+          tail -c 60000 release-smoke.log
+          exit ${status:-0}
       - name: Release compilation diagnostics
         if: failure()
         run: python3 tools/ci_failure_summary.py release-smoke.log
+      - name: Preserve the release log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-smoke-${{ github.sha }}
+          path: release-smoke.log
+          if-no-files-found: warn
 
   android-migration:
     name: Android database upgrade (API ${{ matrix.api }})
