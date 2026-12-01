@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Text
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
@@ -85,6 +86,7 @@ import com.ariadne.design.Optical
 import com.ariadne.design.ScrollRail
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
+import com.ariadne.design.LocalReadingTypeface
 import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.NavRow
 import com.ariadne.design.nestedCornerRadius
@@ -361,12 +363,10 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             onOpenWaiting = { model.go(Route.Record(state.today)) },
         )
         Spacer(Modifier.height(14.dp))
-        // One wide card and the microphone beside it, which is the row this page had
+        // One wide pill and the microphone beside it, which is the row this page had
         // before it was split into two equal cards: "Add manually" and "Voice note"
         // side by side made the microphone look like a second door to the same room
-        // when it is the same page with the listening already started. The card is a
-        // rounded panel with a filled round mark on the left, so it reads as a button
-        // a thumb can hit rather than as a labelled rectangle.
+        // when it is the same page with the listening already started.
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
