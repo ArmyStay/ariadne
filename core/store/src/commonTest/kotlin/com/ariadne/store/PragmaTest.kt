@@ -64,9 +64,12 @@ class PragmaTest {
         assertTrue(lastTune in 0 until firstProbe, "pragmas first, probes after: ${driver.executed.take(firstProbe + 1)}")
     }
 
-    /** The generated schema is a `QueryResult.Value`; this stands in for it. */
-    private class ScriptedSchema(override val version: Long) : app.cash.sqldelight.db.SqlSchema<QueryResult.Value<Unit>> {
-        override fun create(driver: SqlDriver): QueryResult.Value<Unit> = QueryResult.Value(Unit)
-        override fun migrate(driver: SqlDriver, oldVersion: Long, newVersion: Long): QueryResult.Value<Unit> = QueryResult.Value(Unit)
-    }
+    /**
+     * The generated schema, delegated to rather than re-implemented.
+     *
+     * The version is the only thing these assertions need to control, and every other
+     * member — including ones the runtime adds later — comes from the real schema.
+     */
+    private class ScriptedSchema(override val version: Long = 11) :
+        app.cash.sqldelight.db.SqlSchema<QueryResult.Value<Unit>> by com.ariadne.store.db.AriadneDb.Schema
 }

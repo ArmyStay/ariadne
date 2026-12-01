@@ -39,6 +39,8 @@ import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.displayTitle
 import com.ariadne.app.Route
+import com.ariadne.app.SpendingRecord
+import com.ariadne.app.WaitingRecord
 import com.ariadne.app.humanDate
 import com.ariadne.design.Bone
 import com.ariadne.design.Body

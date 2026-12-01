@@ -78,7 +78,9 @@ import com.ariadne.design.Page
 import com.ariadne.design.Paper
 import com.ariadne.design.PillButton
 import com.ariadne.design.QuietAction
+import com.ariadne.design.RowTitle
 import com.ariadne.design.Rule
+import com.ariadne.design.ThreadMark
 import com.ariadne.design.SectionMark
 import com.ariadne.design.SelectableChip
 import com.ariadne.design.Title
@@ -275,7 +277,6 @@ private fun MoreTripCard(state: AppUiState, paper: Paper, onClick: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
@@ -593,7 +594,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             }
                             Spacer(Modifier.height(10.dp))
                         }
-                        LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
+                        LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null })
                     }
 
                     Spacer(Modifier.height(14.dp))
@@ -649,7 +650,6 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             "Where was it?",
                             paper,
                             onChange = { merchant = it.take(60) },
-                            serif = false,
                         )
                         Spacer(Modifier.height(10.dp))
                         LineField(
@@ -658,7 +658,6 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             "Add a note…",
                             paper,
                             onChange = { note = it; error = null },
-                            serif = false,
                             textSize = 14.sp,
                             singleLine = false,
                         )

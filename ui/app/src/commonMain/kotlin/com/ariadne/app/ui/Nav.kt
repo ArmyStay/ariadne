@@ -81,8 +81,17 @@ public fun AriadneBar(
     barDescription: String? = null,
     /** False on a closed trip: a finished record takes no photographs. */
     captureEnabled: Boolean = true,
-    /** What a long press on the shutter does; the badge offers the same thing. */
-    onOpenWaiting: (() -> Unit)? = null,
+    /** Which photograph the badge opens; null when the queue is empty. */
+    waitingId: String? = null,
+    /**
+     * What the waiting badge opens: the first photograph that still has no figure.
+     *
+     * It takes the id rather than nothing because the badge is a control that names one
+     * item — the queue is ordered oldest first everywhere else, and a badge that opened
+     * an arbitrary member of it would be the one place that order did not hold. The bar
+     * passes the id it was given by the shell, which is where the queue lives.
+     */
+    onOpenWaiting: ((String) -> Unit)? = null,
 ) {
     val described = barDescription
     val observeCaptureBounds = LocalCaptureBoundsObserver.current
@@ -183,7 +192,9 @@ public fun AriadneBar(
                         .widthIn(min = 44.dp)
                         .then(
                             if (openWaiting != null) {
-                                Modifier.tap("Open the $waiting waiting ${if (waiting == 1) "photograph" else "photographs"}") { openWaiting() }
+                                Modifier.tap("Open the $waiting waiting ${if (waiting == 1) "photograph" else "photographs"}") {
+                                    waitingId?.let(openWaiting)
+                                }
                             } else {
                                 Modifier
                             }

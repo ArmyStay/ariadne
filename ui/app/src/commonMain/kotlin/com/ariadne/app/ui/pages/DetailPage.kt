@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,7 +80,6 @@ import com.ariadne.design.tap
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.symbol
 import com.ariadne.model.CurrencyCatalog
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 
 /**
  * Page — one capture, open in the hand.
@@ -637,7 +635,6 @@ private fun Photograph(capture: com.ariadne.model.Capture, paper: Paper) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Fields(
     capture: com.ariadne.model.Capture,

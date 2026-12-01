@@ -3,6 +3,7 @@ package com.ariadne.store
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
+import com.ariadne.store.db.AriadneDb
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,13 +25,14 @@ class OpenOrMigrateTest {
     /**
      * A schema that records what was asked of it and reports [version].
      *
-     * `SqlSchema<QueryResult.Value<Unit>>` also inherits `lastMigration` and the two
-     * `QueryResult.Value` helpers, so overriding the three members by hand is not enough —
-     * the real interface has grown and this fake is written against it, not against the
-     * last time somebody compiled it. That mismatch is exactly what `:core:store:jvmTest`
-     * caught in CI while the offline harness (which stubs `SqlSchema` itself) did not.
+     * **Delegation, not a hand-written implementation.** `SqlSchema` is an interface the
+     * SQLDelight runtime owns, and it has gained members between versions — a fake that
+     * lists them by hand compiled against the stub the offline harness uses and failed
+     * against the real artefact in CI. Delegating to the generated schema means only the
+     * members these tests actually care about are overridden, so a new member of the
+     * interface is inherited rather than forgotten.
      */
-    private class RecordingSchema(override val version: Long) : SqlSchema<QueryResult.Value<Unit>> {
+    private class RecordingSchema(override val version: Long) : SqlSchema<QueryResult.Value<Unit>> by AriadneDb.Schema {
         var creates = 0
         var migrateFrom: Long? = null
         var migrateTo: Long? = null
@@ -49,9 +51,6 @@ class OpenOrMigrateTest {
             migrateTo = newVersion
             return QueryResult.Value(Unit)
         }
-
-        /** The highest migration number the schema carries; not part of any decision here. */
-        override val lastMigration: QueryResult.Value<Long>? = QueryResult.Value(11L)
     }
 
     /**
