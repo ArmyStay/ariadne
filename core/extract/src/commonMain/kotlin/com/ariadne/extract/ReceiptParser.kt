@@ -44,9 +44,10 @@ public class ReceiptParser(
         val amount = candidates.firstOrNull()
         val merchant = detectMerchant(normalized)
         val date = detectDate(normalized)
+        val tax = detectTax(normalized, currency)
 
         if (amount == null) {
-            return ExtractionOutcome.Nothing(confidence = 0.0, text = text, merchant = merchant)
+            return ExtractionOutcome.Nothing(confidence = 0.0, text = text, merchant = merchant, taxHint = tax)
         }
 
         val confidence = amount.confidence *
@@ -56,7 +57,7 @@ public class ReceiptParser(
         if (amount.confidence < confidenceFloor) {
             // Below the floor this is not a reliable total. Retain candidates so the
             // caller can show an explicitly unconfirmed, non-batchable suggestion.
-            return ExtractionOutcome.Nothing(confidence = confidence, text = text, merchant = merchant, candidates = candidates)
+            return ExtractionOutcome.Nothing(confidence = confidence, text = text, merchant = merchant, candidates = candidates, taxHint = tax)
         }
 
         val currencyExplicit = detectedCurrency != null
@@ -73,6 +74,7 @@ public class ReceiptParser(
                 confidence = confidence,
                 date = date,
                 candidates = candidates,
+                taxHint = tax,
             )
         } else {
             ExtractionOutcome.AmountOnly(
@@ -81,8 +83,32 @@ public class ReceiptParser(
                 confidence = if (currencyExplicit) confidence else confidence * FALLBACK_MARK,
                 date = date,
                 candidates = candidates,
+                taxHint = tax,
             )
         }
+    }
+
+    /** Only a single unambiguous labelled tax amount; percentages and multiple tax lines need human review. */
+    private fun detectTax(lines: List<String>, currency: CurrencyCode): TaxHint? {
+        val codes = Regex("\\b[A-Za-z]{3}\\b").findAll(lines.joinToString(" "))
+            .map { it.value.uppercase() }.filter(CurrencyCode::isKnown).distinct().toList()
+        if (codes.size > 1) return null
+        val pattern = Regex("""(?i)^\s*(?:tax|vat|gst)\s*:?\s*(?:(₹|\$|€|£|[A-Z]{3})\s*)?((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,3})?)\s*$""")
+        val matches = lines.mapNotNull { pattern.matchEntire(it) }
+        if (matches.size != 1) return null
+        val match = matches.single()
+        val marker = match.groupValues[1].uppercase()
+        val explicit = when (marker) {
+            "" -> currency
+            "₹" -> CurrencyCode.of("INR")
+            "$" -> CurrencyCode.of("USD")
+            "€" -> CurrencyCode.of("EUR")
+            "£" -> CurrencyCode.of("GBP")
+            else -> CurrencyCode.parseOrNull(marker) ?: return null
+        }
+        if (explicit != currency) return null
+        val amount = com.ariadne.model.Money.parseOrNull(match.groupValues[2], currency) ?: return null
+        return TaxHint(amount.minorUnits, currency)
     }
 
     // -- currency ----------------------------------------------------------

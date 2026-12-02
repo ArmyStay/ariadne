@@ -8,6 +8,26 @@ class SettlingTest {
     private fun row() = Capture("r", "t", day, "r.jpg", 1, CaptureState.NEEDS_CONFIRMATION,
         amountMinor = 4500, currency = usd, merchant = "Tea, cake and \"more\"\nSecond line", batchEligible = true)
 
+    @Test fun business_review_is_advisory_and_ignores_memories_and_open_entries() {
+        val complete = row().copy(state = CaptureState.CONFIRMED, category = Category.Food, photoPresent = true)
+        val missing = complete.copy(id = "missing", amountMinor = null, category = null, photoPresent = false)
+        val items = reviewBusinessExpenses(listOf(complete, missing, missing.copy(id = "memory", markedNoAmount = true), row()))
+        assertEquals(1, items.size)
+        assertEquals("missing", items.single().capture.id)
+        assertTrue(items.single().issues.contains("Missing amount or currency"))
+        assertTrue(items.single().issues.contains("Missing category"))
+        assertTrue(items.single().issues.contains("No receipt photo recorded"))
+        assertTrue(reviewBusinessExpenses(listOf(complete.copy(unsettled = true))).single().issues.contains("Not settled"))
+    }
+
+    @Test fun business_csv_only_contains_actual_settled_entries_and_escapes_formulas() {
+        val actual = row().copy(state = CaptureState.CONFIRMED, merchant = "=SUM(A1)", category = Category.Food, photoPresent = true)
+        val csv = LedgerExport.businessCsv(listOf(actual, row(), actual.copy(id = "held", unsettled = true)))
+        assertEquals(2, csv.trim().lines().size)
+        assertTrue(csv.contains("'=SUM(A1),45.00,USD,Food"))
+        assertTrue(csv.trim().endsWith(",true"))
+    }
+
     @Test fun close_refuses_a_trip_without_a_start_date() {
         assertTrue(TripLifecycle.next(TripPhase.ACTIVE, TripEvent.BEGIN_CLOSE, null, 0) is TripTransition.Refused)
     }

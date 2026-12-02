@@ -77,6 +77,21 @@ public object CaptureIntegrity {
         }.minWithOrNull(compareBy<Capture> { it.createdAt }.thenBy { it.id })
     }
 
+    /** Advisory only: a one-day window catches late filing; repeated purchases may be legitimate. */
+    public fun possibleManualDuplicate(
+        tripId: String, day: LocalDay, amountMinor: Long, currency: CurrencyCode,
+        merchant: String, history: Iterable<Capture>, excludeId: String? = null,
+    ): Capture? {
+        val key = MerchantMemory.key(merchant) ?: return null
+        if (amountMinor <= 0L) return null
+        return history.firstOrNull {
+            it.id != excludeId && it.tripId == tripId && it.state.isFinished && !it.markedNoAmount &&
+                kotlin.math.abs(LocalDay.toEpochDay(it.localDate) - LocalDay.toEpochDay(day)) <= 1L &&
+                it.amountMinor == amountMinor && it.currency == currency &&
+                MerchantMemory.key(it.merchant) == key
+        }
+    }
+
     /** Median of at least three prior settled same-currency merchant receipts; never mix FX units. */
     public fun magnitude(capture: Capture, history: Iterable<Capture>): IntegrityIssue.Magnitude? {
         val amount = capture.amountMinor?.takeIf { it > 0 } ?: return null
