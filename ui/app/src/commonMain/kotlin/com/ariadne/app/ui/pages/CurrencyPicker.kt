@@ -30,6 +30,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
 import com.ariadne.design.Glyph
@@ -68,6 +70,7 @@ public fun CurrencyField(
     glyph: Glyph = Glyph.Budget,
     onChoose: (String) -> Unit,
 ) {
+    val t = language()
     var open by remember(label) { mutableStateOf(false) }
     var query by remember(label) { mutableStateOf("") }
     val chosen = CurrencyCatalog.of(code)
@@ -87,7 +90,7 @@ public fun CurrencyField(
                 Title(label, paper, size = 17.sp)
                 Spacer(Modifier.height(3.dp))
                 Label(
-                    note ?: (chosen?.name ?: "a code outside the catalogue"),
+                    note ?: (chosen?.name ?: t.text(AppTextKey.CurrencyOutsideCatalogue)),
                     paper,
                     color = paper.inkFaint,
                     size = 9.sp,
@@ -109,8 +112,7 @@ public fun CurrencyField(
                 val results = CurrencyCatalog.search(query, limit = 6)
                 if (results.isEmpty()) {
                     Body(
-                        "Nothing matches “$query”. A photograph's own currency is still read " +
-                            "from the receipt, whatever this list holds.",
+                        t.text(AppTextKey.CurrencyNothingMatches, "query" to query),
                         paper,
                         color = paper.inkFaint,
                         size = 12.sp,
@@ -135,7 +137,7 @@ public fun CurrencyField(
                 // this field appears: the list is the catalogue, not a keyboard,
                 // and a code it does not hold can still arrive from a receipt.
                 Label(
-                    "the ${CurrencyCatalog.all.size} codes the arithmetic reads",
+                    t.text(AppTextKey.CurrencyCodesCount, "count" to CurrencyCatalog.all.size),
                     paper,
                     color = paper.inkFaint,
                     size = 9.sp,
@@ -143,8 +145,7 @@ public fun CurrencyField(
                 )
                 Spacer(Modifier.height(6.dp))
                 Body(
-                    "A receipt in any other code is still read and shown as it is; " +
-                        "it simply cannot be a trip's own currency.",
+                    t.text(AppTextKey.CurrencyOtherCodeNote),
                     paper,
                     color = paper.inkFaint,
                     size = 12.sp,
@@ -161,12 +162,13 @@ public fun CurrencyField(
 /** One line of search, ruled like every other field in the book. */
 @Composable
 private fun CurrencySearch(query: String, paper: Paper, onChange: (String) -> Unit) {
+    val t = language()
     val searchDescription = LocalTextTranslation.current("Search currencies")
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth()) {
             if (query.isEmpty()) {
-                Body("Search by code or name", paper, color = paper.inkFaint, size = 15.sp)
+                Body(t.text(AppTextKey.CurrencySearchHint), paper, color = paper.inkFaint, size = 15.sp)
             }
             BasicTextField(
                 value = query,

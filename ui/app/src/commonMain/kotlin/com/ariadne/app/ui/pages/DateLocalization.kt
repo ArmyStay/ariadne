@@ -1,27 +1,37 @@
 package com.ariadne.app.ui.pages
 
 import androidx.compose.runtime.Composable
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
+import com.ariadne.app.monthKey
+import com.ariadne.app.weekdayKey
 import com.ariadne.design.LocalTextTranslation
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Trip
 import com.ariadne.model.isoWeekday
 
-private val monthKeys = listOf(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-)
-private val weekdayKeys = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+/** "Jan" … "Dec" in the drawing language. The one definition for the whole package. */
+@Composable
+internal fun monthAbbrev(month: Int): String = language().text(monthKey(month))
+
+/** "Mon" … "Sun" in the drawing language. The one definition for the whole package. */
+@Composable
+internal fun weekdayAbbrev(isoWeekday: Int): String = language().text(weekdayKey(isoWeekday))
 
 @Composable
 internal fun LocalDay.localizedDate(includeYear: Boolean = true): String {
-    val translate = LocalTextTranslation.current
-    val month = translate(monthKeys[(month - 1).coerceIn(0, 11)])
+    val month = monthAbbrev(month)
     val englishPattern = if (includeYear) "$day $month $year" else "$day $month"
-    return translate(englishPattern)
+    return LocalTextTranslation.current(englishPattern)
 }
 
 @Composable
-internal fun LocalDay.localizedWeekday(): String =
-    LocalTextTranslation.current(weekdayKeys[(isoWeekday() - 1).coerceIn(0, 6)])
+internal fun LocalDay.localizedWeekday(): String = weekdayAbbrev(isoWeekday())
+
+/** "20 Nov" — the day and the month, for a sentence rather than a column. */
+@Composable
+internal fun LocalDay.localizedShortDate(): String =
+    language().text(AppTextKey.DateShortPattern, "day" to day, "month" to monthAbbrev(month))
 
 @Composable
 internal fun localizedDateRange(start: LocalDay, end: LocalDay): String {

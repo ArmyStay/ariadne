@@ -23,7 +23,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.formatHumanRange
 import com.ariadne.design.Action
 import com.ariadne.design.Body
@@ -59,6 +61,7 @@ public fun JoinPage(
     paper: Paper,
     wide: Boolean,
 ) {
+    val t = language()
     val plan = state.joinPlan
     Page(paper = paper, wide = wide) {
         Column(
@@ -69,18 +72,18 @@ public fun JoinPage(
         ) {
             Masthead(
                 number = "01c",
-                eyebrow = "a trip, shared",
-                title = "Join a trip",
+                eyebrow = t.text(AppTextKey.JoinEyebrow),
+                title = t.text(AppTextKey.NavJoinTrip),
                 paper = paper,
                 italic = true,
                 wide = wide,
-                lede = "Type the code they read out. Sixteen characters, in groups of four.",
+                lede = t.text(AppTextKey.JoinLede),
             )
 
             Spacer(Modifier.height(26.dp))
 
             CodeField(
-                label = "the code",
+                label = t.text(AppTextKey.JoinTheCode),
                 placeholder = "AR1-K7QM-2X9B-4HDR-8TQP",
                 value = state.joinCode,
                 paper = paper,
@@ -91,7 +94,7 @@ public fun JoinPage(
             when {
                 state.joinError != null -> {
                     Body(
-                        state.joinError,
+                        t.text(state.joinError),
                         paper,
                         serif = true,
                         color = paper.inkSoft,
@@ -101,7 +104,7 @@ public fun JoinPage(
                 }
 
                 plan != null -> {
-                    Label("this is the plan", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
+                    Label(t.text(AppTextKey.JoinThisIsThePlan), paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
                     Spacer(Modifier.height(8.dp))
                     Title(
                         localizedDateRange(plan.start, plan.end),
@@ -113,7 +116,7 @@ public fun JoinPage(
                         buildString {
                             append(plan.baseCurrency.code)
                             plan.budgetMinor?.let { budget ->
-                                append(" · budget ")
+                                append(" · " + t.text(AppTextKey.JoinBudgetWord) + " ")
                                 append(com.ariadne.model.Money.ofMinor(budget).format(plan.baseCurrency))
                             }
                         },
@@ -130,14 +133,14 @@ public fun JoinPage(
             // rejected code is a page that looks like it did something it did not.
             if (plan != null) {
                 CodeField(
-                    label = "what to call it here",
-                    placeholder = "the shared trip",
+                    label = t.text(AppTextKey.JoinWhatToCallIt),
+                    placeholder = t.text(AppTextKey.JoinTheSharedTrip),
                     value = state.joinName,
                     paper = paper,
                     onChange = model::editJoinName,
                 )
                 Action(
-                    "Join this trip",
+                    t.text(AppTextKey.JoinThisTrip),
                     paper,
                     { model.joinTrip() },
                     accent = true,
@@ -146,8 +149,7 @@ public fun JoinPage(
             }
 
             Body(
-                "A code is a copy, not a link. The plan lands on this phone and stays " +
-                    "yours — nothing here updates when theirs does.",
+                t.text(AppTextKey.JoinCopyNotLink),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -155,7 +157,7 @@ public fun JoinPage(
             )
 
             Spacer(Modifier.height(20.dp))
-            QuietAction("Not now", paper, { model.back() })
+            QuietAction(t.text(AppTextKey.JoinNotNow), paper, { model.back() })
         }
     }
 }

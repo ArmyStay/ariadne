@@ -52,7 +52,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.categoryKey
+import com.ariadne.app.language
 import com.ariadne.app.humanDate
 import com.ariadne.app.ui.LocalKeyboardUp
 import com.ariadne.design.Action
@@ -95,6 +98,7 @@ public fun DetailPage(
     paper: Paper,
     wide: Boolean,
 ) {
+    val t = language()
     val capture = state.detail
     val currency = capture?.currency ?: state.trip?.baseCurrency ?: CurrencyCode.of("INR")
     // A closed trip is read, not edited: no keypad, no Save, and one sentence
@@ -150,14 +154,13 @@ public fun DetailPage(
             Column(Modifier.widthIn(max = 420.dp).fillMaxWidth()
                 .background(paper.bg).border(Bone.Hairline, paper.edgeStrong)
                 .verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Title("Delete this photograph?", paper, size = 27.sp)
+                Title(t.text(AppTextKey.DetailDeleteTitle), paper, size = 27.sp)
                 Spacer(Modifier.height(16.dp))
-                Body("Its photo and figures will leave the record. You can restore them from the " +
-                    "notification for 15 seconds, while this app stays open.", paper, size = 14.sp)
+                Body(t.text(AppTextKey.DetailDeleteBody), paper, size = 14.sp)
                 Spacer(Modifier.height(24.dp))
-                OutlineAction("Keep photograph", paper, { model.armEntryDeletion() }, enabled = !state.busy)
+                OutlineAction(t.text(AppTextKey.DetailKeepPhoto), paper, { model.armEntryDeletion() }, enabled = !state.busy)
                 Spacer(Modifier.height(12.dp))
-                Action(if (state.busy) "Deleting…" else "Delete photograph", paper, { model.deleteEntryNow() }, enabled = !state.busy)
+                Action(t.text(if (state.busy) AppTextKey.DetailDeleting else AppTextKey.DetailDeletePhoto), paper, { model.deleteEntryNow() }, enabled = !state.busy)
             }
         }
     }
@@ -183,8 +186,8 @@ public fun DetailPage(
         ) {
             Masthead(
                 number = "",
-                eyebrow = capture?.localDate?.localizedDate() ?: "Photograph",
-                title = "The photograph",
+                eyebrow = capture?.localDate?.localizedDate() ?: t.text(AppTextKey.DetailPhotograph),
+                title = t.text(AppTextKey.DetailThePhotograph),
                 paper = paper,
                 italic = true,
                 trailing = {
@@ -209,14 +212,14 @@ public fun DetailPage(
 
             if (capture == null) {
                 Body(
-                    "That photograph is not in the record any more.",
+                    t.text(AppTextKey.DetailNotInRecord),
                     paper,
                     serif = true,
                     color = paper.inkSoft,
                     size = 16.sp,
                 )
                 Spacer(Modifier.height(22.dp))
-                Action("Back to the record", paper, { model.closeDetail() }, accent = true)
+                Action(t.text(AppTextKey.DetailBackToRecord), paper, { model.closeDetail() }, accent = true)
                 return@Column
             }
 
@@ -326,7 +329,8 @@ public fun DetailPage(
 /** Two separate, labelled controls: the X always closes; the bin opens a warning. */
 @Composable
 private fun DetailControl(paper: Paper, delete: Boolean, onClick: () -> Unit) {
-    val description = if (delete) "Delete photograph" else "Close photograph"
+    val t = language()
+    val description = if (delete) t.text(AppTextKey.DetailDeletePhoto) else t.text(AppTextKey.DetailClosePhoto)
     Box(Modifier.size(44.dp).tap(description) { onClick() }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(18.dp)) {
             val ink = paper.inkMid
@@ -356,6 +360,7 @@ private fun DetailControl(paper: Paper, delete: Boolean, onClick: () -> Unit) {
  */
 @Composable
 private fun PhotoLine(capture: com.ariadne.model.Capture, paper: Paper) {
+    val t = language()
     val title = com.ariadne.model.MerchantName.receiptTitle(capture.merchant)
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).border(Bone.Hairline, paper.edge)) {
@@ -370,7 +375,7 @@ private fun PhotoLine(capture: com.ariadne.model.Capture, paper: Paper) {
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 15.sp)
             Spacer(Modifier.height(2.dp))
-            Label("typing · the photograph is safe", paper, color = paper.inkFaint)
+            Label(t.text(AppTextKey.DetailTypingSafe), paper, color = paper.inkFaint)
         }
     }
 }
@@ -424,6 +429,7 @@ private fun Fields(
     onToggleAmount: () -> Unit,
     readOnly: Boolean = false,
 ) {
+    val t = language()
     // Named `state` on purpose in this file, but it shadows the page's AppUiState, so
     // anything from the page is passed in rather than read here.
     val state = capture
@@ -431,13 +437,13 @@ private fun Fields(
         CaptureIntegrityControls(capture, model, paper, readOnly, attach = true)
         if (suggestedDate != null) {
             Spacer(Modifier.height(8.dp))
-            Body("Receipt may show ${suggestedDate.iso}; filed under ${capture.localDate.iso}. Check the photo: OCR dates are suggestions and do not change the record.",
+            Body(t.text(AppTextKey.DetailReceiptDateHint, "suggested" to suggestedDate.localizedDate(), "filed" to capture.localDate.localizedDate()),
                 paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(8.dp))
         }
         if (taxHint != null) {
             Spacer(Modifier.height(8.dp))
-            Body("Possible tax on receipt: ${com.ariadne.model.Money.ofMinor(taxHint.amountMinor).formatWithSymbol(taxHint.currency)}. Check the photo; this is not saved or added to the total.",
+            Body(t.text(AppTextKey.DetailTaxHint, "amount" to com.ariadne.model.Money.ofMinor(taxHint.amountMinor).formatWithSymbol(taxHint.currency)),
                 paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(8.dp))
         }
@@ -448,14 +454,14 @@ private fun Fields(
         }
         if (possibleDuplicate != null) {
             Spacer(Modifier.height(8.dp))
-            Body("Possible duplicate: another finished expense has the same merchant, amount and currency within one day of the filing date. Both may be legitimate; check before confirming.",
+            Body(t.text(AppTextKey.DetailDuplicateHint),
                 paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(10.dp))
         }
         // The figure, set as type rather than as a box: it is the page's subject.
-        Label("Amount", paper, color = paper.inkSoft)
+        Label(t.text(AppTextKey.AddAmount), paper, color = paper.inkSoft)
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth().tap("Edit amount", enabled = !readOnly && !capture.hasUnconfirmedAmount) {
+        Row(Modifier.fillMaxWidth().tap(t.text(AppTextKey.DetailEditAmount), enabled = !readOnly && !capture.hasUnconfirmedAmount) {
             onToggleAmount()
         }, verticalAlignment = Alignment.Bottom) {
             Numeral(currency.symbol(), paper, color = paper.inkSoft, size = 20.sp)
@@ -468,7 +474,7 @@ private fun Fields(
             )
         }
         if (!readOnly && !capture.hasUnconfirmedAmount) {
-            QuietAction(if (amountEditing) "Done entering amount" else "Edit amount", paper, onToggleAmount,
+            QuietAction(t.text(if (amountEditing) AppTextKey.DetailDoneEntering else AppTextKey.DetailEditAmount), paper, onToggleAmount,
                 color = paper.inkSoft)
         }
         if (capture.state.isOpen && !readOnly) {
@@ -479,16 +485,16 @@ private fun Fields(
             if (extractedAmount != null) {
                 Spacer(Modifier.height(8.dp))
                 Body(
-                    "Is it $extractedAmount?",
+                    t.text(AppTextKey.DayIsItAmount, "amount" to extractedAmount),
                     paper,
                     serif = true,
                     color = paper.inkSoft,
                     size = 15.sp,
                 )
                 Spacer(Modifier.height(8.dp))
-                Action("Yes, save it", paper, { model.saveDetail() }, accent = true)
+                Action(t.text(AppTextKey.DayYesSaveIt), paper, { model.saveDetail() }, accent = true)
                 Spacer(Modifier.height(8.dp))
-                OutlineAction("No, let me enter it", paper, {
+                OutlineAction(t.text(AppTextKey.DayNoLetMeEnter), paper, {
                     model.rejectDetailExtractedAmount()
                     if (!amountEditing) onToggleAmount()
                 })
@@ -527,9 +533,9 @@ private fun Fields(
 
         // Merchant: one line, written over the hairline rather than boxed.
         LineField(
-            label = "Where",
+            label = t.text(AppTextKey.DetailWhere),
             value = merchant,
-            placeholder = "the shop, if you want it named",
+            placeholder = t.text(AppTextKey.DetailWherePlaceholder),
             paper = paper,
             enabled = !readOnly,
             onChange = model::editDetailMerchant,
@@ -539,12 +545,12 @@ private fun Fields(
         Spacer(Modifier.height(20.dp))
 
         // Category: a claim, never a guess. Tap the same chip again to clear it.
-        Label("What it was", paper, color = paper.inkSoft)
+        Label(t.text(AppTextKey.DetailWhatItWas), paper, color = paper.inkSoft)
         Spacer(Modifier.height(10.dp))
         CategoryChips(category, paper, enabled = !readOnly) { model.chooseCategory(it) }
         Spacer(Modifier.height(8.dp))
         Label(
-            "optional · nothing is sorted for you",
+            t.text(AppTextKey.DetailCategoryHint),
             paper,
             color = paper.inkFaint,
             tracking = 1.2.sp,
@@ -554,9 +560,9 @@ private fun Fields(
         Spacer(Modifier.height(24.dp))
 
         LineField(
-            label = "Remember it by",
+            label = t.text(AppTextKey.DetailRememberBy),
             value = typedNote,
-            placeholder = "a line for later",
+            placeholder = t.text(AppTextKey.DetailNotePlaceholder),
             paper = paper,
             enabled = !readOnly,
             onChange = model::editDetailNote,
@@ -567,8 +573,7 @@ private fun Fields(
 
         if (readOnly) {
             Body(
-                "This trip is closed. The photograph and its figures stay exactly as they " +
-                    "were; nothing new can be filed against a finished journey.",
+                t.text(AppTextKey.DetailClosedBody),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
@@ -576,12 +581,12 @@ private fun Fields(
             )
         } else {
             if (!capture.hasUnconfirmedAmount) {
-                Action("Save", paper, { model.saveDetail() }, accent = true)
+                Action(t.text(AppTextKey.LabelSave), paper, { model.saveDetail() }, accent = true)
                 Spacer(Modifier.height(10.dp))
-                OutlineAction("Keep it without an amount", paper, { model.saveDetail(keepWithoutAmount = true) })
+                OutlineAction(t.text(AppTextKey.DayKeepWithoutAmount), paper, { model.saveDetail(keepWithoutAmount = true) })
             }
             Spacer(Modifier.height(10.dp))
-            QuietAction("Leave it open", paper, { model.openRecord(capture.localDate) }, color = paper.inkSoft)
+            QuietAction(t.text(AppTextKey.DetailLeaveOpen), paper, { model.openRecord(capture.localDate) }, color = paper.inkSoft)
         }
     }
 }
@@ -666,6 +671,7 @@ internal fun CategoryChips(
     enabled: Boolean = true,
     onSelect: (Category) -> Unit,
 ) {
+    val t = language()
     // Two rows of three on a phone: the whole vocabulary visible at once, no menu.
     val rows = Category.entries.chunked(3)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -678,7 +684,7 @@ internal fun CategoryChips(
                     Box(
                         Modifier
                             .heightIn(min = 48.dp)
-                            .tap("Choose ${category.label}", enabled = enabled) { onSelect(category) },
+                            .tap(t.text(AppTextKey.DetailChooseCategory, "category" to t.text(categoryKey(category))), enabled = enabled) { onSelect(category) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(
@@ -720,17 +726,18 @@ internal fun CurrencyChip(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val t = language()
     val chipRadius = com.ariadne.design.LocalContainerInnerRadius.current ?: 1.dp
     val chipShape = androidx.compose.foundation.shape.RoundedCornerShape(chipRadius)
     Box(
         Modifier
             .heightIn(min = 48.dp)
-            .tap("Choose currency $code", enabled = enabled && !selected) { onClick() }
+            .tap(t.text(AppTextKey.DetailChooseCurrency, "code" to code), enabled = enabled && !selected) { onClick() }
             .semantics {
                 contentDescription = when {
-                    selected -> "Currency $code, the one on this photograph"
-                    enabled -> "Currency $code"
-                    else -> "Currency $code, not changeable on a closed trip"
+                    selected -> t.text(AppTextKey.DetailCurrencyThis, "code" to code)
+                    enabled -> t.text(AppTextKey.DetailCurrency, "code" to code)
+                    else -> t.text(AppTextKey.DetailCurrencyLocked, "code" to code)
                 }
             },
         contentAlignment = Alignment.Center,

@@ -82,7 +82,6 @@ import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.ScrollRail
 import com.ariadne.design.Label
-import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.Leaf
 import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.NavRow
@@ -194,6 +193,7 @@ internal fun TabPage(
 
 @Composable
 public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val trip = state.trip
     val closedTrip = trip?.takeIf { it.isClosed }
     var voiceOpen by remember { mutableStateOf(false) }
@@ -212,28 +212,28 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 // A trip that has not begun has no "today" inside it: the date in
                 // the rail is the day it starts, and it says so.
                 RailFigure(
-                    if (model.hasHappened(state.today)) "today" else "starts",
+                    if (model.hasHappened(state.today)) t.text(AppTextKey.RailToday) else t.text(AppTextKey.RailStarts),
                     state.today?.iso ?: "—",
                     paper,
                     13.sp,
                 )
                 Spacer(Modifier.height(22.dp))
 
-                RailFigure("days", "${dayRange(trip.startDate, trip.endDate).size}", paper, 26.sp)
+                RailFigure(t.text(AppTextKey.Days), "${dayRange(trip.startDate, trip.endDate).size}", paper, 26.sp)
                 Spacer(Modifier.height(4.dp))
-                Label("closed ${state.dayCards.count { it.isClosed }}", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+                Label(t.text(AppTextKey.RailClosedDays, "count" to state.dayCards.count { it.isClosed }), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
                 Spacer(Modifier.height(26.dp))
                 // The same number the dock's badge counts, from the same list: the
                 // rail used to say "waiting today" and count only the day that
                 // happened to be open, while the badge counted the whole trip — so on
                 // a trip with an old unsettled day the two disagreed by exactly that
                 // day. One scope, named: the trip, and then today underneath it.
-                RailFigure("waiting", "${state.tripPending.size}", paper, 26.sp)
+                RailFigure(t.text(AppTextKey.Waiting), "${state.tripPending.size}", paper, 26.sp)
                 Spacer(Modifier.height(4.dp))
-                Label("across this trip", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+                Label(t.text(AppTextKey.HomeAcrossThisTrip), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
                 Spacer(Modifier.height(10.dp))
                 Label(
-                    "${state.stack.size} on this day",
+                    t.text(AppTextKey.HomeDayCount, "count" to state.stack.size),
                     paper,
                     color = paper.inkFaint,
                     size = 9.sp,
@@ -244,7 +244,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
     ) {
         HomeHero(
             title = trip?.displayTitle()
-                ?: if (state.trips.isEmpty()) "somewhere new" else "choose a trip",
+                ?: if (state.trips.isEmpty()) t.text(AppTextKey.HomeSomewhereNew) else t.text(AppTextKey.HomeChooseTrip),
             paper = paper,
             wide = wide,
             compact = trip != null,
@@ -253,11 +253,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         if (trip == null) {
             Spacer(Modifier.height(28.dp))
             Body(
-                if (state.trips.isEmpty()) {
-                    "A journey, from its first day to its last. Photographs now; figures at nightfall."
-                } else {
-                    "Every trip on this device is closed. Open one from the register, or begin another."
-                },
+                if (state.trips.isEmpty()) t.text(AppTextKey.HomeNoTripsBody) else t.text(AppTextKey.HomeAllTripsClosedBody),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -265,10 +261,10 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 lineHeight = 27.sp,
             )
             Spacer(Modifier.height(30.dp))
-            Action("Create a trip", paper, { model.startEmptyTrip() }, accent = true)
+            Action(t.text(AppTextKey.HomeCreateTrip), paper, { model.startEmptyTrip() }, accent = true)
             Spacer(Modifier.height(12.dp))
             if (state.trips.isEmpty()) {
-                QuietAction("Open the trip register", paper, { model.go(Route.Trips) }, color = paper.inkSoft)
+                QuietAction(t.text(AppTextKey.HomeOpenRegister), paper, { model.go(Route.Trips) }, color = paper.inkSoft)
             }
             return@TabPage
         }
@@ -278,8 +274,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         if (closedTrip != null) {
             Spacer(Modifier.height(26.dp))
             Body(
-                "This trip is closed. Nothing new can be filed against it; the record " +
-                    "and the card stay exactly as they were.",
+                t.text(AppTextKey.HomeTripClosedBody),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -287,9 +282,9 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 lineHeight = 27.sp,
             )
             Spacer(Modifier.height(28.dp))
-            Action("See the card", paper, { model.go(Route.TripCard(closedTrip.id)) }, accent = true)
+            Action(t.text(AppTextKey.HomeSeeCard), paper, { model.go(Route.TripCard(closedTrip.id)) }, accent = true)
             Spacer(Modifier.height(12.dp))
-            OutlineAction("The register", paper, { model.go(Route.Trips) })
+            OutlineAction(t.text(AppTextKey.HomeTheRegister), paper, { model.go(Route.Trips) })
             return@TabPage
         }
 
@@ -301,20 +296,22 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             }
         } ?: 0
         val dailyAverage = if (elapsedDays > 0) {
-            "Avg. ${Money.ofMinor(state.tripTotalMinor / elapsedDays).formatWithSymbol(trip.baseCurrency)} / day"
+            t.text(AppTextKey.HomeAvgPerDay, "amount" to Money.ofMinor(state.tripTotalMinor / elapsedDays).formatWithSymbol(trip.baseCurrency))
         } else {
-            "Average per day: —"
+            t.text(AppTextKey.HomeAveragePerDayNone)
         }
         HomeBalancePanel(
             amount = Money.ofMinor(state.tripTotalMinor)
                 .formatWithSymbol(trip.baseCurrency),
             status = dailyAverage,
             homeAmount = if (trip.baseCurrency == CurrencyCode.of(state.homeCurrency)) null else if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
-                "No home estimate yet"
+                t.text(AppTextKey.NoRateHere)
             } else {
-                "≈ ${Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(CurrencyCode.of(state.homeCurrency))} ${state.homeCurrency} home"
+                t.text(AppTextKey.HomeHomeEstimate,
+                    "amount" to Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(CurrencyCode.of(state.homeCurrency)),
+                    "code" to state.homeCurrency)
             },
-            homeNote = if (state.tripHomeUnconvertedCount > 0) "${state.tripHomeUnconvertedCount} without a saved rate" else null,
+            homeNote = if (state.tripHomeUnconvertedCount > 0) t.text(AppTextKey.HomeWithoutRate, "count" to state.tripHomeUnconvertedCount) else null,
             paper = paper,
             wide = wide,
             onCloseDay = { model.openCloseDay(state.today) },
@@ -328,7 +325,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             MicDisc(
                 paper = paper,
                 listening = false,
-                description = LocalTextTranslation.current("Add an expense by voice"),
+                description = t.text(AppTextKey.NavAddVoiceExpense),
                 extent = 52.dp,
             ) { model.openManualEntryWithVoice() }
         }
@@ -345,8 +342,8 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Reveal(0) {
             HomeShortcut(
                 glyph = Glyph.Trip,
-                title = "Trips",
-                detail = if (state.trips.size <= 1) "the register" else "${state.trips.size} in the register",
+                title = t.text(AppTextKey.HomeTripsRow),
+                detail = if (state.trips.size <= 1) t.text(AppTextKey.HomeTheRegisterLower) else t.text(AppTextKey.HomeRegisterCount, "count" to state.trips.size),
                 paper = paper,
                 onClick = { model.go(Route.Trips) },
             )
@@ -358,8 +355,8 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Reveal(1) {
             HomeShortcut(
                 glyph = Glyph.Date,
-                title = "Timeline",
-                detail = "${state.dayCards.count { it.isClosed }} of ${state.dayCards.size} days closed",
+                title = t.text(AppTextKey.TimelineTitle),
+                detail = t.text(AppTextKey.HomeDaysClosed, "closed" to state.dayCards.count { it.isClosed }, "total" to state.dayCards.size),
                 paper = paper,
                 onClick = { model.go(Route.Days) },
             )
@@ -368,8 +365,8 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Reveal(2) {
             HomeShortcut(
                 glyph = Glyph.Record,
-                title = "The record",
-                detail = "${state.dayCaptures.size} kept today",
+                title = t.text(AppTextKey.HomeTheRecord),
+                detail = t.text(AppTextKey.HomeKeptToday, "count" to state.dayCaptures.size),
                 paper = paper,
                 onClick = { model.go(Route.Record(state.today)) },
             )
@@ -378,20 +375,20 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         Reveal(3) {
             HomeShortcut(
                 glyph = Glyph.Search,
-                title = "Search what you kept",
-                detail = "by shop, price, day",
+                title = t.text(AppTextKey.HomeSearchWhatYouKept),
+                detail = t.text(AppTextKey.HomeSearchCaption),
                 paper = paper,
                 onClick = { model.go(Route.Search) },
             )
         }
         Spacer(Modifier.height(24.dp))
-        SectionHead("III", "recent records", paper, trailing = "across this trip")
+        SectionHead("III", t.text(AppTextKey.HomeRecentEntries), paper, trailing = t.text(AppTextKey.HomeAcrossThisTrip))
         val recent = state.dayCapturesAll.values.flatten()
             .sortedByDescending { it.createdAt }
             .take(4)
         if (recent.isEmpty()) {
             Body(
-                "Photographs and manual expenses will appear here as you keep them.",
+                t.text(AppTextKey.HomeEmptyRecords),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
@@ -402,9 +399,9 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .tap("Open this photograph") { model.openDetail(capture.id) }
+                        .tap(t.text(AppTextKey.HomeOpenThisPhotograph)) { model.openDetail(capture.id) }
                         .semantics {
-                            contentDescription = "Open ${model.titleOf(capture)}, ${capture.localDate.iso}"
+                            contentDescription = t.text(AppTextKey.HomeOpenPhotoNamed, "title" to model.titleOf(capture), "date" to capture.localDate.iso)
                         }
                         .padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -444,7 +441,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         // One line, no argument. The old sentence argued with an imaginary
         // competitor; a guest book does not do that.
         Body(
-            "No account. No sync. The record stays here.",
+            t.text(AppTextKey.HomePrivacyLine),
             paper,
             color = paper.inkFaint,
             size = 12.sp,
@@ -456,6 +453,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 
 @Composable
 private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolean) {
+    val t = language()
     val heroHeight = when {
         compact && wide -> 218.dp
         compact -> 190.dp
@@ -575,7 +573,7 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
             )
             Spacer(Modifier.height(1.dp))
             Label(
-                "Plan · Track · Spend",
+                t.text(AppTextKey.HomeTagline),
                 paper,
                 color = paper.inkFaint,
                 size = 10.sp,
@@ -595,6 +593,7 @@ private fun HomeBalancePanel(
     wide: Boolean,
     onCloseDay: () -> Unit,
 ) {
+    val t = language()
     // The panel and the pressed blue are one value, so the two darks on this page
     // cannot drift apart in a later edit.
     val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
@@ -637,7 +636,7 @@ private fun HomeBalancePanel(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(Color.White, CircleShape))
                 Spacer(Modifier.width(9.dp))
-                Body("Spent so far", paper, color = Color.White, size = 13.sp)
+                Body(t.text(AppTextKey.SpentSoFar), paper, color = Color.White, size = 13.sp)
             }
             Spacer(Modifier.height(1.dp))
             Title(
@@ -665,6 +664,7 @@ private fun HomeBalancePanel(
 
 @Composable
 private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit) {
+    val t = language()
     val outline = Color.White.copy(alpha = 0.72f)
     val shape = RoundedCornerShape(2.dp)
     Row(
@@ -676,7 +676,7 @@ private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Body("Review today", paper, color = Color.White, size = 12.sp)
+        Body(t.text(AppTextKey.TimelineReviewToday), paper, color = Color.White, size = 12.sp)
         Spacer(Modifier.width(7.dp))
         Icon(Glyph.Chevron, paper, color = Color.White, size = 14.dp)
     }
@@ -684,6 +684,7 @@ private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit) {
 
 @Composable
 private fun HomeManualEntry(paper: Paper, onClick: () -> Unit) {
+    val t = language()
     val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier
@@ -704,12 +705,13 @@ private fun HomeManualEntry(paper: Paper, onClick: () -> Unit) {
             Body("+", paper, color = paper.onBlue, size = 18.sp, lineHeight = 20.sp)
         }
         Spacer(Modifier.width(12.dp))
-        Body("Add an expense manually", paper, color = paper.blue, size = 13.sp)
+        Body(t.text(AppTextKey.HomeAddManually), paper, color = paper.blue, size = 13.sp)
     }
 }
 
 @Composable
 private fun HomeTripHeading(start: LocalDay, end: LocalDay, paper: Paper) {
+    val t = language()
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth(),
@@ -721,10 +723,10 @@ private fun HomeTripHeading(start: LocalDay, end: LocalDay, paper: Paper) {
             ) {
                 Label("II", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
                 Spacer(Modifier.width(10.dp))
-                Title("The Trip", paper, size = 19.sp)
+                Title(t.text(AppTextKey.HomeTheTrip), paper, size = 19.sp)
             }
             Spacer(Modifier.width(10.dp))
-            Label(homeTripDateRange(start, end), paper, color = paper.inkSoft, size = 9.sp)
+            Label(localizedDateRange(start, end), paper, color = paper.inkSoft, size = 9.sp)
         }
         Spacer(Modifier.height(6.dp))
         Box(
@@ -735,16 +737,6 @@ private fun HomeTripHeading(start: LocalDay, end: LocalDay, paper: Paper) {
                 .background(paper.edgeStrong),
         )
     }
-}
-
-private fun homeTripDateRange(start: LocalDay, end: LocalDay): String {
-    fun month(day: LocalDay): String = when (day.month) {
-        1 -> "Jan"; 2 -> "Feb"; 3 -> "Mar"; 4 -> "Apr"; 5 -> "May"; 6 -> "Jun"
-        7 -> "Jul"; 8 -> "Aug"; 9 -> "Sep"; 10 -> "Oct"; 11 -> "Nov"; else -> "Dec"
-    }
-
-    val startYear = if (start.year == end.year) "" else " ${start.year}"
-    return "${start.day} ${month(start)}$startYear — ${end.day} ${month(end)} ${end.year}"
 }
 
 @Composable
@@ -780,6 +772,7 @@ private fun HomeTopBar(
     onOpenTrips: () -> Unit,
     onOpenSearch: () -> Unit,
 ) {
+    val t = language()
     val initial = displayName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "A"
     Row(
         Modifier.fillMaxWidth(),
@@ -789,7 +782,7 @@ private fun HomeTopBar(
         Row(
             Modifier
                 .clip(RoundedCornerShape(Bone.RadiusFull))
-                .tap(LocalTextTranslation.current("Switch or manage trips")) { onOpenTrips() }
+                .tap(t.text(AppTextKey.NavManageTrips)) { onOpenTrips() }
                 .padding(vertical = 4.dp, horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -811,7 +804,7 @@ private fun HomeTopBar(
                 .clip(CircleShape)
                 .background(paper.raised, CircleShape)
                 .border(Bone.Hairline, paper.edge, CircleShape)
-                .tap(LocalTextTranslation.current("Search receipts and expenses")) { onOpenSearch() },
+                .tap(t.text(AppTextKey.NavSearch)) { onOpenSearch() },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Glyph.Search, paper, size = 16.dp, color = paper.inkMid)
@@ -841,6 +834,7 @@ private fun HomeTopBar(
  */
 @Composable
 public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val days = state.dayCards
     val trip = state.trip
     val closed = days.count { it.isClosed }
@@ -858,11 +852,11 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         railDocked = state.railDocked,
         onToggleRail = { model.toggleRail() },
         rail = {
-            RailFigure("closed", "$closed", paper, 26.sp)
+            RailFigure(t.text(AppTextKey.TimelineClosed), "$closed", paper, 26.sp)
             Spacer(Modifier.height(26.dp))
-            RailFigure("open", "${days.size - closed}", paper, 26.sp)
+            RailFigure(t.text(AppTextKey.TimelineOpen), "${days.size - closed}", paper, 26.sp)
             Spacer(Modifier.height(26.dp))
-            Label("the trip as a run of days", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            Label(t.text(AppTextKey.TimelineRunOfDays), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
         backdrop = {
             Box(
@@ -917,23 +911,23 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     ) {
         Masthead(
             number = "02",
-            eyebrow = trip?.displayTitle() ?: "Timeline",
-            title = "Timeline",
+            eyebrow = trip?.displayTitle() ?: t.text(AppTextKey.TimelineTitle),
+            title = t.text(AppTextKey.TimelineTitle),
             paper = paper,
             wide = wide,
             compact = true,
             titleSize = if (wide) 62.sp else 40.sp,
-            lede = "The journey and every day in it.",
+            lede = t.text(AppTextKey.TimelineLede),
             trailing = {
-                com.ariadne.design.PillButton("Today", paper) { model.go(Route.Record(state.today)) }
+                com.ariadne.design.PillButton(t.text(AppTextKey.Today), paper) { model.go(Route.Record(state.today)) }
             },
         )
 
         if (days.isEmpty() || trip == null) {
             Spacer(Modifier.height(18.dp))
-            Body("A trip has no days until it has dates.", paper, color = paper.inkSoft, size = 15.sp)
+            Body(t.text(AppTextKey.TimelineNoDaysBody), paper, color = paper.inkSoft, size = 15.sp)
             Spacer(Modifier.height(22.dp))
-            Action("Start a trip", paper, { model.startEmptyTrip() }, accent = true)
+            Action(t.text(AppTextKey.TimelineStartTrip), paper, { model.startEmptyTrip() }, accent = true)
             Spacer(Modifier.height(120.dp))
             return@TabPage
         }
@@ -968,7 +962,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                 Spacer(Modifier.width(12.dp))
                 Column(horizontalAlignment = Alignment.End) {
                     Label(
-                        if (trip.isClosed) "Trip total" else "Spent so far",
+                        if (trip.isClosed) t.text(AppTextKey.TripTotal) else t.text(AppTextKey.SpentSoFar),
                         paper,
                         color = paper.inkFaint,
                     )
@@ -983,9 +977,9 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                     if (homeCurrency != currency) {
                         Body(
                             if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
-                                "No home estimate yet"
+                                t.text(AppTextKey.NoRateHere)
                             } else {
-                                "≈ ${Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(homeCurrency)}"
+                                t.text(AppTextKey.HomeEstimateShort, "amount" to Money.ofMinor(state.tripHomeTotalMinor).formatWithSymbol(homeCurrency))
                             },
                             paper,
                             color = paper.inkSoft,
@@ -998,9 +992,9 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             Spacer(Modifier.height(12.dp))
             progress?.let { journey ->
                 val label = when {
-                    journey.reached == 0 -> "Upcoming · ${days.size} days"
-                    calendarDay != null && calendarDay > trip.endDate -> "$closed of ${days.size} days closed"
-                    else -> "Day ${journey.reached} of ${journey.total} · $closed closed"
+                    journey.reached == 0 -> t.text(AppTextKey.TimelineUpcoming, "count" to days.size)
+                    calendarDay != null && calendarDay > trip.endDate -> t.text(AppTextKey.TimelineDaysClosed, "closed" to closed, "total" to days.size)
+                    else -> t.text(AppTextKey.TimelineProgressShort, "day" to journey.reached, "total" to journey.total, "closed" to closed)
                 }
                 Row(
                     Modifier.fillMaxWidth(),
@@ -1010,7 +1004,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                     Body(label, paper, color = paper.inkMid, size = 12.sp, tnum = true)
                     if (state.tripPending.isNotEmpty() && !trip.isClosed) {
                         Body(
-                            "${state.tripPending.size} waiting",
+                            t.text(AppTextKey.WaitingCount, "count" to state.tripPending.size),
                             paper,
                             color = paper.blue,
                             size = 12.sp,
@@ -1025,7 +1019,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                         .height(4.dp)
                         .clip(RoundedCornerShape(Bone.RadiusFull))
                         .background(paper.edge)
-                        .semantics { contentDescription = "$label. Calendar progress." },
+                        .semantics { contentDescription = t.text(AppTextKey.TimelineCalendar, "label" to label) },
                 ) {
                     if (journey.fraction > 0f) {
                         Box(
@@ -1040,7 +1034,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         }
 
         // ── the days ─────────────────────────────────────────────────────────
-        MarkHead("Days", paper, trailing = "${days.size} days", topGap = 20.dp)
+        MarkHead(t.text(AppTextKey.TimelineDaysHeading), paper, trailing = t.text(AppTextKey.DayCount, "count" to days.size), topGap = 20.dp)
 
         days.forEachIndexed { index, card ->
             val captures = state.dayCapturesAll[card.localDate.iso].orEmpty()
@@ -1089,23 +1083,23 @@ private fun TimelineDayRow(
     onAdd: () -> Unit = {},
     onClick: () -> Unit,
 ) {
+    val t = language()
     val word = when {
-        phase == TimelinePhase.UPCOMING -> "Upcoming"
+        phase == TimelinePhase.UPCOMING -> t.text(AppTextKey.Upcoming)
         phase == TimelinePhase.TODAY -> when {
-            closed -> "Closed"
-            pending > 0 -> "Today"
-            else -> "Today"
+            closed -> t.text(AppTextKey.Closed)
+            pending > 0 -> t.text(AppTextKey.Today)
+            else -> t.text(AppTextKey.Today)
         }
-        closed -> "Closed"
-        kept == 0 -> "Open"
-        pending == 0 -> "Settled"
-        else -> "Open"
+        closed -> t.text(AppTextKey.Closed)
+        kept == 0 -> t.text(AppTextKey.Open)
+        pending == 0 -> t.text(AppTextKey.TimelineSettled)
+        else -> t.text(AppTextKey.Open)
     }
     val line = when {
-        phase == TimelinePhase.UPCOMING -> "Upcoming day"
-        kept == 0 -> "No expenses"
-        kept == 1 -> "1 expense"
-        else -> "$kept expenses"
+        phase == TimelinePhase.UPCOMING -> t.text(AppTextKey.TimelineUpcomingDay)
+        kept == 0 -> t.text(AppTextKey.TimelineNoExpenses)
+        else -> t.count(kept, AppTextKey.StatsExpenseOne, AppTextKey.StatsExpensesMany)
     }
     val spoken = "${day.localizedWeekday()}, ${day.localizedDate(includeYear = false)}, ${word.lowercase()}, ${line.lowercase()}" +
         (if (figure != null) ", $figure" else "")
@@ -1114,7 +1108,7 @@ private fun TimelineDayRow(
         Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .tap(LocalTextTranslation.current("Open ${day.localizedWeekday()}, ${day.localizedDate(includeYear = false)}")) { onClick() }
+            .tap(t.text(AppTextKey.OpenName, "name" to "${day.localizedWeekday()}, ${day.localizedDate(includeYear = false)}")) { onClick() }
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         verticalAlignment = Alignment.Top,
     ) {
@@ -1195,14 +1189,14 @@ private fun TimelineDayRow(
                         if (figure != null) Spacer(Modifier.height(4.dp))
                         if (pending > 0) {
                             TimelineInlinePill(
-                                label = "Review $pending",
+                                label = t.text(AppTextKey.TimelineReviewCount, "count" to pending),
                                 filled = true,
                                 paper = paper,
                                 onClick = onReview,
                             )
                         } else if (kept == 0) {
                             TimelineInlinePill(
-                                label = "+ Add",
+                                label = t.text(AppTextKey.TimelineAdd),
                                 filled = false,
                                 paper = paper,
                                 onClick = onAdd,
@@ -1246,12 +1240,6 @@ private fun TimelineInlinePill(
     }
 }
 
-/** "Nov" from a local day, for the date block on the timeline. */
-private fun localMonth(day: LocalDay): String = listOf(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-)[(day.month - 1).coerceIn(0, 11)]
-
 // ── 4. Preferences ──────────────────────────────────────────────────────────
 
 @Composable
@@ -1277,11 +1265,12 @@ internal fun SettingsRow(
     paper: Paper,
     onClick: (() -> Unit)? = null,
 ) {
+    val t = language()
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .then(if (onClick != null) Modifier.tap(LocalTextTranslation.current("Edit $title")) { onClick() } else Modifier)
+            .then(if (onClick != null) Modifier.tap(t.text(AppTextKey.SettingsEditAccessible, "label" to title)) { onClick() } else Modifier)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1305,6 +1294,7 @@ public fun PreferencesPage(
     wide: Boolean,
     lastFailure: String? = null,
 ) {
+    val t = language()
     var editingName by rememberSaveable { mutableStateOf(false) }
     var manageRates by rememberSaveable { mutableStateOf(false) }
 
@@ -1314,21 +1304,21 @@ public fun PreferencesPage(
         railDocked = state.railDocked,
         onToggleRail = { model.toggleRail() },
         rail = {
-            Label("on device only", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            Label(t.text(AppTextKey.SettingsOnDevice), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
             Spacer(Modifier.height(10.dp))
-            Label("no account · no sync", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            Label(t.text(AppTextKey.SettingsNoAccount), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(
                 Modifier
                     .heightIn(min = 48.dp)
-                    .tap(LocalTextTranslation.current("Back to More")) {
+                    .tap(t.text(AppTextKey.SettingsBackMore)) {
                         if (!model.back()) model.go(Route.More)
                     }
                     .padding(vertical = 8.dp),
             ) {
-                Label("BACK TO MORE", paper, color = paper.inkMid, size = 10.sp, tracking = 1.4.sp)
+                Label(t.text(AppTextKey.SettingsBackMore), paper, color = paper.inkMid, size = 10.sp, tracking = 1.4.sp)
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.width(60.dp).height(Bone.Hairline).background(paper.inkMid))
             }
@@ -1337,31 +1327,31 @@ public fun PreferencesPage(
         Masthead(
             number = "04",
             eyebrow = "Ariadne",
-            title = "Settings",
+            title = t.text(AppTextKey.SettingsTitle),
             paper = paper,
             wide = wide,
-            lede = "Appearance, language, currencies, and local data.",
+            lede = t.text(AppTextKey.SettingsLede),
         )
 
         Spacer(Modifier.height(8.dp))
-        PreferencesGroup("Appearance", "Theme", paper) {
+        PreferencesGroup(t.text(AppTextKey.SettingsAppearance), t.text(AppTextKey.SettingsTheme), paper) {
             PrefPaper(paper, state.theme) { model.setTheme(it) }
         }
 
-        PreferencesGroup("Profile & Preferences", "Identity & money", paper) {
+        PreferencesGroup(t.text(AppTextKey.SettingsProfile), t.text(AppTextKey.SettingsIdentityMoney), paper) {
             SettingsRow(
                 glyph = Glyph.Edit,
-                title = "Display name",
-                value = state.displayName.ifBlank { "Set name" },
+                title = t.text(AppTextKey.SettingsDisplayName),
+                value = state.displayName.ifBlank { t.text(AppTextKey.SettingsSetName) },
                 paper = paper,
                 onClick = { editingName = !editingName },
             )
             if (editingName) {
                 Spacer(Modifier.height(6.dp))
                 LineField(
-                    label = "Display name",
+                    label = t.text(AppTextKey.SettingsDisplayName),
                     value = state.displayName,
-                    placeholder = "Your name",
+                    placeholder = t.text(AppTextKey.SettingsYourName),
                     paper = paper,
                     onChange = model::editProfileName,
                     serif = false,
@@ -1370,35 +1360,35 @@ public fun PreferencesPage(
             }
             Rule(paper, color = paper.edge)
             CurrencyField(
-                label = "Home currency",
+                label = t.text(AppTextKey.SettingsHomeCurrency),
                 code = state.homeCurrency,
-                note = "Shared across all trips and spending stats",
+                note = t.text(AppTextKey.SettingsSharedHome),
                 glyph = Glyph.Trip,
                 paper = paper,
                 onChoose = { model.editTripHomeCurrency(it) },
             )
             CurrencyField(
-                label = "Trip base currency",
+                label = t.text(AppTextKey.SettingsTripBase),
                 code = state.trip?.baseCurrency?.code ?: state.homeCurrency,
-                note = "Totals for the current trip",
+                note = t.text(AppTextKey.SettingsTripTotals),
                 glyph = Glyph.Budget,
                 paper = paper,
                 onChoose = { model.editTripCurrency(it) },
             )
             SettingsRow(
                 glyph = Glyph.Date,
-                title = "Evening reminder",
-                value = if (state.reminder.enabled) state.reminder.clock else "Off",
+                title = t.text(AppTextKey.SettingsEveningReminder),
+                value = if (state.reminder.enabled) state.reminder.clock else t.text(AppTextKey.SettingsOff),
                 paper = paper,
                 onClick = { model.openReminderSheet() },
             )
         }
 
-        PreferencesGroup("Language", "Interface", paper) {
+        PreferencesGroup(t.text(AppTextKey.SettingsLanguage), t.text(AppTextKey.SettingsInterface), paper) {
             SetupPreferencesSection(state, model, paper)
         }
 
-        PreferencesGroup("Exchange Rates", "Manual base rates", paper) {
+        PreferencesGroup(t.text(AppTextKey.SettingsExchangeRates), t.text(AppTextKey.SettingsManualRates), paper) {
             val inUse = model.currenciesInUse()
             val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
                 .filter { it != state.trip?.baseCurrency?.code }
@@ -1410,10 +1400,11 @@ public fun PreferencesPage(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Title("Saved rates", paper, size = 17.sp)
+                    Title(t.text(AppTextKey.SettingsSavedRates), paper, size = 17.sp)
                     Spacer(Modifier.height(2.dp))
                     Body(
-                        if (savedCount == 0) "No foreign rates pinned yet" else "$savedCount currency ${if (savedCount == 1) "rate" else "rates"} pinned locally",
+                        if (savedCount == 0) t.text(AppTextKey.SettingsNoForeignRates)
+                        else t.count(savedCount, AppTextKey.SettingsPinnedRateOne, AppTextKey.SettingsPinnedRateMany),
                         paper,
                         color = paper.inkSoft,
                         size = 12.sp,
@@ -1421,7 +1412,7 @@ public fun PreferencesPage(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillButton(if (manageRates) "Hide" else "Edit", paper) { manageRates = !manageRates }
+                    PillButton(if (manageRates) t.text(AppTextKey.SettingsHide) else t.text(AppTextKey.SettingsEdit), paper) { manageRates = !manageRates }
                 }
             }
 
@@ -1430,7 +1421,7 @@ public fun PreferencesPage(
                 var openCode by remember { mutableStateOf<String?>(null) }
                 if (foreign.isEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    Body("Everything so far is already in the base currency.", paper, color = paper.inkSoft, size = 12.sp)
+                    Body(t.text(AppTextKey.SettingsAlreadyBase), paper, color = paper.inkSoft, size = 12.sp)
                 } else {
                     foreign.forEachIndexed { index, code ->
                         key(code) {
@@ -1466,12 +1457,13 @@ public fun PreferencesPage(
             }
         }
 
-        PreferencesGroup("Local Data", "Private on device", paper) {
+        PreferencesGroup(t.text(AppTextKey.SettingsLocalData), t.text(AppTextKey.SettingsPrivateDevice), paper) {
             val totalReceipts = state.dayCapturesAll.values.sumOf { it.size }
             SettingsRow(
                 glyph = Glyph.Ledger,
-                title = "Stored on device",
-                value = "${state.trips.size} ${if (state.trips.size == 1) "trip" else "trips"} · $totalReceipts current entries",
+                title = t.text(AppTextKey.SettingsStoredOnDevice),
+                value = t.count(state.trips.size, AppTextKey.SettingsTripSingular, AppTextKey.SettingsTripsPlural,
+                    "count" to state.trips.size, "entries" to totalReceipts),
                 paper = paper,
             )
             Body(
@@ -1483,7 +1475,7 @@ public fun PreferencesPage(
             )
             Spacer(Modifier.height(14.dp))
             OutlineAction(
-                text = "Export archive (.zip)",
+                text = t.text(AppTextKey.SettingsExportArchive),
                 paper = paper,
                 onClick = { model.go(Route.DataExport) },
                 corner = Bone.RadiusFull,
@@ -1493,17 +1485,17 @@ public fun PreferencesPage(
                 Spacer(Modifier.height(16.dp))
                 Rule(paper, color = paper.edge)
                 Spacer(Modifier.height(10.dp))
-                Label("Last diagnostic", paper, color = paper.inkSoft)
+                Label(t.text(AppTextKey.SettingsLastDiagnostic), paper, color = paper.inkSoft)
                 Spacer(Modifier.height(4.dp))
                 Body(lastFailure, paper, color = paper.inkFaint, size = 12.sp, lineHeight = 17.sp)
             }
         }
 
-        PreferencesGroup("Current Trip", state.trip?.displayTitle() ?: "No trip", paper) {
+        PreferencesGroup(t.text(AppTextKey.SettingsCurrentTrip), state.trip?.displayTitle() ?: t.text(AppTextKey.SettingsNoTrip), paper) {
             SettingsRow(
                 glyph = Glyph.Trip,
-                title = state.trip?.displayTitle() ?: "No trip open",
-                value = state.trip?.place ?: "Trip overview",
+                title = state.trip?.displayTitle() ?: t.text(AppTextKey.SettingsNoTripOpen),
+                value = state.trip?.place ?: t.text(AppTextKey.SettingsTripOverview),
                 paper = paper,
                 onClick = { model.go(Route.Trip) },
             )
@@ -1511,16 +1503,16 @@ public fun PreferencesPage(
             if (state.trip?.isClosed == true) {
                 SettingsRow(
                     glyph = Glyph.Done,
-                    title = "Settled trip card",
-                    value = "View",
+                    title = t.text(AppTextKey.SettingsSettledCard),
+                    value = t.text(AppTextKey.SettingsView),
                     paper = paper,
                     onClick = { model.go(Route.TripCard(state.trip.id)) },
                 )
             } else if (state.trip != null) {
                 SettingsRow(
                     glyph = Glyph.Done,
-                    title = if (state.trip.phase == com.ariadne.model.TripPhase.CLOSING) "Continue closing trip" else "Close trip",
-                    value = "Settle",
+                    title = if (state.trip.phase == com.ariadne.model.TripPhase.CLOSING) t.text(AppTextKey.SettingsContinueClosing) else t.text(AppTextKey.SettingsCloseTrip),
+                    value = t.text(AppTextKey.SettingsSettle),
                     paper = paper,
                     onClick = {
                         if (state.trip.phase == com.ariadne.model.TripPhase.CLOSING) {
@@ -1539,16 +1531,16 @@ public fun PreferencesPage(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .tap("Delete this trip") { model.armTripDeletion() }
+                            .tap(t.text(AppTextKey.SettingsDeleteThisTrip)) { model.armTripDeletion() }
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Title("Delete trip", paper, size = 17.sp, color = paper.inkMid)
+                            Title(t.text(AppTextKey.SettingsDeleteTrip), paper, size = 17.sp, color = paper.inkMid)
                             Spacer(Modifier.height(2.dp))
                             Body(
-                                "Permanently deletes this trip's entries and photos from this device.",
+                                t.text(AppTextKey.SettingsDeleteDescription),
                                 paper,
                                 color = paper.inkFaint,
                                 size = 12.sp,
@@ -1558,10 +1550,10 @@ public fun PreferencesPage(
                         Icon(Glyph.Remove, paper, size = 16.dp, color = paper.inkSoft)
                     }
                 } else {
-                    Label("Confirm permanent deletion", paper, color = paper.blue)
+                    Label(t.text(AppTextKey.SettingsConfirmDelete), paper, color = paper.blue)
                     Spacer(Modifier.height(6.dp))
                     Body(
-                        "Export a ZIP archive first if you may ever want this trip back.",
+                        t.text(AppTextKey.SettingsExportBeforeDelete),
                         paper,
                         color = paper.inkSoft,
                         size = 12.sp,
@@ -1570,10 +1562,10 @@ public fun PreferencesPage(
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.weight(1f)) {
-                            Action("Delete permanently", paper, { model.deleteTripNow() }, enabled = !state.busy, corner = Bone.RadiusFull)
+                            Action(t.text(AppTextKey.SettingsDeletePermanently), paper, { model.deleteTripNow() }, enabled = !state.busy, corner = Bone.RadiusFull)
                         }
                         Box(Modifier.weight(1f)) {
-                            OutlineAction("Keep trip", paper, { model.armTripDeletion() }, corner = Bone.RadiusFull)
+                            OutlineAction(t.text(AppTextKey.SettingsKeepTrip), paper, { model.armTripDeletion() }, corner = Bone.RadiusFull)
                         }
                     }
                 }
@@ -1590,15 +1582,16 @@ private fun PrefPaper(
     theme: Settings.Theme,
     onChoose: (Settings.Theme) -> Unit,
 ) {
+    val t = language()
     val options = listOf(
-        Settings.Theme.LIGHT to "Paper",
-        Settings.Theme.DARK to "Night",
-        Settings.Theme.SYSTEM to "System",
+        Settings.Theme.LIGHT to t.text(AppTextKey.SettingsPaper),
+        Settings.Theme.DARK to t.text(AppTextKey.SettingsNight),
+        Settings.Theme.SYSTEM to t.text(AppTextKey.SettingsSystem),
     )
     val note = when (theme) {
-        Settings.Theme.LIGHT -> "Warm paper stock in every light"
-        Settings.Theme.DARK -> "Night paper for dim cabins and evening review"
-        Settings.Theme.SYSTEM -> "Follows your device's light or dark setting"
+        Settings.Theme.LIGHT -> t.text(AppTextKey.SettingsPaperNote)
+        Settings.Theme.DARK -> t.text(AppTextKey.SettingsNightNote)
+        Settings.Theme.SYSTEM -> t.text(AppTextKey.SettingsSystemNote)
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         SegmentedControl(
@@ -1640,6 +1633,7 @@ private fun RateRow(
     var text by remember { mutableStateOf("") }
     var refused by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
+    val t = language()
 
     // Opening the row is what asks for the keyboard; closing it throws away a
     // half-typed rate rather than leaving it to look like a saved one.
@@ -1664,7 +1658,7 @@ private fun RateRow(
             }
             Spacer(Modifier.weight(1f))
             if (label != null) {
-                QuietAction("Clear", paper, onClear, color = paper.inkFaint)
+                QuietAction(t.text(AppTextKey.SettingsClear), paper, onClear, color = paper.inkFaint)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -1673,11 +1667,7 @@ private fun RateRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Label(
-                        label ?: if (used) {
-                            "no rate on file — this currency is not being converted"
-                        } else {
-                            "no rate on file"
-                        },
+                        label ?: if (used) t.text(AppTextKey.SettingsNoRateUsed) else t.text(AppTextKey.SettingsNoRate),
                         paper,
                         color = paper.inkSoft,
                         size = 9.5.sp,
@@ -1686,7 +1676,7 @@ private fun RateRow(
                     if (label != null && effectiveDate != null) {
                         Spacer(Modifier.height(3.dp))
                         Label(
-                            "rate dated $effectiveDate",
+                            t.text(AppTextKey.SettingsRateDated, "date" to effectiveDate),
                             paper,
                             color = paper.inkFaint,
                             size = 9.sp,
@@ -1695,11 +1685,11 @@ private fun RateRow(
                     }
                 }
                 Spacer(Modifier.width(10.dp))
-                QuietAction(if (label == null) "Set rate" else "Change", paper, onOpen, color = paper.blue)
+                QuietAction(if (label == null) t.text(AppTextKey.SettingsSetRate) else t.text(AppTextKey.SettingsChange), paper, onOpen, color = paper.blue)
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("1 $code =", paper, color = paper.inkSoft, size = 10.sp, tracking = 1.2.sp)
+                Label(t.text(AppTextKey.SettingsRateSentence, "code" to code), paper, color = paper.inkSoft, size = 10.sp, tracking = 1.2.sp)
                 Spacer(Modifier.width(12.dp))
                 // The field is the thing you have to find and hit, so it is a ruled
                 // box with a visible baseline rather than a line of floating type.
@@ -1727,24 +1717,24 @@ private fun RateRow(
                         modifier = Modifier.fillMaxWidth().focusRequester(focus),
                     )
                     if (text.isEmpty()) {
-                        Label("rate", paper, color = paper.inkFaint, size = 10.sp, tracking = 1.2.sp)
+                        Label(t.text(AppTextKey.SettingsRate), paper, color = paper.inkFaint, size = 10.sp, tracking = 1.2.sp)
                     }
                 }
                 Spacer(Modifier.width(10.dp))
                 Label(base, paper, color = paper.inkSoft, size = 10.sp, tracking = 1.2.sp)
                 Spacer(Modifier.weight(1f))
                 if (text.isNotEmpty()) {
-                    QuietAction("Set", paper, {
+                    QuietAction(t.text(AppTextKey.SettingsSet), paper, {
                         val accepted = onSet(text)
                         refused = !accepted
                         if (accepted) text = ""
                     }, color = paper.blue)
                 }
-                QuietAction("Cancel", paper, onDone, color = paper.inkFaint)
+                QuietAction(t.text(AppTextKey.LabelCancel), paper, onDone, color = paper.inkFaint)
             }
             Spacer(Modifier.height(6.dp))
             Label(
-                if (refused) "not a number" else label ?: "no rate on file",
+                if (refused) t.text(AppTextKey.SettingsNotNumber) else label ?: t.text(AppTextKey.SettingsNoRate),
                 paper,
                 // Every state of a rate row is information, so every state is legible.
                 // inkGhost is for line work, never for a sentence.
