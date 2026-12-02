@@ -7,8 +7,8 @@
 **A trip's spending, remembered as photographs.** One shutter press in the shop, the
 figures settled at the end of the day.
 
-**[▶ Try it in a browser](https://armystay.github.io/ariadne/?seed=demo)** — no install, no account, no server.
-**[📱 Install the APK](https://github.com/ArmyStay/ariadne/releases)** · **[🎥 The demo, frame by frame](#the-screens)**
+▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo) — no install, no account, no server.
+📱 [**Install the APK**](https://github.com/ArmyStay/ariadne/releases) · 🎥 [**The demo, frame by frame**](#the-screens)
 
 <p align="center">
   <img src="docs/shots/demo-loop.gif" width="320" alt="Home, a receipt, an amount, the close-day total, the record, the trip card">
