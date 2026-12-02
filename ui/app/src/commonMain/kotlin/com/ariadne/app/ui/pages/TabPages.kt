@@ -71,11 +71,13 @@ import com.ariadne.app.TimelinePhase
 import com.ariadne.app.timelinePhase
 import com.ariadne.app.journeyProgress
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
 import com.ariadne.app.displayTitle
 import com.ariadne.app.formatHumanRange
 import com.ariadne.app.humanDate
+import com.ariadne.app.language
 import com.ariadne.app.humanShort
 import com.ariadne.design.Action
 import com.ariadne.design.Body
