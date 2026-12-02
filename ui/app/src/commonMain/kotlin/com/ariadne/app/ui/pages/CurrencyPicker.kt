@@ -369,8 +369,8 @@ public fun LanguageField(
                 }
                 if (results.isEmpty()) {
                     Body(
-                        "No language here is written that way. Setup is translated into ${SetupLanguage.translated.size}; " +
-                            "the other names are listed as their speakers write them.",
+                        "No language here is written that way. The setup pages and the core flow are translated " +
+                            "into ${SetupLanguage.translated.size}; the other names are listed as their speakers write them.",
                         paper,
                         color = paper.inkFaint,
                         size = 12.sp,
