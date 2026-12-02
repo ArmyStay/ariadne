@@ -46,7 +46,7 @@ public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
     val step = state.onboardingStep
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     val direction = if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
-    val stock = paper.copy(ground = if (paper.isNight) paper.bg else if (step == 0) Bone.OnboardingStockOpen else Bone.OnboardingStock)
+    val stock = paper.copy(ground = if (paper.isNight) paper.bg else if (step == 0) Color(0xFFF2F2F2) else Color(0xFFF7F7FA))
     val typeface = if (language in listOf("ta", "hi", "ar", "ja", "ko", "zh-Hans")) OnboardingTypeface(language) else null
     CompositionLocalProvider(LocalLayoutDirection provides direction, LocalReadingTypeface provides typeface) {
         Box(Modifier.fillMaxSize().background(stock.bg).windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), contentAlignment = Alignment.TopCenter) {
@@ -180,7 +180,7 @@ internal fun SetupPreferenceFields(
         }
         Body(copy(if (suggested) SetupText.Suggested else SetupText.CurrencyHelp), paper, size = 12.sp)
         if (currenciesOpen) {
-            val searchShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.RadiusSmall)
+            val searchShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 8.dp)
             // Search uses stable ISO codes, not English-only currency names.
             Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, searchShape).padding(14.dp)) {
                 if (query.isEmpty()) Body(copy(SetupText.SearchCurrency), paper, size = 14.sp, color = paper.inkFaint)
@@ -208,7 +208,7 @@ internal fun SetupPreferenceFields(
 
 @Composable
 private fun SetupField(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
-    val fieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.RadiusMedium)
+    val fieldShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 20.dp)
     Column(Modifier.fillMaxWidth().clip(fieldShape).border(1.dp, paper.edge, fieldShape).background(paper.raised, fieldShape)
         .tap(label, enabled = enabled, onClick = onClick).padding(14.dp)) {
         Body(label, paper, size = 12.sp)
@@ -222,7 +222,7 @@ private fun SetupField(label: String, value: String, paper: Paper, enabled: Bool
 
 @Composable
 internal fun SetupButton(text: String, paper: Paper, enabled: Boolean = true, onClick: () -> Unit) {
-    val buttonShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: Bone.RadiusSmall)
+    val buttonShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 10.dp)
     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(buttonShape).background(if (enabled) paper.blue else paper.sunk, buttonShape)
         .tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
         Text(text, color = if (enabled) paper.onBlue else paper.inkFaint, fontSize = 16.sp, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
@@ -236,12 +236,26 @@ internal fun SetupLink(text: String, paper: Paper, enabled: Boolean = true, onCl
         contentAlignment = Alignment.Center) { Body(text, paper, size = 13.sp) }
 }
 
-/*
- * The Settings copy of the setup fields is gone with this component.
- *
- * It is what pulled the six bundled script fonts onto the Settings page: a language
- * row set in the chosen script, its own Save button, and a card inside a page that
- * already had a language row and a currency row in the page's own design. First run
- * needs those fonts — somebody who cannot read English has to find their language
- * before the app is usable — and nothing after first run does.
- */
+/** Save explicitly; language changes do not rewrite an existing trip's currencies. */
+@Composable
+internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: Paper) {
+    var language by rememberSaveable(state.appLanguage) { mutableStateOf(state.appLanguage) }
+    var currency by rememberSaveable(state.homeCurrency) { mutableStateOf(state.homeCurrency) }
+    val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
+    CompositionLocalProvider(LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
+        LocalReadingTypeface provides OnboardingTypeface(language)) {
+        Leaf(paper = paper, inset = 14.dp, radius = 22.dp, tint = paper.raised, edge = paper.edge) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Title(copy(SetupText.Preferences), paper, size = 20.sp)
+                SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
+                    onLanguage = { language = it }, onCurrency = { currency = it })
+                SetupButton(copy(SetupText.Save), paper, !state.busy &&
+                    (language != state.appLanguage || currency != state.homeCurrency || !state.preferencesConfirmed)) {
+                    model.confirmSetup(language, currency, fromSettings = true)
+                }
+                if (state.onboardingError) Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 13.sp)
+                SetupLink(copy(SetupText.Replay), paper, !state.busy, model::replayIntro)
+            }
+        }
+    }
+}

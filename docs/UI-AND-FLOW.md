@@ -421,8 +421,12 @@ uses **Track your expenses effortlessly.**, a tilted illustrative card, three be
 the same travel style. All three retain actual text, semantic actions and RTL support.
 
 Currency suggestions still require an explicit primary-locale region. User preferences
-are saved before opening the first-trip form, without creating records. The 11 setup
-catalogues and script-font subsets are bundled. Full-app translations remain unfinished.
+are saved before opening the first-trip form, without creating records. The 12 setup
+catalogues and script-font subsets are bundled, and the core flow — Home, Timeline, Stats,
+More and Add expense — draws its own words from the same twelve catalogues
+(`tools/i18n/`, 201 keys). Legal wording, the reminder sheet, the assistant's replies and
+the Android document picker remain English and are labelled as such on screen.
+[LOCALIZATION-PLAN.md](LOCALIZATION-PLAN.md) lists what is left.
 Exact rendered fidelity must be reviewed against the new screenshots, not older checks.
 
 ### 5.1b Join a trip — `JoinPage.kt`, no bar

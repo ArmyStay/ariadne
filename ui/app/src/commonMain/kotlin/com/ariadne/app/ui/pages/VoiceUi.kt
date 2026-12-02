@@ -116,7 +116,7 @@ internal fun VoiceActivity(phase: VoiceEntryPhase, paper: Paper) {
             )
             Box(
                 Modifier.width(3.dp).height((5f + level * 9f).dp)
-                    .background(paper.blue, RoundedCornerShape(Bone.HairlineRadius)),
+                    .background(paper.blue, RoundedCornerShape(2.dp)),
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -177,7 +177,7 @@ private fun VoiceWaveformStrip(
                             speaking -> paper.blue
                             else -> paper.blue.copy(alpha = 0.55f)
                         },
-                        shape = RoundedCornerShape(Bone.HairlineRadius),
+                        shape = RoundedCornerShape(1.5.dp),
                     ),
             )
         }
@@ -277,30 +277,14 @@ internal fun MicDisc(
     description: String,
     extent: Dp = 52.dp,
     enabled: Boolean = true,
-    /** No fill: a hairline ring on whatever ground it sits on. */
-    ghost: Boolean = false,
     onClick: () -> Unit,
 ) {
     Box(
         Modifier
             .size(extent)
             .clip(CircleShape)
-            .background(
-                when {
-                    listening -> paper.blueWash
-                    ghost -> Color.Transparent
-                    else -> paper.raised
-                },
-            )
-            .border(
-                Bone.Hairline,
-                when {
-                    listening -> paper.blue.copy(alpha = 0.55f)
-                    ghost -> paper.onBlue.copy(alpha = 0.45f)
-                    else -> paper.edgeStrong
-                },
-                CircleShape,
-            )
+            .background(if (listening) paper.blueWash else paper.raised)
+            .border(Bone.Hairline, if (listening) paper.blue.copy(alpha = 0.55f) else paper.edgeStrong, CircleShape)
             .semantics { contentDescription = description }
             .tap("Say the amount", enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center,
@@ -309,7 +293,6 @@ internal fun MicDisc(
             color = when {
                 !enabled -> paper.inkGhost
                 listening -> paper.blue
-                ghost -> paper.onBlue.copy(alpha = 0.9f)
                 else -> paper.inkMid
             },
             extent = extent * 0.36f,
@@ -328,7 +311,7 @@ internal fun MicAction(
     paper: Paper,
     listening: Boolean,
     enabled: Boolean = true,
-    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: Bone.RadiusSmall,
+    corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: 14.dp,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(corner)
@@ -572,7 +555,7 @@ public fun VoiceOverlay(
                                         .tap("Clear spoken words") { voice.clearTranscript() }
                                         .padding(horizontal = 4.dp, vertical = 2.dp),
                                 ) {
-                                    Label("Clear", paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
+                                    Label("CLEAR", paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
                                 }
                             }
                         }
@@ -616,7 +599,7 @@ public fun VoiceOverlay(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Label("Detected", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+                                Label("DETECTED", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
                                 Body(
                                     if (remainder.isNotBlank()) "$formatted · $remainder" else formatted,
                                     paper,
@@ -679,7 +662,7 @@ public fun VoiceOverlay(
                         .border(Bone.Hairline, paper.edgeStrong)
                         .padding(horizontal = 26.dp, vertical = 24.dp),
                 ) {
-                    Label("Offline voice", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                    Label("OFFLINE VOICE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
                     Spacer(Modifier.height(10.dp))
                     Title("Voice note unavailable", paper, size = 24.sp, italic = true)
                     Spacer(Modifier.height(12.dp))
@@ -692,11 +675,16 @@ public fun VoiceOverlay(
     }
 }
 
-/*
- * `HomeVoicePanel` used to live here.
- *
- * It was an overlay that, on first composition, closed itself and navigated to the
- * manual form — a composable whose only job was to not be on screen. Home calls
- * `model.openManualEntryWithVoice()` directly now, and this file is the voice UI
- * rather than the voice UI plus a redirect.
- */
+/** Compatibility entry point: all Home dictation now opens the shared, review-before-save manual form. */
+@Composable
+internal fun HomeVoicePanel(
+    state: AppUiState,
+    model: AppModel,
+    paper: Paper,
+    onClose: () -> Unit,
+) {
+    LaunchedEffect(Unit) {
+        onClose()
+        model.openManualEntryWithVoice()
+    }
+}

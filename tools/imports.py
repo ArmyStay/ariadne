@@ -37,10 +37,14 @@ UNIT_SUFFIXES = {"sp", "dp", "em", "px"}
 IMPORT = re.compile(r"^import\s+([\w.]+)(?:\s+as\s+(\w+))?\s*$", re.M)
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.M)
 # A declaration this gate can see: top-level class/object/interface/fun/val/enum/typealias.
+#
+# `fun interface` was missing, and it is how the app declares the one type a page asks for
+# its words through: the file that imported it was reported as importing something the
+# package does not declare, which is the gate being wrong rather than the code.
 DECL = re.compile(
     r"^(?:@\w+(?:\([^)]*\))?\s+)*"
     r"(?:(?:public|internal|private|protected|actual|expect|inline|data|sealed|abstract|open|value|annotation|enum|const|suspend|operator|infix|tailrec|external|override)\s+)*"
-    r"(?:class|interface|object|fun|val|var|typealias|enum\s+class|annotation\s+class)\s+"
+    r"(?:class|interface|object|fun(?:\s+interface)?|val|var|typealias|enum\s+class|annotation\s+class)\s+"
     r"(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)",
     re.M,
 )

@@ -31,7 +31,6 @@ import com.ariadne.design.Label
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
 import com.ariadne.design.Title
-import com.ariadne.design.GrainOverlay
 import com.ariadne.design.TravelGlobeArtwork
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -65,8 +64,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.ariadne.app.AppModel
 import com.ariadne.app.Route
-import com.ariadne.app.ui.pages.BackButton
-import com.ariadne.app.ui.pages.BudgetPage
 import com.ariadne.app.ui.pages.CaptureOverlay
 import com.ariadne.app.ui.pages.CapturePage
 import com.ariadne.app.ui.pages.DetailPage
@@ -102,7 +99,6 @@ import com.ariadne.design.MotionPreference
 import com.ariadne.design.Paper
 import com.ariadne.model.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
-import com.ariadne.app.ui.pages.HowItWorksPage
 
 /**
  * The app: four tab destinations, pages that stack on top of them, one state
@@ -218,12 +214,6 @@ private fun AriadneContent(
                 .imePadding()
                 .onPreviewKeyEvent { event -> handleKey(event, model, route, state) },
         ) {
-            // The stock's tooth, over the whole page ground and under every control.
-            // Paper at 3% is not decoration: a flat #F8FAFC fill at six inches reads as
-            // glass, and the fibre is what makes it read as paper. It is drawn once for
-            // the frame rather than per page, so a page turn does not re-ink it.
-            GrainOverlay()
-
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     val reduceMotion = LocalMotionPreference.current.reduced
@@ -251,28 +241,19 @@ private fun AriadneContent(
                                 if (!reduceMotion) progress.animateTo(1f, spec)
                             }
                             Column(Modifier.fillMaxSize()) {
-                                // One back control in the whole app: the 44dp circular
-                                // outlined arrow at the top left. There used to be three
-                                // (an underlined "BACK TO X", a circular arrow, and both
-                                // stacked on New Trip), and the text one had to be told
-                                // where it came from — which is how a photograph opened
-                                // from a day ended up saying "BACK TO PREFERENCES".
-                                // A page that draws its own arrow sets `drawsOwnBack`.
                                 val parent = state.history.lastOrNull()
-                                if (parent != null && target.needsParentBack() && !target.drawsOwnBack()) {
-                                    Box(
-                                        Modifier.padding(
+                                if (parent != null && target.needsParentBack()) {
+                                    QuietAction(
+                                        "Back to ${parent.backLabel()}",
+                                        paper,
+                                        { model.back() },
+                                        modifier = Modifier.padding(
                                             start = if (wide) Bone.MarginWide else Bone.Margin,
-                                            top = 10.dp,
-                                            bottom = 2.dp,
+                                            top = 8.dp,
+                                            bottom = 4.dp,
                                         ),
-                                    ) {
-                                        BackButton(
-                                            paper = paper,
-                                            description = "Back to ${parent.backLabel()}",
-                                            onClick = { model.back() },
-                                        )
-                                    }
+                                        color = paper.inkSoft,
+                                    )
                                 }
                                 Box(Modifier.weight(1f)) {
                                     val transitionMod = if (isDetailExpansion) {
@@ -346,11 +327,7 @@ private fun AriadneContent(
                         onSelect = { tab -> model.go(tab.route()) },
                         onCapture = { model.openCapture() },
                         waiting = state.tripPending.size,
-                        waitingId = state.tripPending.firstOrNull()?.id,
                         captureEnabled = state.trip?.isClosed == false,
-                        // The badge is the queue: one tap opens the photographs that
-                        // still need a figure, wherever in the app you are.
-                        onOpenWaiting = { captureId -> model.openWaitingPhotograph(captureId) },
                     )
                 }
             }
@@ -524,14 +501,12 @@ private fun Destination(
         Route.Home -> HomePage(state, model, paper, wide)
         Route.Days -> TimelinePage(state, model, paper, wide)
         Route.Trip -> TimelinePage(state, model, paper, wide)
-        Route.Budget -> BudgetPage(state, model, paper, wide)
         Route.Stats -> StatsPage(state, model, paper, wide)
         Route.Preferences -> PreferencesPage(state, model, paper, wide, state.failureNote)
         Route.More -> MorePage(state, model, paper, wide)
         Route.ManualEntry -> ManualEntryPage(state, model, paper, wide)
         Route.DataExport -> DataExportPage(state, model, paper, wide)
         Route.PrivacyPolicy -> LegalPage(state, paper, wide, terms = false)
-        Route.HowItWorks -> HowItWorksPage(paper, wide)
         Route.Terms -> LegalPage(state, paper, wide, terms = true)
 
         Route.Capture -> CapturePage(
@@ -586,31 +561,15 @@ private fun Route.stackedFrom(parent: Route?): String? = when (this) {
     else -> null
 }
 
-/**
- * Pages that put their own arrow at the top left of their own column, because the
- * arrow belongs beside their own masthead rather than in the shell above it. Exactly
- * these, and the flag says which so the shell does not draw a second one.
- */
-private fun Route.drawsOwnBack(): Boolean = when (this) {
-    Route.NewTrip, Route.ManualEntry, Route.Preferences, Route.Settings, Route.Trips,
-    Route.Budget, Route.DataExport, Route.JoinTrip, Route.Handoff, Route.Search -> true
-    // The photograph draws its own arrow inside its own column, because the page also
-    // carries a save bar and its own margins; a shell arrow above it would be a second
-    // arrow in a different place.
-    is Route.Detail -> true
-    else -> false
-}
-
 private fun Route.needsParentBack(): Boolean = when (this) {
     // Trips owns the reference's icon-only back/add header; do not add a second back row.
-    Route.Home, Route.Days, Route.Trip, Route.Trips, Route.ManualEntry, Route.Stats, Route.More, Route.Capture, Route.Budget, is Route.Frame -> false
+    Route.Home, Route.Days, Route.Trip, Route.Trips, Route.ManualEntry, Route.Stats, Route.More, Route.Capture, is Route.Frame -> false
     else -> true
 }
 
 private fun Route.backLabel(): String = when (this) {
     Route.Home -> "Home"
     Route.Days, Route.Trip -> "Timeline"
-    Route.Budget -> "the trip"
     Route.Stats -> "Stats"
     Route.More -> "More"
     Route.Trips -> "the register"
@@ -626,7 +585,6 @@ private fun Route.backLabel(): String = when (this) {
     Route.ManualEntry -> "manual entry"
     Route.DataExport -> "data export"
     Route.PrivacyPolicy -> "privacy"
-    Route.HowItWorks -> "how Ariadne works"
     Route.Terms -> "terms"
     Route.Onboarding -> "the first page"
     Route.Capture -> "the shutter"
