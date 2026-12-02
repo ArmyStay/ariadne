@@ -633,7 +633,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     Label(t.text(AppTextKey.AddCategory), paper, color = paper.inkSoft)
                     Spacer(Modifier.height(8.dp))
                     ManualCategories(category, paper) { categoryName = if (category == it) null else it.name }
-                    if (category in state.trip.receiptRequiredCategories) {
+                    if (category != null && category in state.trip.receiptRequiredCategories) {
                         Spacer(Modifier.height(8.dp))
                         Body(
                             t.text(AppTextKey.AddReceiptRequired, "category" to t.text(categoryKey(category))),
