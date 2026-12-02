@@ -18,9 +18,10 @@ public data class CurrencyOption(
 /**
  * The currencies this build offers by name.
  *
- * Sixty-seven codes, which is every code [CurrencyCode] already knows how to
- * scale and symbol, so there is exactly one vocabulary: nothing can be chosen
- * here that the arithmetic does not already understand. The order is the order a
+ * A hundred and fifty-three codes, each with a name, a scale and a symbol, so the list
+ * and the arithmetic share one vocabulary. It is not the limit of what can be *used*:
+ * the picker offers any three-letter code as a row of its own, and a receipt decides
+ * what a receipt is in. This is the list of names, not the list of money. The order is the order a
  * traveller is likely to need them in — the home currencies first, then the
  * places people go — because a list sorted alphabetically would start in
  * Albania and put the baht on page three.
@@ -37,6 +38,18 @@ public object CurrencyCatalog {
         "BRL", "MXN", "ARS", "CLP", "COP", "PEN",
         "SAR", "QAR", "KWD", "BHD", "OMR", "JOD",
         "PYG", "XOF", "XAF",
+        // Countries the first sixty-six left out, and the reason a trip there had no
+        // currency to choose. Search reaches them; the order still starts with the
+        // places people go.
+        "RON", "BGN", "HRK", "RSD", "MKD", "ALL", "BAM", "MDL", "BYN", "UAH",
+        "AZN", "KGS", "TJS", "TMT", "AFN", "IRR", "IQD", "LBP", "SYP", "YER",
+        "AOA", "BWP", "BIF", "CDF", "CVE", "DJF", "ERN", "ETB", "GMD", "GNF",
+        "LSL", "LRD", "LYD", "MGA", "MWK", "MUR", "MZN", "NAD", "SLL", "SOS",
+        "SSP", "SDG", "SZL", "ZMW", "ZWL", "XPF", "BBD", "BSD", "BZD", "BMD",
+        "KYD", "XCD", "CRC", "CUP", "DOP", "GTQ", "HTG", "HNL", "JMD", "NIO",
+        "PAB", "TTD", "UYU", "VES", "BOB", "GYD", "SRD", "AWG", "ANG", "FJD",
+        "PGK", "SBD", "TOP", "VUV", "WST", "XDR", "MRU", "STN", "BND", "MOP",
+        "BTN", "MVR", "KPW", "SLE", "KMF", "SCR",
     )
 
     private val names: Map<String, String> = mapOf(
@@ -107,6 +120,92 @@ public object CurrencyCatalog {
         "PYG" to "Paraguayan guaraní",
         "XOF" to "West African CFA franc",
         "XAF" to "Central African CFA franc",
+        "RON" to "Romanian leu",
+        "BGN" to "Bulgarian lev",
+        "HRK" to "Croatian kuna",
+        "RSD" to "Serbian dinar",
+        "MKD" to "Macedonian denar",
+        "ALL" to "Albanian lek",
+        "BAM" to "Bosnian convertible mark",
+        "MDL" to "Moldovan leu",
+        "BYN" to "Belarusian ruble",
+        "UAH" to "Ukrainian hryvnia",
+        "AZN" to "Azerbaijani manat",
+        "KGS" to "Kyrgyzstani som",
+        "TJS" to "Tajikistani somoni",
+        "TMT" to "Turkmenistani manat",
+        "AFN" to "Afghan afghani",
+        "IRR" to "Iranian rial",
+        "IQD" to "Iraqi dinar",
+        "LBP" to "Lebanese pound",
+        "SYP" to "Syrian pound",
+        "YER" to "Yemeni rial",
+        "AOA" to "Angolan kwanza",
+        "BWP" to "Botswana pula",
+        "BIF" to "Burundian franc",
+        "CDF" to "Congolese franc",
+        "CVE" to "Cape Verdean escudo",
+        "DJF" to "Djiboutian franc",
+        "ERN" to "Eritrean nakfa",
+        "ETB" to "Ethiopian birr",
+        "GMD" to "Gambian dalasi",
+        "GNF" to "Guinean franc",
+        "LSL" to "Lesotho loti",
+        "LRD" to "Liberian dollar",
+        "LYD" to "Libyan dinar",
+        "MGA" to "Malagasy ariary",
+        "MWK" to "Malawian kwacha",
+        "MUR" to "Mauritian rupee",
+        "MZN" to "Mozambican metical",
+        "NAD" to "Namibian dollar",
+        "SLL" to "Sierra Leonean leone",
+        "SOS" to "Somali shilling",
+        "SSP" to "South Sudanese pound",
+        "SDG" to "Sudanese pound",
+        "SZL" to "Swazi lilangeni",
+        "ZMW" to "Zambian kwacha",
+        "ZWL" to "Zimbabwean dollar",
+        "XPF" to "CFP franc",
+        "BBD" to "Barbadian dollar",
+        "BSD" to "Bahamian dollar",
+        "BZD" to "Belize dollar",
+        "BMD" to "Bermudian dollar",
+        "KYD" to "Cayman Islands dollar",
+        "XCD" to "East Caribbean dollar",
+        "CRC" to "Costa Rican colón",
+        "CUP" to "Cuban peso",
+        "DOP" to "Dominican peso",
+        "GTQ" to "Guatemalan quetzal",
+        "HTG" to "Haitian gourde",
+        "HNL" to "Honduran lempira",
+        "JMD" to "Jamaican dollar",
+        "NIO" to "Nicaraguan córdoba",
+        "PAB" to "Panamanian balboa",
+        "TTD" to "Trinidad and Tobago dollar",
+        "UYU" to "Uruguayan peso",
+        "VES" to "Venezuelan bolívar",
+        "BOB" to "Bolivian boliviano",
+        "GYD" to "Guyanese dollar",
+        "SRD" to "Surinamese dollar",
+        "AWG" to "Aruban florin",
+        "ANG" to "Netherlands Antillean guilder",
+        "FJD" to "Fijian dollar",
+        "PGK" to "Papua New Guinean kina",
+        "SBD" to "Solomon Islands dollar",
+        "TOP" to "Tongan paʻanga",
+        "VUV" to "Vanuatu vatu",
+        "WST" to "Samoan tālā",
+        "XDR" to "IMF special drawing rights",
+        "MRU" to "Mauritanian ouguiya",
+        "STN" to "São Tomé and Príncipe dobra",
+        "BND" to "Brunei dollar",
+        "MOP" to "Macanese pataca",
+        "BTN" to "Bhutanese ngultrum",
+        "MVR" to "Maldivian rufiyaa",
+        "KPW" to "North Korean won",
+        "SLE" to "Sierra Leonean leone (new)",
+        "KMF" to "Comorian franc",
+        "SCR" to "Seychellois rupee",
     )
 
     /** Every currency in the catalogue, in the order above. */
@@ -130,18 +229,37 @@ public object CurrencyCatalog {
     public fun search(query: String, limit: Int = 40): List<CurrencyOption> {
         val q = query.trim().lowercase()
         if (q.isEmpty()) return all.take(limit)
+        val exact = mutableListOf<CurrencyOption>()
         val starts = mutableListOf<CurrencyOption>()
         val contains = mutableListOf<CurrencyOption>()
         for (option in all) {
             val code = option.code.lowercase()
             val name = option.name.lowercase()
             when {
+                code == q -> exact += option
                 code.startsWith(q) || name.startsWith(q) -> starts += option
                 code.contains(q) || name.contains(q) || option.symbol.lowercase() == q -> contains += option
             }
         }
-        return (starts + contains).take(limit)
+        return (exact + starts + contains).take(limit)
     }
+
+    /**
+     * A code as a row, whether or not this build wrote its name down.
+     *
+     * The picker is not a whitelist and must not behave like one: somebody who types
+     * `GEL` has told us the currency, and a list that answers "no match" is the list
+     * refusing a fact. What the catalogue adds is the name; what it must never do is
+     * decide whether a currency exists.
+     */
+    public fun describe(raw: String): CurrencyOption? {
+        val code = raw.trim().uppercase()
+        if (code.length != 3 || code.any { it !in 'A'..'Z' }) return null
+        return byCode[code] ?: CurrencyOption(code = code, name = "Three-letter code", symbol = CurrencyCode.of(code).symbol())
+    }
+
+    /** True when this build knows a name for [code], as opposed to only its shape. */
+    public fun isNamed(code: String): Boolean = byCode.containsKey(code.trim().uppercase())
 
     /**
      * Four codes worth showing as chips: the ones the trip actually uses, then

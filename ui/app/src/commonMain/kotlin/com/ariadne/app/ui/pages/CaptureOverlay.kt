@@ -144,11 +144,17 @@ public fun CaptureOverlay(
     var showGlasses by remember { mutableStateOf(false) }
     var showDays by remember { mutableStateOf(false) }
 
-    val camBg = Bone.CaptureWell
-    val camSurface = Bone.CaptureSurface
-    val camEdge = Color.White.copy(alpha = 0.16f)
-    val camInk = Bone.CaptureInk
-    val camSoft = Color.White.copy(alpha = 0.70f)
+    // The camera used to be dark in every theme, because a viewfinder wants a dark
+    // ground around it. That is still true of the frame itself — an image reads best
+    // against something darker than it — but it is not true of the page, which sat
+    // this dark while the rest of the book was warm paper, and looked like a different
+    // app. On light paper the well is now the page's own stock with the frame inset on
+    // it; at night it is the dark ground it always was.
+    val camBg = if (paper.isNight) Bone.CaptureWell else paper.bg
+    val camSurface = if (paper.isNight) Bone.CaptureSurface else paper.raised
+    val camEdge = if (paper.isNight) Color.White.copy(alpha = 0.16f) else paper.edgeStrong
+    val camInk = if (paper.isNight) Bone.CaptureInk else paper.ink
+    val camSoft = if (paper.isNight) Color.White.copy(alpha = 0.70f) else paper.inkSoft
 
     BoxWithConstraints(Modifier.fillMaxSize().background(camBg)) {
         val across = wide || maxWidth > maxHeight

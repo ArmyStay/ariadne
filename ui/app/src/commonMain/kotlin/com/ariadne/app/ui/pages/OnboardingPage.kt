@@ -236,26 +236,12 @@ internal fun SetupLink(text: String, paper: Paper, enabled: Boolean = true, onCl
         contentAlignment = Alignment.Center) { Body(text, paper, size = 13.sp) }
 }
 
-/** Save explicitly; language changes do not rewrite an existing trip's currencies. */
-@Composable
-internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: Paper) {
-    var language by rememberSaveable(state.appLanguage) { mutableStateOf(state.appLanguage) }
-    var currency by rememberSaveable(state.homeCurrency) { mutableStateOf(state.homeCurrency) }
-    val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
-    CompositionLocalProvider(LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
-        LocalReadingTypeface provides OnboardingTypeface(language)) {
-        Leaf(paper = paper, inset = 14.dp, radius = 22.dp, tint = paper.raised, edge = paper.edge) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Title(copy(SetupText.Preferences), paper, size = 20.sp)
-                SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
-                    onLanguage = { language = it }, onCurrency = { currency = it })
-                SetupButton(copy(SetupText.Save), paper, !state.busy &&
-                    (language != state.appLanguage || currency != state.homeCurrency || !state.preferencesConfirmed)) {
-                    model.confirmSetup(language, currency, fromSettings = true)
-                }
-                if (state.onboardingError) Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 13.sp)
-                SetupLink(copy(SetupText.Replay), paper, !state.busy, model::replayIntro)
-            }
-        }
-    }
-}
+/*
+ * The Settings copy of the setup fields is gone with this component.
+ *
+ * It is what pulled the six bundled script fonts onto the Settings page: a language
+ * row set in the chosen script, its own Save button, and a card inside a page that
+ * already had a language row and a currency row in the page's own design. First run
+ * needs those fonts — somebody who cannot read English has to find their language
+ * before the app is usable — and nothing after first run does.
+ */

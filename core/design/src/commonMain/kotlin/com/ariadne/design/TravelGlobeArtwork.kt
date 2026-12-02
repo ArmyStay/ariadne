@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import ariadne.core.design.generated.resources.Res
 import ariadne.core.design.generated.resources.home_globe
+import ariadne.core.design.generated.resources.home_globe_night
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -44,10 +46,23 @@ public fun TravelGlobeArtwork(
     edgeFade: Fade = Fade.None,
     paper: Paper? = null,
     grain: Boolean = false,
+    /**
+     * Override for which artwork to print. Null asks the palette: a page that has
+     * been handed a night [Paper] gets the night painting, and one that has not gets
+     * the day one. Passing this explicitly is for the places that deliberately print
+     * against the other ground — the navy balance panel, which is dark paper inside a
+     * light page and wants the day painting on it.
+     */
+    night: Boolean? = null,
 ) {
+    // A dark-mode page with the daylight painting on it is the mismatch this fixes:
+    // the art is the page's largest object, so it stays at the brightness it was
+    // painted for and everything drawn on top of it goes unreadable. Two paintings,
+    // chosen by the same fact that chose the paper.
+    val dark = night ?: paper?.isNight ?: isSystemInDarkTheme()
     Box(modifier) {
         Image(
-            painter = painterResource(Res.drawable.home_globe),
+            painter = painterResource(if (dark) Res.drawable.home_globe_night else Res.drawable.home_globe),
             contentDescription = null,
             modifier = Modifier.fillMaxSize().then(
                 if (edgeFade == Fade.None) {

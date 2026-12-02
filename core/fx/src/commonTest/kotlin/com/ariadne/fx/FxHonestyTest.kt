@@ -172,20 +172,24 @@ class RatesTest {
     private val usd = CurrencyCode.of("USD")
 
     private val body = """
-        {"amount":1.0,"base":"THB","date":"2026-11-20","rates":{"INR":2.5873,"JPY":4.4211}}
+        [{"date":"2026-11-20","base":"THB","quote":"INR","rate":2.5873},
+         {"date":"2026-11-20","base":"THB","quote":"JPY","rate":4.4211}]
     """.trimIndent()
 
     @Test
     fun the_url_asks_for_every_quote_at_once() {
         assertEquals(
-            "https://api.frankfurter.app/latest?from=THB&to=INR,USD",
+            "https://api.frankfurter.dev/v2/rates?base=THB&quotes=INR,USD",
             Frankfurter.url(thb, listOf(inr, usd)),
         )
     }
 
     @Test
     fun the_url_skips_the_base_currency_and_a_request_with_nothing_to_ask_for() {
-        assertEquals("https://api.frankfurter.app/latest?from=THB&to=USD", Frankfurter.url(thb, listOf(thb, usd)))
+        assertEquals(
+            "https://api.frankfurter.dev/v2/rates?base=THB&quotes=USD",
+            Frankfurter.url(thb, listOf(thb, usd)),
+        )
         assertNull(Frankfurter.url(thb, listOf(thb)))
     }
 
@@ -193,9 +197,33 @@ class RatesTest {
     fun a_historical_url_names_the_day() {
         val day = LocalDay.of(2026, 11, 20)
         assertEquals(
-            "https://api.frankfurter.app/2026-11-20?from=THB&to=INR",
+            "https://api.frankfurter.dev/v2/rates?base=THB&quotes=INR&date=2026-11-20",
             Frankfurter.urlForDay(thb, listOf(inr), day),
         )
+    }
+
+    /**
+     * The reason for v2 in one test.
+     *
+     * v1 (the old `api.frankfurter.app/latest`) published thirty currencies and answered
+     * a request naming any other one with a 200 whose `rates` object simply did not
+     * mention it. LKR, VND, TWD, MMK, AED, XOF — every one of them came back as "no
+     * rate" with no error, which is what "Update rates" reported as success. v2 prices
+     * them, and this pins the three shapes that used to be unreachable.
+     */
+    @Test
+    fun a_currency_the_old_endpoint_could_not_price_is_a_plain_row_now() {
+        val lkr = CurrencyCode.of("LKR")
+        val twd = CurrencyCode.of("TWD")
+        val parsed = Frankfurter.parse(
+            """[{"date":"2026-12-01","base":"INR","quote":"LKR","rate":3.6093},
+                {"date":"2026-12-01","base":"INR","quote":"TWD","rate":0.35668}]""",
+            inr,
+        )
+        val rates = parsed?.rates.orEmpty()
+        assertEquals(setOf(lkr, twd), rates.map { it.quote }.toSet())
+        assertEquals(3_609_300L, rates.first { it.quote == lkr }.rateScaled)
+        assertTrue(Frankfurter.isAllowedUrl(Frankfurter.url(inr, listOf(lkr, twd))!!))
     }
 
     @Test
@@ -212,7 +240,11 @@ class RatesTest {
 
     @Test
     fun the_base_currency_is_never_echoed_as_a_rate() {
-        val echo = """{"amount":1.0,"base":"THB","date":"2026-11-20","rates":{"THB":1.0,"INR":2.5873}}"""
+        // v2 does not normally echo the base, but a provider is free to send more than
+        // was asked for, and `FxTable` treats base → base as identity. A stored 1.0
+        // would be a claim about the provider rather than a conversion.
+        val echo = """[{"date":"2026-11-20","base":"THB","quote":"THB","rate":1.0},
+                       {"date":"2026-11-20","base":"THB","quote":"INR","rate":2.5873}]"""
         val parsed = Frankfurter.parse(echo, thb)
         assertEquals(listOf(inr), parsed?.rates?.map { it.quote })
     }
@@ -222,15 +254,18 @@ class RatesTest {
         assertNull(Frankfurter.parse(null, thb))
         assertNull(Frankfurter.parse("", thb))
         assertNull(Frankfurter.parse("<html>captive portal</html>", thb))
-        assertNull(Frankfurter.parse("""{"base":"THB","rates":{"INR":2.5}}""", thb)) // no date
-        assertNull(Frankfurter.parse("""{"date":"2026-11-20"}""", thb)) // no rates
-        assertNull(Frankfurter.parse("""{"date":"2026-11-20","rates":{}}""", thb)) // empty
-        assertNull(Frankfurter.parse("""{"date":"not-a-day","rates":{"INR":2.5}}""", thb))
+        // The v1 shape, which this app used to read: a nested object with no per-row
+        // dates. A body in the old format must not be mistaken for a rate any more.
+        assertNull(Frankfurter.parse("""{"amount":1.0,"base":"THB","date":"2026-11-20","rates":{"INR":2.5873}}""", thb))
+        assertNull(Frankfurter.parse("""[{"base":"THB","quote":"INR","rate":2.5}]""", thb)) // no date
+        assertNull(Frankfurter.parse("""[]""", thb)) // nothing at all
+        assertNull(Frankfurter.parse("""[{"date":"not-a-day","base":"THB","quote":"INR","rate":2.5}]""", thb))
     }
 
     @Test
     fun a_zero_or_negative_rate_is_dropped_rather_than_dividing_by_zero() {
-        val odd = """{"date":"2026-11-20","rates":{"INR":0,"USD":-1.5}}"""
+        val odd = """[{"date":"2026-11-20","base":"THB","quote":"INR","rate":0},
+                      {"date":"2026-11-20","base":"THB","quote":"USD","rate":-1.5}]"""
         assertNull(Frankfurter.parse(odd, thb))
     }
 

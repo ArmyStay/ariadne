@@ -1,7 +1,7 @@
 # Approved offline interface localization — outstanding work
 
 This is an implementation plan, **not a claim that the app is already translated**.
-The new setup flow now has eleven bundled catalogues, script-font subsets, RTL setup,
+The new setup flow now has twelve bundled catalogues, script-font subsets, RTL setup,
 a persisted language choice, and a Settings editor. A non-English selection explicitly
 warns that other app screens may still appear in English. It is **not** presented as
 finished full-app localization. See [ONBOARDING.md](ONBOARDING.md).
@@ -21,6 +21,14 @@ finished full-app localization. See [ONBOARDING.md](ONBOARDING.md).
 | ja | 日本語 | LTR |
 | zh-Hans | 简体中文 | LTR |
 | ar | العربية | RTL |
+| ru | Русский | LTR |
+
+The twelve are the eleven most-spoken languages with Polish and Tamil kept on purpose,
+plus Russian: a list built from world totals alone would drop the two places this app is
+actually used, and one that leaves out the eighth most-spoken language in the world is
+not a list of the most common. No bundled font subset is needed for Russian — the
+already-shipped `inter_tight` family covers Cyrillic — which is worth stating because the
+other scripts each cost a `.ttf`.
 
 Use bundled translations, **not** an inference model, remote translator, or runtime
 language-pack download. Only app-owned interface text is translated: never translate a
@@ -38,7 +46,7 @@ messages. This is why swapping a handful of labels is not “translate the entir
 
 Still required:
 1. Extract explicit keyed UI messages; separate user data and internal identifiers.
-2. Complete all eleven bundled catalogues, including dialogs, accessibility labels,
+2. Complete all twelve bundled catalogues, including dialogs, accessibility labels,
    validation, reminders, empty/error states, categories/currencies, privacy and terms.
 3. Extend the existing persisted setting (migration 8, settings/export/browser adapters)
    from its current clearly labelled setup coverage to full-app coverage.

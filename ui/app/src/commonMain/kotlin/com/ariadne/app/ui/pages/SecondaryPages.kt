@@ -186,14 +186,33 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(24.dp))
 
             MoreGroup(paper) {
-                MoreRow(Glyph.Share, "Export & backup", "Save or restore a local ZIP archive", paper) {
+                // Export lives on Stats now, beside the figures it exports, because that
+                // is the page where somebody is looking at a number and wants it out of
+                // the app. The row stays here as the shortcut it always was; the page it
+                // opens is unchanged.
+                MoreRow(Glyph.Share, "Export & backup", "Also on Stats, beside the totals", paper) {
                     model.go(Route.DataExport)
                 }
                 MoreRow(Glyph.Record, "How Ariadne works", "The ritual, the record, and what it will not do", paper) {
                     model.go(Route.HowItWorks)
                 }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            // The feedback form sits above the two legal pages rather than below a
+            // heading of its own: a person who has just read the privacy note is the
+            // person most likely to have something to say about it.
+            FeedbackCard(state, model, paper)
+
+            Spacer(Modifier.height(12.dp))
+
+            MoreGroup(paper) {
                 MoreRow(Glyph.Shield, "Privacy", "Nothing leaves this phone", paper) {
                     model.go(Route.PrivacyPolicy)
+                }
+                MoreRow(Glyph.Ledger, "Terms of use", "What this app is, and is not", paper) {
+                    model.go(Route.Terms)
                 }
             }
 
@@ -208,6 +227,107 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 Body("Made for one trip at a time", paper, color = paper.inkGhost, size = 12.sp, lineHeight = 17.sp)
             }
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/**
+ * The feedback form: a card that admits it cannot send anything.
+ *
+ * The app has no server, so the honest shape of "tell us" is a note the person writes
+ * here and copies into whatever channel they already use. That constraint is the
+ * design: the form states it once, at the top, rather than promising a ticket and
+ * producing a clipboard. What was here before was a heading, a topic field and a
+ * button with no feedback on the button's own result, laid on the page with nothing
+ * tying it together.
+ *
+ * The topics are the three things people actually write in, and the note opens with
+ * three prompts in the shape of a report — what I was doing, what happened, what I
+ * expected — because "describe the bug" is a question most people answer badly.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
+    val topics = listOf("Problem", "Suggestion", "Question")
+    var topic by rememberSaveable { mutableStateOf(topics.first()) }
+    var note by rememberSaveable { mutableStateOf("") }
+    val shape = RoundedCornerShape(Bone.RadiusMedium)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(paper.raised)
+            .border(Bone.Hairline, paper.edge, shape).padding(18.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Glyph.Heart, paper, size = 17.dp, color = paper.blue)
+            Spacer(Modifier.width(10.dp))
+            RowTitle("Tell us how it went", paper, size = 17.sp)
+            Spacer(Modifier.weight(1f))
+            Label("no account", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+        }
+        Spacer(Modifier.height(6.dp))
+        Body(
+            "Ariadne has no server, so this note is copied for you to paste wherever you like. " +
+                "Nothing is attached to it: not your trips, your amounts, or your photographs.",
+            paper,
+            color = paper.inkSoft,
+            size = 12.sp,
+            lineHeight = 17.sp,
+        )
+        Spacer(Modifier.height(14.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            topics.forEach { option ->
+                SelectableChip(
+                    label = option,
+                    selected = option == topic,
+                    paper = paper,
+                ) { topic = option }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Bone.RadiusSmall))
+                .background(paper.bg).border(Bone.Hairline, paper.edge)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        ) {
+            LineField(
+                label = "The note",
+                value = note,
+                placeholder = "What happened, and what you expected",
+                paper = paper,
+                onChange = { note = it.take(2000) },
+                textSize = 15.sp,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            QuietAction("Clear", paper, { note = ""; model.clearFeedbackCopy() }, color = paper.inkFaint)
+            Spacer(Modifier.weight(1f))
+            Label("${note.length}/2000", paper, color = paper.inkFaint, size = 9.sp, tracking = 0.6.sp)
+            Spacer(Modifier.width(12.dp))
+            PillButton(
+                label = if (state.feedbackCopied) "Copied" else "Copy the note",
+                paper = paper,
+                solid = true,
+            ) { model.copyFeedbackNote(note, topic) }
+        }
+        // The result is on the card, under the control that caused it. A button that
+        // either says "copied" in a place you are not looking or says nothing at all is
+        // how the old form left people pressing it twice.
+        val error = state.feedbackCopyError
+        when {
+            error != null -> {
+                Spacer(Modifier.height(10.dp))
+                Body(error, paper, color = paper.blue, size = 12.sp, lineHeight = 17.sp)
+            }
+            state.feedbackCopied -> {
+                Spacer(Modifier.height(10.dp))
+                Body(
+                    "Copied. $topic notes are read as they arrive — thank you.",
+                    paper,
+                    color = paper.inkSoft,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
+                )
+            }
         }
     }
 }
@@ -493,6 +613,57 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     }
                     Spacer(Modifier.height(6.dp))
                     CurrencyField("Another currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
+                }
+
+                // ── the rate this expense needs ───────────────────────────────
+                //
+                // The form used to accept a foreign amount silently and save a row that
+                // never reached the trip total, because conversion needs a rate and
+                // nothing had provided one. Rather than let that happen quietly, the
+                // form says which of the three states the pair is in, above the button
+                // that is about to act on it.
+                run {
+                    val typedCode = com.ariadne.model.CurrencyCode.parseOrNull(currency)
+                    val hasFigure = amount.any { it.isDigit() }
+                    val base = state.trip.baseCurrency
+                    if (typedCode != null && typedCode != base && hasFigure) {
+                        val saved = model.rateLabel(typedCode.code)
+                        val dateLabel = model.rateDateLabel(typedCode.code)
+                        Spacer(Modifier.height(12.dp))
+                        Leaf(
+                            paper = paper,
+                            tint = if (saved == null) paper.blueWash else paper.raised,
+                            edge = if (saved == null) paper.blueEdge else paper.edge,
+                            inset = 14.dp,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Glyph.Budget, paper, size = 15.dp, color = if (saved == null) paper.blue else paper.inkSoft)
+                                Spacer(Modifier.width(10.dp))
+                                Label(
+                                    if (saved == null) "No rate for this pair yet" else "In ${base.code}",
+                                    paper,
+                                    color = if (saved == null) paper.blue else paper.inkSoft,
+                                )
+                            }
+                            Spacer(Modifier.height(5.dp))
+                            Body(
+                                when {
+                                    saved != null -> "$saved${dateLabel?.let { " · $it" } ?: ""}"
+                                    state.canFetchRates -> "Saving will fetch ${typedCode.code} to ${base.code} and use it. " +
+                                        "If that fails the expense is still kept, and the trip total will say it is not counted."
+                                    else -> "This build cannot fetch rates. Set the rate in Settings, or this expense will be kept but left out of the trip total."
+                                },
+                                paper,
+                                color = paper.ink,
+                                size = 12.sp,
+                                lineHeight = 17.sp,
+                            )
+                            if (saved == null && state.canFetchRates) {
+                                Spacer(Modifier.height(8.dp))
+                                QuietAction("Fetch rates now", paper, { model.refreshRates() }, color = paper.blue)
+                            }
+                        }
+                    }
                 }
 
                 pendingVoiceAmount?.let { heard ->

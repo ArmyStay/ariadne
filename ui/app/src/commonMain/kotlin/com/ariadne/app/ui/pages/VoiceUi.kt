@@ -692,16 +692,11 @@ public fun VoiceOverlay(
     }
 }
 
-/** Compatibility entry point: all Home dictation now opens the shared, review-before-save manual form. */
-@Composable
-internal fun HomeVoicePanel(
-    state: AppUiState,
-    model: AppModel,
-    paper: Paper,
-    onClose: () -> Unit,
-) {
-    LaunchedEffect(Unit) {
-        onClose()
-        model.openManualEntryWithVoice()
-    }
-}
+/*
+ * `HomeVoicePanel` used to live here.
+ *
+ * It was an overlay that, on first composition, closed itself and navigated to the
+ * manual form — a composable whose only job was to not be on screen. Home calls
+ * `model.openManualEntryWithVoice()` directly now, and this file is the voice UI
+ * rather than the voice UI plus a redirect.
+ */

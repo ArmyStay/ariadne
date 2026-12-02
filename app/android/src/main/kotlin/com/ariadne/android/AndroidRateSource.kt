@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets
 /**
  * The one place Ariadne touches the network.
  *
- * A read-only GET to frankfurter.app, five seconds in each direction, closed in a
+ * A read-only GET to frankfurter.dev, five seconds in each direction, closed in a
  * `finally`. `HttpURLConnection` rather than an HTTP client library because this is
  * the whole of the requirement — one URL, one JSON body — and a new dependency for
  * it would need justifying line by line.
@@ -64,12 +64,16 @@ internal class AndroidRateSource : RateSource {
     private companion object {
         const val TIMEOUT_MILLIS = 5_000
         const val MAX_RESPONSE_BYTES = 64L * 1024L
-        val EXPECTED_PATH = Regex("/(?:latest|\\d{4}-\\d{2}-\\d{2})")
-        val EXPECTED_QUERY = Regex("from=[A-Z]{3}&to=[A-Z]{3}(?:,[A-Z]{3})*")
+        // The v2 shape, which is the only one that can price more than thirty
+        // currencies. Kept here as well as in `Frankfurter.isAllowedUrl` because this is
+        // the gate that actually runs before a socket is opened: a URL that fails it
+        // never reaches the network at all.
+        val EXPECTED_PATH = Regex("/v2/rates")
+        val EXPECTED_QUERY = Regex("base=[A-Z]{3}&quotes=[A-Z]{3}(?:,[A-Z]{3})*(?:&date=\\d{4}-\\d{2}-\\d{2})?")
 
         fun isAllowed(url: URL): Boolean =
             url.protocol == "https" &&
-                url.host == "api.frankfurter.app" &&
+                url.host == "api.frankfurter.dev" &&
                 (url.port == -1 || url.port == 443) &&
                 EXPECTED_PATH.matches(url.path) &&
                 EXPECTED_QUERY.matches(url.query.orEmpty())

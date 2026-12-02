@@ -1,13 +1,30 @@
 package com.ariadne.app.ui.pages
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ariadne.design.Bone
+import com.ariadne.design.Body
 import com.ariadne.design.Paper
+import com.ariadne.design.Rule
 import com.ariadne.design.SelectableChip
 import com.ariadne.model.Category
 import com.ariadne.model.CurrencyCatalog
@@ -79,20 +96,98 @@ internal fun CurrencyPicker(
     enabled: Boolean = true,
     onSelect: (String) -> Unit,
 ) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        CurrencyCatalog.shortlist(selected, tripCurrency).forEach { code ->
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val codes = CurrencyCatalog.shortlist(selected, tripCurrency)
+    Column(Modifier.fillMaxWidth()) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            codes.forEach { code ->
+                SelectableChip(
+                    label = code,
+                    selected = code == selected,
+                    paper = paper,
+                    enabled = enabled,
+                ) { onSelect(code) }
+            }
+            // The fourth chip is no longer a guess from the catalogue: it opens the
+            // search. Sixty-six currencies used to be the whole reachable world here,
+            // and a receipt from Tbilisi had no chip and no door.
             SelectableChip(
-                label = code,
-                selected = code == selected,
+                label = if (selected !in codes) selected else "Other…",
+                selected = selected !in codes || searching,
                 paper = paper,
                 enabled = enabled,
-            ) { onSelect(code) }
+            ) { searching = !searching; query = "" }
+        }
+        if (searching) {
+            Spacer(Modifier.height(10.dp))
+            CurrencySearchField(query, paper, enabled) { query = it }
+            Spacer(Modifier.height(6.dp))
+            val matches = CurrencyCatalog.search(query, limit = if (query.isBlank()) 4 else 6)
+            if (matches.isEmpty()) {
+                Body(
+                    "No currency here is called that. A three-letter code still works: " +
+                        "it is read from the receipt, whatever the list holds.",
+                    paper,
+                    color = paper.inkFaint,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
+                )
+            } else {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    matches.forEach { option ->
+                        SelectableChip(
+                            label = option.code,
+                            selected = option.code == selected,
+                            paper = paper,
+                            enabled = enabled,
+                        ) {
+                            onSelect(option.code)
+                            searching = false
+                            query = ""
+                        }
+                    }
+                }
+            }
         }
     }
+}
+
+/**
+ * One line of search, ruled like every other field.
+ *
+ * Local to this file rather than shared with the settings picker: the settings field
+ * searches a row list with names and symbols, this one searches for four chips, and the
+ * two were only ever going to diverge.
+ */
+@Composable
+private fun CurrencySearchField(query: String, paper: Paper, enabled: Boolean, onChange: (String) -> Unit) {
+    Box(Modifier.fillMaxWidth()) {
+        if (query.isEmpty()) {
+            Body("Search by code or name", paper, color = paper.inkFaint, size = 14.sp)
+        }
+        BasicTextField(
+            value = query,
+            onValueChange = { onChange(it.take(40)) },
+            enabled = enabled,
+            singleLine = true,
+            textStyle = TextStyle(fontFamily = Bone.Sans, color = paper.ink, fontSize = 14.sp),
+            cursorBrush = SolidColor(paper.blue),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "Search currencies" },
+        )
+    }
+    Spacer(Modifier.height(6.dp))
+    Rule(paper, color = paper.edge)
 }
 
 /**
