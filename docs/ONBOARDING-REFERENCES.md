@@ -45,8 +45,10 @@ it has no model-mutating test API. It captures welcome, expenses and preferences
 320/393/820/1280 widths. New screenshots must be visually reviewed before claiming an exact
 pixel match. OS status/navigation bars in references are not fabricated by the app.
 
-Full-app translations remain unfinished; the existing translated disclosure is retained.
-Reference intro copy has eleven bundled translations; script subsets were regenerated.
+The core flow is now translated into the same twelve languages (see
+[LOCALIZATION-PLAN.md](LOCALIZATION-PLAN.md)); legal wording and the reminder sheet remain
+English and are labelled on screen.
+Reference intro copy has twelve bundled translations; script subsets were regenerated.
 
 
 ## Browser integration found by the real gate
