@@ -255,7 +255,7 @@ public fun SegmentedControl(
                             Modifier
                         },
                     )
-                    .tap("Show $translated", role = androidx.compose.ui.semantics.Role.Tab) { onSelect(index) },
+                    .tap(LocalTextTranslation.current("Show $translated"), role = androidx.compose.ui.semantics.Role.Tab) { onSelect(index) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

@@ -58,9 +58,15 @@ def problems(pairs, cats):
     """Everything a catalogue can get wrong, as a list of sentences.
 
     Runs in the gate, not just at generation time: the file can be regenerated from a
-    catalogue with a dropped placeholder and still compile.
+    catalogue with a dropped placeholder and still compile. A key declared in two
+    sources is the same kind of wrong: the enum would carry it twice.
     """
     found = []
+    seen = set()
+    for key, _ in pairs:
+        if key in seen:
+            found.append(f"{key}: declared twice; the second declaration would duplicate the enum entry")
+        seen.add(key)
     for language in LANGUAGES:
         values = cats.get(language)
         if values is None:
@@ -89,13 +95,20 @@ def problems(pairs, cats):
 
 def render(pairs, cats):
     members = "\n".join(f"    {key}," for key, _ in pairs)
+    # One `by lazy` block per language. A single property initialiser would put every
+    # string of every language into `<clinit>`, and the JVM caps a method's bytecode at
+    # 64 KiB — a catalogue of this size does not fit (kotlinc: "Method too large").
+    # Each lazy block compiles to its own class, so the initialiser only builds twelve
+    # delegates.
     body = []
     for language in LANGUAGES:
-        body.append(f'        "{language}" to listOf(')
+        body.append(f'    private val {identifier(language)}: List<String> by lazy {{ listOf(')
         for value in cats[language]:
-            body.append(f'            "{escape(value)}",')
-        body.append("        ),")
-    joined = "\n".join(body)
+            body.append(f'        "{escape(value)}",')
+        body.append("    ) }")
+        body.append("")
+    lists = "\n".join(body)
+    entries = ",\n".join(f'        "{language}" to {identifier(language)}' for language in LANGUAGES)
     return f'''package com.ariadne.app
 
 /**
@@ -120,9 +133,10 @@ public enum class AppTextKey {{
 }}
 
 public object AppCopy {{
-    private val catalogues: Map<String, List<String>> = mapOf(
-{joined}
-    )
+{lists}
+    private val catalogues: Map<String, List<String>> by lazy {{ mapOf(
+{entries},
+    ) }}
 
     /** The stored tag, reduced to the twelve this app writes out. */
     public fun language(tag: String): String {{
@@ -143,6 +157,12 @@ public object AppCopy {{
     public fun coverage(language: String): Int = catalogues[language(language)]?.size ?: 0
 }}
 '''
+
+
+def identifier(language: str) -> str:
+    """A Kotlin identifier for a language tag: `zh-Hans` -> `zhHans`, `en` -> `en`."""
+    first, *rest = language.replace("_", "-").split("-")
+    return first.lower() + "".join(part.capitalize() for part in rest)
 
 
 def escape(value: str) -> str:

@@ -53,7 +53,10 @@ public fun Plate(
     modifier: Modifier = Modifier,
     caption: String? = null,
 ) {
-    Box(modifier.semantics { contentDescription = caption ?: "Plate study of ${subject.name}" }) {
+    // The default caption names the sketch for a screen reader; it is resolved here,
+    // in composition, because the semantics lambda is not a composable scope.
+    val plateCaption = caption ?: LocalTextTranslation.current("Plate study of ${subject.name.lowercase()}")
+    Box(modifier.semantics { contentDescription = plateCaption }) {
         // Ruled ground, very faint: the paper the drawing sits on.
         Canvas(Modifier.fillMaxSize()) {
             var y = 26f

@@ -67,7 +67,6 @@ KeypadBackspace	Backspace	நீக்கு	मिटाएँ	Retour arrière	
 KeypadTypePoint	Type the point	புள்ளியை தட்டச்செய்	बिंदु दर्ज करें	Saisir le point	Punkt eingeben	Wpisz kropkę	Escribe el punto	점 입력	点を入力	输入点号	أدخل النقطة	Ввести точку
 KeypadTypeDigit	Type {digit}	{digit} ஐ தட்டச்செய்	{digit} दर्ज करें	Saisir {digit}	{digit} eingeben	Wpisz {digit}	Escribe {digit}	{digit} 입력	{digit}を入力	输入 {digit}	أدخل {digit}	Ввести {digit}
 KeypadDeleteDigit	Delete a digit	இலக்கத்தை நீக்கு	अंक मिटाएँ	Supprimer un chiffre	Ziffer löschen	Usuń cyfrę	Borrar un dígito	숫자 지우기	数字を削除	删除一个数字	حذف رقم	Удалить цифру
-AddChooseCurrency	Choose trip currency	பயண நாணயத்தைத் தேர்ந்தெடுக்கவும்	यात्रा मुद्रा चुनें	Choisir la devise du voyage	Reisewährung wählen	Wybierz walutę podróży	Elegir la moneda del viaje	여행 통화 선택	旅行の通貨を選択	选择行程货币	اختر عملة الرحلة	Выберите валюту поездки
 NavBackTo	Back to {label}	{label} க்குத் திரும்பு	{label} पर वापस	Retour à {label}	Zurück zu {label}	Wstecz do {label}	Volver a {label}	{label}(으)로 돌아가기	{label}に戻る	返回{label}	العودة إلى {label}	Назад: {label}
 NavManualEntry	Manual entry	கைமுறை உள்ளிடு	मैनुअल एंट्री	Saisie manuelle	Manuelle Eingabe	Wpisy ręczne	Entrada manual	수동 입력	手動入力	手动录入	إدخال يدوي	Ручной ввод
 NavDataExport	Data export	தரவு ஏற்றுமதி	डेटा निर्यात	Export de données	Datenexport	Eksport danych	Exportación de datos	데이터 내보내기	データ書き出し	数据导出	تصدير البيانات	Экспорт данных
