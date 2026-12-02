@@ -314,10 +314,8 @@ fun main() {
 
     // ---- the exchange actually converts ------------------------------------
     //
-    // The FX engine was always exact and always had no input: `upsertRate` existed
-    // and nothing ever called it, so a THB amount silently stayed a THB amount and
-    // the trip total under-reported. These checks exist so that cannot happen
-    // again without a gate going red.
+    // Fixed reference values provide a baseline offline; a manual correction can
+    // still override one pair for the current trip.
     val fxGraph = AppGraph(FlowServices(), SystemClock())
     fxGraph.model.start()
     settle()
@@ -325,7 +323,7 @@ fun main() {
     fxGraph.model.commitDraft()
     settle()
 
-    check("no rate is on file to begin with", fxGraph.model.rateLabel("THB") == null)
+    check("the fixed baseline rate is available immediately", fxGraph.model.rateLabel("THB") != null)
     check("a bad rate is refused", fxGraph.model.setFxRate("THB", "abc") == false)
     check("a zero rate is refused", fxGraph.model.setFxRate("THB", "0") == false)
     check("a real rate is accepted", fxGraph.model.setFxRate("THB", "2.5") == true)
@@ -346,7 +344,7 @@ fun main() {
 
     fxGraph.model.clearFxRate("THB")
     settle()
-    check("clearing removes the rate", fxGraph.model.rateLabel("THB") == null)
+    check("clearing restores the fixed baseline rate", fxGraph.model.rateLabel("THB") != null)
     check("and it is gone from disk", fxGraph.store.allRatesSnapshot().isEmpty())
 
     // ---- a failed write is shown, not swallowed ----------------------------

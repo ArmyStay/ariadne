@@ -160,9 +160,7 @@ private class WasmServices : PlatformServices {
         "This browser stores trip data and receipt photos locally. Clearing site data removes the record; export a ZIP to keep a separate copy."
 
     override val rateDisclosure: String =
-        "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically."
-
-    override fun rateSource(): com.ariadne.fx.RateSource = BrowserRateSource
+        "Ariadne uses fixed reference rates for this MVP. They are not updated online; manual rate corrections stay in this browser."
 
     override fun store(): com.ariadne.store.Store =
         BrowserPersistentStore()

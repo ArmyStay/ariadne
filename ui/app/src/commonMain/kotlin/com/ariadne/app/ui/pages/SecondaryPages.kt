@@ -347,8 +347,8 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
     val voice = LocalVoiceEntry.current
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val ink = if (paper.isNight) paper.blueWash else androidx.compose.ui.graphics.Color(0xFF233B60)
-    val white = androidx.compose.ui.graphics.Color(0xFFF7F8FC)
+    val ink = if (paper.isNight) paper.blueWash else paper.blue
+    val white = Bone.Paper
     val fieldShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
     var active by remember { mutableStateOf(true) }
     androidx.compose.runtime.DisposableEffect(voice) {

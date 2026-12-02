@@ -1,6 +1,8 @@
 package com.ariadne.android
 
 import android.graphics.BitmapFactory
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
@@ -8,6 +10,55 @@ import android.graphics.pdf.PdfDocument
 import com.ariadne.app.BusinessPdfEntry
 import com.ariadne.model.Money
 import java.io.ByteArrayOutputStream
+
+private const val BUSINESS_PDF_RECEIPT_MAX_DIMENSION = 1_600
+
+/** Reduce the PDF's working set and embed a bounded JPEG, independent of source format. */
+internal fun compressBusinessPdfReceipt(bytes: ByteArray): ByteArray {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    require(bounds.outWidth > 0 && bounds.outHeight > 0) { "A receipt image could not be decoded; PDF was not saved." }
+
+    var sample = 1
+    while (maxOf(bounds.outWidth / sample, bounds.outHeight / sample) > BUSINESS_PDF_RECEIPT_MAX_DIMENSION * 2) {
+        sample *= 2
+    }
+    val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply {
+        inSampleSize = sample
+        inPreferredConfig = Bitmap.Config.ARGB_8888
+    }) ?: error("A receipt image could not be decoded; PDF was not saved.")
+
+    var scaled: Bitmap? = null
+    var flattened: Bitmap? = null
+    try {
+        val factor = minOf(
+            1f,
+            BUSINESS_PDF_RECEIPT_MAX_DIMENSION.toFloat() / maxOf(decoded.width, decoded.height),
+        )
+        val width = (decoded.width * factor).toInt().coerceAtLeast(1)
+        val height = (decoded.height * factor).toInt().coerceAtLeast(1)
+        val resized = if (width == decoded.width && height == decoded.height) decoded
+            else Bitmap.createScaledBitmap(decoded, width, height, true)
+        scaled = resized
+
+        val opaque = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        flattened = opaque
+        Canvas(opaque).apply {
+            drawColor(Color.WHITE)
+            drawBitmap(resized, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        return ByteArrayOutputStream().use { output ->
+            check(opaque.compress(Bitmap.CompressFormat.JPEG, 84, output)) {
+                "A receipt image could not be prepared; PDF was not saved."
+            }
+            output.toByteArray()
+        }
+    } finally {
+        flattened?.recycle()
+        if (scaled !== decoded) scaled?.recycle()
+        decoded.recycle()
+    }
+}
 
 /** Android-native Unicode text and photo rendering; never silently skips an unreadable receipt. */
 internal fun createBusinessReportPdf(tripName: String, entries: List<BusinessPdfEntry>): ByteArray {

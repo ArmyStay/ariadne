@@ -95,6 +95,10 @@ fun rememberAndroidDataArchiveExporter(context: Context): DataArchiveExporter {
         object : DataArchiveExporter {
             override val canImportZip: Boolean = true
             override val canExportBusinessPdf: Boolean = true
+            override suspend fun prepareBusinessPdfReceipt(bytes: ByteArray): ByteArray =
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    compressBusinessPdfReceipt(bytes)
+                }
             override suspend fun saveBusinessPdf(fileName: String, tripName: String, entries: List<com.ariadne.app.BusinessPdfEntry>): Boolean {
                 val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                     createBusinessReportPdf(tripName, entries)
