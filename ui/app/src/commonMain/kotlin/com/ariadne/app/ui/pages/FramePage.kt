@@ -337,6 +337,7 @@ private fun PhotoCard(
 /** What was kept, what is still owed, and where it is owed. */
 @Composable
 private fun SheetReadout(headline: String, subline: String, paper: Paper) {
+    val t = language()
     // A compact status module, visually separate from the photograph and the
     // decisions below. The inset rail makes the reassurance feel like a receipt
     // annotation rather than another headline competing with the image.

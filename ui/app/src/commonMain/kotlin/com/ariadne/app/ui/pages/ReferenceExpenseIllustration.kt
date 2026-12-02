@@ -21,14 +21,17 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.LocalLanguage
 import com.ariadne.app.OnboardingCopy
 import com.ariadne.app.SetupText
+import com.ariadne.app.AppTextKey
 import com.ariadne.design.*
 
 /** An explicitly illustrative trip, drawn as Compose UI; never stored or treated as real totals. */
 @Composable
 internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
+    val t = LocalLanguage.current
     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 13.dp)
         .clearAndSetSemantics { contentDescription = copy(SetupText.Sample) + ". " + copy(SetupText.TripExpenses) }) {
         Canvas(Modifier.align(Alignment.TopStart).offset(x = (-14).dp, y = 3.dp).size(26.dp)) {
@@ -70,9 +73,9 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
                 }
             }
             Spacer(Modifier.height(17.dp))
-            listOf(Triple(SetupText.Coffee, "12 Nov · Warsaw", "£4.00"),
-                Triple(SetupText.Train, "12 Nov · Warsaw", "£12.00"),
-                Triple(SetupText.Dinner, "11 Nov · Warsaw", "£24.00")).forEachIndexed { i, (label, date, amount) ->
+            listOf(Triple(SetupText.Coffee, t.text(AppTextKey.IllustrationTwelfth), "£4.00"),
+                Triple(SetupText.Train, t.text(AppTextKey.IllustrationTwelfth), "£12.00"),
+                Triple(SetupText.Dinner, t.text(AppTextKey.IllustrationEleventh), "£24.00")).forEachIndexed { i, (label, date, amount) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(.6.dp, paper.edge.copy(alpha = .45f), RoundedCornerShape(rowRadius))
                     .padding(7.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(38.dp).background(paper.blue.copy(alpha = .05f), CircleShape), contentAlignment = Alignment.Center) {

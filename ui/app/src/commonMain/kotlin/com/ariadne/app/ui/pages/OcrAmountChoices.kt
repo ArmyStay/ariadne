@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
 import com.ariadne.design.Label
 import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
@@ -18,8 +20,9 @@ import com.ariadne.model.Money
 @Composable
 internal fun OcrAmountChoices(candidates: List<AmountCandidate>, paper: Paper, onChoose: (AmountCandidate) -> Unit) {
     if (candidates.isEmpty()) return
+    val t = language()
     Column {
-        Label("Read from photo · strongest first", paper, color = paper.inkFaint)
+        Label(t.text(AppTextKey.OcrReadFromPhoto), paper, color = paper.inkFaint)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             candidates.forEachIndexed { index, candidate ->
                 val amount = Money.ofMinor(candidate.amountMinor).formatWithSymbol(candidate.currency)

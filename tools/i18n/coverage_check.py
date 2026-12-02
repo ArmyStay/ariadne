@@ -160,6 +160,37 @@ ALLOWED = {
         "museum": "a merchant-matching word", "ticket": "a merchant-matching word",
         "gallery": "a merchant-matching word",
     },
+    "app/ui/pages/ReferenceExpenseIllustration.kt": {
+        "tnum": "a font feature tag, not words",
+    },
+    "app/ui/pages/OnboardingPage.kt": {
+        "English": "the English language's own name, shown as a native name in the language picker",
+        "zh-Hans": "a BCP-47 tag compared against the chosen language, never drawn",
+    },
+    "app/ui/pages/PhotoPreview.kt": {
+        "demo:": "a prefix marking an illustrative demo plate, not words",
+    },
+    "app/ui/pages/TravelReferenceStyle.kt": {
+        "ARIADNE": "the brand wordmark",
+    },
+    "app/ui/pages/TripCardPng.kt": {
+        "A Trip Card image must have non-zero dimensions.": "a require() message, never drawn",
+    },
+    "app/ui/pages/Camera.kt": {
+        "Camera ready": "the platform camera's status sentinel: compared in the overlay, translated at render time",
+        "Camera unavailable": "the platform camera's default status, translated at render time",
+    },
+    "app/ui/pages/BudgetPage.kt": {
+        "tnum": "a font feature tag, not words",
+    },
+    "app/ui/AriadneApp.kt": {
+        "route": "an animation label", "startup": "an animation label", "phase": "an animation label",
+        "Key(": "the prefix stripped from an enum constant's name, never drawn",
+    },
+    "app/ui/pages/FramePage.kt": {
+        "I couldn't find a price in that. Try saying the amount, such as ‘twelve fifty’.":
+            "a voice reply: the speech model is English-only, so its answers stay English",
+    },
     "app/ui/pages/JoinPage.kt": {
         "AR1-K7QM-2X9B-4HDR-8TQP": "an example share code, not words",
     },
