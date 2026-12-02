@@ -34,9 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntSize
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.categoryKey
 import com.ariadne.app.displayTitle
-import com.ariadne.app.humanDate
+import com.ariadne.app.language
+import com.ariadne.app.paymentMethodKey
 import com.ariadne.app.Route
 import com.ariadne.app.registerDates
 import com.ariadne.design.Action
@@ -65,14 +68,22 @@ import com.ariadne.model.reviewBusinessExpenses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private val CardMonths = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
-private fun LocalDay.shortDate(): String = "$day ${CardMonths[month - 1]}"
+/** The audit trail's kind, as the store writes it: a TripEvent name, or DELETED. */
+private fun recordKindKey(kind: String): AppTextKey? = when (kind) {
+    "BEGIN_CLOSE" -> AppTextKey.AuditBeginClose
+    "FINISH_SETTLED" -> AppTextKey.AuditFinishSettled
+    "FINISH_UNSETTLED" -> AppTextKey.AuditFinishUnsettled
+    "CANCEL_CLOSE" -> AppTextKey.AuditCancelClose
+    "REOPEN" -> AppTextKey.AuditReopen
+    "DELETED" -> AppTextKey.AuditDeleted
+    else -> null
+}
 
 /** Static, printable editorial keepsake. All amounts belong to yours; theirs is a separate quotation. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val trip = state.trip ?: return
     val summary = state.tripSummary ?: return
     val exporter = LocalTripCardImageExporter.current
@@ -88,9 +99,9 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     ScrollingMargin(paper, wide, margin = if (wide) 72.dp else 20.dp, vertical = 24.dp, ground = paper.tripGround) { _ ->
         Label(
             when {
-                trip.isClosed -> "CLOSED KEEPSAKE · READ-ONLY"
-                trip.phase == TripPhase.CLOSING -> "NIGHTFALL CLOSING RITUAL"
-                else -> "LIVE JOURNEY RECORD"
+                trip.isClosed -> t.text(AppTextKey.CardClosedKeepsake)
+                trip.phase == TripPhase.CLOSING -> t.text(AppTextKey.CardClosingRitual)
+                else -> t.text(AppTextKey.CardLiveRecord)
             },
             paper,
             color = paper.blue,
@@ -100,9 +111,9 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         Spacer(Modifier.height(10.dp))
         Title(
             when {
-                trip.phase == TripPhase.CLOSING -> "Close the trip"
-                trip.isClosed -> "The Trip Card"
-                else -> "Trip summary"
+                trip.phase == TripPhase.CLOSING -> t.text(AppTextKey.CardCloseTheTrip)
+                trip.isClosed -> t.text(AppTextKey.CardTheTripCard)
+                else -> t.text(AppTextKey.CardTripSummary)
             },
             paper,
             size = if (wide) 42.sp else 34.sp,
@@ -111,9 +122,9 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         Spacer(Modifier.height(8.dp))
         Body(
             when {
-                trip.isClosed -> "Every figure below is frozen at the rate it carried when the journey closed."
-                trip.phase == TripPhase.CLOSING -> "The shutter is paused. Settle or explicitly mark the remaining frames before sealing the card."
-                else -> "A live proof of your journey so far. Close the trip when the final day is settled to seal and export the card."
+                trip.isClosed -> t.text(AppTextKey.CardLedeClosed)
+                trip.phase == TripPhase.CLOSING -> t.text(AppTextKey.CardLedeClosing)
+                else -> t.text(AppTextKey.CardLedeLive)
             },
             paper,
             color = paper.inkSoft,
@@ -126,25 +137,25 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (summary.unsettled.isNotEmpty()) {
                     Action(
-                        "Settle ${summary.unsettled.size} outstanding frames",
+                        t.count(summary.unsettled.size, AppTextKey.CardSettleOne, AppTextKey.CardSettleMany),
                         paper,
                         model::settleOutstandingTrip,
                         accent = true,
                     )
                     OutlineAction(
-                        "Close with ${summary.unsettled.size} frames marked unsettled",
+                        t.count(summary.unsettled.size, AppTextKey.CardCloseUnsettledOne, AppTextKey.CardCloseUnsettledMany),
                         paper,
                         { model.finishTripClosing(true) },
                     )
                 } else {
                     Action(
-                        "Close the trip · all frames settled",
+                        t.text(AppTextKey.CardCloseAllSettled),
                         paper,
                         { model.finishTripClosing(false) },
                         accent = true,
                     )
                 }
-                QuietAction("Cancel closing", paper, model::cancelTripClosing)
+                QuietAction(t.text(AppTextKey.CardCancelClosing), paper, model::cancelTripClosing)
             }
         }
 
@@ -172,67 +183,67 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         Spacer(Modifier.height(26.dp))
 
         if (trip.isClosed) {
-            SectionBreak("AMENDMENTS", paper, top = 4.dp, bottom = 12.dp)
+            SectionBreak(t.text(AppTextKey.CardAmendments), paper, top = 4.dp, bottom = 12.dp)
             LineField(
-                "Reason for reopening",
+                t.text(AppTextKey.CardReasonForReopening),
                 reopenReason,
-                "Why does the record need to change?",
+                t.text(AppTextKey.CardWhyChange),
                 paper,
                 onChange = { reopenReason = it.take(500) },
                 serif = false,
             )
             Spacer(Modifier.height(10.dp))
-            OutlineAction("Reopen the trip and record the reason", paper, { model.reopenTrip(reopenReason) })
+            OutlineAction(t.text(AppTextKey.CardReopenTrip), paper, { model.reopenTrip(reopenReason) })
             Spacer(Modifier.height(22.dp))
         }
 
-        SectionBreak("BUSINESS EXPENSE REVIEW", paper, top = 4.dp, bottom = 12.dp)
+        SectionBreak(t.text(AppTextKey.CardBusinessReview), paper, top = 4.dp, bottom = 12.dp)
         val reviewItems = reviewBusinessExpenses(state.dayCapturesAll.values.flatten())
         Leaf(paper = paper, inset = 18.dp) {
-            Title("Before you submit", paper, size = 21.sp)
+            Title(t.text(AppTextKey.CardBeforeYouSubmit), paper, size = 21.sp)
             Spacer(Modifier.height(5.dp))
-            Body("Review is optional and does not determine what your employer will reimburse. Only finished entries are checked.",
+            Body(t.text(AppTextKey.CardReviewOptional),
                 paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
             if (state.tripPending.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Body("${state.tripPending.size} entries still need review or settlement and may not appear in the expense spreadsheet.",
+                Body(t.count(state.tripPending.size, AppTextKey.CardPendingOne, AppTextKey.CardPendingMany),
                     paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
             }
             Spacer(Modifier.height(10.dp))
             if (reviewItems.isEmpty()) {
-                Body("No missing details found in finished expenses.", paper, color = paper.inkSoft, size = 13.sp)
+                Body(t.text(AppTextKey.CardNoMissing), paper, color = paper.inkSoft, size = 13.sp)
             } else {
-                Body("${reviewItems.size} ${if (reviewItems.size == 1) "entry has" else "entries have"} details to check:", paper, color = paper.inkSoft, size = 13.sp)
+                Body(t.count(reviewItems.size, AppTextKey.CardEntriesOne, AppTextKey.CardEntriesMany) , paper, color = paper.inkSoft, size = 13.sp)
                 reviewItems.forEach { item ->
                     Spacer(Modifier.height(10.dp))
                     Rule(paper, color = paper.edge)
                     Spacer(Modifier.height(8.dp))
-                    Body("${item.capture.localDate.humanDate()} · ${item.capture.merchant ?: "Expense"}", paper, size = 13.sp)
-                    Body(item.issues.joinToString(" · "), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
-                    QuietAction("Open entry", paper, { model.openDetail(item.capture.id) })
+                    Body("${item.capture.localDate.localizedShortDate()} · ${item.capture.merchant ?: t.text(AppTextKey.CardExpense)}", paper, size = 13.sp)
+                    Body(item.issues.joinToString(" · ") { t.text(it) }, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+                    QuietAction(t.text(AppTextKey.CardOpenEntry), paper, { model.openDetail(item.capture.id) })
                 }
             }
         }
         Spacer(Modifier.height(16.dp))
-        OutlineAction("Save expense spreadsheet (CSV)", paper, { model.exportBusinessCsv(textExporter) })
+        OutlineAction(t.text(AppTextKey.CardSaveSpreadsheet), paper, { model.exportBusinessCsv(textExporter) })
         Spacer(Modifier.height(6.dp))
-        Body("Actual settled expenses only. Receipt photos are not embedded in the spreadsheet.",
+        Body(t.text(AppTextKey.CardSpreadsheetNote),
             paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         Spacer(Modifier.height(10.dp))
         if (textExporter?.canExportBusinessPdf == true) {
-            OutlineAction(if (state.busy) "Preparing PDF…" else "Save PDF with receipts", paper,
+            OutlineAction(if (state.busy) t.text(AppTextKey.CardPreparingPdf) else t.text(AppTextKey.CardSavePdf), paper,
                 { model.exportBusinessPdf(textExporter) }, enabled = !state.busy)
-            Body("Includes actual settled expenses and their available receipt images. An unreadable photo stops the export.",
+            Body(t.text(AppTextKey.CardPdfNote),
                 paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         } else {
-            Body("PDF with receipts is currently available on Android only. Export the local archive for receipt photos on other devices.",
+            Body(t.text(AppTextKey.CardPdfAndroidOnly),
                 paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         }
         Spacer(Modifier.height(20.dp))
 
-        SectionBreak("KEEP OR SHARE YOUR COPY", paper, top = 4.dp, bottom = 12.dp)
+        SectionBreak(t.text(AppTextKey.CardKeepOrShare), paper, top = 4.dp, bottom = 12.dp)
         Body(
-            "Files are saved locally through your device; Ariadne never uploads them. CSV contains your entries only — treat merchant cells as plain text in spreadsheets.",
+            t.text(AppTextKey.CardFilesLocal),
             paper,
             color = paper.inkSoft,
             size = 13.sp,
@@ -242,7 +253,7 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
 
         if (trip.isClosed && exporter != null) {
             Action(
-                if (exporting) "Rendering keepsake PNG…" else "Save keepsake card PNG",
+                if (exporting) t.text(AppTextKey.CardRenderingPng) else t.text(AppTextKey.CardSavePng),
                 paper,
                 {
                     if (!exporting) {
@@ -256,15 +267,15 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                                     .trim('-')
                                     .ifBlank { "closed-trip" }
                                 message = if (exporter.savePng("Ariadne-$safeSlug-card.png", png)) {
-                                    "Keepsake card saved."
+                                    t.text(AppTextKey.CardSaved)
                                 } else {
-                                    "Save cancelled."
+                                    t.text(AppTextKey.CardSaveCancelled)
                                 }
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (failure: Exception) {
                                 model.tripCardExportFailed(failure)
-                                message = "Card could not be saved."
+                                message = t.text(AppTextKey.CardSaveFailed)
                             } finally {
                                 exporting = false
                             }
@@ -282,17 +293,17 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OutlineAction("Save CSV", paper, { model.exportTripText(textExporter, true) })
-            OutlineAction("Save text ledger", paper, { model.exportTripText(textExporter, false) })
+            OutlineAction(t.text(AppTextKey.CardSaveCsv), paper, { model.exportTripText(textExporter, true) })
+            OutlineAction(t.text(AppTextKey.CardSaveTextLedger), paper, { model.exportTripText(textExporter, false) })
         }
         Spacer(Modifier.height(6.dp))
-        QuietAction(if (state.cardCopied) "Text copied" else "Copy text ledger", paper, model::copyCardToClipboard)
+        QuietAction(if (state.cardCopied) t.text(AppTextKey.CardTextCopied) else t.text(AppTextKey.CardCopyTextLedger), paper, model::copyCardToClipboard)
         message?.let {
             Spacer(Modifier.height(8.dp))
             Body(it, paper, color = paper.blue, size = 13.sp)
         }
         Spacer(Modifier.height(8.dp))
-        QuietAction("Back to the trip", paper, { model.go(Route.Trip) })
+        QuietAction(t.text(AppTextKey.HandoffBackToTrip), paper, { model.go(Route.Trip) })
         Spacer(Modifier.height(28.dp))
     }
 }
@@ -308,6 +319,7 @@ private fun KeepsakeSheet(
     money: (Long) -> String,
     modifier: Modifier = Modifier,
 ) {
+    val t = language()
     val dayCount = summary.days.size.coerceAtLeast(1)
     val dailyAverage = summary.total / dayCount
     val remaining = trip.remainingAgainstBudget(summary.total)
@@ -329,7 +341,7 @@ private fun KeepsakeSheet(
             Column(Modifier.weight(1f)) {
                 Label(
                     buildString {
-                        append("ARIADNE LEDGER")
+                        append(t.text(AppTextKey.CardAriadneLedger))
                         trip.place?.takeIf { it.isNotBlank() }?.let { append(" · ").append(it) }
                     },
                     paper,
@@ -339,7 +351,7 @@ private fun KeepsakeSheet(
                 )
                 Spacer(Modifier.height(6.dp))
                 Label(
-                    "${trip.localizedRegisterDates(today)} · ${dayCount} ${if (dayCount == 1) "day" else "days"}",
+                    trip.localizedRegisterDates(today) + " · " + t.count(dayCount, AppTextKey.NewTripDayOne, AppTextKey.DayCount),
                     paper,
                     color = paper.inkSoft,
                     size = 10.sp,
@@ -349,9 +361,9 @@ private fun KeepsakeSheet(
             Stamp(
                 paper = paper,
                 text = when {
-                    trip.isClosed -> "CLOSED"
-                    trip.phase == TripPhase.CLOSING -> "CLOSING"
-                    else -> "OPEN"
+                    trip.isClosed -> t.text(AppTextKey.CardClosed)
+                    trip.phase == TripPhase.CLOSING -> t.text(AppTextKey.CardClosing)
+                    else -> t.text(AppTextKey.CardOpen)
                 },
             )
         }
@@ -363,7 +375,7 @@ private fun KeepsakeSheet(
         Spacer(Modifier.height(20.dp))
 
         // Settled headline figure
-        Label("YOUR SETTLED TOTAL · ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
+        Label(t.text(AppTextKey.CardYourSettledTotal, "code" to trip.baseCurrency.code), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(6.dp))
         Numeral(
             money(summary.total),
@@ -379,19 +391,19 @@ private fun KeepsakeSheet(
         // Three-column ledger summary strip
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Box(Modifier.weight(1f)) {
-                RailFigure("DAILY PACE", money(dailyAverage), paper, size = 15.sp)
+                RailFigure(t.text(AppTextKey.CardDailyPace), money(dailyAverage), paper, size = 15.sp)
             }
             Box(Modifier.weight(1f)) {
-                RailFigure("FRAMES KEPT", summary.frames.toString(), paper, size = 15.sp)
+                RailFigure(t.text(AppTextKey.CardFramesKept), summary.frames.toString(), paper, size = 15.sp)
             }
             Box(Modifier.weight(1f)) {
                 if (remaining != null) {
-                    val label = if (remaining >= 0L) "BUDGET ROOM" else "OVER FENCE"
+                    val label = t.text(if (remaining >= 0L) AppTextKey.CardBudgetRoom else AppTextKey.CardOverFence)
                     RailFigure(label, money(kotlin.math.abs(remaining)), paper, size = 15.sp)
                 } else {
                     RailFigure(
-                        "STATUS",
-                        if (summary.unsettled.isEmpty()) "All settled" else "${summary.unsettled.size} open",
+                        t.text(AppTextKey.CardStatus),
+                        if (summary.unsettled.isEmpty()) t.text(AppTextKey.CardAllSettled) else t.count(summary.unsettled.size, AppTextKey.CardOpenOne, AppTextKey.CardOpenMany),
                         paper,
                         size = 15.sp,
                     )
@@ -401,7 +413,7 @@ private fun KeepsakeSheet(
         if (summary.deleted > 0 || summary.unsettled.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             Body(
-                "${summary.frames} frames kept · ${summary.unsettled.size} unsettled · ${summary.deleted} deleted (audited)",
+                t.text(AppTextKey.CardFramesSummary, "frames" to summary.frames, "unsettled" to summary.unsettled.size, "deleted" to summary.deleted),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
@@ -417,7 +429,7 @@ private fun KeepsakeSheet(
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
                 Column {
-                    Label("OUTSIDE THE BASE TOTAL · UNCONVERTED", paper, color = paper.inkSoft, size = 9.sp)
+                    Label(t.text(AppTextKey.CardUnconverted), paper, color = paper.inkSoft, size = 9.sp)
                     Spacer(Modifier.height(6.dp))
                     summary.unconverted.forEach { row ->
                         val amt = row.amountMinor?.let { row.currency?.let { c -> Money.ofMinor(it).formatWithSymbol(c) } } ?: "—"
@@ -429,7 +441,7 @@ private fun KeepsakeSheet(
 
         // Daily rhythm chart + day-by-day rows
         Spacer(Modifier.height(26.dp))
-        Label("DAILY RHYTHM · ${trip.baseCurrency.code}", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+        Label(t.text(AppTextKey.CardDailyRhythm, "code" to trip.baseCurrency.code), paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(12.dp))
         val maxDay = summary.days.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
         val sunkLine = paper.edge
@@ -438,7 +450,7 @@ private fun KeepsakeSheet(
             Modifier
                 .fillMaxWidth()
                 .height(92.dp)
-                .semantics { contentDescription = "Daily spending chart; exact dates and figures below" },
+                .semantics { contentDescription = t.text(AppTextKey.CardChartDescription) },
         ) {
             drawLine(sunkLine, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
             drawLine(sunkLine, Offset(0f, size.height * 0.5f), Offset(size.width, size.height * 0.5f), strokeWidth = 0.5.dp.toPx())
@@ -457,18 +469,18 @@ private fun KeepsakeSheet(
         }
         Spacer(Modifier.height(8.dp))
         summary.days.forEach { (day, minor) ->
-            FigureRow(day.shortDate(), money(minor), paper)
+            FigureRow(day.localizedShortDate(), money(minor), paper)
         }
 
         // Category breakdown
         if (summary.categories.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Label("BY CATEGORY", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+            Label(t.text(AppTextKey.CardByCategory), paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(8.dp))
             val maxCategory = summary.categories.maxOfOrNull { it.baseMinor }?.coerceAtLeast(1L) ?: 1L
             summary.categories.forEach { category ->
                 val share = if (summary.total > 0L) ((category.baseMinor * 100L + summary.total / 2) / summary.total) else 0L
-                val title = "${category.category?.label ?: "Uncategorised"} · $share%"
+                val title = (category.category?.let { t.text(categoryKey(it)) } ?: t.text(AppTextKey.CardUncategorised)) + " · $share%"
                 FigureRow(title, money(category.baseMinor), paper)
                 Canvas(Modifier.fillMaxWidth().height(4.dp)) {
                     drawRect(sunkLine, size = size)
@@ -483,27 +495,27 @@ private fun KeepsakeSheet(
 
         // Payment tender split
         Spacer(Modifier.height(20.dp))
-        Label("TENDER · SETTLED AMOUNTS", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+        Label(t.text(AppTextKey.CardTender), paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(6.dp))
         listOf(PaymentMethod.CASH, PaymentMethod.CARD, null).forEach { payment ->
             val amount = summary.payments[payment] ?: 0L
             if (amount > 0L || payment != null) {
-                FigureRow(payment?.label ?: "Unspecified", money(amount), paper)
+                FigureRow(payment?.let { t.text(paymentMethodKey(it)) } ?: t.text(AppTextKey.CardUnspecified), money(amount), paper)
             }
         }
 
         // Unsettled items if any
         if (summary.unsettled.isNotEmpty()) {
             Spacer(Modifier.height(22.dp))
-            Label("UNSETTLED FRAMES · ${summary.unsettled.size}", paper, color = paper.ink, size = 9.sp, tracking = 1.6.sp)
+            Label(t.text(AppTextKey.CardUnsettledFrames, "count" to summary.unsettled.size), paper, color = paper.ink, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(8.dp))
             summary.unsettled.forEach { row ->
                 val figure = row.amountMinor?.let { value ->
                     row.currency?.let { Money.ofMinor(value).formatWithSymbol(it) }
-                } ?: "amount missing"
-                val reason = if (row.integrityIssues.isNotEmpty()) "integrity review needed" else "not settled"
+                } ?: t.text(AppTextKey.CardAmountMissing)
+                val reason = t.text(if (row.integrityIssues.isNotEmpty()) AppTextKey.CardIntegrityNeeded else AppTextKey.CardNotSettled)
                 Body(
-                    "${row.localDate.shortDate()} · ${row.merchant ?: row.id} · $figure · $reason",
+                    "${row.localDate.localizedShortDate()} · ${row.merchant ?: row.id} · $figure · $reason",
                     paper,
                     color = paper.inkMid,
                     size = 13.sp,
@@ -516,10 +528,10 @@ private fun KeepsakeSheet(
         Spacer(Modifier.height(24.dp))
         Rule(paper, color = paper.edgeStrong)
         Spacer(Modifier.height(18.dp))
-        Label("COMPANIONS · QUOTED BESIDE YOURS, NEVER SUMMED", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+        Label(t.text(AppTextKey.CardCompanions), paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
         Spacer(Modifier.height(8.dp))
         if (summary.travellers.isEmpty()) {
-            Body("Solo ledger — no companion share codes pasted.", paper, color = paper.inkFaint, size = 13.sp)
+            Body(t.text(AppTextKey.CardSoloLedger), paper, color = paper.inkFaint, size = 13.sp)
         } else {
             summary.travellers.forEach { traveller ->
                 Spacer(Modifier.height(6.dp))
@@ -528,7 +540,7 @@ private fun KeepsakeSheet(
                 traveller.entries.forEach { row ->
                     val tag = row.merchantInitials?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
                     Body(
-                        "${row.day.shortDate()} · ${Money.ofMinor(row.amountMinor).formatWithSymbol(row.currency)}$tag",
+                        "${row.day.localizedShortDate()} · ${Money.ofMinor(row.amountMinor).formatWithSymbol(row.currency)}$tag",
                         paper,
                         color = paper.inkMid,
                         size = 13.sp,
@@ -542,15 +554,16 @@ private fun KeepsakeSheet(
             Spacer(Modifier.height(22.dp))
             Rule(paper)
             Spacer(Modifier.height(14.dp))
-            Label("AUDIT TRAIL", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.5.sp)
+            Label(t.text(AppTextKey.CardAuditTrail), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.5.sp)
             Spacer(Modifier.height(6.dp))
             recordLines.forEach { line ->
                 val date = LocalDay.fromEpochDay(line.at / 86_400_000).localizedDate()
                 val hour = (line.at / 3_600_000 % 24).toString().padStart(2, '0')
                 val minute = (line.at / 60_000 % 60).toString().padStart(2, '0')
                 val reasonSuffix = line.reason.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                val kind = recordKindKey(line.kind)?.let { t.text(it) } ?: line.kind.lowercase().replace('_', ' ')
                 Body(
-                    "$date $hour:$minute UTC · ${line.kind.lowercase().replace('_', ' ')}$reasonSuffix",
+                    "$date $hour:$minute" + " UTC · " + kind + reasonSuffix,
                     paper,
                     color = paper.inkFaint,
                     size = 11.sp,
@@ -563,8 +576,8 @@ private fun KeepsakeSheet(
         Rule(paper, color = paper.edgeStrong)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Label("KEPT LOCALLY ON DEVICE", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
-            Label("ARIADNE · ${trip.startDate.year}", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
+            Label(t.text(AppTextKey.CardKeptLocally), paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
+            Label("ARIADNE · " + trip.startDate.year, paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
         }
     }
 }
