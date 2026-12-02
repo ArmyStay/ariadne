@@ -11,6 +11,21 @@ public object LedgerExport {
                 .joinToString(",", transform = ::escape)).append("\r\n")
         }
     }
+    /** Spreadsheet-compatible actual expense lines only; never includes forecasts or other travellers. */
+    public fun businessCsv(captures: List<Capture>): String = buildString {
+        append("date,merchant,amount,currency,category,payment_method,reimbursable,receipt_recorded\r\n")
+        captures.asSequence().filter { it.countsTowardTotal && it.hasAmount }
+            .sortedWith(compareBy<Capture> { it.localDate.iso }.thenBy { it.createdAt }.thenBy { it.id })
+            .forEach { row ->
+                val currency = row.currency ?: return@forEach
+                val amount = row.amountMinor ?: return@forEach
+                val fields = listOf(row.localDate.iso, spreadsheetText(row.merchant.orEmpty()),
+                    Money.ofMinor(amount).format(currency, grouping = false), currency.code,
+                    row.category?.label.orEmpty(), row.paymentMethod?.label.orEmpty(),
+                    row.reimbursable?.toString().orEmpty(), row.photoPresent.toString())
+                append(fields.joinToString(",", transform = ::escape)).append("\r\n")
+            }
+    }
     private fun spreadsheetText(value: String): String = if (value.firstOrNull() in listOf('\t', '\r', '\n') ||
         value.trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'$value" else value
 
@@ -35,3 +50,19 @@ public object LedgerExport {
         lines.forEach { appendLine("${it.at} UTC epoch ms | ${it.kind} | ${it.reason}") }
     }
 }
+
+/** Informational checks only: company policies and reimbursement decisions remain with the user. */
+public data class ExpenseReviewItem(public val capture: Capture, public val issues: List<String>)
+
+public fun reviewBusinessExpenses(captures: List<Capture>): List<ExpenseReviewItem> =
+    captures.asSequence().filter { it.state.isFinished && !it.markedNoAmount }
+        .mapNotNull { capture ->
+            val issues = buildList {
+                if (!capture.hasAmount) add("Missing amount or currency")
+                if (capture.category == null) add("Missing category")
+                if (!capture.photoPresent) add("No receipt photo recorded")
+                if (DayReconciliation.pending(capture)) add("Not settled")
+            }
+            if (issues.isEmpty()) null else ExpenseReviewItem(capture, issues)
+        }.sortedWith(compareBy<ExpenseReviewItem> { it.capture.localDate.iso }.thenBy { it.capture.createdAt }.thenBy { it.capture.id })
+        .toList()

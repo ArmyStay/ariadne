@@ -2,6 +2,7 @@ package com.ariadne.search
 
 import com.ariadne.model.Capture
 import com.ariadne.model.CaptureState
+import com.ariadne.model.Category
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.LocalDay
 import kotlin.test.Test
@@ -38,6 +39,22 @@ class SearchIndexTest {
                 capture("gift", "Night Market", null, null, createdAt = 40),
             ),
         )
+    }
+
+    @Test
+    fun natural_queries_filter_category_date_and_currency() {
+        val tuesday = LocalDay.of(2026, 12, 1)
+        val idx = SearchIndex().apply { rebuild(listOf(
+            capture("taxi", "Cab", 150000, day = tuesday).copy(category = Category.Transport),
+            capture("food", "Cafe", 150000, day = tuesday).copy(category = Category.Food),
+            capture("other_currency", "Cafe", 150000, currency = "USD", day = tuesday).copy(category = Category.Food),
+            capture("small", "Cafe", 10000, day = tuesday).copy(category = Category.Food),
+        )) }
+        val today = LocalDay.of(2026, 12, 2)
+        assertEquals(listOf("taxi"), idx.search("taxi receipts from Tuesday", today = today).map { it.id })
+        assertEquals(listOf("food"), idx.search("meals over ₹1,000", today = today).map { it.id })
+        assertEquals(listOf("small"), idx.search("food from yesterday under INR200", today = today).map { it.id })
+        assertTrue(idx.search("taxi from 2026-12-03", today = today).isEmpty())
     }
 
     @Test
