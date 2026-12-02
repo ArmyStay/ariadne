@@ -1087,6 +1087,52 @@ public class AppModel(
         scope.launch { store.setReimbursable(id, value); refreshDetailMetadata() }
     }
 
+    /** Export actual expenses with receipt images. Unreadable receipt files abort the export. */
+    public fun exportBusinessPdf(exporter: DataArchiveExporter?) {
+        val trip = _state.value.trip ?: return
+        if (exporter?.canExportBusinessPdf != true) { say("PDF export is unavailable on this device."); return }
+        if (_state.value.busy) return
+        scope.launch {
+            _state.value = _state.value.copy(busy = true)
+            try {
+                val rows = store.capturesForTrip(trip.id).filter { it.countsTowardTotal && it.hasAmount }
+                    .sortedWith(compareBy<Capture> { it.localDate.iso }.thenBy { it.createdAt }.thenBy { it.id })
+                require(rows.size <= 200) { "PDF reports are limited to 200 expenses." }
+                var totalBytes = 0L
+                val entries = rows.map { capture ->
+                    val bytes = if (capture.photoPresent || capture.photoPath.isNotBlank()) {
+                        require(capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")) {
+                            "A receipt has no exportable photo."
+                        }
+                        files?.read(capture.photoPath) ?: error("A receipt photo could not be read; PDF was not saved.")
+                    } else null
+                    totalBytes += bytes?.size ?: 0
+                    require(totalBytes <= 64L * 1024 * 1024) { "Receipt photos exceed the 64 MB PDF limit." }
+                    BusinessPdfEntry(capture, bytes)
+                }
+                val saved = exporter.saveBusinessPdf("ariadne-${archiveSafeName(trip.name)}-expenses.pdf", trip.name, entries)
+                say(if (saved) "Expense report saved locally." else "PDF save cancelled or unavailable.")
+            } catch (failure: CancellationException) { throw failure }
+            catch (failure: Exception) { report(failure); say(failure.message ?: "The PDF report could not be saved.") }
+            finally { _state.value = _state.value.copy(busy = false) }
+        }
+    }
+
+    /** An actuals-only CSV for spreadsheet tools; photographs remain in the local archive. */
+    public fun exportBusinessCsv(exporter: DataArchiveExporter?) {
+        val trip = _state.value.trip ?: return
+        if (exporter == null) { say("File export is unavailable here."); return }
+        scope.launch {
+            try {
+                val rows = store.capturesForTrip(trip.id)
+                val text = com.ariadne.model.LedgerExport.businessCsv(rows)
+                val saved = exporter.saveText("ariadne-${archiveSafeName(trip.name)}-expenses.csv", text, "text/csv")
+                say(if (saved) "Expense spreadsheet saved locally." else "Save cancelled or unavailable.")
+            } catch (failure: CancellationException) { throw failure }
+            catch (failure: Exception) { report(failure); say("The expense spreadsheet could not be saved.") }
+        }
+    }
+
     public fun exportTripText(exporter: DataArchiveExporter?, csv: Boolean) {
         val trip = _state.value.trip ?: return
         if (exporter == null) { say("File export is unavailable here. Copy the text ledger instead."); return }
@@ -1856,6 +1902,8 @@ public class AppModel(
                 detailAmountEdited = false,
                 detail = capture,
                 ocrCandidates = _state.value.ocrCandidates + (capture.id to extraction.candidatesFor(capture.id)),
+                ocrSuggestedDate = extraction.suggestedDateFor(capture.id),
+                ocrTaxHint = extraction.taxHintFor(capture.id),
                 detailAmount = amountBuffer(capture),
                 detailMerchant = capture.merchant ?: "",
                 detailNote = capture.note ?: "",
@@ -2079,6 +2127,9 @@ public class AppModel(
             _state.value = _state.value.copy(
                 busy = false,
                 detail = fresh ?: _state.value.detail,
+                ocrCandidates = _state.value.ocrCandidates + (capture.id to extraction.candidatesFor(capture.id)),
+                ocrSuggestedDate = extraction.suggestedDateFor(capture.id),
+                ocrTaxHint = extraction.taxHintFor(capture.id),
                 detailAmountEdited = false,
                 detailAmount = fresh?.let(::amountBuffer).orEmpty(),
                 detailMerchant = fresh?.merchant ?: "",
@@ -2336,7 +2387,7 @@ public class AppModel(
     // -- search ------------------------------------------------------------
 
     public fun search(query: String) {
-        val results = index.search(query)
+        val results = index.search(query, today = clock.today())
         _state.value = _state.value.copy(searchQuery = query, searchResults = results)
     }
 
@@ -3113,6 +3164,20 @@ public class AppModel(
         loadTripDays(trip)
     }
 
+    /** Ignore or restore a pattern for this session; changing the choice recomputes the forecast. */
+    public fun dismissRecurringPattern(merchant: String, currency: CurrencyCode) {
+        val trip = _state.value.trip ?: return
+        val key = com.ariadne.model.recurringPatternKey(trip.id, merchant, currency) ?: return
+        _state.value = _state.value.copy(dismissedRecurringPatterns = _state.value.dismissedRecurringPatterns + key, tripProjection = null)
+        scope.launch { loadTripDays(trip) }
+    }
+
+    public fun restoreRecurringPatterns() {
+        val trip = _state.value.trip ?: return
+        _state.value = _state.value.copy(dismissedRecurringPatterns = _state.value.dismissedRecurringPatterns.filterNot { it.tripId == trip.id }.toSet(), tripProjection = null)
+        scope.launch { loadTripDays(trip) }
+    }
+
     /**
      * The whole trip in one pass: two queries, grouped by day.
      *
@@ -3141,9 +3206,36 @@ public class AppModel(
         val closedDayTotals = store.dayCards(trip.id).filter { it.isClosed }.associate { day ->
             day.localDate to (figures[day.localDate.iso] ?: 0L)
         }
+        val today = clock.today()
+        val allConverted = tripTally.unconvertedCount == 0
+        val recurringInputs = com.ariadne.model.recurringExpenses(confirmed, today).filter { pattern ->
+            com.ariadne.model.recurringPatternKey(trip.id, pattern.merchant, pattern.currency) !in _state.value.dismissedRecurringPatterns
+        }.mapNotNull { pattern ->
+            val matching = confirmed.filter {
+                it.currency == pattern.currency && it.localDate <= today &&
+                    com.ariadne.model.MerchantMemory.key(it.merchant) == com.ariadne.model.MerchantMemory.key(pattern.merchant)
+            }
+            val last = matching.filter { it.localDate == pattern.lastDate }.singleOrNull() ?: return@mapNotNull null
+            val latest = Tally(fx, trip.baseCurrency).total(listOf(last))
+            if (latest.unconvertedCount != 0 || latest.baseTotal.minorUnits <= 0L) return@mapNotNull null
+            val samples = mutableMapOf<LocalDay, Long>()
+            var invalid = false
+            matching.filter { it.localDate in closedDayTotals }.forEach { capture ->
+                val result = Tally(fx, trip.baseCurrency).total(listOf(capture))
+                val amount = result.baseTotal.minorUnits
+                val previous = samples[capture.localDate] ?: 0L
+                if (result.unconvertedCount != 0 || amount < 0 || amount > Long.MAX_VALUE - previous) invalid = true
+                else samples[capture.localDate] = previous + amount
+            }
+            if (invalid) null else com.ariadne.model.RecurringProjectionInput(pattern.lastDate, pattern.intervalDays,
+                latest.baseTotal.minorUnits, samples)
+        }
+        val projection = com.ariadne.model.recurringProjection(trip, today, closedDayTotals,
+            tripTally.baseTotal.minorUnits, recurringInputs, allConverted)
+            ?: com.ariadne.model.TripProjection.estimate(trip, today, closedDayTotals,
+                tripTally.baseTotal.minorUnits, allConverted)
         _state.value = _state.value.copy(
-            tripProjection = com.ariadne.model.TripProjection.estimate(trip, clock.today(), closedDayTotals,
-                tripTally.baseTotal.minorUnits, tripTally.unconvertedCount == 0),
+            tripProjection = projection,
             dayCapturesAll = byDay.mapKeys { it.key },
             dayFigures = figures,
             tripUnconverted = tripTally.unconverted.mapKeys { it.key.code }.mapValues { it.value },

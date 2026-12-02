@@ -54,6 +54,11 @@ public class ExtractionService(
     // After restart the persisted top suggestion remains; explicit reread restores alternatives.
     private val choices = MutableStateFlow<Map<String, List<com.ariadne.model.AmountCandidate>>>(emptyMap())
     public fun candidatesFor(id: String): List<com.ariadne.model.AmountCandidate> = choices.value[id].orEmpty()
+    private val suggestedDates = MutableStateFlow<Map<String, LocalDay>>(emptyMap())
+    /** OCR dates are session-only hints, never silently moved into the record. */
+    public fun suggestedDateFor(id: String): LocalDay? = suggestedDates.value[id]
+    private val taxHints = MutableStateFlow<Map<String, TaxHint>>(emptyMap())
+    public fun taxHintFor(id: String): TaxHint? = taxHints.value[id]
 
     private val requests = Channel<Unit>(Channel.CONFLATED)
     // One owner, not a volatile check-then-set. A request arriving during an empty
@@ -90,6 +95,8 @@ public class ExtractionService(
         requests.close()
         scope.cancel()
         choices.value = emptyMap()
+        suggestedDates.value = emptyMap()
+        taxHints.value = emptyMap()
     }
 
     /** Manual reread must explicitly requeue an editable row, never bypass the claim. */
@@ -147,6 +154,22 @@ public class ExtractionService(
                                 merchant, suggested.name, current.note)
                         }
                     }
+                }
+            }
+            if (committed) {
+                val date = when (outcome) {
+                    is ExtractionOutcome.AmountAndMerchant -> outcome.date
+                    is ExtractionOutcome.AmountOnly -> outcome.date
+                    else -> null
+                }
+                taxHints.update { previous ->
+                    val next = previous - id
+                    val tax = outcome.taxHint
+                    if (tax == null) next else next.entries.toList().takeLast(63).associate { it.key to it.value } + (id to tax)
+                }
+                suggestedDates.update { previous ->
+                    val next = previous - id
+                    if (date == null) next else next.entries.toList().takeLast(63).associate { it.key to it.value } + (id to date)
                 }
             }
             if (committed) choices.update { previous ->

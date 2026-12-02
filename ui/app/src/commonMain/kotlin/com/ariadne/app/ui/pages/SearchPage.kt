@@ -115,7 +115,7 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
             state.searchQuery.isEmpty() -> {
                 Body(
                     "Type a shop, a price, a currency, or a day. Everything you kept is in here - " +
-                        "including the things you left without an amount.",
+                        "including the things you left without an amount. Try ‘taxi receipts from Tuesday’ or ‘meals over ₹1000’. Weekdays mean the most recent occurrence; amount filters use the stated currency.",
                     paper,
                     serif = true,
                     color = paper.inkSoft,

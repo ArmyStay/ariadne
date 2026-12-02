@@ -11,6 +11,21 @@ class CaptureIntegrityTest {
         currency = usd, merchant = "Blue Cafe", photoPresent = true, photoHash = 0x55AA55AA55AA55AAL,
     )
 
+    @Test fun manual_duplicate_is_advisory_and_requires_matching_merchant_date_currency_and_amount() {
+        val day = LocalDay.of(2026, 11, 24)
+        val usd = CurrencyCode.of("USD")
+        val item = Capture("existing", "trip", day, "", 1, CaptureState.CONFIRMED,
+            amountMinor = 500, currency = usd, merchant = "Cafe")
+        assertEquals(item, CaptureIntegrity.possibleManualDuplicate("trip", day, 500, usd, " cafe ", listOf(item)))
+        assertNull(CaptureIntegrity.possibleManualDuplicate("trip", day, 500, usd, "cafe", listOf(item), excludeId = "existing"))
+        assertEquals(item, CaptureIntegrity.possibleManualDuplicate("trip", day.plusDays(1), 500, usd, "Cafe", listOf(item)))
+        assertEquals(item, CaptureIntegrity.possibleManualDuplicate("trip", day.minusDays(1), 500, usd, "Cafe", listOf(item)))
+        assertNull(CaptureIntegrity.possibleManualDuplicate("trip", day.plusDays(2), 500, usd, "Cafe", listOf(item)))
+        assertNull(CaptureIntegrity.possibleManualDuplicate("trip", day, 500, CurrencyCode.of("INR"), "Cafe", listOf(item)))
+        assertNull(CaptureIntegrity.possibleManualDuplicate("trip", day, 500, usd, "", listOf(item)))
+        assertNull(CaptureIntegrity.possibleManualDuplicate("another", day, 500, usd, "Cafe", listOf(item)))
+    }
+
     @Test fun dhash_is_perceptual_not_a_path_or_compressed_byte_digest() {
         val pixels = IntArray(72) { (it % 9) * 25 }
         assertEquals(0L, ReceiptFingerprint.fromLuminance(pixels))
