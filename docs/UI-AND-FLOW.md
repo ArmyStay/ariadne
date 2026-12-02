@@ -392,7 +392,7 @@ trip's first day, and the popup never appears with no trip.
 | `draft` | NewTrip |
 | `railDocked` | every tab page |
 | `notice` | the notice bar |
-| `busy`, `rateError`, `failureNote` | Preferences, the sheet |
+| `busy`, `failureNote` | Preferences, the sheet |
 | `deleteArmed`, `cardCopied` | Preferences, TripCard |
 
 ---
@@ -1065,14 +1065,13 @@ Each row, top to bottom:
   (`rate` label beside it) and **SET** / **CANCEL**; a refused value reads `not a number`;
 - the row is followed by a rule; only one editor can be open at a time.
 
-With nothing foreign: *"Everything so far is already in the base currency."* A rejected
-rate is stated under the list (`state.rateError`).
+With nothing foreign: *"Everything so far is already in the base currency."*
 
 **Your data.** A `Storage` read-out (`Local to this build`) followed by
 platform-specific `storageDisclosure` and `rateDisclosure` text. This states where the
-record and photographs are kept, whether data persists across launches, and whether an
-exchange-rate request sends anything off-device. If a failure was recorded, Preferences
-shows its message explicitly. **EXPORT ALL DATA AS A ZIP ARCHIVE** opens the local export
+record and photographs are kept, whether data persists across launches, and how fixed
+rates and manual corrections are handled. If a failure was recorded, Preferences shows
+its message explicitly. **EXPORT ALL DATA AS A ZIP ARCHIVE** opens the local export
 flow.
 
 Notifications are listed in More under “your copy”; that row shows the evening reminder's
@@ -1307,9 +1306,8 @@ device with a recogniser app, which is the only reason it is ever absent.
 
 ## 10. Where the code and its own copy disagree
 
-1. **Runtime exchange-rate fetching is deferred.** The API parser and platform transports
-   remain available for a later integration, but no production platform supplies a rate
-   source in this MVP. Rates use the bundled fixed table; manual corrections stay local.
+1. **Exchange rates are fixed for this MVP.** No exchange-rate API client or runtime
+   fetch path remains. Rates use the bundled fixed table; manual corrections stay local.
 2. **Stats' "by currency, before conversion" reads `state.perCurrency`**, which
    `refreshDay()` fills from *the opened day* — so under a trip-wide total it can show a
    day's money. Recorded, not fixed.

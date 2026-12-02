@@ -1459,10 +1459,6 @@ public fun PreferencesPage(
                 }
             }
 
-            if (state.rateError != null) {
-                Spacer(Modifier.height(8.dp))
-                Body(state.rateError, paper, color = paper.inkMid, size = 12.sp)
-            }
         }
 
         PreferencesGroup(t.text(AppTextKey.SettingsLocalData), t.text(AppTextKey.SettingsPrivateDevice), paper) {

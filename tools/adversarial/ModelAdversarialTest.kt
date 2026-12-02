@@ -4,7 +4,6 @@ import com.ariadne.app.*
 import com.ariadne.core.time.Clock
 import com.ariadne.desktop.DesktopFiles
 import com.ariadne.extract.*
-import com.ariadne.fx.RateSource
 import com.ariadne.model.*
 import com.ariadne.queue.*
 import com.ariadne.search.SearchIndex
@@ -21,13 +20,12 @@ class ModelAdversarialTest {
         it.createTrip(Trip("old", "Old", day, day, currency, currency, closedAt = if (openOld) null else 1))
     }
     private inner class Rig(val store: Store, files: PhotoFiles? = null, clipboard: Clipboard? = null,
-        locales: List<String> = emptyList(), rateSource: RateSource? = null) {
+        locales: List<String> = emptyList()) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val outbox = Outbox(store) { 1000 }
         val extraction = ExtractionService(object : TextRecognizer {
             override suspend fun recognize(imagePath: String): OcrResult = awaitCancellation()
         }, store, outbox, { ReceiptParser(it) }, { currency }, Dispatchers.Unconfined, parentScope = scope)
-        var requests = 0
         var deviceDay = day
         private var sequence = 0
         val model = AppModel(store, outbox, extraction, SearchIndex(), files = files, clipboard = clipboard,
@@ -37,10 +35,7 @@ class ModelAdversarialTest {
                 override fun today() = deviceDay
                 override fun hourOf(millis: Long) = 12
                 override fun minuteOf(millis: Long) = 0
-            }, scope = scope, newId = { "c${sequence++}" },
-            rateSource = rateSource ?: object : RateSource {
-                override suspend fun get(url: String): String? { requests++; error("network disabled") }
-            })
+            }, scope = scope, newId = { "c${sequence++}" })
         fun close() { extraction.close(); scope.cancel() }
     }
 
@@ -180,54 +175,6 @@ class ModelAdversarialTest {
             rig.model.openCapture()
             rig.model.skipPhotoAndEnterManually()
             assertEquals(draft.copy(date = day.iso), rig.model.state.value.manualDraft)
-        } finally { rig.close() }
-    }
-
-    @Test fun rapid_rate_refreshes_do_not_duplicate_an_in_flight_request() = runBlocking {
-        val actual = store()
-        actual.insert(
-            Capture(
-                id = "foreign",
-                tripId = "current",
-                localDate = day,
-                photoPath = "demo:foreign",
-                createdAt = 1L,
-                state = CaptureState.CONFIRMED,
-                amountMinor = 250L,
-                currency = CurrencyCode.of("THB"),
-                confirmedAt = 2L,
-            ),
-        )
-        val response = CompletableDeferred<String?>()
-        var networkCalls = 0
-        var requestedUrl = ""
-        val source = object : RateSource {
-            override suspend fun get(url: String): String? {
-                networkCalls++
-                requestedUrl = url
-                return response.await()
-            }
-        }
-        val rig = Rig(actual, rateSource = source)
-        try {
-            rig.model.start()
-            rig.model.confirmSetup("en", "USD", fromSettings = true)
-            rig.model.refreshRates()
-            rig.model.refreshRates()
-            assertEquals(1, networkCalls)
-            // One request carries every pair: the currencies the trip has used, the
-            // selected home currency, and nothing else guessed.
-            assertTrue(requestedUrl.contains("quotes=THB,USD"), requestedUrl)
-            assertTrue(requestedUrl.startsWith("https://api.frankfurter.dev/v2/rates?base="), requestedUrl)
-            response.complete(
-                """
-                [{"date":"2026-11-28","base":"INR","quote":"THB","rate":0.25},
-                 {"date":"2026-11-28","base":"INR","quote":"USD","rate":0.9}]
-                """.trimIndent(),
-            )
-            val done = rig.model.state.value.rateError.orEmpty()
-            assertTrue(done.startsWith("Rates updated"), done)
-            assertEquals(1, networkCalls)
         } finally { rig.close() }
     }
 

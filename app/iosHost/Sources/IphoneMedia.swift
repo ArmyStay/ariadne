@@ -50,9 +50,6 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
             view.accessibilityLabel = "Receipt photograph"
             return view
         }
-        bridge.fetchRates = { [weak self] urlString in
-            self?.fetchFrankfurterRates(urlString)
-        }
         bridge.pickArchive = { [weak self] in
             self?.pickArchiveDocument()
         }
@@ -321,56 +318,6 @@ final class IphoneMedia: NSObject, AVCapturePhotoCaptureDelegate, PHPickerViewCo
         return UIImage(cgImage: image).jpegData(compressionQuality: 0.88)
     }
 
-    nonisolated static func isAllowedFrankfurterURL(_ raw: String) -> URL? {
-        guard let url = URL(string: raw),
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              components.scheme == "https",
-              components.host == "api.frankfurter.dev",
-              components.port == nil || components.port == 443,
-              components.user == nil, components.password == nil, components.fragment == nil,
-              raw.range(of: #"^https://api\.frankfurter\.dev(?::443)?/v2/rates\?base=[A-Z]{3}&quotes=[A-Z]{3}(?:,[A-Z]{3})*(?:&date=\d{4}-\d{2}-\d{2})?$"#, options: .regularExpression) != nil else {
-            return nil
-        }
-        return url
-    }
-
-    private func fetchFrankfurterRates(_ raw: String) {
-        guard let url = Self.isAllowedFrankfurterURL(raw) else {
-            bridge.ratesFetched(body: nil)
-            return
-        }
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
-        request.httpMethod = "GET"
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 5
-        configuration.timeoutIntervalForResource = 5
-        configuration.httpCookieAcceptPolicy = .never
-        configuration.httpShouldSetCookies = false
-        let session = URLSession(configuration: configuration, delegate: NoRedirectSessionDelegate(), delegateQueue: nil)
-        session.dataTask(with: request) { [weak self] data, response, error in
-            defer { session.finishTasksAndInvalidate() }
-            let body: String? = {
-                guard error == nil,
-                      let http = response as? HTTPURLResponse,
-                      http.statusCode == 200,
-                      http.expectedContentLength <= 65_536,
-                      let data, data.count <= 65_536 else { return nil }
-                let mime = http.mimeType?.lowercased()
-                guard mime == nil || mime == "application/json" else { return nil }
-                return String(data: data, encoding: .utf8)
-            }()
-            DispatchQueue.main.async { [weak self] in
-                self?.bridge.ratesFetched(body: body)
-            }
-        }.resume()
-    }
-}
-
-private final class NoRedirectSessionDelegate: NSObject, URLSessionTaskDelegate {
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
 }
 
 private enum MediaFailure: Error { case unavailable }

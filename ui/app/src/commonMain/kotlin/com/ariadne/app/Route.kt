@@ -383,13 +383,10 @@ public data class AppUiState(
      */
     public val railDocked: Boolean = true,
 
-    /** A refused exchange rate, in one line, for the field that refused it. */
-    public val rateError: String? = null,
     /** Platform-specific explanation of where trip and photograph data is kept. */
     public val storageDisclosure: String = "This preview keeps data in memory for this session only.",
     /** How rates reach this target. */
     public val rateDisclosure: String = "Fixed reference estimates are used offline; manual rate corrections stay in this preview session.",
-    public val canFetchRates: Boolean = false,
 
     /**
      * The last error the app caught, as one line, for the diagnostic on

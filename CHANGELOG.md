@@ -15,7 +15,7 @@ Version numbers apply to code and release candidates, not a claim of store appro
 - Release, contribution, security and issue-reporting guidance.
 
 ### Changed
-- Currency conversion now starts with fixed INR-anchored reference estimates for the named catalog. They are not updated online; manual corrections remain local. The runtime rate-fetch integration is deferred.
+- Currency conversion now uses fixed INR-anchored reference estimates for the named catalog. No runtime rate-fetch integration is included; manual corrections remain local.
 
 ### Fixed
 - **Every language is listed, by its own name.** The language row searched eleven; it now

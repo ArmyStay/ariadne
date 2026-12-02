@@ -6,7 +6,7 @@ Ariadne is a **local-first, offline-capable Compose Multiplatform app**, not a s
 
 - [x] **Loading screens / skeletons** — Android has the system splash; shared UI keeps a startup page until local recovery/routing finishes; the browser has a boot status and timeout/failure message. There is no remote page-data fetch to skeletonize.
 - [x] **WebP / AVIF images** — Receipt images are local, resized to a 1600px long edge, and kept in a broadly supported JPEG form for OCR, portability, and exports. No image CDN/network download exists; changing archival photo format is not justified by this checklist.
-- [x] **Duplicate API calls** — N/A in this MVP: no production platform wires a rate-fetch source; the bundled table is offline.
+- [x] **Duplicate API calls** — N/A in this MVP: no exchange-rate API client remains; the bundled table is offline.
 - [x] **Debounced search/autocomplete** — Not needed now: search runs locally against an in-memory index capped at 5,000 captures; currency search is over a fixed catalog. No server query is issued per keystroke.
 - [x] **API pagination** — N/A: no server API. Search returns at most 50 matches; local date/trip data is read from SQLite.
 - [x] **CDN for static files** — N/A in app code: app assets are bundled/local and the browser demo is published by GitHub Pages. CDN configuration belongs to the external hosting layer.
@@ -40,7 +40,7 @@ Ariadne is a **local-first, offline-capable Compose Multiplatform app**, not a s
 
 ## Changes made in this audit
 
-1. Added fixed INR-anchored MVP rates and disabled runtime rate fetching on production platforms.
+1. Added fixed INR-anchored MVP rates and removed the runtime rate-fetch implementation.
 2. Removed the traveller-list N+1 by batching entries per trip.
 3. Added migration 9 indexes and matching legacy repair indexes; extended SQLite plan/data probes and the real-store smoke test.
 

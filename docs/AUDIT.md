@@ -193,7 +193,7 @@ smuggled into this fix without migration verification.
 
 | Hypothesis | Independent verdict | Evidence / action |
 |---|---|---|
-| H1: README says no network permission | Refuted as phrased; inconsistent broader copy was real | App explicitly declares INTERNET; the rate client fetches public rates. “Nothing leaves except rates” was corrected to include voice and exports. |
+| H1: README says no network permission | Refuted as phrased; inconsistent broader copy was real | App explicitly declares INTERNET; no app-owned rate API client remains. “Nothing leaves except rates” was corrected to include voice and exports. Dependency SDK behavior is still not fully audited. |
 | H2: voice can upload audio | Confirmed as a provider-dependent possibility | [AndroidVoiceEntry.kt:47](../app/android/src/main/kotlin/com/ariadne/android/AndroidVoiceEntry.kt#L47) plus the existing pre-launch warning. Offline is a hint; no on-device-only promise is made. |
 | H3: scan lacks neverForLocation | Source refutes it; original report says its built APK dropped the flag | [AndroidManifest.xml:11](../app/android/src/main/AndroidManifest.xml#L11). Added an explicit merger replacement and an APK inspection gate. **No APK was built/re-inspected here**, so packaging remains unverified. The missing-flag negative fixture fails the gate. |
 | H4: Tesseract temp receipt output is world-readable | Refuted for active OCR | [DesktopOcr.kt:26](../app/desktop/src/main/kotlin/com/ariadne/desktop/DesktopOcr.kt#L26): text goes through stdout, not a scratch receipt file. Inactive Tess4J extracts public trained data, not receipt text. |
@@ -205,7 +205,7 @@ smuggled into this fix without migration verification.
 | CAMERA | App; CameraX shutter | Omit camera; picker/manual paths remain |
 | BLUETOOTH_CONNECT | App/DAT connection | Omit optional glasses |
 | BLUETOOTH_SCAN | App/DAT scanning; neverForLocation source assertion | Omit optional glasses; packaged flag must be checked |
-| INTERNET | App; AndroidRateSource allowlisted rate GET; SDK behavior is not fully audited | Omit rate fetch and independently audit SDK dependencies |
+| INTERNET | Declared by app; no app-owned rate API client remains; SDK behavior is not fully audited | Retain for platform/dependency networking and independently audit SDK dependencies |
 | POST_NOTIFICATIONS | App; requested only for reminders | Use the in-app fallback |
 | BLUETOOTH | Original report attributes merged permission to DAT | Dependency-driven; not independently inspected here |
 | ACCESS_NETWORK_STATE | Original report attributes it to Media3/DataTransport | Dependency-driven; not itself an upload permission |

@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">வரவிருக்கும்</string>
+    <string name="waiting" formatted="false">காத்திருப்பு</string>
+    <string name="waiting_count" formatted="false">{count} காத்திருக்கிறது</string>
+    <string name="kept" formatted="false">சேமித்தவை</string>
+    <string name="open" formatted="false">திறந்தது</string>
+    <string name="closed" formatted="false">மூடியது</string>
+    <string name="today" formatted="false">இன்று</string>
+    <string name="days" formatted="false">நாட்கள்</string>
+    <string name="day_count" formatted="false">{count} நாட்கள்</string>
+    <string name="this_trip" formatted="false">இந்தப் பயணம்</string>
+    <string name="all_trips" formatted="false">எல்லாப் பயணங்களும்</string>
+    <string name="no_rate_here" formatted="false">வீட்டு மதிப்பீடு இன்னும் இல்லை</string>
+    <string name="spent_so_far" formatted="false">இதுவரை செலவு</string>
+    <string name="trip_total" formatted="false">பயண மொத்தம்</string>
+    <string name="something_went_wrong" formatted="false">ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.</string>
+    <string name="nothing_kept_yet" formatted="false">இன்னும் எதுவும் சேமிக்கப்படவில்லை</string>
+    <string name="nothing_kept_today" formatted="false">இன்று எதுவும் சேமிக்கப்படவில்லை</string>
+    <string name="rail_closed_days" formatted="false">{count} மூடப்பட்டவை</string>
+    <string name="day_closed_nothing" formatted="false">நாள் மூடியது · எதுவும் இல்லை</string>
+    <string name="day_closed_kept" formatted="false">நாள் மூடியது · {count} சேமித்தவை</string>
+    <string name="day_kept_waiting" formatted="false">{kept} சேமித்தவை · {waiting} காத்திருக்கிறது</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept} சேமித்தவை · காத்திருப்பு இல்லை</string>
+    <string name="home_somewhere_new" formatted="false">புதிய இடம்</string>
+    <string name="home_choose_trip" formatted="false">பயணத்தைத் தேர்ந்தெடுங்கள்</string>
+    <string name="home_tagline" formatted="false">திட்டமிடு · கண்காணி · செலவிடு</string>
+    <string name="home_create_trip" formatted="false">பயணம் தொடங்கு</string>
+    <string name="home_open_register" formatted="false">பயணப் பட்டியலைத் திற</string>
+    <string name="home_no_trips_body" formatted="false">ஒரு பயணம், அதன் முதல் நாள் முதல் கடைசி நாள் வரை. இப்போது புகைப்படங்கள்; இரவில் கணக்குகள்.</string>
+    <string name="home_all_trips_closed_body" formatted="false">இந்தச் சாதனத்தில் உள்ள எல்லாப் பயணங்களும் மூடப்பட்டுள்ளன. பட்டியலிலிருந்து ஒன்றைத் திறக்கவும், அல்லது புதிதாகத் தொடங்கவும்.</string>
+    <string name="home_trip_closed_body" formatted="false">இந்தப் பயணம் மூடப்பட்டுள்ளது. இதில் புதிதாக எதையும் சேர்க்க முடியாது; பதிவும் அட்டையும் அப்படியே இருக்கும்.</string>
+    <string name="home_see_card" formatted="false">அட்டையைப் பார்</string>
+    <string name="home_the_register" formatted="false">பட்டியல்</string>
+    <string name="home_trip_not_started" formatted="false">பயணம் இன்னும் தொடங்கவில்லை</string>
+    <string name="home_day_of_trip" formatted="false">நாள் {day} / {total}</string>
+    <string name="home_trip_days" formatted="false">{count} நாட்கள்</string>
+    <string name="home_add_manually" formatted="false">செலவை கைமுறையாகச் சேர்</string>
+    <string name="home_voice_note" formatted="false">குரல் குறிப்பு</string>
+    <string name="home_voice_hint" formatted="false">தட்டச்சு செய்யாமல் செலவைச் சொல்லுங்கள்</string>
+    <string name="home_the_trip" formatted="false">பயணம்</string>
+    <string name="home_trips_row" formatted="false">பயணங்கள்</string>
+    <string name="home_register_count" formatted="false">பட்டியலில் {count}</string>
+    <string name="home_the_register_lower" formatted="false">பட்டியல்</string>
+    <string name="home_days_closed" formatted="false">{total} நாட்களில் {closed} மூடப்பட்டவை</string>
+    <string name="home_the_record" formatted="false">பதிவு</string>
+    <string name="home_nothing_kept_today" formatted="false">இன்று எதுவும் இல்லை</string>
+    <string name="home_kept_today" formatted="false">இன்று {count} சேமித்தவை</string>
+    <string name="home_search_what_you_kept" formatted="false">நீங்கள் சேமித்ததைத் தேடுங்கள்</string>
+    <string name="home_search_caption" formatted="false">கடை, விலை, நாள் வாரியாக</string>
+    <string name="home_recent_entries" formatted="false">சமீபத்தியப் பதிவுகள்</string>
+    <string name="home_across_this_trip" formatted="false">இந்தப் பயணம் முழுவதும்</string>
+    <string name="home_no_entries_body" formatted="false">இன்னும் செலவுகள் பதிவாகவில்லை. ரசீதைப் புகைப்படமெடுக்க கீழே உள்ள ஷட்டரைத் தட்டுங்கள், அல்லது மேலே செலவைக் கைமுறையாகச் சேர்க்கவும்.</string>
+    <string name="home_open_this_photograph" formatted="false">இந்தப் புகைப்படத்தைத் திற</string>
+    <string name="home_open_photo_named" formatted="false">{title}, {date} திற</string>
+    <string name="home_privacy_line" formatted="false">கணக்கு இல்லை. ஒத்திசைவு இல்லை. பதிவு இங்கேயே இருக்கும்.</string>
+    <string name="home_budget_line" formatted="false">{total} பட்ஜெட்டில் · {rest} மீதம்</string>
+    <string name="home_budget_over" formatted="false">{total} பட்ஜெட்டில் · {over} அதிகம்</string>
+    <string name="home_day_count" formatted="false">இந்த நாளில் {count}</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} வீட்டு மதிப்பு</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">சேமிக்கப்பட்ட விகிதம் இல்லாத {count}</string>
+    <string name="timeline_title" formatted="false">காலவரிசை</string>
+    <string name="timeline_lede" formatted="false">பயணமும் அதன் ஒவ்வொரு நாளும்.</string>
+    <string name="timeline_run_of_days" formatted="false">நாட்களின் வரிசையாகப் பயணம்</string>
+    <string name="timeline_open" formatted="false">திறந்தவை</string>
+    <string name="timeline_no_days_body" formatted="false">தேதிகள் இல்லாத பயணத்திற்கு நாட்களில்லை.</string>
+    <string name="timeline_start_trip" formatted="false">பயணம் தொடங்கு</string>
+    <string name="timeline_upcoming" formatted="false">வரவிருக்கும் · {count} நாட்கள்</string>
+    <string name="timeline_days_closed" formatted="false">{total} நாட்களில் {closed} மூடப்பட்டவை</string>
+    <string name="timeline_progress" formatted="false">நாள் {day} / {total} · {counted} கணக்கிடப்பட்டவை · {closed} மூடியவை</string>
+    <string name="timeline_calendar" formatted="false">{label}. நாட்காட்டி முன்னேற்றம்.</string>
+    <string name="timeline_days_heading" formatted="false">நாட்கள்</string>
+    <string name="timeline_trip_ended" formatted="false">இந்தப் பயணம் முடிந்தது</string>
+    <string name="stats_insights" formatted="false">பார்வைகள்</string>
+    <string name="stats_spending" formatted="false">செலவு</string>
+    <string name="stats_every_trip_on_device" formatted="false">இந்தச் சாதனத்தில் உள்ள ஒவ்வொரு பயணமும் · {currency}</string>
+    <string name="stats_loading" formatted="false">உங்கள் செலவுகள் ஏற்றப்படுகின்றன…</string>
+    <string name="stats_switch_to_all" formatted="false">எல்லாப் பயணங்களுக்கும் மாறு</string>
+    <string name="stats_switch_to_this" formatted="false">இந்தப் பயணத்திற்கு மாறு</string>
+    <string name="stats_busiest_day" formatted="false">அதிகம் செலவிட்ட நாள்</string>
+    <string name="stats_no_day_with_figure" formatted="false">இன்னும் எண்ணிக்கையுள்ள நாள் இல்லை</string>
+    <string name="stats_on_day" formatted="false">{day} அன்று {amount}</string>
+    <string name="stats_largest_expense" formatted="false">மிகப்பெரிய செலவு</string>
+    <string name="stats_days_in_view" formatted="false">இந்தப் பார்வையின் நாட்கள்</string>
+    <string name="stats_trips_on_device" formatted="false">சாதனத்தில் உள்ள பயணங்கள்</string>
+    <string name="stats_days_with_spending" formatted="false">செலவுள்ள நாட்கள்</string>
+    <string name="stats_of_total_days" formatted="false">{total} நாட்களில் {withSpend}</string>
+    <string name="stats_export" formatted="false">ஏற்றுமதி</string>
+    <string name="stats_a_local_copy" formatted="false">ஒரு உள்ளூர் நகல்</string>
+    <string name="stats_keep_a_copy" formatted="false">இந்தப் பதிவின் நகலை வைத்திருங்கள்</string>
+    <string name="stats_export_body" formatted="false">இந்தச் சாதனத்தில் உள்ள ஒவ்வொரு பயணம், ரசீது புகைப்படம், விகிதம் ஆகியவற்றின் ZIP காப்பகம். இது குறியாக்கம் செய்யப்படவில்லை; நீங்கள் சேமிக்கும் போது மட்டுமே இது வெளியேறும்.</string>
+    <string name="stats_export_archive" formatted="false">காப்பகத்தை ஏற்றுமதி செய்</string>
+    <string name="stats_restore" formatted="false">மீட்டெடு</string>
+    <string name="stats_no_finished_body" formatted="false">இன்னும் முடிந்த செலவுகள் இல்லை. எந்தப் பயணத்திலும் ஒரு செலவை உறுதிசெய்யுங்கள்; உங்கள் செலவுப் பிரிவு இங்கே தோன்றும்.</string>
+    <string name="stats_all_time_total" formatted="false">எல்லாக் கால மொத்தம்</string>
+    <string name="stats_period_total" formatted="false">இந்தக் கால மொத்தம்</string>
+    <string name="stats_daily_pace" formatted="false">தினசரி வேகம்</string>
+    <string name="stats_over_one_day" formatted="false">இந்தக் காலத்தின் 1 நாளில்</string>
+    <string name="stats_over_days" formatted="false">இந்தக் காலத்தின் {count} நாட்களில்</string>
+    <string name="stats_photos_no_amount_one" formatted="false">1 புகைப்படத்திற்கு இன்னும் தொகை இல்லை</string>
+    <string name="stats_photos_no_amount_many" formatted="false">{count} புகைப்படங்களுக்கு இன்னும் தொகை இல்லை</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">பதிவில் எதுவும் காணவில்லை — தொகை மட்டும் இன்னும் எழுதப்படவில்லை.</string>
+    <string name="stats_add_amount" formatted="false">தொகையைச் சேர்</string>
+    <string name="stats_rate_one" formatted="false">1 தொகைக்கு பரிமாற்ற விகிதம் தேவை</string>
+    <string name="stats_rate_many" formatted="false">{count} தொகைகளுக்கு பரிமாற்ற விகிதம் தேவை</string>
+    <string name="stats_rate_detail_one" formatted="false">இது {code} இல் வைக்கப்பட்டுள்ளது; விகிதம் சேமிக்கப்படும் வரை மேலே உள்ள {target} மொத்தத்தில் சேராது.</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes} — விகிதங்கள் சேமிக்கப்படும் வரை மேலே உள்ள {target} மொத்தத்தில் சேராது.</string>
+    <string name="stats_set_a_rate" formatted="false">விகிதத்தை அமை</string>
+    <string name="stats_no_recorded_dates" formatted="false">பதிவான தேதிகள் இல்லை</string>
+    <string name="stats_budget_title" formatted="false">{name} பட்ஜெட்</string>
+    <string name="stats_current_trip" formatted="false">தற்போதைய பயணம் · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">{budget} இல் {spent} செலவிடப்பட்டது</string>
+    <string name="stats_left" formatted="false">{amount} மீதம்</string>
+    <string name="stats_over" formatted="false">{amount} அதிகம்</string>
+    <string name="stats_by_category" formatted="false">வகை வாரியாக</string>
+    <string name="stats_share_of" formatted="false">இந்தக் காலத்தின் {currency} செலவின் பங்கு</string>
+    <string name="stats_categories_await_rate" formatted="false">மாற்றப்படாத {count} தொகைகளுக்கு விகிதங்கள் சேமிக்கப்பட்டதும் வகை மொத்தங்கள் தோன்றும்.</string>
+    <string name="stats_no_expenses_period" formatted="false">இந்தக் காலத்தில் இன்னும் செலவுகள் இல்லை. ஒரு செலவு உறுதிசெய்யப்பட்டதும் வகைகள் இங்கே தோன்றும்.</string>
+    <string name="stats_all_uncategorised" formatted="false">இந்தக் காலத்தின் ஒவ்வொரு தொகையும் வகைப்படுத்தப்படவில்லை; ஒப்பிட எதுவும் இல்லை.</string>
+    <string name="stats_choose_categories" formatted="false">வகைகளைத் தேர்ந்தெடு</string>
+    <string name="stats_uncategorised" formatted="false">வகைப்படுத்தப்படாதவை</string>
+    <string name="stats_entry_one" formatted="false">1 பதிவு</string>
+    <string name="stats_entries_many" formatted="false">{count} பதிவுகள்</string>
+    <string name="stats_by_currency" formatted="false">நாணயம் வாரியாக</string>
+    <string name="stats_original_currencies" formatted="false">அவற்றின் அசல் நாணயங்களில் செலுத்தியபடி</string>
+    <string name="stats_expense_one" formatted="false">1 செலவு</string>
+    <string name="stats_expenses_many" formatted="false">{count} செலவுகள்</string>
+    <string name="stats_day_by_day" formatted="false">நாள் வாரியாக</string>
+    <string name="stats_monthly" formatted="false">மாதாந்திரம் · சமீபத்திய 12 மாதங்கள் · {currency}</string>
+    <string name="stats_daily" formatted="false">தினசரி · {currency}</string>
+    <string name="more_title" formatted="false">மேலும்</string>
+    <string name="more_lede" formatted="false">இந்தப் புத்தகத்தைப் பற்றியது, புத்தகத்தைத் தவிர.</string>
+    <string name="more_open_settings" formatted="false">அமைப்புகளையும் சுயவிவரத்தையும் திற</string>
+    <string name="more_trips_row" formatted="false">பயணங்கள்</string>
+    <string name="more_trips_on_device" formatted="false">இந்தச் சாதனத்தில் {count}</string>
+    <string name="more_categories_row" formatted="false">வகைகள்</string>
+    <string name="more_categories_caption" formatted="false">உங்கள் பணம் எதன் கீழ் பதிவாகிறது</string>
+    <string name="more_language_row" formatted="false">மொழி &amp; நாணயம்</string>
+    <string name="more_language_caption" formatted="false">எல்லா மொத்தங்களுக்கும் ஒரே நாணயம்</string>
+    <string name="more_reminder_row" formatted="false">மாலை நினைவூட்டல்</string>
+    <string name="more_reminder_on" formatted="false">{clock} மணிக்கு இயக்கத்தில்</string>
+    <string name="more_reminder_off" formatted="false">நிறுத்தப்பட்டது — இந்தச் சாதனத்தை விட்டு எதுவும் வெளியேறாது</string>
+    <string name="more_export_row" formatted="false">ஏற்றுமதி &amp; காப்பு</string>
+    <string name="more_export_caption" formatted="false">மொத்தங்களுக்கு அருகில், புள்ளிவிவரங்களிலும் உள்ளது</string>
+    <string name="more_how_row" formatted="false">அரியாட்னே எப்படி வேலை செய்கிறது</string>
+    <string name="more_how_caption" formatted="false">சடங்கு, பதிவு, அது செய்யாதவை</string>
+    <string name="more_privacy_row" formatted="false">தனியுரிமை</string>
+    <string name="more_privacy_caption" formatted="false">இந்தச் சாதனத்தை விட்டு எதுவும் வெளியேறாது</string>
+    <string name="more_terms_row" formatted="false">பயன்பாட்டு விதிமுறைகள்</string>
+    <string name="more_terms_caption" formatted="false">இந்தச் செயலி என்ன, என்ன அல்ல</string>
+    <string name="more_version" formatted="false">அரியாட்னே {version}</string>
+    <string name="more_made_for" formatted="false">ஒரு நேரத்தில் ஒரு பயணத்திற்காக</string>
+    <string name="more_feedback_title" formatted="false">எப்படி இருந்தது என்று சொல்லுங்கள்</string>
+    <string name="more_feedback_no_account" formatted="false">கணக்கு இல்லை</string>
+    <string name="more_feedback_body" formatted="false">அரியாட்னேவிற்கு சேவையகம் இல்லை, எனவே இந்தக் குறிப்பு நீங்கள் விரும்பும் இடத்தில் ஒட்டுவதற்காக நகலெடுக்கப்படுகிறது. இதனுடன் எதுவும் இணைக்கப்படவில்லை: உங்கள் பயணங்கள், தொகைகள், புகைப்படங்கள் அல்ல.</string>
+    <string name="more_the_note" formatted="false">குறிப்பு</string>
+    <string name="more_placeholder" formatted="false">என்ன நடந்தது, என்ன எதிர்பார்த்தீர்கள்</string>
+    <string name="more_clear" formatted="false">அழி</string>
+    <string name="more_copy" formatted="false">குறிப்பை நகலெடு</string>
+    <string name="more_copied" formatted="false">நகலெடுக்கப்பட்டது</string>
+    <string name="more_copied_thanks" formatted="false">நகலெடுக்கப்பட்டது. {topic} குறிப்புகள் வந்தவுடன் படிக்கப்படுகின்றன — நன்றி.</string>
+    <string name="feedback_problem" formatted="false">சிக்கல்</string>
+    <string name="feedback_suggestion" formatted="false">பரிந்துரை</string>
+    <string name="feedback_question" formatted="false">கேள்வி</string>
+    <string name="more_no_trip_open" formatted="false">பயணம் திறந்ததில்லை</string>
+    <string name="more_start_one" formatted="false">ஒன்றைத் தொடங்குங்கள்; பதிவு தொடங்கும்</string>
+    <string name="add_title" formatted="false">செலவைச் சேர்</string>
+    <string name="add_day_record" formatted="false">நாளின் பதிவு</string>
+    <string name="add_your_journey" formatted="false">உங்கள் பயணம்</string>
+    <string name="add_no_trip" formatted="false">செலவைச் சேர்ப்பதற்கு முன் ஒரு பயணத்தை உருவாக்கவும் அல்லது திறக்கவும்.</string>
+    <string name="add_closed_trip" formatted="false">இந்தப் பயணம் மூடப்படுகிறது அல்லது மூடப்பட்டுள்ளது. செலவைச் சேர்ப்பதற்கு முன் அதை மீண்டும் திறக்கவும் அல்லது மூடுவதை ரத்துசெய்யவும்.</string>
+    <string name="add_open_your_trips" formatted="false">உங்கள் பயணங்களைத் திற</string>
+    <string name="add_amount" formatted="false">தொகை</string>
+    <string name="add_currency" formatted="false">நாணயம்</string>
+    <string name="add_choose_currency" formatted="false">செலவின் நாணயத்தைத் தேர்ந்தெடு</string>
+    <string name="add_voice_hint" formatted="false">தொகையையோ குறிப்பையோ சொல்லுங்கள்</string>
+    <string name="add_back" formatted="false">கைமுறைப் பதிவிலிருந்து பின்</string>
+    <string name="add_another_currency" formatted="false">மற்றொரு நாணயம்</string>
+    <string name="add_voice_unavailable" formatted="false">ஆஃப்லைன் ஆங்கிலக் குரல் Android பதிப்பில் உள்ளது. உங்கள் குறிப்பை இங்கே தட்டச்சு செய்யலாம்.</string>
+    <string name="add_note_too_long" formatted="false">உங்கள் குறிப்பு 2,000 எழுத்துகளுக்கு மேல் உள்ளது. சேமிப்பதற்கு முன் திருத்துங்கள்; எந்த வார்த்தையும் நீக்கப்படவில்லை.</string>
+    <string name="add_no_voice" formatted="false">குரல் குறிப்பு சேர்க்கப்படவில்லை. மீண்டும் முயலலாம் அல்லது தட்டச்சு செய்யலாம்.</string>
+    <string name="label_merchant" formatted="false">வணிகர்</string>
+    <string name="label_note" formatted="false">குறிப்பு</string>
+    <string name="label_date" formatted="false">தேதி</string>
+    <string name="label_save" formatted="false">சேமி</string>
+    <string name="label_cancel" formatted="false">ரத்துசெய்</string>
+    <string name="label_done" formatted="false">முடிந்தது</string>
+    <string name="category_food" formatted="false">உணவு</string>
+    <string name="category_transport" formatted="false">போக்குவரத்து</string>
+    <string name="category_lodging" formatted="false">தங்குமிடம்</string>
+    <string name="category_shopping" formatted="false">வணிகம்</string>
+    <string name="category_entertainment" formatted="false">பொழுதுபோக்கு</string>
+    <string name="category_other" formatted="false">மற்றவை</string>
+    <string name="category_tickets" formatted="false">டிக்கெட்டுகள்</string>
+    <string name="window_seven" formatted="false">7 நாட்கள்</string>
+    <string name="window_thirty" formatted="false">30 நாட்கள்</string>
+    <string name="window_all" formatted="false">எல்லாக் காலமும்</string>
+    <string name="unit_day" formatted="false">நாள்</string>
+    <string name="unit_days" formatted="false">நாட்கள்</string>
+    <string name="unit_expense" formatted="false">செலவு</string>
+    <string name="unit_expenses" formatted="false">செலவுகள்</string>
+    <string name="english_only_notice" formatted="false">இந்தத் திரை இன்னும் ஆங்கிலத்தில் உள்ளது. முதன்மைப் பயன்பாட்டு வழி — முகப்பு, காலவரிசை, புள்ளிவிவரங்கள், மேலும், செலவைச் சேர் — மொழிபெயர்க்கப்பட்டுள்ளது.</string>
+    <string name="settings_title" formatted="false">அமைப்புகள்</string>
+    <string name="settings_appearance" formatted="false">தோற்றம்</string>
+    <string name="settings_theme" formatted="false">தீம்</string>
+    <string name="settings_profile" formatted="false">சுயவிவரம் மற்றும் விருப்பங்கள்</string>
+    <string name="settings_identity_money" formatted="false">அடையாளம் மற்றும் பணம்</string>
+    <string name="settings_display_name" formatted="false">காட்சிப் பெயர்</string>
+    <string name="settings_set_name" formatted="false">பெயரை அமைக்கவும்</string>
+    <string name="settings_your_name" formatted="false">உங்கள் பெயர்</string>
+    <string name="settings_shared_home" formatted="false">அனைத்து பயணங்களிலும் செலவுப் புள்ளிவிவரங்களிலும் பகிரப்படும்</string>
+    <string name="settings_trip_base" formatted="false">பயண அடிப்படை நாணயம்</string>
+    <string name="settings_trip_totals" formatted="false">தற்போதைய பயணத்தின் மொத்தங்கள்</string>
+    <string name="settings_evening_reminder" formatted="false">மாலை நினைவூட்டல்</string>
+    <string name="settings_off" formatted="false">முடக்கு</string>
+    <string name="settings_interface" formatted="false">இடைமுகம்</string>
+    <string name="settings_exchange_rates" formatted="false">நாணய மாற்று விகிதங்கள்</string>
+    <string name="settings_manual_rates" formatted="false">நிலையான குறிப்பு மதிப்பிடல்கள்</string>
+    <string name="settings_saved_rates" formatted="false">கிடைக்கும் விகிதங்கள்</string>
+    <string name="settings_no_foreign_rates" formatted="false">இந்த நாணயங்களுக்கு நிலையான விகிதம் கிடைக்கவில்லை</string>
+    <string name="settings_edit" formatted="false">திருத்து</string>
+    <string name="settings_hide" formatted="false">மறை</string>
+    <string name="settings_already_base" formatted="false">இதுவரை அனைத்தும் அடிப்படை நாணயத்திலேயே உள்ளன.</string>
+    <string name="settings_no_rate_used" formatted="false">இந்த நாணயத்திற்கு விகிதம் இல்லை; மாற்றப்படவில்லை</string>
+    <string name="settings_no_rate" formatted="false">விகிதம் இல்லை</string>
+    <string name="settings_rate_dated" formatted="false">{date} தேதியிட்ட விகிதம்</string>
+    <string name="settings_set_rate" formatted="false">விகிதத்தை அமை</string>
+    <string name="settings_change" formatted="false">மாற்று</string>
+    <string name="settings_rate" formatted="false">விகிதம்</string>
+    <string name="settings_set" formatted="false">அமை</string>
+    <string name="settings_not_number" formatted="false">எண் அல்ல</string>
+    <string name="settings_local_data" formatted="false">உள்ளூர் தரவு</string>
+    <string name="settings_private_device" formatted="false">சாதனத்தில் தனிப்பட்டது</string>
+    <string name="settings_stored_on_device" formatted="false">சாதனத்தில் சேமிக்கப்பட்டது</string>
+    <string name="settings_export_archive" formatted="false">காப்பகத்தை ஏற்றுமதி செய் (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">கடைசி கண்டறிதல்</string>
+    <string name="settings_current_trip" formatted="false">தற்போதைய பயணம்</string>
+    <string name="settings_no_trip" formatted="false">பயணம் இல்லை</string>
+    <string name="settings_no_trip_open" formatted="false">திறந்த பயணம் இல்லை</string>
+    <string name="settings_trip_overview" formatted="false">பயணச் சுருக்கம்</string>
+    <string name="settings_settled_card" formatted="false">முடிக்கப்பட்ட பயண அட்டை</string>
+    <string name="settings_view" formatted="false">பார்</string>
+    <string name="settings_continue_closing" formatted="false">பயணத்தை மூடுவதைத் தொடரவும்</string>
+    <string name="settings_close_trip" formatted="false">பயணத்தை மூடு</string>
+    <string name="settings_settle" formatted="false">கணக்கைத் தீர்த்து வை</string>
+    <string name="settings_delete_this_trip" formatted="false">இந்தப் பயணத்தை நீக்கு</string>
+    <string name="settings_delete_trip" formatted="false">பயணத்தை நீக்கு</string>
+    <string name="settings_delete_description" formatted="false">இந்தச் சாதனத்திலிருந்து இந்தப் பயணத்தின் பதிவுகளையும் படங்களையும் நிரந்தரமாக நீக்கும்.</string>
+    <string name="settings_confirm_delete" formatted="false">நிரந்தர நீக்கத்தை உறுதிப்படுத்து</string>
+    <string name="settings_export_before_delete" formatted="false">இந்தப் பயணம் மீண்டும் தேவைப்படலாம் என்றால் முதலில் ZIP காப்பகத்தை ஏற்றுமதி செய்யவும்.</string>
+    <string name="settings_delete_permanently" formatted="false">நிரந்தரமாக நீக்கு</string>
+    <string name="settings_keep_trip" formatted="false">பயணத்தை வைத்திரு</string>
+    <string name="settings_paper" formatted="false">தாள்</string>
+    <string name="settings_night" formatted="false">இரவு</string>
+    <string name="settings_system" formatted="false">கணினி</string>
+    <string name="settings_paper_note" formatted="false">எந்த வெளிச்சத்திலும் வெப்பமான தாள் நிறம்</string>
+    <string name="settings_night_note" formatted="false">மங்கலான கேபின்களுக்கும் மாலைப் பார்வைக்கும் இரவுத் தாள்</string>
+    <string name="settings_system_note" formatted="false">சாதனத்தின் ஒளி அல்லது இருள் அமைப்பைப் பின்பற்றும்</string>
+    <string name="settings_back_more" formatted="false">மேலும் பகுதிக்குத் திரும்பு</string>
+    <string name="settings_lede" formatted="false">தோற்றம், மொழி, நாணயங்கள் மற்றும் உள்ளூர் தரவு.</string>
+    <string name="settings_on_device" formatted="false">சாதனத்தில் மட்டும்</string>
+    <string name="settings_no_account" formatted="false">கணக்கு இல்லை · ஒத்திசைவு இல்லை</string>
+    <string name="settings_trip_singular" formatted="false">{count} பயணம் · {entries} பதிவுகள்</string>
+    <string name="settings_trips_plural" formatted="false">{count} பயணங்கள் · {entries} பதிவுகள்</string>
+    <string name="settings_edit_accessible" formatted="false">{label} திருத்து</string>
+    <string name="settings_currency_choose" formatted="false">ஒரு நாணயத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="settings_currency_search" formatted="false">குறியீடு அல்லது பெயரால் தேடவும்</string>
+    <string name="settings_currency_search_a11y" formatted="false">நாணயங்களைத் தேடவும்</string>
+    <string name="settings_currency_codes" formatted="false">கணக்கீடு பயன்படுத்தும் {count} குறியீடுகள்</string>
+    <string name="settings_currency_no_match" formatted="false">“{query}” பொருந்தவில்லை. ரசீதிலிருந்து புகைப்படத்தின் நாணயம் எப்போதும் படிக்கப்படும்.</string>
+    <string name="settings_currency_other_receipt" formatted="false">வேறு குறியீட்டிலுள்ள ரசீதும் படிக்கப்படும்; ஆனால் அதை பயண நாணயமாகத் தேர்வு செய்ய முடியாது.</string>
+    <string name="settings_currency_choose_code" formatted="false">{code} ஐத் தேர்ந்தெடுக்கவும்</string>
+    <string name="settings_another_currency" formatted="false">மற்றொரு நாணயம்</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count} நாணய விகிதம் கிடைக்கிறது</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count} நாணய விகிதங்கள் கிடைக்கின்றன</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">INR அடிப்படையிலான நிலையான மதிப்பிடல்கள்; ஆன்லைன் புதுப்பிப்புகள் இல்லை. நீங்கள் கைமுறைத் திருத்தத்தை உள்ளிடலாம்.</string>
+    <string name="trips_new_button" formatted="false">+ புதிய பயணம்</string>
+    <string name="trips_title" formatted="false">உங்கள் பயணங்கள்</string>
+    <string name="trips_lede" formatted="false">இந்தச் சாதனத்தில் செயலில் உள்ள மற்றும் முடிக்கப்பட்ட பயணங்கள்.</string>
+    <string name="trips_first_journey" formatted="false">உங்கள் முதல் பயணம் இங்கே தொடங்குகிறது.</string>
+    <string name="trips_past_empty" formatted="false">முடிக்கப்பட்ட பயணங்கள் அவற்றின் இறுதி மொத்தத்துடன் இங்கே சேமிக்கப்படும்.</string>
+    <string name="trips_other_empty" formatted="false">பயணத்திற்குப் பெயரும் தேதிகளும் கொடுங்கள். எல்லா ரசீதுகளும் குறிப்புகளும் ஒன்றாக இருக்கும்.</string>
+    <string name="trips_start_action" formatted="false">பயணத்தைத் தொடங்கு</string>
+    <string name="trips_filter_empty" formatted="false">இன்னும் {filter} பயணங்கள் இல்லை.</string>
+    <string name="trips_back_action" formatted="false">பயணங்களிலிருந்து திரும்பு</string>
+    <string name="trips_open_days" formatted="false">திறந்த நாட்கள்</string>
+    <string name="trips_loading_open_days" formatted="false">திறந்த நாட்கள் ஏற்றப்படுகின்றன</string>
+    <string name="trips_budget_currency" formatted="false">பட்ஜெட் · {currency}</string>
+    <string name="trips_not_set" formatted="false">அமைக்கப்படவில்லை</string>
+    <string name="home_empty_records" formatted="false">நீங்கள் சேமிக்கும் படங்களும் கைமுறைச் செலவுகளும் இங்கே தோன்றும்.</string>
+    <string name="timeline_review_today" formatted="false">இன்றைய செலவுகளைப் பாருங்கள்</string>
+    <string name="timeline_upcoming_day" formatted="false">வரவிருக்கும் நாள்</string>
+    <string name="timeline_no_expenses" formatted="false">செலவுகள் இல்லை</string>
+    <string name="timeline_waiting_today" formatted="false">இன்று காத்திருக்கிறது</string>
+    <string name="timeline_recent_records" formatted="false">சமீபத்திய பதிவுகள்</string>
+    <string name="timeline_take_photo" formatted="false">புகைப்படம் எடுக்கவும்</string>
+    <string name="nav_add_voice_expense" formatted="false">குரல் மூலம் செலவைச் சேர்க்கவும்</string>
+    <string name="nav_closed_trip_camera" formatted="false">மூடிய பயணத்தில் புகைப்படம் எடுக்க முடியாது</string>
+    <string name="nav_take_photo" formatted="false">புகைப்படம் எடுக்கவும்</string>
+    <string name="nav_search" formatted="false">ரசீதுகள் மற்றும் செலவுகளைத் தேடவும்</string>
+    <string name="nav_manage_trips" formatted="false">பயணங்களை மாற்றவும் அல்லது நிர்வகிக்கவும்</string>
+    <string name="stats_average_pace" formatted="false">{count} நாட்களில்</string>
+    <string name="stats_all_time_unconverted" formatted="false">மாற்றப்படாதவை {count}</string>
+    <string name="stats_unconverted_amount_one" formatted="false">சேமித்த விகிதம் இல்லாத {count} தொகை இந்த மொத்தத்தில் சேர்க்கப்படவில்லை.</string>
+    <string name="stats_unconverted_amount_many" formatted="false">சேமித்த விகிதம் இல்லாத {count} தொகைகள் இந்த மொத்தத்தில் சேர்க்கப்படவில்லை.</string>
+    <string name="stats_trip_budget" formatted="false">{trip} பயணத்தின் பட்ஜெட்</string>
+    <string name="stats_current_trip_currency" formatted="false">தற்போதைய பயணம் · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">செலவு {spent} / {budget}</string>
+    <string name="stats_budget_left" formatted="false">மீதம் {amount}</string>
+    <string name="stats_budget_over" formatted="false">பட்ஜெட்டை {amount} மீறியது</string>
+    <string name="stats_share_currency" formatted="false">இந்தக் காலத்தில் {currency} செலவின் பங்கு</string>
+    <string name="stats_category_await_one" formatted="false">மாற்றப்படாத {count} செலவுக்கான விகிதம் இருந்தால் வகை மொத்தங்கள் தோன்றும்.</string>
+    <string name="stats_category_await_many" formatted="false">மாற்றப்படாத {count} செலவுகளுக்கான விகிதங்கள் இருந்தால் வகை மொத்தங்கள் தோன்றும்.</string>
+    <string name="stats_no_categories" formatted="false">இந்தக் காலத்தில் செலவுகள் இல்லை. செலவு உறுதிப்படுத்தப்பட்டதும் வகைகள் இங்கே தோன்றும்.</string>
+    <string name="nav_shutter_waiting" formatted="false">புகைப்படம் எடுக்கவும். இந்தப் பயணத்தில் மதிப்பாய்வுக்கு {count} காத்திருக்கின்றன</string>
+    <string name="nav_waiting_photos" formatted="false">{count} புகைப்படங்கள் காத்திருக்கின்றன</string>
+    <string name="more_journey_prefs" formatted="false">உங்கள் பயணம், விருப்பங்கள் மற்றும் பல.</string>
+    <string name="more_quick_access_now" formatted="false">விரைவு அணுகல்</string>
+    <string name="more_jump_right_in" formatted="false">உடனே தொடங்குங்கள்</string>
+    <string name="more_no_open_trip_now" formatted="false">திறந்த பயணம் இல்லை</string>
+    <string name="more_register_ready" formatted="false">நீங்கள் தயாரானதும் உங்கள் பயணப் பதிவு தயாராக இருக்கும்</string>
+    <string name="more_open_trips_now" formatted="false">பயணங்களைத் திற</string>
+    <string name="more_open_current_trip" formatted="false">தற்போதைய பயணத்தைத் திற</string>
+    <string name="more_travel_book" formatted="false">உங்கள் பயணப் புத்தகம்</string>
+    <string name="more_last_journey" formatted="false">கடைசிப் பயணம்</string>
+    <string name="more_current_journey" formatted="false">தற்போதைய பயணம்</string>
+    <string name="more_view_details" formatted="false">விவரங்களைக் காண்க ›</string>
+    <string name="more_view" formatted="false">காண்க</string>
+    <string name="more_details" formatted="false">விவரங்கள்</string>
+    <string name="more_on_device" formatted="false">இந்தச் சாதனத்தில்</string>
+    <string name="more_settings_profile_now" formatted="false">அமைப்புகள் மற்றும் சுயவிவரம்</string>
+    <string name="more_settings_profile_desc" formatted="false">நாணயங்கள், தோற்றம் மற்றும் உங்கள் பெயர்</string>
+    <string name="more_reminders_now" formatted="false">நினைவூட்டல்கள்</string>
+    <string name="more_reminder_at" formatted="false">மாலை நினைவூட்டல் · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">மாலை நினைவூட்டல் முடக்கப்பட்டுள்ளது</string>
+    <string name="more_export_restore" formatted="false">பதிவை ஏற்றுமதி அல்லது மீட்டெடு</string>
+    <string name="more_export_restore_desc" formatted="false">உள்ளூர் ZIP காப்பகத்தைச் சேமிக்கவும் அல்லது இறக்குமதி செய்யவும்</string>
+    <string name="more_privacy_boundaries_now" formatted="false">Ariadne கணக்கு அல்லது கணக்கு ஒத்திசைவு இல்லை. விருப்பச் சேவைகளுக்கும் ஏற்றுமதிகளுக்கும் தனியுரிமை வரம்புகள் உள்ளன.</string>
+    <string name="more_no_photo_expense" formatted="false">புகைப்படமின்றி தொகையை உள்ளிடவும்</string>
+    <string name="more_no_photo_needed" formatted="false">புகைப்படம் தேவையில்லை</string>
+    <string name="more_your_journey" formatted="false">உங்கள் பயணம்</string>
+    <string name="more_trip_currency" formatted="false">{place} · {currency} பயண நாணயம்</string>
+    <string name="date_jan" formatted="false">ஜன</string>
+    <string name="date_feb" formatted="false">பிப்</string>
+    <string name="date_mar" formatted="false">மார்</string>
+    <string name="date_apr" formatted="false">ஏப்</string>
+    <string name="date_may" formatted="false">மே</string>
+    <string name="date_jun" formatted="false">ஜூன்</string>
+    <string name="date_jul" formatted="false">ஜூலை</string>
+    <string name="date_aug" formatted="false">ஆக</string>
+    <string name="date_sep" formatted="false">செப்</string>
+    <string name="date_oct" formatted="false">அக்</string>
+    <string name="date_nov" formatted="false">நவ</string>
+    <string name="date_dec" formatted="false">டிச</string>
+    <string name="date_long_pattern" formatted="false">{day} {month} {year}</string>
+    <string name="date_short_pattern" formatted="false">{day} {month}</string>
+    <string name="date_range_pattern" formatted="false">{start} – {end}</string>
+    <string name="date_mon" formatted="false">திங்</string>
+    <string name="date_tue" formatted="false">செவ்</string>
+    <string name="date_wed" formatted="false">புத</string>
+    <string name="date_thu" formatted="false">வியா</string>
+    <string name="date_fri" formatted="false">வெள்</string>
+    <string name="date_sat" formatted="false">சனி</string>
+    <string name="date_sun" formatted="false">ஞாயி</string>
+    <string name="date_filing_today" formatted="false">பதிவு: இன்று, {date}</string>
+    <string name="date_filing_other" formatted="false">பதிவு: {date}</string>
+    <string name="platform_storage_android" formatted="false">பயணப் பதிவுகள், படங்கள் மற்றும் குறிப்புகள் இந்தச் சாதனத்தில் Ariadne-யின் தனிப்பட்ட பயன்பாட்டுச் சேமிப்பகத்தில் இருக்கும். எதுவும் ஒத்திசைக்கப்படாது. செயலியை நீக்கினால் தரவு நீங்கும்; நகலைப் பாதுகாக்க முன்பே ZIP ஏற்றுமதி செய்யவும்.</string>
+    <string name="platform_storage_ios" formatted="false">பயணப் பதிவுகள் செயலியின் உள்ளூர் தரவுத்தளத்தில் இருக்கும். படங்கள் தனிப்பட்ட Application Support-ல் சேமிக்கப்பட்டு iCloud காப்புப்பிரதியில் சேராது. எதுவும் ஒத்திசைக்கப்படாது. செயலியை நீக்கும் முன் ZIP ஏற்றுமதி செய்யவும்.</string>
+    <string name="platform_storage_desktop" formatted="false">பயணங்களும் விகிதங்களும் உள்ளூர் .ariadne கோப்புறையிலும் படங்கள் அதனருகிலும் சேமிக்கப்படும். எதுவும் ஒத்திசைக்கப்படாது. செயலியை நீக்கிய பிறகும் கோப்புறை இருக்கலாம்; காப்புப்பிரதிக்காக ZIP ஏற்றுமதி செய்யவும்.</string>
+    <string name="platform_storage_browser" formatted="false">இந்த உலாவி பயணத் தரவையும் ரசீது படங்களையும் உள்ளூரில் சேமிக்கும். தளத் தரவை அழித்தால் பதிவும் நீங்கும்; தனி நகலுக்கு ZIP ஏற்றுமதி செய்யவும்.</string>
+    <string name="platform_storage_preview" formatted="false">இந்த முன்னோட்டம் இந்த அமர்வுக்கு மட்டும் தரவை நினைவகத்தில் வைத்திருக்கும்.</string>
+    <string name="platform_manual_rates" formatted="false">நாணய விகிதங்கள் கைமுறையாக உள்ளிட்டு இந்தச் சாதனத்தில் வைக்கப்படுகின்றன. Ariadne அவற்றைத் தானாகப் புதுப்பிக்காது.</string>
+    <string name="feedback_card_title" formatted="false">இதை இன்னும் சிறப்பாக்க உதவுங்கள்</string>
+    <string name="feedback_card_prompt" formatted="false">குழப்பமா, கோளாறா அல்லது விடுபட்டதா? பகிர்வதற்கு முன் மதிப்பாய்வு செய்யக்கூடிய குறிப்பை எழுதுங்கள்.</string>
+    <string name="feedback_something_else" formatted="false">வேறு ஏதாவது</string>
+    <string name="feedback_your_note" formatted="false">உங்கள் குறிப்பு</string>
+    <string name="feedback_prompt_hint" formatted="false">என்ன நடந்தது? எது உதவும்?</string>
+    <string name="feedback_copied_ready" formatted="false">நகலெடுக்கப்பட்டது — ஒட்டத் தயார்</string>
+    <string name="feedback_copy" formatted="false">கருத்தைப் நகலெடு</string>
+    <string name="feedback_privacy_note" formatted="false">எதுவும் தானாக அனுப்பப்படாது. பயணப் பெயர்கள், தொகைகள் அல்லது படங்கள் இணைக்கப்படாது. நீங்கள் தேர்ந்தெடுக்கும் வழியில் குறிப்பை ஒட்டுங்கள்.</string>
+    <string name="feedback_topic_accessible" formatted="false">கருத்து தலைப்பு: {topic}</string>
+    <string name="trips_eyebrow" formatted="false">பதிவேடு</string>
+    <string name="trips_ongoing" formatted="false">நடைபெறும்</string>
+    <string name="trips_past" formatted="false">கடந்தவை</string>
+    <string name="trips_status_closing" formatted="false">நிறைவடைகிறது</string>
+    <string name="trips_current_trip" formatted="false">தற்போதைய பயணம்</string>
+    <string name="trips_open_days_count" formatted="false">{count} திறந்த நாட்கள்</string>
+    <string name="trips_budget_amount" formatted="false">பட்ஜெட் · {amount}</string>
+    <string name="open_name" formatted="false">{name} ஐத் திறக்கவும்</string>
+    <string name="trips_filter_empty_all" formatted="false">இன்னும் பயணங்கள் இல்லை.</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">இன்னும் நடைபெறும் பயணங்கள் இல்லை.</string>
+    <string name="trips_filter_empty_past" formatted="false">இன்னும் கடந்த பயணங்கள் இல்லை.</string>
+    <string name="trips_card_description" formatted="false">{name}, {dates}, {status}{current}, {days}, {openDays}, பட்ஜெட் {budget}</string>
+    <string name="rail_today" formatted="false">இன்று</string>
+    <string name="rail_starts" formatted="false">தொடங்கும்</string>
+    <string name="home_avg_per_day" formatted="false">சராசரி {amount} / நாள்</string>
+    <string name="home_average_per_day_none" formatted="false">நாளுக்கு சராசரி: —</string>
+    <string name="timeline_closed" formatted="false">மூடப்பட்டவை</string>
+    <string name="timeline_progress_short" formatted="false">{total} நாட்களில் {day} வது நாள் · {closed} மூடப்பட்டவை</string>
+    <string name="timeline_settled" formatted="false">நிறைவு செய்யப்பட்டது</string>
+    <string name="timeline_review_count" formatted="false">{count} ஐ மதிப்பாய்க்கவும்</string>
+    <string name="timeline_add" formatted="false">+ சேர்</string>
+    <string name="settings_home_currency" formatted="false">அக நாணயம்</string>
+    <string name="settings_language" formatted="false">மொழி</string>
+    <string name="settings_clear" formatted="false">அழி</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">தனியுரிமைக் கொள்கை</string>
+    <string name="more_terms_of_use" formatted="false">பயன்பாட்டு விதிமுறைகள்</string>
+    <string name="add_heard_by_voice" formatted="false">குரலில் கேட்கப்பட்டது</string>
+    <string name="add_heard_place" formatted="false">இடம் அல்லது பொருள் · {place}</string>
+    <string name="add_heard_check" formatted="false">செலவை நிரப்புவதற்கு முன் கேட்கப்பட்டதைச் சரிபார்க்கவும்.</string>
+    <string name="add_use_price_place" formatted="false">விலையும் இடமும் பயன்படுத்து</string>
+    <string name="add_use_this_price" formatted="false">இந்த விலையைப் பயன்படுத்து</string>
+    <string name="add_keep_as_note" formatted="false">அதற்குப் பதிலாகக் குறிப்பாக வை</string>
+    <string name="add_dismiss" formatted="false">நீக்கு</string>
+    <string name="add_select_date" formatted="false">தேதியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="add_today_date" formatted="false">இன்று, {date}</string>
+    <string name="add_choose_date" formatted="false">தேதியைத் தேர்ந்தெடு</string>
+    <string name="add_date_field" formatted="false">தேதி · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">வகை</string>
+    <string name="add_receipt_required" formatted="false">{category} க்கு ரசீதுப் புகைப்படம் தேவை. புகைப்படம் இணைக்கப்படும் வரை, சேமிப்பது இந்தச் செலவை மதிப்பாய்வுக்காக வைத்திருக்கும்.</string>
+    <string name="add_toggle_merchant" formatted="false">வணிகர் மற்றும் குறிப்பை மாற்று</string>
+    <string name="add_merchant_note" formatted="false">வணிகர் &amp; குறிப்பு (விருப்பம்)</string>
+    <string name="add_merchant_hint" formatted="false">கடைப் பெயர் அல்லது குறிப்பைச் சேர்…</string>
+    <string name="add_merchant_field" formatted="false">வணிகர் அல்லது இடம்</string>
+    <string name="add_merchant_placeholder" formatted="false">எங்கே இது?</string>
+    <string name="add_note_placeholder" formatted="false">குறிப்பைச் சேர்…</string>
+    <string name="add_note_count" formatted="false">{count} / 2,000 எழுத்துக்கள்</string>
+    <string name="add_possible_duplicate" formatted="false">சாத்தியமான நகல்: ஒரே வணிகர், தொகை மற்றும் நாணயத்தில் ஒரு செலவு ஒரு நாளுக்குள் பதிவாகியுள்ளது. சேமிப்பதற்கு முன் சரிபார்க்கவும்; இரண்டும் செல்லுபடியாகலாம்.</string>
+    <string name="add_view_duplicate" formatted="false">பொருந்தும் செலவைப் பார்</string>
+    <string name="add_saving" formatted="false">சேமிக்கிறது…</string>
+    <string name="add_save_expense" formatted="false">செலவைச் சேமி</string>
+    <string name="export_eyebrow" formatted="false">உங்கள் பிரதி</string>
+    <string name="export_title" formatted="false">காப்பகப்படுத்தி மீட்டெடு</string>
+    <string name="export_lede" formatted="false">உங்கள் பதிவின் முழுமையான உள்ளூர் ZIP பிரதியைச் சேமிக்கவும், அல்லது ஒன்றை இந்தச் சாதனத்தில் மீட்டெடுக்கவும்.</string>
+    <string name="export_inside_label" formatted="false">காப்பகத்திற்குள்</string>
+    <string name="export_together_title" formatted="false">உங்கள் பதிவு, ஒன்றாக.</string>
+    <string name="export_contents_body" formatted="false">உங்கள் பயணங்கள், பதிவுகள், மாற்று விகிதங்கள், பயணிகள், தணிக்கை வரிகள் மற்றும் ரசீதுப் புகைப்படங்கள் (`ariadne-export-v1`) அடங்கிய ஒரு உள்ளூர் ZIP, எங்கிருந்தும் பார்க்கக்கூடிய CSV சுருக்கங்களுடன்.</string>
+    <string name="export_before_label" formatted="false">சேமிக்க அல்லது மீட்டெடுக்கும் முன்</string>
+    <string name="export_warning" formatted="false">ZIP மறைகுறியாக்கப்படவில்லை; உணர்திறன் வாய்ந்த பதிவுகளும் புகைப்படங்களும் அடங்கியுள்ளன. மேகத்தில் இணைக்கப்பட்ட சேமிப்பிடம் அதைப் பதிவேற்றலாம். கவனமாகச் சேமித்துப் பகிருங்கள்.</string>
+    <string name="export_unavailable" formatted="false">இந்த உருவாக்கத்தில் கோப்பு மேற்பரப்பு இல்லை; எனவே இங்கே காப்பகத்தைச் சேமிக்கவோ திறக்கவோ முடியாது.</string>
+    <string name="export_working" formatted="false">செயல்படுகிறது…</string>
+    <string name="export_create_zip" formatted="false">ZIP காப்பகத்தை உருவாக்கு</string>
+    <string name="export_restore_label" formatted="false">காப்பகத்திலிருந்து மீட்டெடு</string>
+    <string name="export_restore_replaces" formatted="false">Ariadne ZIP காப்பகத்தை மீட்டெடுப்பது இந்தச் சாதனத்தில் உள்ள பயணங்கள், விகிதங்கள் மற்றும் ரசீதுப் புகைப்படங்களை மாற்றும். இரண்டையும் வைத்திருக்க விரும்பினால் முதலில் புதிய பிரதியை ஏற்றுமதி செய்யவும்.</string>
+    <string name="export_restore_choose" formatted="false">முன்பு ஏற்றுமதி செய்யப்பட்ட Ariadne ZIP காப்பகத்தைத் தேர்ந்தெடுத்து, அதன் பயணங்கள், விகிதங்கள், விருப்பங்கள் மற்றும் ரசீதுப் புகைப்படங்களை இந்தச் சாதனத்தில் மீட்டெடுக்கவும்.</string>
+    <string name="export_restore_action" formatted="false">ZIP காப்பகத்திலிருந்து மீட்டெடு</string>
+    <string name="export_choose_replace" formatted="false">ZIP ஐத் தேர்ந்தெடுத்துப் பதிலாக்கு</string>
+    <string name="legal_about_build" formatted="false">இந்த உருவாக்கம் பற்றி</string>
+    <string name="legal_updated" formatted="false">புதுப்பிக்கப்பட்டது {revision} · தயாரிப்பு வெளிப்படைக் குறிப்பு வரைவு</string>
+    <string name="legal_short_version" formatted="false">சுருக்கமான வடிவம்</string>
+    <string name="rule_line" formatted="false">விதி கோடு</string>
+    <string name="tick_mark" formatted="false">தீர்ப்புக் குறி</string>
+    <string name="show_tab" formatted="false">{tab} காட்டு</string>
+    <string name="fold_margin" formatted="false">ஓரத்தை மடிக்கவும்</string>
+    <string name="unfold_margin" formatted="false">ஓரத்தை விரிக்கவும்</string>
+    <string name="plate_study" formatted="false">{name} ஓவிய ஆய்வு</string>
+    <string name="keypad_point" formatted="false">புள்ளி</string>
+    <string name="keypad_backspace" formatted="false">நீக்கு</string>
+    <string name="keypad_type_point" formatted="false">புள்ளியை தட்டச்செய்</string>
+    <string name="keypad_type_digit" formatted="false">{digit} ஐ தட்டச்செய்</string>
+    <string name="keypad_delete_digit" formatted="false">இலக்கத்தை நீக்கு</string>
+    <string name="nav_back_to" formatted="false">{label} க்குத் திரும்பு</string>
+    <string name="nav_manual_entry" formatted="false">கைமுறை உள்ளிடு</string>
+    <string name="nav_data_export" formatted="false">தரவு ஏற்றுமதி</string>
+    <string name="nav_preferences" formatted="false">விருப்பங்கள்</string>
+    <string name="nav_stats" formatted="false">புள்ளிவிவரங்கள்</string>
+    <string name="nav_search_label" formatted="false">தேடு</string>
+    <string name="nav_the_record" formatted="false">பதிவு</string>
+    <string name="nav_the_photograph" formatted="false">புகைப்படம்</string>
+    <string name="nav_the_trip_card" formatted="false">பயண அட்டை</string>
+    <string name="nav_new_trip" formatted="false">புதிய பயண</string>
+    <string name="nav_join_trip" formatted="false">ஒரு பயணத்தில் சேர்</string>
+    <string name="nav_the_current_page" formatted="false">தற்போதைய பக்கம்</string>
+    <string name="nav_stacked_over" formatted="false">{page}, {parent} மீது அடுக்கப்பட்டது</string>
+    <string name="nav_privacy" formatted="false">தனியுரிமை</string>
+    <string name="nav_terms" formatted="false">விதிமுறைகள்</string>
+    <string name="nav_the_first_page" formatted="false">முதல் பக்கம்</string>
+    <string name="nav_the_shutter" formatted="false">ஷட்டர்</string>
+    <string name="nav_the_shutter_short" formatted="false">ஷட்டர்</string>
+    <string name="startup_tagline" formatted="false">ஒவ்வொரு பயணமும் ஒரு தடயத்தை விட்டுச் செல்கிறது.</string>
+    <string name="startup_opening" formatted="false">உங்கள் பதிவைத் திறக்கிறது</string>
+    <string name="notice_close" formatted="false">மூடு</string>
+    <string name="trip_spent" formatted="false">செலவழிந்தது</string>
+    <string name="trip_days_closed_label" formatted="false">நிறைவு செய்த நாட்கள்</string>
+    <string name="trip_since" formatted="false">தொடங்கி</string>
+    <string name="trip_of" formatted="false">{whole} இல் {part}</string>
+    <string name="trip_label" formatted="false">பயணம்</string>
+    <string name="trip_no_home_estimate" formatted="false">இன்னும் சொந்த நாணய மதிப்பீடு இல்லை</string>
+    <string name="trip_home_estimate" formatted="false">உங்கள் சொந்த நாணயத்தில் ≈ {amount} {code}</string>
+    <string name="trip_unconverted_one" formatted="false">{count} தொகைக்கு சேமித்த விகிதம் இல்லாததால் அது விடுபடுத்தப்பட்டது.</string>
+    <string name="trip_unconverted_many" formatted="false">{count} தொகைகளுக்கு சேமித்த விகிதம் இல்லாததால் அவை விடுபடுத்தப்பட்டன.</string>
+    <string name="trip_at_this_pace" formatted="false">இந்த வேகத்தில் · மதிப்பீடு</string>
+    <string name="trip_estimate_one" formatted="false">பயண முடிவில், {count} நிறைவு செய்யப்பட்ட நாளின் அடிப்படையில். இது பதிவு செய்யப்பட்ட மொத்தம் அல்ல.</string>
+    <string name="trip_estimate_many" formatted="false">பயண முடிவில், {count} நிறைவு செய்யப்பட்ட நாட்களின் அடிப்படையில். இது பதிவு செய்யப்பட்ட மொத்தம் அல்ல.</string>
+    <string name="trip_estimate_recurring_one" formatted="false">பயண முடிவில், {count} நிறைவு செய்யப்பட்ட நாள் மற்றும் சமீபத்திய பதிவு விலையில் மீண்டும் வரக்கூடும் எனக் குறிக்கப்பட்ட {patterns} ஆகியவற்றின் அடிப்படையில். இது பதிவு செய்யப்பட்ட மொத்தம் அல்ல.</string>
+    <string name="trip_estimate_recurring_many" formatted="false">பயண முடிவில், {count} நிறைவு செய்யப்பட்ட நாட்கள் மற்றும் சமீபத்திய பதிவு விலையில் மீண்டும் வரக்கூடும் எனக் குறிக்கப்பட்ட {patterns} ஆகியவற்றின் அடிப்படையில். இது பதிவு செய்யப்பட்ட மொத்தம் அல்ல.</string>
+    <string name="trip_within_budget" formatted="false">உங்கள் பட்ஜெட்டிற்குள் சுமார் {amount}.</string>
+    <string name="trip_above_budget" formatted="false">உங்கள் பட்ஜெட்டை விட சுமார் {amount} அதிகம்.</string>
+    <string name="trip_ahead_of_pace" formatted="false">பயணத்தின் சொந்த வேகத்தை விட முன்னே</string>
+    <string name="trip_change_budget" formatted="false">பட்ஜெட்டை மாற்று</string>
+    <string name="trip_set_budget" formatted="false">பட்ஜெட் அமை</string>
+    <string name="trip_how_far" formatted="false">எவ்வளவு தூரம்</string>
+    <string name="trip_see_days" formatted="false">நாட்களைப் பார்</string>
+    <string name="trip_spent_in" formatted="false">எதில் செலவழித்தோம்</string>
+    <string name="trip_nothing_tallied" formatted="false">இன்னும் எதுவும் கணக்கிடப்படவில்லை. முதல் பதிவு ஒரு படிவம் அல்ல, ஒரு புகைப்படம்.</string>
+    <string name="trip_all_of_it" formatted="false">மொத்தம்</string>
+    <string name="trip_currency_label" formatted="false">நாணயம்</string>
+    <string name="trip_base_home_note" formatted="false">அடிப்படை {base} · சொந்த {home}. அசல் தொகை எப்போதும் மாற்றப்படாமல் உள்ளது — அது மாற்றப்பட்ட எண்ணின் கீழ் இருக்கும்.</string>
+    <string name="trip_the_rates" formatted="false">மாற்று விகிதங்கள்</string>
+    <string name="trip_two_phones" formatted="false">இரண்டு போன்கள்</string>
+    <string name="trip_handover_empty" formatted="false">ஒரு குறியீட்டின் மூலம் இந்தப் பயணத்தை யாருக்காவது ஒப்படைக்கவும் — தேதிகள், நாணயம், பட்ஜெட். கணக்கு இல்லை, சர்வர் இல்லை, ஒத்திசைவு எதுவும் இல்லை.</string>
+    <string name="trip_handover_names" formatted="false">{names} — ஒப்படைக்கப்பட்ட எண்கள், உங்களுடையவற்றின் அருகில் காட்டப்படும், ஒருபோதும் அதனுடன் சேர்க்கப்படாது.</string>
+    <string name="trip_the_codes" formatted="false">குறியீடுகள்</string>
+    <string name="trip_receipt_policy" formatted="false">ரசீது விதி</string>
+    <string name="trip_receipt_policy_note" formatted="false">கட்டாய புகைப்படங்கள் இணைக்கப்படும் வரை ஒரு செலவை மொத்தத்திலிருந்து வைத்திருக்கும். இதை மாற்றினால் இந்தப் பயணத்தின் ஏற்கனவே உள்ள பதிவுகளுக்கும் பொருந்தும்.</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}: புகைப்படம் கட்டாயம் · மாற்ற தட்டவும்</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}: புகைப்படம் விருப்பம் · மாற்ற தட்டவும்</string>
+    <string name="trip_receipt_required" formatted="false">{category}: புகைப்படம் கட்டாயம்</string>
+    <string name="trip_receipt_optional" formatted="false">{category}: புகைப்படம் விருப்பம்</string>
+    <string name="trip_also_on_device" formatted="false">இந்தச் சாதனத்திலும்</string>
+    <string name="open_trip" formatted="false">இந்தப் பயணத்தைத் திற</string>
+    <string name="trip_the_card" formatted="false">அட்டை</string>
+    <string name="trip_continue_closing" formatted="false">நிறைவைத் தொடர</string>
+    <string name="trip_close_trip" formatted="false">பயணத்தை நிறைவு செய்</string>
+    <string name="trip_start_another" formatted="false">மற்றொரு பயணத்தைத் தொடங்கு</string>
+    <string name="stats_rail_all_trips" formatted="false">எல்லா பயணங்களும்</string>
+    <string name="stats_rail_entries" formatted="false">பதிவுகள்</string>
+    <string name="stats_higher_day" formatted="false">அதிக செலவின் நாள்</string>
+    <string name="stats_higher_day_body" formatted="false">இன்று பதிவான {today}, இந்தப் பயணத்தில் செலவு செய்த முந்தைய {count} நாட்களின் சராசரி {typical} ஐ குறைந்தது இரு மடங்கு.</string>
+    <string name="stats_higher_day_caveat" formatted="false">ஒப்பீடு மட்டுமே, மதிப்பீடு அல்ல அல்லது கணிப்பு அல்ல. பிற்கால செலவுகள் இதை மாற்றலாம்.</string>
+    <string name="stats_recurring_title" formatted="false">மீண்டும் வரக்கூடிய செலவுகள்</string>
+    <string name="stats_recurring_body" formatted="false">பின்னர் உறுதி செய்யப்பட்ட கட்டணங்கள் அல்ல; பலமுறை பதிவான கொள்முதல்களின் அடிப்படையில்.</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · தினம்</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · வாரந்தோறும்</string>
+    <string name="stats_pattern_detail" formatted="false">சமீபத்திய {count} பதிவுகள் · {currency} · கடைசி {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">{merchant} முறையைப் புறக்கணி</string>
+    <string name="stats_more_patterns_one" formatted="false">{count} கூடுதல் சாத்தியமான முறை</string>
+    <string name="stats_more_patterns_many" formatted="false">{count} கூடுதல் சாத்தியமான முறைகள்</string>
+    <string name="stats_restore_one" formatted="false">புறக்கணிக்கப்பட்ட {count} முறையை மீட்டெடு</string>
+    <string name="stats_restore_many" formatted="false">புறக்கணிக்கப்பட்ட {count} முறைகளை மீட்டெடு</string>
+    <string name="stats_ignored_note" formatted="false">புறக்கணிக்கப்பட்ட முறைகள் செயலியை மீண்டும் தொடங்கும்போது திரும்பும். கணிப்புகள் இந்த முறைகளை எதிர்காலக் கட்டணங்களுக்குப் பயன்படுத்தலாம்; இரட்டைக் கணக்கிடுதலைத் தவிர்க்க கடந்த மீண்டும் வரும் செலவுகள் வரலாற்று சராசரியிலிருந்து நீக்கப்படும்.</string>
+    <string name="stats_at_a_glance" formatted="false">ஒரு பார்வையில்</string>
+    <string name="stats_snapshot_lede" formatted="false">தேர்ந்தெடுக்கப்பட்ட காலத்தில் நிறைவு செய்யப்பட்ட செலவுகள்</string>
+    <string name="stats_expenses_label" formatted="false">செலவுகள்</string>
+    <string name="stats_days_with_expenses" formatted="false">செலவு உள்ள நாட்கள்</string>
+    <string name="stats_largest_converted" formatted="false">மிகப் பெரிய மாற்றப்பட்ட செலவு</string>
+    <string name="stats_no_rate" formatted="false">சேமித்த விகிதம் இல்லாமல் கிடைக்காது</string>
+    <string name="stats_excluded_one" formatted="false">சேமித்த விகிதம் இல்லாததால் {count} செலவு மிகப் பெரிய செலவு ஒப்பீட்டிலிருந்து விலக்கப்பட்டது.</string>
+    <string name="stats_excluded_many" formatted="false">சேமித்த விகிதம் இல்லாததால் {count} செலவுகள் மிகப் பெரிய செலவு ஒப்பீட்டிலிருந்து விலக்கப்பட்டன.</string>
+    <string name="stats_guidance_unavailable" formatted="false">எல்லா செலவுகளுக்கும் சேமித்த மாற்று விகிதம் இருக்கும் வரை பட்ஜெட் வழிகாட்டல் கிடைக்காது.</string>
+    <string name="stats_already_over" formatted="false">ஏற்கனவே பட்ஜெட்டை விட {amount} மேல்.</string>
+    <string name="stats_allowance_one" formatted="false">பயணம் தொடங்கிவிட்டால் இன்றைய நாளை உள்ளடக்கி, மீதமுள்ள {count} நாளில் தினம் {amount} வரை.</string>
+    <string name="stats_allowance_many" formatted="false">பயணம் தொடங்கிவிட்டால் இன்றைய நாளை உள்ளடக்கி, மீதமுள்ள {count} நாட்களில் தினம் {amount} வரை.</string>
+    <string name="stats_estimated_over" formatted="false">மதிப்பிடப்பட்ட மொத்தம்: {amount} · இந்த வேகத்தில் பட்ஜெட் மீறல்</string>
+    <string name="stats_estimated_within" formatted="false">மதிப்பிடப்பட்ட மொத்தம்: {amount} · இந்த வேகத்தில் பட்ஜெட்டிற்குள்</string>
+    <string name="stats_estimate_one" formatted="false">{count} நிறைவு செய்யப்பட்ட நாளின் அடிப்படையில் மதிப்பீடு; இது பதிவு செய்யப்பட்ட செலவு அல்ல.</string>
+    <string name="stats_estimate_many" formatted="false">{count} நிறைவு செய்யப்பட்ட நாட்களின் அடிப்படையில் மதிப்பீடு; இது பதிவு செய்யப்பட்ட செலவு அல்ல.</string>
+    <string name="stats_estimate_recurring_one" formatted="false">{count} நிறைவு செய்யப்பட்ட நாள் மற்றும் சமீபத்திய பதிவு விலையில் மீண்டும் வரக்கூடும் எனக் குறிக்கப்பட்ட {patterns} அடிப்படையில் மதிப்பீடு; இது பதிவு செய்யப்பட்ட செலவு அல்ல.</string>
+    <string name="stats_estimate_recurring_many" formatted="false">{count} நிறைவு செய்யப்பட்ட நாட்கள் மற்றும் சமீபத்திய பதிவு விலையில் மீண்டும் வரக்கூடும் எனக் குறிக்கப்பட்ட {patterns} அடிப்படையில் மதிப்பீடு; இது பதிவு செய்யப்பட்ட செலவு அல்ல.</string>
+    <string name="stats_forecast_pending" formatted="false">போதுமான நிறைவு செய்யப்பட்ட நாள் செலவு வரலாறு இருக்கும்போது கணிப்பு தோன்றும்.</string>
+    <string name="back" formatted="false">பின்</string>
+    <string name="new_trip_join_with_code" formatted="false">குறியீட்டின் மூலம் சேர்</string>
+    <string name="new_trip_first_title" formatted="false">உங்கள் முதல் பயணம்</string>
+    <string name="new_trip_next_title" formatted="false">உங்கள் அடுத்த பயணம்</string>
+    <string name="new_trip_tagline" formatted="false">திட்டமிடுக. கண்காணி. செலவழி.</string>
+    <string name="new_trip_name_label" formatted="false">பயணத்தின் பெயர்</string>
+    <string name="new_trip_name_placeholder" formatted="false">வார்சாவில் வார இறுதி</string>
+    <string name="new_trip_destination_label" formatted="false">சுற்றுலா இடம் (விருப்பம்)</string>
+    <string name="new_trip_destination_placeholder" formatted="false">வார்சா, போலந்து</string>
+    <string name="new_trip_start_label" formatted="false">தொடக்க தேதி</string>
+    <string name="new_trip_end_label" formatted="false">முடிவு தேதி</string>
+    <string name="new_trip_hide_durations" formatted="false">விரைவு காலஅளவுகளை மறை</string>
+    <string name="new_trip_quick_durations" formatted="false">விரைவு காலஅளவுகள்</string>
+    <string name="new_trip_dates_label" formatted="false">தேதிகள்</string>
+    <string name="new_trip_day_one" formatted="false">{count} நாள்</string>
+    <string name="new_trip_span_weekend" formatted="false">வார இறுதி</string>
+    <string name="new_trip_span_one_week" formatted="false">1 வாரம்</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2 வாரங்கள்</string>
+    <string name="new_trip_trip_currency" formatted="false">பயண நாணயம்</string>
+    <string name="new_trip_home_currency" formatted="false">சொந்த நாணயம்: {code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">குறியீடு அல்லது நாட்டால் நாணயத்தைத் தேடுக…</string>
+    <string name="new_trip_no_match" formatted="false">பொருத்தமான நாணயம் இல்லை</string>
+    <string name="new_trip_choose_code" formatted="false">{code} ஐத் தேர்ந்தெடு</string>
+    <string name="new_trip_budget_label" formatted="false">பட்ஜெட் (விருப்பம்)</string>
+    <string name="new_trip_budget_placeholder" formatted="false">எ.கா. 25000</string>
+    <string name="new_trip_creating" formatted="false">உருவாக்குகிறது…</string>
+    <string name="new_trip_create" formatted="false">பயணத்தை உருவாக்கு</string>
+    <string name="new_trip_explore_sample" formatted="false">மாதிரிப் பயணத்துடன் ஆராயுங்கள்</string>
+    <string name="new_trip_use_date" formatted="false">இந்த தேதியைப் பயன்படுத்து</string>
+    <string name="new_trip_select_date" formatted="false">தேதியைத் தேர்ந்தெடு</string>
+    <string name="ledger_most_one" formatted="false">இந்தப் பயணத்தில் இதுவரை அதிகம் செலவழிந்தது {category} இல் — {share}%, {count} பதிவில். மற்றவை அனைத்தும் மேலே உள்ள நிரலில்.</string>
+    <string name="ledger_most_many" formatted="false">இந்தப் பயணத்தில் இதுவரை அதிகம் செலவழிந்தது {category} இல் — {share}%, {count} பதிவுகளில். மற்றவை அனைத்தும் மேலே உள்ள நிரலில்.</string>
+    <string name="ledger_rate_one" formatted="false">≈ {date} தேதியின் விகிதத்தில் மாற்றப்பட்டது</string>
+    <string name="ledger_rate_range" formatted="false">≈ {start} – {end} காலத்தில் நடைமுறையில் இருந்த விகிதங்களில் மாற்றப்பட்டது</string>
+    <string name="ledger_not_counted" formatted="false">{amount} கணக்கில் எடுக்கப்படவில்லை — இன்னும் {code} விகிதம் இல்லை</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">கண்ணாடியிலிருந்து புகைப்படம் வரவில்லை. மீண்டும் முயற்சிக்கவும், நூலகத்தைப் பயன்படுத்தவும், அல்லது கைமுறையாக உள்ளிடவும்.</string>
+    <string name="cap_glasses_failed" formatted="false">கண்ணாடியால் புகைப்படம் எடுக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது போனைப் பயன்படுத்த அதைத் துண்டிக்கவும்.</string>
+    <string name="cap_camera_not_ready" formatted="false">கேமரா தயாராக இல்லை. கேமரா அணுகலை அனுமதிக்கவும், நூலகத்தைப் பயன்படுத்தவும், அல்லது கைமுறையாக உள்ளிடவும்.</string>
+    <string name="cap_taking_photo" formatted="false">புகைப்படம் எடுக்கிறது…</string>
+    <string name="cap_take_with_glasses" formatted="false">உங்கள் கண்ணாடியால் புகைப்படம் எடுங்கள்</string>
+    <string name="cap_tap_frame" formatted="false">வைத்திருக்க சட்டத்தைத் தட்டவும்</string>
+    <string name="cap_use_library_or_manual" formatted="false">நூலகத்தைப் பயன்படுத்தவும் அல்லது கைமுறையாக உள்ளிடவும்</string>
+    <string name="cap_nothing_waiting" formatted="false">எதுவும் காத்திருக்கவில்லை</string>
+    <string name="cap_waiting_count" formatted="false">{count} காத்திருக்கிறது</string>
+    <string name="cap_close_camera" formatted="false">கேமராவை மூடு</string>
+    <string name="cap_open_glasses_status" formatted="false">AI கண்ணாடி நிலையைத் திற</string>
+    <string name="cap_not_on_this_device" formatted="false">இந்தச் சாதனத்தில் இல்லை</string>
+    <string name="cap_close_glasses_panel" formatted="false">கண்ணாடிப் பலகையை மூடு</string>
+    <string name="cap_paired" formatted="false">அவை இணைக்கப்பட்டுள்ளன.</string>
+    <string name="cap_not_paired" formatted="false">இன்னும் இணைக்கப்படவில்லை.</string>
+    <string name="cap_no_glasses_here" formatted="false">இந்தச் சாதனத்தில் அணுக கண்ணாடி எதுவும் இல்லை.</string>
+    <string name="cap_glasses_shutter_body" formatted="false">ஷட்டர் கண்ணாடி பார்க்கும் படத்தை எடுக்கிறது, எனவே போன் உங்கள் பையிலேயே இருக்கலாம்.</string>
+    <string name="cap_glasses_pair_body" formatted="false">Meta AI இல் ஒருமுறை இணைக்கவும். அதன்பிறகு ஷட்டர் கண்ணாடியைப் பயன்படுத்தும்; இந்தப் பலகை நிலையை மட்டும் காட்டும்.</string>
+    <string name="cap_disconnect" formatted="false">துண்டி</string>
+    <string name="cap_cancel_connection" formatted="false">இணைப்பை ரத்து செய்</string>
+    <string name="cap_connect" formatted="false">இணை</string>
+    <string name="cap_viewfinder" formatted="false">வியூஃபைண்டர். புகைப்படத்தை வைத்திருக்க தட்டவும்.</string>
+    <string name="cap_keep_photo" formatted="false">புகைப்படத்தை வைத்திரு</string>
+    <string name="cap_filing_select_day" formatted="false">பதிவு நாள்: நாளைத் தேர்ந்தெடு</string>
+    <string name="cap_change_filing_day" formatted="false">பதிவு நாளை மாற்று</string>
+    <string name="cap_review_waiting" formatted="false">{waiting} ஐ மதிப்பாய்வு செய்</string>
+    <string name="cap_close_day_sheet" formatted="false">நாள் தாளை மூடு</string>
+    <string name="cap_the_day" formatted="false">நாள்</string>
+    <string name="cap_which_day" formatted="false">இது எந்த நாளுக்கு?</string>
+    <string name="cap_day_rule_body" formatted="false">ஒரு புகைப்படம் நடந்த ஒரு நாளைச் சேர்ந்தது. நேற்றைய ரசீதை நேற்று நாளில் பதிவு செய்யலாம்; நாளையதை என்றுமே பதிவு செய்ய முடியாது.</string>
+    <string name="cap_no_days_yet" formatted="false">இந்தப் பயணத்தின் எந்த நாளும் இன்னும் வரவில்லை, எனவே இங்கே பதிவு செய்ய எதுவும் இல்லை.</string>
+    <string name="cap_file_on" formatted="false">{date} அன்று பதிவு செய்</string>
+    <string name="cap_file_on_that_day" formatted="false">இந்தப் புகைப்படத்தை அந்த நாளில் பதிவு செய்</string>
+    <string name="cap_library" formatted="false">நூலகம்</string>
+    <string name="cap_manual" formatted="false">கைமுறை</string>
+    <string name="cap_import_receipts" formatted="false">ரசீது புகைப்படங்களை இறக்கு</string>
+    <string name="cap_import_from_library" formatted="false">நூலகத்திலிருந்து இறக்கு</string>
+    <string name="cap_add_existing_receipts" formatted="false">ஏற்கனவே உள்ள ரசீது புகைப்படங்களைச் சேர்</string>
+    <string name="cap_photograph_now" formatted="false">இப்போது புகைப்படம் எடு · தொகையைப் பின்னர் உறுதி செய்</string>
+    <string name="cap_trip_closed" formatted="false">இந்தப் பயணம் நிறைவடைந்தது.</string>
+    <string name="cap_no_trip_open" formatted="false">எந்தப் பயணமும் திறக்கப்படவில்லை.</string>
+    <string name="cap_closed_photos_stay" formatted="false">அதன் புகைப்படங்கள் இன்னும் இங்கே உள்ளன; அதன் அட்டையும் உங்களுடையதே.</string>
+    <string name="cap_photo_needs_journey" formatted="false">ஒரு புகைப்படத்திற்கு சொந்தமாக ஒரு பயணம் தேவை.</string>
+    <string name="cap_open_your_trips" formatted="false">உங்கள் பயணங்களைத் திற</string>
+    <string name="cap_journey_not_started" formatted="false">இந்தப் பயணம் இன்னும் தொடங்கவில்லை. முதல் நாள் அல்லது அதற்குப் பிறகு செலவுகளைச் சேர்க்கவும்.</string>
+    <string name="cap_home" formatted="false">முகப்பு</string>
+    <string name="cap_no_trip_open_body" formatted="false">எந்தப் பயணமும் திறக்கப்படவில்லை. ஒரு புகைப்படத்திற்கு சொந்தமாக ஒரு பயணம் தேவை.</string>
+    <string name="cap_trip_closed_body" formatted="false">இந்தப் பயணம் நிறைவடைந்தது. அதன் புகைப்படங்கள் இன்னும் இங்கே உள்ளன; அதன் அட்டையும் உங்களுடையதே.</string>
+    <string name="cap_no_camera_import" formatted="false">இங்கே கேமரா இல்லை — புகைப்படத்தைக் கொண்டுவர தட்டவும்</string>
+    <string name="cap_no_camera_plate" formatted="false">இங்கே கேமரா இல்லை — ஒரு தட்டுக்கு தட்டவும்</string>
+    <string name="cap_glasses_connected" formatted="false">AI கண்ணாடி இணைக்கப்பட்டது</string>
+    <string name="cap_connect_glasses" formatted="false">AI கண்ணாடியை இணை</string>
+    <string name="cap_from_the_library" formatted="false">நூலகத்திலிருந்து</string>
+    <string name="cap_no_figure_yet" formatted="false">இங்கே தொகை இல்லை · பின்னர் உறுதி செய்</string>
+    <string name="cap_shutter" formatted="false">ஷட்டர்</string>
+    <string name="day_close_day" formatted="false">நாளை நிறைவு செய்</string>
+    <string name="day_reconcile_preview" formatted="false">நாளை ஒப்பிடு · எல்லா சட்டங்களையும் முன்னோட்டம்</string>
+    <string name="day_plate_of" formatted="false">சட்டம் {index} / {count}</string>
+    <string name="day_earlier" formatted="false">முந்தைய</string>
+    <string name="day_later" formatted="false">பிந்தைய</string>
+    <string name="day_kept_no_amount" formatted="false">தொகையின்றி வைத்திருக்கப்பட்டது</string>
+    <string name="day_nothing_read" formatted="false">எதுவும் படிக்கப்படவில்லை — தட்டச்செய்யவும் அல்லது விடவும்</string>
+    <string name="day_read_from_photo" formatted="false">புகைப்படத்திலிருந்து படிக்கப்பட்டது</string>
+    <string name="day_is_it_amount" formatted="false">{amount} தானா?</string>
+    <string name="day_yes_save_it" formatted="false">ஆம், சேமி</string>
+    <string name="day_no_let_me_enter" formatted="false">இல்லை, நானே உள்ளிடுகிறேன்</string>
+    <string name="day_confirm" formatted="false">உறுதி செய்</string>
+    <string name="day_confirm_ready" formatted="false">{count} தயாராக உள்ளதை உறுதி செய்</string>
+    <string name="day_confirm_ready_note" formatted="false">ஏற்கனவே தொகை உள்ள ஒவ்வொரு புகைப்படத்தையும் வைத்திருக்கும்; மற்றவை அடுக்கில் இருக்கும்.</string>
+    <string name="day_keep_without_amount" formatted="false">தொகையின்றி வைத்திரு</string>
+    <string name="day_no_amount" formatted="false">தொகை இல்லை</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">மீதமுள்ளவற்றை தொகை இல்லை என உறுதி செய்</string>
+    <string name="day_close_the_day" formatted="false">நாளை நிறைவு செய்</string>
+    <string name="day_closing_note" formatted="false">நிறைவு செய்வது நாளைப் பதிவு செய்கிறது. எந்த அட்டையையும் பதிவேட்டிலிருந்து திருத்தலாம்.</string>
+    <string name="day_yes_save" formatted="false">ஆம், சேமி</string>
+    <string name="day_no_enter_it" formatted="false">இல்லை, உள்ளிடு</string>
+    <string name="day_next_photograph" formatted="false">அடுத்த புகைப்படம்</string>
+    <string name="day_nothing_left_to_settle" formatted="false">நிறைவு செய்ய எதுவும் இல்லை</string>
+    <string name="day_left_to_settle" formatted="false">நிறைவு செய்ய {count} மீதம்</string>
+    <string name="day_on" formatted="false">{date} அன்று</string>
+    <string name="day_photographs" formatted="false">புகைப்படங்கள்</string>
+    <string name="day_confirmed" formatted="false">உறுதி செய்யப்பட்டது</string>
+    <string name="day_still_open" formatted="false">இன்னும் திறந்துள்ளது</string>
+    <string name="day_trip_closed_no_day" formatted="false">இந்தப் பயணம் நிறைவடைந்தது, எனவே பதிவு செய்ய நாள் இல்லை.</string>
+    <string name="day_back_to_day" formatted="false">நாளுக்குத் திரும்பு</string>
+    <string name="detail_delete_title" formatted="false">இந்தப் புகைப்படத்தை நீக்கவா?</string>
+    <string name="detail_delete_body" formatted="false">அதன் புகைப்படமும் எண்களும் பதிவேட்டை விட்டு நீங்கும். இந்தச் செயலி திறந்திருக்கும்போது, அறிவிப்பிலிருந்து 15 வினாடிகளில் அவற்றை மீட்டெடுக்கலாம்.</string>
+    <string name="detail_keep_photo" formatted="false">புகைப்படத்தை வைத்திரு</string>
+    <string name="detail_deleting" formatted="false">நீக்குகிறது…</string>
+    <string name="detail_delete_photo" formatted="false">புகைப்படத்தை நீக்கு</string>
+    <string name="detail_photograph" formatted="false">புகைப்படம்</string>
+    <string name="detail_the_photograph" formatted="false">புகைப்படம்</string>
+    <string name="detail_not_in_record" formatted="false">அந்தப் புகைப்படம் இனிமேல் பதிவேட்டில் இல்லை.</string>
+    <string name="detail_back_to_record" formatted="false">பதிவேட்டிற்குத் திரும்பு</string>
+    <string name="detail_close_photo" formatted="false">புகைப்படத்தை மூடு</string>
+    <string name="detail_typing_safe" formatted="false">தட்டச்செய்கிறீர்கள் · புகைப்படம் பாதுகாப்பாக உள்ளது</string>
+    <string name="detail_receipt_date_hint" formatted="false">ரசீது {suggested} ஐக் காட்டலாம்; {filed} இல் பதிவு செய்யப்பட்டது. புகைப்படத்தைச் சரிபார்க்கவும்: OCR தேதிகள் பரிந்துரைகளே; பதிவை மாற்றாது.</string>
+    <string name="detail_tax_hint" formatted="false">ரசீதில் வரி இருக்கலாம்: {amount}. புகைப்படத்தைச் சரிபார்க்கவும்; இது சேமிக்கப்படாது அல்லது மொத்தத்தில் சேர்க்கப்படாது.</string>
+    <string name="detail_duplicate_hint" formatted="false">சாத்தியமான நகல்: பதிவு தேதிக்கு ஒரு நாளுக்குள் மற்றொரு நிறைவு செலவில் அதே கடை, தொகை, நாணயம் உள்ளது. இரண்டும் சரியானதாக இருக்கலாம்; உறுதி செய்வதற்கு முன் சரிபார்க்கவும்.</string>
+    <string name="detail_edit_amount" formatted="false">தொகையைத் திருத்து</string>
+    <string name="detail_done_entering" formatted="false">தொகை உள்ளிடுவது முடிந்தது</string>
+    <string name="detail_where" formatted="false">எங்கே</string>
+    <string name="detail_where_placeholder" formatted="false">கடையின் பெயர், விரும்பினால்</string>
+    <string name="detail_what_it_was" formatted="false">எதற்காக</string>
+    <string name="detail_category_hint" formatted="false">விருப்பம் · எதுவும் தானாக வகைப்படுத்தப்படாது</string>
+    <string name="detail_remember_by" formatted="false">இதனால் நினைவில் கொள்</string>
+    <string name="detail_note_placeholder" formatted="false">பிற்காலத்திற்கு ஒரு வரி</string>
+    <string name="detail_closed_body" formatted="false">இந்தப் பயணம் நிறைவடைந்தது. புகைப்படமும் அதன் எண்களும் அப்படியே இருக்கும்; நிறைவு பெற்ற பயணத்தில் புதிதாக எதுவும் பதிவு செய்ய முடியாது.</string>
+    <string name="detail_leave_open" formatted="false">அதைத் திறந்தே விடு</string>
+    <string name="detail_choose_category" formatted="false">{category} ஐத் தேர்ந்தெடு</string>
+    <string name="detail_choose_currency" formatted="false">நாணயம் {code} ஐத் தேர்ந்தெடு</string>
+    <string name="detail_currency_this" formatted="false">நாணயம் {code}, இந்தப் புகைப்படத்தில் உள்ளது</string>
+    <string name="detail_currency" formatted="false">நாணயம் {code}</string>
+    <string name="detail_currency_locked" formatted="false">நாணயம் {code}, நிறைவு பெற்ற பயணத்தில் மாற்ற முடியாது</string>
+    <string name="voice_preparing" formatted="false">ஆஃப்லைன் குரலைத் தயார் செய்கிறது…</string>
+    <string name="voice_listening_locally" formatted="false">இந்தச் சாதனத்திலேயே கேட்கிறது…</string>
+    <string name="voice_stop_and_insert" formatted="false">பதிவை நிறுத்திப் பின் செருகு</string>
+    <string name="voice_say_amount" formatted="false">தொகையைச் சொல்லும்</string>
+    <string name="voice_say_amount_unavailable" formatted="false">தொகையைச் சொல்லும், இந்த உருவாக்கத்தில் கிடைக்காது</string>
+    <string name="voice_listening_for_amount" formatted="false">தொகைக்காகக் கேட்கிறது</string>
+    <string name="voice_no_microphone" formatted="false">இந்த உருவாக்கத்தில் மைக்ரோஃபோன் இல்லை</string>
+    <string name="voice_listening" formatted="false">கேட்கிறது…</string>
+    <string name="voice_offline_dictation" formatted="false">ஆஃப்லைன் குரல் எழுத்துப்பெயர்ப்பு</string>
+    <string name="voice_cancel_dictation" formatted="false">ஆஃப்லைன் குரல் எழுத்துப்பெயர்ப்பை ரத்து செய்</string>
+    <string name="voice_on_device_recording" formatted="false">சாதனத்தில் பதிவு · ஆங்கிலம்</string>
+    <string name="voice_warming_model" formatted="false">ஆஃப்லைன் மாதிரியை எடுக்கிறது</string>
+    <string name="voice_finishing_note" formatted="false">குறிப்பை முடிக்கிறது…</string>
+    <string name="voice_keep_speaking" formatted="false">தொடர்ந்து பேசுங்கள், அல்லது செருகுங்கள்</string>
+    <string name="voice_speak_expense" formatted="false">உங்கள் செலவைச் சொல்லுங்கள்</string>
+    <string name="voice_preparing_short" formatted="false">ஆஃப்லைன் குரலைத் தயார் செய்கிறது</string>
+    <string name="voice_audio_stays" formatted="false">ஒலி இந்தச் சாதனத்தின் நினைவகத்திலேயே இருக்கும்; ஒருபோதும் பதிவேற்றப்படாது.</string>
+    <string name="voice_loading_english_model" formatted="false">உள்ளமைக்கப்பட்ட ஆங்கில மாதிரியை இந்தச் சாதனத்தில் ஏற்றுகிறது. முதல் பயன்பாட்டில் சிறிது நேரம் ஆகும்.</string>
+    <string name="voice_closing_mic" formatted="false">மைக்ரோஃபோனை மூடுகிறது</string>
+    <string name="voice_tap_mic_when_done" formatted="false">முடித்ததும் மைக் அல்லது செருகலைத் தட்டவும்</string>
+    <string name="voice_loading_model" formatted="false">உள்ளமை மாதிரியை ஏற்றுகிறது…</string>
+    <string name="voice_words_heard" formatted="false">கேட்ட வார்த்தைகள்</string>
+    <string name="voice_example_phrases" formatted="false">மாதிரி சொற்றொடர்கள்</string>
+    <string name="voice_clear_spoken" formatted="false">பேசிய வார்த்தைகளை அழி</string>
+    <string name="voice_clear" formatted="false">அழி</string>
+    <string name="voice_try_phrases" formatted="false">“coffee twelve fifty”, “450 rupees taxi” எனச் சொல்லுங்கள், அல்லது ஒரு சிறு குறிப்பை எழுதுங்கள்.</string>
+    <string name="voice_ready_moment" formatted="false">சிறிது நேரத்தில் தயாராகும் — குறிப்பான் நீலமானதும் இயல்பாகப் பேசுங்கள்.</string>
+    <string name="voice_detected" formatted="false">கண்டறியப்பட்டது</string>
+    <string name="voice_finishing" formatted="false">முடிக்கிறது…</string>
+    <string name="voice_review" formatted="false">{amount} ஐ மதிப்பாய்வு செய்</string>
+    <string name="voice_insert_note" formatted="false">குறிப்பைச் செருகு</string>
+    <string name="voice_done_speaking" formatted="false">பேச்சு முடிந்தது</string>
+    <string name="voice_note_unavailable" formatted="false">குரல் குறிப்பு கிடைக்கவில்லை</string>
+    <string name="voice_dismiss_notice" formatted="false">குரல் அறிவிப்பை நீக்கு</string>
+    <string name="voice_offline_voice" formatted="false">ஆஃப்லைன் குரல்</string>
+    <string name="voice_ok" formatted="false">சரி</string>
+    <string name="handoff_no_trip" formatted="false">ஒப்படைக்க எந்தப் பயணமும் திறக்கப்படவில்லை.</string>
+    <string name="handoff_eyebrow" formatted="false">இரண்டு தொலைபேசிகள்</string>
+    <string name="handoff_title" formatted="false">ஒரு கணக்கு,\nஒப்படைக்கப்படுகிறது</string>
+    <string name="handoff_lede" formatted="false">திட்டத்துடன் ஒரு குறியீடு புறப்படுகிறது. எண்களுடன் ஒரு குறியீடு திரும்பி வருகிறது. கணக்கு இல்லை, சேவையகம் இல்லை.</string>
+    <string name="handoff_the_plan" formatted="false">திட்டம்</string>
+    <string name="handoff_code_too_long" formatted="false">இந்தப் பயணத்தை குறியீடாக எழுத முடியாது — அதன் தேதிகள் குறியீடு எடுத்துச் செல்லும் வரம்புக்கு வெளியே உள்ளன.</string>
+    <string name="handoff_read_it_out" formatted="false">இதை வாசிக்கவும், அல்லது வரியை அனுப்பவும். அதனுடன் அவர்கள் சேர்ந்து அதே தேதிகள், நாணயம், பட்ஜெட்டைப் பெறுகிறார்கள் — பயணத்தின் பெயரை அவர்களே தேர்வு செய்கிறார்கள்.</string>
+    <string name="handoff_budget_dropped" formatted="false">பட்ஜெட் குறியீட்டில் அடங்க மிக அதிகம், எனவே அதில் இல்லை. மற்றது எல்லாம் உள்ளது.</string>
+    <string name="handoff_copy_trip_code" formatted="false">பயணக் குறியீட்டை நகலெடு</string>
+    <string name="handoff_on_clipboard" formatted="false">ஒட்டுப்பலகையில்</string>
+    <string name="handoff_day_back" formatted="false">ஒரு நாள், திரும்ப ஒப்படைக்கப்பட்டது</string>
+    <string name="handoff_day_line" formatted="false">மூடப்பட்ட நாளின் உறுதிப்படுத்தப்பட்ட ஒவ்வொரு எண்ணும் ஒரு வரியாக. புகைப்படம் இல்லை, குறிப்பு இல்லை: தொகை உள்ள பதிவின் பகுதி மட்டும்.</string>
+    <string name="handoff_no_closed_day" formatted="false">இன்னும் எந்த நாளும் எண்ணுடன் மூடப்படவில்லை. முதலில் ஒரு நாளை மூடுங்கள் — முடிந்த நாள் ஒப்படைப்பதற்கே.</string>
+    <string name="handoff_copy_day" formatted="false">அந்த நாளை நகலெடு</string>
+    <string name="handoff_their_figures" formatted="false">அவர்களின் எண்கள்</string>
+    <string name="handoff_paste_line" formatted="false">அவர்கள் அனுப்பிய வரியை ஒட்டவும். எதுவும் சேர்க்கப்படுவதற்கு முன் அது இங்கே படிக்கப்படுகிறது; அதே வரி இருமுறை ஒட்டப்பட்டால் இருமுறை எண்ணப்படாமல் நிராகரிக்கப்படும்.</string>
+    <string name="handoff_lines_one" formatted="false">{count} வரி</string>
+    <string name="handoff_lines_many" formatted="false">{count} வரிகள்</string>
+    <string name="handoff_add_their_figures" formatted="false">அவர்களின் எண்களைச் சேர்</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} — மாற்று விகிதம் இல்லை</string>
+    <string name="handoff_remove" formatted="false">நீக்கு</string>
+    <string name="handoff_footer" formatted="false">குறியீட்டை இருமுறை ஒப்படைக்கலாம்; இரண்டாவது ஒட்டுதல் நிராகரிக்கப்படும். குறியீட்டைக் கையால் திருத்தலாம் — சரிபார்ப்புத் தொகை விபத்தைப் பிடிக்கும், ஏமாற்றுவதை அல்ல. இன்னும் ஒத்திசைவு இல்லை: இங்கே எதுவும் தானாகப் புதுப்பிக்கப்படாது.</string>
+    <string name="handoff_back_to_trip" formatted="false">பயணத்திற்குத் திரும்பு</string>
+    <string name="handoff_the_ledger_line" formatted="false">கணக்கு வரி</string>
+    <string name="record_eyebrow" formatted="false">பதிவு</string>
+    <string name="record_title" formatted="false">பதிவு</string>
+    <string name="record_capture" formatted="false">படம் எடு</string>
+    <string name="record_no_day" formatted="false">இன்னும் நாள் இல்லை</string>
+    <string name="record_future_day" formatted="false">இந்த நாள் இன்னும் வரவில்லை. அதில் எதுவும் இல்லை — இது பயணத்தின் முன்னால் இருக்கும் பகுதி.</string>
+    <string name="record_go_today" formatted="false">இன்றைக்குச் செல்</string>
+    <string name="record_empty_day" formatted="false">இந்த நாளில் எதுவும் சேமிக்கப்படவில்லை. காலியான நாளும் பயணத்தின் ஒரு பகுதிதான் — நடந்து கழித்த நாள் அது.</string>
+    <string name="record_add_photograph" formatted="false">ஒரு புகைப்படத்தைச் சேர்</string>
+    <string name="record_tallied" formatted="false">மொத்தம்</string>
+    <string name="record_with_them" formatted="false">அவர்களுடன்</string>
+    <string name="record_their_lines" formatted="false">அவர்களின் வரிகள் ஒரு குறியீடாக வந்தன: பணம் செலவழித்தவரால் உறுதிப்படுத்தப்பட்டு, இங்கே மேற்கோள் காட்டப்படுகின்றன. அவற்றைப் பற்றி எதுவும் உங்கள் பதிவிலோ உங்கள் அட்டையிலோ இல்லை.</string>
+    <string name="record_open_cards_one" formatted="false">{count} அட்டை இன்னும் திறந்துள்ளது. நாளை நீங்கள் மூடும் வரை எதுவும் மொத்தத்தில் இல்லை — மேலே உள்ள எண்கள் புகைப்படங்கள் சொன்னவை, நீங்கள் உறுதிப்படுத்தியவை அல்ல.</string>
+    <string name="record_open_cards_many" formatted="false">{count} அட்டைகள் இன்னும் திறந்துள்ளன. நாளை நீங்கள் மூடும் வரை எதுவும் மொத்தத்தில் இல்லை — மேலே உள்ள எண்கள் புகைப்படங்கள் சொன்னவை, நீங்கள் உறுதிப்படுத்தியவை அல்ல.</string>
+    <string name="record_trip_link" formatted="false">பயண</string>
+    <string name="record_trip_closed" formatted="false">இந்தப் பயணம் மூடப்பட்டது. பதிவைப் படிக்கலாம், அதன் அட்டை உங்களுடையது; அதில் எதையும் சேர்க்க முடியாது.</string>
+    <string name="record_day_closed" formatted="false">இந்த நாள் மூடப்பட்டது. இதன் அட்டைகளை இங்கிருந்து திருத்தலாம்.</string>
+    <string name="record_close_this_day" formatted="false">இந்த நாளை மூடு</string>
+    <string name="record_open_day" formatted="false">இந்த நாளைத் திற</string>
+    <string name="record_open_photograph" formatted="false">இந்தப் புகைப்படத்தைத் திற</string>
+    <string name="frame_not_here" formatted="false">அந்தப் புகைப்படம் இங்கே இனி இல்லை.</string>
+    <string name="frame_back_to_today" formatted="false">இன்றைக்குத் திரும்பு</string>
+    <string name="frame_found" formatted="false">{amount} கண்டுபிடிக்கப்பட்டது.</string>
+    <string name="frame_confirmed" formatted="false">உறுதிப்படுத்தப்பட்டது.</string>
+    <string name="frame_kept_no_amount" formatted="false">தொகையின்றிச் சேமிக்கப்பட்டது.</string>
+    <string name="frame_in_record" formatted="false">பதிவில் உள்ளது.</string>
+    <string name="frame_no_amount_needed" formatted="false">இப்போது தொகை தேவையில்லை.</string>
+    <string name="frame_confirm_at_close_day" formatted="false">நாளை மூடும்போது அதை உறுதிப்படுத்துங்கள்.</string>
+    <string name="frame_already_counted" formatted="false">அது ஏற்கனவே கணக்கில் உள்ளது.</string>
+    <string name="frame_stays_as_is" formatted="false">அது பதிவில் அப்படியே இருக்கும்.</string>
+    <string name="frame_day_closed" formatted="false">அது சேரும் நாள் மூடப்பட்டுள்ளது.</string>
+    <string name="frame_finish_at_close_day" formatted="false">நாளை மூடும்போது அதை முடிக்கலாம்.</string>
+    <string name="frame_receipt" formatted="false">ரசீது</string>
+    <string name="frame_photograph_kept" formatted="false">புகைப்படம் சேமிக்கப்பட்டது</string>
+    <string name="frame_keep_for_later" formatted="false">பின்னருக்கு வை</string>
+    <string name="frame_open_editor" formatted="false">முழு திருத்தியைத் திற</string>
+    <string name="frame_price_heard" formatted="false">விலை கேட்கப்பட்டது</string>
+    <string name="frame_is_this_the_amount" formatted="false">இது ரசீதில் உள்ள தொகையா? நீங்கள் உறுதிப்படுத்தும் வரை எதுவும் சேமிக்கப்படாது.</string>
+    <string name="frame_use_this_price" formatted="false">ஆம், இந்த விலையைப் பயன்படுத்து</string>
+    <string name="frame_no_edit_it" formatted="false">இல்லை — திருத்து</string>
+    <string name="frame_go_back_one_page" formatted="false">ஒரு பக்கம் பின் செல்</string>
+    <string name="budget_back" formatted="false">வரவுசெலவுத் திட்டத்திலிருந்துத் திரும்பு</string>
+    <string name="budget_change" formatted="false">வரவுசெலவுத் திட்டத்தை மாற்று</string>
+    <string name="budget_set" formatted="false">ஒரு வரவுசெலவுத் திட்டத்தை அமை</string>
+    <string name="budget_lede" formatted="false">வேலி, பூட்டு அல்ல. Ariadne இதனால் ஒரு செலவையும் நிராகரிப்பதில்லை; பயணம் இதற்கு எதிராக எங்கே நிற்கிறது எனக் காட்டி, முடிவு உங்களுக்கே விடுகிறது.</string>
+    <string name="budget_no_trip" formatted="false">இன்னும் வரவுசெலவுத் திட்டமிட பயணம் இல்லை.</string>
+    <string name="budget_open_register" formatted="false">பதிவேட்டைத் திற</string>
+    <string name="budget_in" formatted="false">{code} இல்</string>
+    <string name="budget_the_fence_in" formatted="false">வேலி, {code} இல்</string>
+    <string name="budget_the_budget_in" formatted="false">வரவுசெலவுத் திட்டம், {code} இல்</string>
+    <string name="budget_any_point" formatted="false">வேலியைப் பயணத்தின் எந்தக் கட்டத்திலும் அமைக்கலாம்; முதல் நாளிலேயே இருக்க வேண்டியதில்லை.</string>
+    <string name="budget_leave_blank" formatted="false">வேலி வேண்டாம் என்றால் காலியாக விடுங்கள். அதில்லாத பயணமும் பயணம்தான் — நீங்கள் வரையாத கோட்டுடன் அது தன்னை ஒப்பிடுவதை மட்டும் நிறுத்திக்கொள்கிறது.</string>
+    <string name="budget_save" formatted="false">வரவுசெலவுத் திட்டத்தைச் சேமி</string>
+    <string name="budget_closed" formatted="false">இந்தப் பயணம் மூடப்பட்டது, எனவே அதன் வேலி மீதி பதிவுடன் சேர்ந்து நிலையாக உள்ளது.</string>
+    <string name="budget_while_here" formatted="false">நீங்கள் இங்கே இருக்கும்போது</string>
+    <string name="budget_daily_pace" formatted="false">நாள் வேகம்</string>
+    <string name="budget_pace_one" formatted="false">இதுவரை செலவிட்டது, பயணம் ஓடிய {count} நாளில்.</string>
+    <string name="budget_pace_many" formatted="false">இதுவரை செலவிட்டது, பயணம் ஓடிய {count} நாள்களில்.</string>
+    <string name="search_title" formatted="false">ஒன்றை நினைவுகொள்</string>
+    <string name="search_example_query" formatted="false">காலணிகள் · 1200 · THB · 21 Nov</string>
+    <string name="search_the_record" formatted="false">பதிவில் தேடு</string>
+    <string name="search_lede" formatted="false">கடை, விலை, நாணயம் அல்லது நாளை தட்டச்சு செய்யுங்கள். நீங்கள் சேமித்த அனைத்தும் இங்கே உள்ளது — தொகையின்றி விட்டவை உட்பட. ‘செவ்வாய்க்கிழமை டாக்ஸி ரசீதுகள்’ அல்லது ‘₹1000க்கு மேல் உணவு’ என முயற்சிக்கவும். வார நாட்கள் மிக அண்மையில் நடந்ததைக் குறிக்கும்; தொகை வடிகட்டிகள் குறிப்பிட்ட நாணயத்தைப் பயன்படுத்தும்.</string>
+    <string name="search_how_to_ask" formatted="false">எப்படிக் கேட்கலாம்</string>
+    <string name="search_by_shop" formatted="false">கடையால்</string>
+    <string name="search_example_shop" formatted="false">காலணிகள்</string>
+    <string name="search_by_figure" formatted="false">எண்ணால்</string>
+    <string name="search_by_currency" formatted="false">நாணயத்தால்</string>
+    <string name="search_by_day" formatted="false">நாளால்</string>
+    <string name="search_nothing" formatted="false">அந்தப் பெயரில் எதுவும் இல்லை.</string>
+    <string name="search_nothing_body" formatted="false">விலை, கடை அல்லது நடந்த நாளை முயற்சிக்கவும். தேடல் புகைப்படத்தில் நீங்கள் தட்டச்சு செய்ததையும், அங்கீகாரம் அதில் படித்ததையும் படிக்கிறது.</string>
+    <string name="search_kept_one" formatted="false">{count} சேமிக்கப்பட்டது</string>
+    <string name="search_kept_many" formatted="false">{count} சேமிக்கப்பட்டவை</string>
+    <string name="search_open_result" formatted="false">இந்த முடிவைத் திற</string>
+    <string name="paid_by" formatted="false">யாரால் பணம் செலுத்தப்பட்டது</string>
+    <string name="payment_cash" formatted="false">பணம்</string>
+    <string name="payment_card" formatted="false">அட்டை</string>
+    <string name="payment_not_specified" formatted="false">குறிப்பிடப்படவில்லை</string>
+    <string name="integrity_duplicate" formatted="false">சாத்தியமான நகல் சட்டகம். இதே போன்ற புகைப்படம், தொகை, விற்பனையாளர் அருகில் பதிவாகியுள்ளன.</string>
+    <string name="integrity_magnitude" formatted="false">இங்கே உங்கள் வழக்கத்தைப் போல {factor}×. ரசீதுடன் ஒப்பிட்டு தசமப் புள்ளியைச் சரிபார்க்கவும்.</string>
+    <string name="integrity_receipt_required" formatted="false">இந்தப் பயணத்தில் {category} க்கு ரசீதுப் புகைப்படம் தேவை.</string>
+    <string name="integrity_not_counted" formatted="false">இன்னும் கணக்கில் இல்லை.</string>
+    <string name="integrity_accept" formatted="false">சேமிக்கப்பட்ட தொகையைச் சரிபார்த்தேன் — இந்தச் செலவைத் தனியாக எண்ணுங்கள்</string>
+    <string name="integrity_review_note" formatted="false">மதிப்பாய்வு சேமிக்கப்பட்ட எண்ணுக்கே பொருந்தும். திருத்தம் இருந்தால் முதலில் அதைச் சேமிக்கவும்.</string>
+    <string name="photo_import_unavailable" formatted="false">இந்தச் சாதனத்தில் புகைப்பட இறக்குமதி கிடைக்கவில்லை.</string>
+    <string name="attach_receipt_photo" formatted="false">ரசீதுப் புகைப்படத்தை இணை</string>
+    <string name="reimbursable" formatted="false">பின்னடைப்பு பெறக்கூடியது</string>
+    <string name="reimbursable_yes" formatted="false">ஆம்</string>
+    <string name="reimbursable_no" formatted="false">இல்லை</string>
+    <string name="reimbursable_unspecified" formatted="false">குறிப்பிடப்படவில்லை</string>
+    <string name="join_eyebrow" formatted="false">ஒரு பயணம், பகிரப்பட்டது</string>
+    <string name="join_lede" formatted="false">அவர்கள் வாசித்த குறியீட்டைத் தட்டச்சு செய்யுங்கள். பதினாறு எழுத்துகள், நான்கின் குழுக்களாக.</string>
+    <string name="join_the_code" formatted="false">குறியீடு</string>
+    <string name="join_this_is_the_plan" formatted="false">இதுதான் திட்டம்</string>
+    <string name="join_budget_word" formatted="false">வரவுசெலவுத் திட்டம்</string>
+    <string name="join_what_to_call_it" formatted="false">இங்கே இதை என்ன என்று அழைக்கலாம்</string>
+    <string name="join_the_shared_trip" formatted="false">பகிரப்பட்ட பயணம்</string>
+    <string name="join_this_trip" formatted="false">இந்தப் பயணத்தில் சேர்</string>
+    <string name="join_copy_not_link" formatted="false">குறியீடு ஒரு நகல், இணைப்பு அல்ல. திட்டம் இந்த தொலைபேசியில் வந்து உங்களுடையதாக இருக்கும் — அவர்களுடையது மாறினாலும் இங்கே எதுவும் புதுப்பிக்கப்படாது.</string>
+    <string name="join_not_now" formatted="false">இப்போது வேண்டாம்</string>
+    <string name="code_problem_too_long" formatted="false">குறியீடு மிக நீளமாக உள்ளது.</string>
+    <string name="code_problem_type_first" formatted="false">முதலில் ஒரு குறியீட்டை தட்டச்சு செய்யுங்கள் அல்லது ஒட்டவும்.</string>
+    <string name="code_problem_trip_prefix" formatted="false">பயணக் குறியீடு AR1 எனத் தொடங்கும்.</string>
+    <string name="code_problem_trip_length" formatted="false">AR1-க்குப் பிறகு பயணக் குறியீடு பதினாறு எழுத்துகள் — இதில் {count} உள்ளது.</string>
+    <string name="code_problem_unknown_symbol" formatted="false">'{bad}' குறியீட்டின் எழுத்துகளில் ஒன்று அல்ல.</string>
+    <string name="code_problem_trip_currency" formatted="false">குறியீடு மூன்று எழுத்து அல்லாத ஒரு நாணயத்தைக் குறிக்கிறது.</string>
+    <string name="code_problem_mismatch" formatted="false">ஒரு எழுத்து தவறு — குறியீட்டைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="code_problem_paste_line" formatted="false">அவர்கள் அனுப்பிய வரியை ஒட்டவும்.</string>
+    <string name="code_problem_ledger_prefix" formatted="false">கணக்குக் குறியீடு AR2 எனத் தொடங்கும்.</string>
+    <string name="code_problem_entry_currency" formatted="false">ஒரு பதிவு மூன்று எழுத்து அல்லாத நாணயத்தைக் குறிக்கிறது.</string>
+    <string name="code_problem_line_damaged" formatted="false">கணக்கின் {line} ஆம் வரி சேதமடைந்துள்ளது.</string>
+    <string name="code_problem_stops_early" formatted="false">வரி கடைசிப் பதிவுக்கு முன்பே நிற்கிறது — அனைத்தையும் ஒட்டவும்.</string>
+    <string name="ledger_already_on_trip" formatted="false">அந்தக் கணக்கு ஏற்கனவே இந்தப் பயணத்தில் உள்ளது.</string>
+    <string name="batch_title" formatted="false">நாளை ஒப்பிடு</string>
+    <string name="batch_lede" formatted="false">இந்த முன்மொழியப்பட்ட எண்களை ஒன்றாகப் பாருங்கள். ஒரே உறுதிப்பாடு {count} தெளிவான மொத்தங்களை முடிக்கிறது. விடுபட்ட, தெளிவற்ற அல்லது குறிக்கப்பட்ட சட்டங்கள் தனித்தனியாகப் பரிசீலனைக்காக வரிசையிலேயே இருக்கும்.</string>
+    <string name="batch_frame" formatted="false">சட்டம் {id}</string>
+    <string name="batch_no_amount" formatted="false">தொகை படிக்கப்படவில்லை</string>
+    <string name="batch_needs_integrity" formatted="false">நேர்மைச் சரிபார்ப்பு தேவை · இந்தத் தொகுப்பில் இல்லை</string>
+    <string name="batch_proposed" formatted="false">உறுதிப்படுத்த முன்மொழியப்பட்டது</string>
+    <string name="batch_still_reading" formatted="false">இன்னும் படிக்கிறது · இந்தத் தொகுப்பில் இல்லை</string>
+    <string name="batch_needs_check" formatted="false">தனித்தனியாக தொகைச் சரிபார்ப்பு தேவை · இந்தத் தொகுப்பில் இல்லை</string>
+    <string name="batch_review_frame" formatted="false">இந்தச் சட்டத்தைப் பரிசீலி</string>
+    <string name="batch_confirm_one" formatted="false">முன்னோட்டமிட்ட {count} மொத்தத்தை உறுதிப்படுத்து</string>
+    <string name="batch_confirm_many" formatted="false">முன்னோட்டமிட்ட {count} மொத்தங்களை உறுதிப்படுத்து</string>
+    <string name="batch_return" formatted="false">பரிசீலனை வரிசைக்குத் திரும்பு</string>
+    <string name="currency_outside_catalogue" formatted="false">பட்டியலுக்கு வெளியே உள்ள ஒரு குறியீடு</string>
+    <string name="currency_nothing_matches" formatted="false">“{query}” என்று எதுவும் பொருந்தவில்லை. இந்தப் பட்டியலில் என்ன இருந்தாலும், புகைப்படத்தின் நாணயம் ரசீதிலிருந்தே படிக்கப்படும்.</string>
+    <string name="currency_codes_count" formatted="false">கணக்கீடு படிக்கும் {count} குறியீடுகள்</string>
+    <string name="currency_other_code_note" formatted="false">வேறு எந்தக் குறியீட்டிலும் உள்ள ரசீது அப்படியே படிக்கப்பட்டுக் காட்டப்படும்; அது பயணத்தின் சொந்த நாணயமாக மட்டும் முடியாது.</string>
+    <string name="currency_search_hint" formatted="false">குறியீடு அல்லது பெயரால் தேடு</string>
+    <string name="camera_viewfinder" formatted="false">கேமரா காட்சிக் கண்ணாடி</string>
+    <string name="camera_ready" formatted="false">கேமரா தயார்</string>
+    <string name="camera_unavailable" formatted="false">கேமரா கிடைக்கவில்லை</string>
+    <string name="ocr_read_from_photo" formatted="false">புகைப்படத்திலிருந்து படித்தது · வலுவானது முதலில்</string>
+    <string name="photo_manual_no_photograph" formatted="false">கைமுறை செலவு · புகைப்படம் இல்லை</string>
+    <string name="illustration_twelfth" formatted="false">12 நவ · வார்சா</string>
+    <string name="illustration_eleventh" formatted="false">11 நவ · வார்சா</string>
+    <string name="card_closed_keepsake" formatted="false">மூடிய நினைவுப் பொருள் · படிக்க மட்டும்</string>
+    <string name="card_closing_ritual" formatted="false">இரவு நடைமுறை மூடல் சடங்கு</string>
+    <string name="card_live_record" formatted="false">நடப்புப் பயணப் பதிவு</string>
+    <string name="card_close_the_trip" formatted="false">பயணத்தை மூடு</string>
+    <string name="card_the_trip_card" formatted="false">பயண அட்டை</string>
+    <string name="card_trip_summary" formatted="false">பயணச் சுருக்கம்</string>
+    <string name="card_lede_closed" formatted="false">கீழே உள்ள ஒவ்வொரு எண்ணும் பயணம் மூடப்பட்டபோது அது சுமந்த விகிதத்திலேயே உறைந்துள்ளது.</string>
+    <string name="card_lede_closing" formatted="false">ஷட்டர் இடைநிறுத்தப்பட்டுள்ளது. அட்டையை முத்திரையிடுவதற்கு முன் மீதமுள்ள சட்டங்களை ஒப்பிடுங்கள் அல்லது வெளிப்படையாகக் குறியுங்கள்.</string>
+    <string name="card_lede_live" formatted="false">இதுவரையிலான உங்கள் பயணத்தின் நடப்புச் சான்று. கடைசி நாள் ஒப்பிடப்பட்டதும் அட்டையை முத்திரையிட்டு ஏற்றுமதி செய்ய பயணத்தை மூடுங்கள்.</string>
+    <string name="card_settle_one" formatted="false">நிலுவையில் உள்ள {count} சட்டத்தை ஒப்பிடு</string>
+    <string name="card_settle_many" formatted="false">நிலுவையில் உள்ள {count} சட்டங்களை ஒப்பிடு</string>
+    <string name="card_close_unsettled_one" formatted="false">{count} சட்டம் ஒப்பிடப்படாதது எனக் குறித்து மூடு</string>
+    <string name="card_close_unsettled_many" formatted="false">{count} சட்டங்கள் ஒப்பிடப்படாதவை எனக் குறித்து மூடு</string>
+    <string name="card_close_all_settled" formatted="false">பயணத்தை மூடு · எல்லாச் சட்டங்களும் ஒப்பிடப்பட்டன</string>
+    <string name="card_cancel_closing" formatted="false">மூடலை ரத்து செய்</string>
+    <string name="card_amendments" formatted="false">திருத்தங்கள்</string>
+    <string name="card_reason_for_reopening" formatted="false">மீண்டும் திறப்பதற்கான காரணம்</string>
+    <string name="card_why_change" formatted="false">பதிவு ஏன் மாற வேண்டும்?</string>
+    <string name="card_reopen_trip" formatted="false">பயணத்தை மீண்டும் திறந்து காரணத்தைப் பதிவு செய்</string>
+    <string name="card_business_review" formatted="false">வணிகச் செலவு மதிப்பாய்வு</string>
+    <string name="card_before_you_submit" formatted="false">சமர்ப்பிப்பதற்கு முன்</string>
+    <string name="card_review_optional" formatted="false">மதிப்பாய்வு விருப்பமே; உங்கள் முதலாளி எதை ஈடுசெய்வார் என்பதை இது தீர்மானிக்காது. முடிக்கப்பட்ட பதிவுகள் மட்டுமே சரிபார்க்கப்படும்.</string>
+    <string name="card_pending_one" formatted="false">{count} பதிவு இன்னும் மதிப்பாய்வு அல்லது ஒப்பிடல் தேவை; செலவு விரிதாளில் இல்லாமல் போகலாம்.</string>
+    <string name="card_pending_many" formatted="false">{count} பதிவுகள் இன்னும் மதிப்பாய்வு அல்லது ஒப்பிடல் தேவை; செலவு விரிதாளில் இல்லாமல் போகலாம்.</string>
+    <string name="card_no_missing" formatted="false">முடிக்கப்பட்ட செலவுகளில் விடுபட்ட விவரங்கள் எதுவும் இல்லை.</string>
+    <string name="card_entries_one" formatted="false">{count} பதிவில் சரிபார்க்க வேண்டிய விவரங்கள் உள்ளன:</string>
+    <string name="card_entries_many" formatted="false">{count} பதிவுகளில் சரிபார்க்க வேண்டிய விவரங்கள் உள்ளன:</string>
+    <string name="card_expense" formatted="false">செலவு</string>
+    <string name="card_open_entry" formatted="false">பதிவைத் திற</string>
+    <string name="card_save_spreadsheet" formatted="false">செலவு விரிதாளைச் சேமி (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">உண்மையாக ஒப்பிடப்பட்ட செலவுகள் மட்டும். ரசீதுப் புகைப்படங்கள் விரிதாளில் இணைக்கப்படாது.</string>
+    <string name="card_preparing_pdf" formatted="false">PDF தயாராகிறது…</string>
+    <string name="card_save_pdf" formatted="false">ரசீதுகளுடன் PDF ஐச் சேமி</string>
+    <string name="card_pdf_note" formatted="false">உண்மையாக ஒப்பிடப்பட்ட செலவுகள் மற்றும் அவற்றின் கிடைக்கும் ரசீதுப் படங்கள் அடங்கும். படிக்க முடியாத புகைப்படம் ஏற்றுமதியை நிறுத்தும்.</string>
+    <string name="card_pdf_android_only" formatted="false">ரசீதுகளுடன் PDF தற்போது Android இல் மட்டுமே கிடைக்கும். பிற சாதனங்களில் ரசீதுப் புகைப்படங்களுக்கு உள்ளமைக் காப்பகத்தை ஏற்றுமதி செய்யுங்கள்.</string>
+    <string name="card_keep_or_share" formatted="false">உங்கள் பிரதியை வைத்துக்கொள்ளுங்கள் அல்லது பகிருங்கள்</string>
+    <string name="card_files_local" formatted="false">கோப்புகள் உங்கள் சாதனத்திலேயே சேமிக்கப்படுகின்றன; Ariadne அவற்றை ஒருபோதும் பதிவேற்றாது. CSV உங்கள் பதிவுகளை மட்டுமே கொண்டுள்ளது — விரிதாள்களில் விற்பனையாளர் செல்களை வெறும் உரையாகக் கருதுங்கள்.</string>
+    <string name="card_rendering_png" formatted="false">நினைவுப் படம் PNG வரையப்படுகிறது…</string>
+    <string name="card_save_png" formatted="false">நினைவு அட்டை PNG ஐச் சேமி</string>
+    <string name="card_saved" formatted="false">நினைவு அட்டை சேமிக்கப்பட்டது.</string>
+    <string name="card_save_cancelled" formatted="false">சேமிப்பு ரத்து செய்யப்பட்டது.</string>
+    <string name="card_save_failed" formatted="false">அட்டையைச் சேமிக்க முடியவில்லை.</string>
+    <string name="card_save_csv" formatted="false">CSV ஐச் சேமி</string>
+    <string name="card_save_text_ledger" formatted="false">உரைக் கணக்கைச் சேமி</string>
+    <string name="card_text_copied" formatted="false">உரை நகலெடுக்கப்பட்டது</string>
+    <string name="card_copy_text_ledger" formatted="false">உரைக் கணக்கை நகலெடு</string>
+    <string name="review_missing_amount" formatted="false">தொகை அல்லது நாணயம் விடுபட்டுள்ளது</string>
+    <string name="review_missing_category" formatted="false">வகை விடுபட்டுள்ளது</string>
+    <string name="review_no_photo" formatted="false">ரசீதுப் புகைப்படம் பதிவாகவில்லை</string>
+    <string name="review_not_settled" formatted="false">ஒப்பிடப்படவில்லை</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE கணக்கு</string>
+    <string name="card_closed" formatted="false">மூடப்பட்டது</string>
+    <string name="card_closing" formatted="false">மூடுகிறது</string>
+    <string name="card_open" formatted="false">திறந்துள்ளது</string>
+    <string name="card_your_settled_total" formatted="false">உங்கள் ஒப்பிடப்பட்ட மொத்தம் · {code}</string>
+    <string name="card_daily_pace" formatted="false">நாள் வேகம்</string>
+    <string name="card_frames_kept" formatted="false">வைக்கப்பட்ட சட்டங்கள்</string>
+    <string name="card_budget_room" formatted="false">வரவுசெலவுத் திட்ட இடவுணைவு</string>
+    <string name="card_over_fence" formatted="false">வேலிக்கு மேலே</string>
+    <string name="card_status" formatted="false">நிலை</string>
+    <string name="card_all_settled" formatted="false">அனைத்தும் ஒப்பிடப்பட்டன</string>
+    <string name="card_open_one" formatted="false">{count} திறந்துள்ளது</string>
+    <string name="card_open_many" formatted="false">{count} திறந்துள்ளன</string>
+    <string name="card_frames_summary" formatted="false">{frames} சட்டங்கள் வைக்கப்பட்டன · {unsettled} ஒப்பிடப்படாதவை · {deleted} நீக்கப்பட்டவை (பதிவு செய்யப்பட்டவை)</string>
+    <string name="card_unconverted" formatted="false">அடிப்படை மொத்தத்திற்கு வெளியே · மாற்றப்படாதவை</string>
+    <string name="card_daily_rhythm" formatted="false">நாள் துடிப்பு · {code}</string>
+    <string name="card_chart_description" formatted="false">நாள் செலவு விளக்கப்படம்; சரியான தேதிகளும் எண்களும் கீழே</string>
+    <string name="card_by_category" formatted="false">வகையால்</string>
+    <string name="card_uncategorised" formatted="false">வகைப்படுத்தப்படாதது</string>
+    <string name="card_tender" formatted="false">செலுத்தும் முறை · ஒப்பிடப்பட்ட தொகைகள்</string>
+    <string name="card_unspecified" formatted="false">குறிப்பிடப்படாதது</string>
+    <string name="card_unsettled_frames" formatted="false">ஒப்பிடப்படாத சட்டங்கள் · {count}</string>
+    <string name="card_amount_missing" formatted="false">தொகை இல்லை</string>
+    <string name="card_integrity_needed" formatted="false">நேர்மைச் சரிபார்ப்பு தேவை</string>
+    <string name="card_not_settled" formatted="false">ஒப்பிடப்படவில்லை</string>
+    <string name="card_companions" formatted="false">துணைவர்கள் · உங்களுடையதற்கு அருகில் மேற்கோள், ஒருபோதும் கூட்டப்படாது</string>
+    <string name="card_solo_ledger" formatted="false">தனிக் கணக்கு — துணைவர் பகிர்வுக் குறியீடுகள் எதுவும் ஒட்டப்படவில்லை.</string>
+    <string name="card_audit_trail" formatted="false">கணக்குக் காட்டு</string>
+    <string name="audit_begin_close" formatted="false">மூடல் தொடங்கியது</string>
+    <string name="audit_finish_settled" formatted="false">ஒப்பிட்டு முடிந்தது</string>
+    <string name="audit_finish_unsettled" formatted="false">ஒப்பிடாமல் முடிந்தது</string>
+    <string name="audit_cancel_close" formatted="false">மூடல் ரத்து</string>
+    <string name="audit_reopen" formatted="false">மீண்டும் திற</string>
+    <string name="audit_deleted" formatted="false">நீக்கப்பட்டது</string>
+    <string name="card_kept_locally" formatted="false">சாதனத்தில் உள்ளமையாக வைக்கப்பட்டது</string>
+</resources>

@@ -50,14 +50,4 @@ final class IphoneMediaTests: XCTestCase {
         XCTAssertEqual(decoded.size.height, 800)
     }
 
-    func testFrankfurterURLAllowlistRefusesUntrustedHostsAndSchemes() {
-        XCTAssertNotNil(IphoneMedia.isAllowedFrankfurterURL("https://api.frankfurter.dev/v2/rates?base=EUR&quotes=INR,JPY"))
-        XCTAssertNotNil(IphoneMedia.isAllowedFrankfurterURL("https://api.frankfurter.dev/v2/rates?base=JPY&quotes=INR&date=2026-11-28"))
-        XCTAssertNil(IphoneMedia.isAllowedFrankfurterURL("http://api.frankfurter.dev/v2/rates?base=EUR&quotes=INR"))
-        XCTAssertNil(IphoneMedia.isAllowedFrankfurterURL("https://evil.example/v2/rates?base=EUR&quotes=INR"))
-        XCTAssertNil(IphoneMedia.isAllowedFrankfurterURL("https://api.frankfurter.dev/v2/rates?base=EUR&quotes=INR#frag"))
-        // The old v1 host is gone from the allowlist: it prices only thirty currencies
-        // and answers a request for the rest with a 200 that omits them.
-        XCTAssertNil(IphoneMedia.isAllowedFrankfurterURL("https://api.frankfurter.app/latest?from=EUR&to=INR"))
-    }
 }

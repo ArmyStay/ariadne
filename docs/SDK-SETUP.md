@@ -97,7 +97,7 @@ The app manifest declares these permissions (SDK manifests may contribute others
 | --- | --- |
 | `CAMERA` | the shutter. `uses-feature android.hardware.camera` is `required="false"`, so the app installs on a device without one and falls back to the plate |
 | `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` | the glasses: the Wearables Device Access Toolkit talks to the phone over BLE; scanning declares `neverForLocation`, not location use |
-| `INTERNET` | retained for platform/dependency networking; exchange-rate fetches are not wired in this MVP, and this is not proof that the wearables SDK makes no network requests |
+| `INTERNET` | retained for platform/dependency networking; the app has no exchange-rate API client, and this is not proof that the wearables SDK makes no network requests |
 | `POST_NOTIFICATIONS` | requested only when enabling the evening reminder |
 
 There is **no** storage permission: the photo picker is `PickMultipleVisualMedia`, which

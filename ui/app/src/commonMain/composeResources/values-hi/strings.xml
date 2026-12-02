@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">आगामी</string>
+    <string name="waiting" formatted="false">प्रतीक्षारत</string>
+    <string name="waiting_count" formatted="false">{count} प्रतीक्षारत</string>
+    <string name="kept" formatted="false">सहेजे</string>
+    <string name="open" formatted="false">खुला</string>
+    <string name="closed" formatted="false">बंद</string>
+    <string name="today" formatted="false">आज</string>
+    <string name="days" formatted="false">दिन</string>
+    <string name="day_count" formatted="false">{count} दिन</string>
+    <string name="this_trip" formatted="false">यह यात्रा</string>
+    <string name="all_trips" formatted="false">सभी यात्राएँ</string>
+    <string name="no_rate_here" formatted="false">अभी घरेलू अनुमान नहीं</string>
+    <string name="spent_so_far" formatted="false">अब तक खर्च</string>
+    <string name="trip_total" formatted="false">यात्रा का कुल</string>
+    <string name="something_went_wrong" formatted="false">कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।</string>
+    <string name="nothing_kept_yet" formatted="false">अभी कुछ सहेजा नहीं गया</string>
+    <string name="nothing_kept_today" formatted="false">आज कुछ सहेजा नहीं गया</string>
+    <string name="rail_closed_days" formatted="false">{count} बंद</string>
+    <string name="day_closed_nothing" formatted="false">दिन बंद · कुछ नहीं</string>
+    <string name="day_closed_kept" formatted="false">दिन बंद · {count} सहेजे</string>
+    <string name="day_kept_waiting" formatted="false">{kept} सहेजे · {waiting} प्रतीक्षारत</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept} सहेजे · कुछ प्रतीक्षारत नहीं</string>
+    <string name="home_somewhere_new" formatted="false">कोई नई जगह</string>
+    <string name="home_choose_trip" formatted="false">यात्रा चुनें</string>
+    <string name="home_tagline" formatted="false">योजना · नज़र · खर्च</string>
+    <string name="home_create_trip" formatted="false">यात्रा बनाएँ</string>
+    <string name="home_open_register" formatted="false">यात्रा सूची खोलें</string>
+    <string name="home_no_trips_body" formatted="false">एक यात्रा, उसके पहले दिन से आखिरी दिन तक। अभी तस्वीरें; शाम को हिसाब।</string>
+    <string name="home_all_trips_closed_body" formatted="false">इस डिवाइस की सभी यात्राएँ बंद हैं। सूची से कोई खोलें, या नई शुरू करें।</string>
+    <string name="home_trip_closed_body" formatted="false">यह यात्रा बंद है। इसमें कुछ नया दर्ज नहीं हो सकता; रिकॉर्ड और कार्ड जैसे थे वैसे ही रहेंगे।</string>
+    <string name="home_see_card" formatted="false">कार्ड देखें</string>
+    <string name="home_the_register" formatted="false">सूची</string>
+    <string name="home_trip_not_started" formatted="false">यात्रा अभी शुरू नहीं हुई</string>
+    <string name="home_day_of_trip" formatted="false">दिन {day} / {total}</string>
+    <string name="home_trip_days" formatted="false">{count} दिन</string>
+    <string name="home_add_manually" formatted="false">खर्च हाथ से जोड़ें</string>
+    <string name="home_voice_note" formatted="false">आवाज़ नोट</string>
+    <string name="home_voice_hint" formatted="false">टाइप करने के बजाय खर्च बोलें</string>
+    <string name="home_the_trip" formatted="false">यात्रा</string>
+    <string name="home_trips_row" formatted="false">यात्राएँ</string>
+    <string name="home_register_count" formatted="false">सूची में {count}</string>
+    <string name="home_the_register_lower" formatted="false">सूची</string>
+    <string name="home_days_closed" formatted="false">{total} में से {closed} दिन बंद</string>
+    <string name="home_the_record" formatted="false">रिकॉर्ड</string>
+    <string name="home_nothing_kept_today" formatted="false">आज कुछ नहीं</string>
+    <string name="home_kept_today" formatted="false">आज {count} सहेजे</string>
+    <string name="home_search_what_you_kept" formatted="false">जो सहेजा उसे खोजें</string>
+    <string name="home_search_caption" formatted="false">दुकान, कीमत, दिन से</string>
+    <string name="home_recent_entries" formatted="false">हाल की प्रविष्टियाँ</string>
+    <string name="home_across_this_trip" formatted="false">इस पूरी यात्रा में</string>
+    <string name="home_no_entries_body" formatted="false">अभी कोई खर्च दर्ज नहीं। रसीद की तस्वीर लेने के लिए नीचे शटर दबाएँ, या ऊपर खर्च हाथ से जोड़ें।</string>
+    <string name="home_open_this_photograph" formatted="false">यह तस्वीर खोलें</string>
+    <string name="home_open_photo_named" formatted="false">{title}, {date} खोलें</string>
+    <string name="home_privacy_line" formatted="false">कोई खाता नहीं। कोई सिंक नहीं। रिकॉर्ड यहीं रहता है।</string>
+    <string name="home_budget_line" formatted="false">{total} बजट में से · {rest} बचे</string>
+    <string name="home_budget_over" formatted="false">{total} बजट में से · {over} अधिक</string>
+    <string name="home_day_count" formatted="false">इस दिन {count}</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} घरेलू मूल्य</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">बिना सहेजी दर के {count}</string>
+    <string name="timeline_title" formatted="false">समयरेखा</string>
+    <string name="timeline_lede" formatted="false">यात्रा और उसका हर दिन।</string>
+    <string name="timeline_run_of_days" formatted="false">दिनों की कतार में यात्रा</string>
+    <string name="timeline_open" formatted="false">खुले</string>
+    <string name="timeline_no_days_body" formatted="false">जिस यात्रा की तारीखें नहीं, उसके दिन नहीं।</string>
+    <string name="timeline_start_trip" formatted="false">यात्रा शुरू करें</string>
+    <string name="timeline_upcoming" formatted="false">आगामी · {count} दिन</string>
+    <string name="timeline_days_closed" formatted="false">{total} में से {closed} दिन बंद</string>
+    <string name="timeline_progress" formatted="false">दिन {day} / {total} · {counted} गिने · {closed} बंद</string>
+    <string name="timeline_calendar" formatted="false">{label}. कैलेंडर प्रगति।</string>
+    <string name="timeline_days_heading" formatted="false">दिन</string>
+    <string name="timeline_trip_ended" formatted="false">यह यात्रा पूरी हुई</string>
+    <string name="stats_insights" formatted="false">अंतर्दृष्टि</string>
+    <string name="stats_spending" formatted="false">खर्च</string>
+    <string name="stats_every_trip_on_device" formatted="false">इस डिवाइस की हर यात्रा · {currency}</string>
+    <string name="stats_loading" formatted="false">आपका खर्च लोड हो रहा है…</string>
+    <string name="stats_switch_to_all" formatted="false">सभी यात्राओं पर जाएँ</string>
+    <string name="stats_switch_to_this" formatted="false">इस यात्रा पर जाएँ</string>
+    <string name="stats_busiest_day" formatted="false">सबसे व्यस्त दिन</string>
+    <string name="stats_no_day_with_figure" formatted="false">अभी किसी रकम वाला दिन नहीं</string>
+    <string name="stats_on_day" formatted="false">{day} को {amount}</string>
+    <string name="stats_largest_expense" formatted="false">सबसे बड़ा खर्च</string>
+    <string name="stats_days_in_view" formatted="false">इस दृश्य के दिन</string>
+    <string name="stats_trips_on_device" formatted="false">डिवाइस पर यात्राएँ</string>
+    <string name="stats_days_with_spending" formatted="false">खर्च वाले दिन</string>
+    <string name="stats_of_total_days" formatted="false">{total} में से {withSpend} दिन</string>
+    <string name="stats_export" formatted="false">निर्यात</string>
+    <string name="stats_a_local_copy" formatted="false">एक स्थानीय प्रति</string>
+    <string name="stats_keep_a_copy" formatted="false">इस रिकॉर्ड की प्रति रखें</string>
+    <string name="stats_export_body" formatted="false">इस डिवाइस की हर यात्रा, रसीद की तस्वीर और दर का ZIP संग्रह। यह एन्क्रिप्टेड नहीं है, और तभी बाहर जाता है जब आप इसे कहीं सहेजते हैं।</string>
+    <string name="stats_export_archive" formatted="false">संग्रह निर्यात करें</string>
+    <string name="stats_restore" formatted="false">पुनर्स्थापित करें</string>
+    <string name="stats_no_finished_body" formatted="false">अभी कोई पूरा खर्च नहीं। किसी भी यात्रा में खर्च की पुष्टि करें, आपका खर्च विवरण यहाँ दिखेगा।</string>
+    <string name="stats_all_time_total" formatted="false">सर्वकालिक कुल</string>
+    <string name="stats_period_total" formatted="false">अवधि का कुल</string>
+    <string name="stats_daily_pace" formatted="false">रोज़ की गति</string>
+    <string name="stats_over_one_day" formatted="false">इस अवधि के 1 दिन में</string>
+    <string name="stats_over_days" formatted="false">इस अवधि के {count} दिनों में</string>
+    <string name="stats_photos_no_amount_one" formatted="false">1 तस्वीर की रकम अभी नहीं</string>
+    <string name="stats_photos_no_amount_many" formatted="false">{count} तस्वीरों की रकम अभी नहीं</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">रिकॉर्ड में कुछ छूटा नहीं — रकम बस अभी लिखी नहीं गई।</string>
+    <string name="stats_add_amount" formatted="false">रकम जोड़ें</string>
+    <string name="stats_rate_one" formatted="false">1 रकम को विनिमय दर चाहिए</string>
+    <string name="stats_rate_many" formatted="false">{count} रकमों को विनिमय दर चाहिए</string>
+    <string name="stats_rate_detail_one" formatted="false">यह {code} में रखी है और दर सहेजे जाने तक ऊपर के {target} कुल में नहीं है।</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes} दरें सहेजे जाने तक ऊपर के {target} कुल में नहीं हैं।</string>
+    <string name="stats_set_a_rate" formatted="false">दर तय करें</string>
+    <string name="stats_no_recorded_dates" formatted="false">कोई दर्ज तारीख नहीं</string>
+    <string name="stats_budget_title" formatted="false">{name} बजट</string>
+    <string name="stats_current_trip" formatted="false">मौजूदा यात्रा · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">{budget} में से {spent} खर्च</string>
+    <string name="stats_left" formatted="false">{amount} बचे</string>
+    <string name="stats_over" formatted="false">{amount} अधिक</string>
+    <string name="stats_by_category" formatted="false">श्रेणी के अनुसार</string>
+    <string name="stats_share_of" formatted="false">इस अवधि के {currency} खर्च का हिस्सा</string>
+    <string name="stats_categories_await_rate" formatted="false">बिना बदले {count} रकमों की दरें सहेजे जाने पर श्रेणी कुल दिखेंगे।</string>
+    <string name="stats_no_expenses_period" formatted="false">इस अवधि में अभी कोई खर्च नहीं। खर्च की पुष्टि होते ही श्रेणियाँ यहाँ दिखेंगी।</string>
+    <string name="stats_all_uncategorised" formatted="false">इस अवधि की हर रकम बिना श्रेणी है, इसलिए तुलना के लिए कुछ नहीं।</string>
+    <string name="stats_choose_categories" formatted="false">श्रेणियाँ चुनें</string>
+    <string name="stats_uncategorised" formatted="false">बिना श्रेणी</string>
+    <string name="stats_entry_one" formatted="false">1 प्रविष्टि</string>
+    <string name="stats_entries_many" formatted="false">{count} प्रविष्टियाँ</string>
+    <string name="stats_by_currency" formatted="false">मुद्रा के अनुसार</string>
+    <string name="stats_original_currencies" formatted="false">जैसे मूल मुद्राओं में चुकाए गए</string>
+    <string name="stats_expense_one" formatted="false">1 खर्च</string>
+    <string name="stats_expenses_many" formatted="false">{count} खर्च</string>
+    <string name="stats_day_by_day" formatted="false">दिन-प्रतिदिन</string>
+    <string name="stats_monthly" formatted="false">मासिक · पिछले 12 महीने · {currency}</string>
+    <string name="stats_daily" formatted="false">दैनिक · {currency}</string>
+    <string name="more_title" formatted="false">अधिक</string>
+    <string name="more_lede" formatted="false">इस किताब के बारे में सब, किताब को छोड़कर।</string>
+    <string name="more_open_settings" formatted="false">सेटिंग्स और प्रोफ़ाइल खोलें</string>
+    <string name="more_trips_row" formatted="false">यात्राएँ</string>
+    <string name="more_trips_on_device" formatted="false">इस डिवाइस पर {count}</string>
+    <string name="more_categories_row" formatted="false">श्रेणियाँ</string>
+    <string name="more_categories_caption" formatted="false">आपका पैसा किसके नीचे दर्ज होता है</string>
+    <string name="more_language_row" formatted="false">भाषा और मुद्रा</string>
+    <string name="more_language_caption" formatted="false">हर कुल के लिए एक मुद्रा</string>
+    <string name="more_reminder_row" formatted="false">शाम का अनुस्मारक</string>
+    <string name="more_reminder_on" formatted="false">{clock} बजे चालू</string>
+    <string name="more_reminder_off" formatted="false">बंद — इस फ़ोन से कुछ बाहर नहीं जाता</string>
+    <string name="more_export_row" formatted="false">निर्यात और बैकअप</string>
+    <string name="more_export_caption" formatted="false">कुल के बगल में, आँकड़ों में भी</string>
+    <string name="more_how_row" formatted="false">अर्याड्ने कैसे काम करता है</string>
+    <string name="more_how_caption" formatted="false">विधि, रिकॉर्ड, और जो यह नहीं करेगा</string>
+    <string name="more_privacy_row" formatted="false">गोपनीयता</string>
+    <string name="more_privacy_caption" formatted="false">इस फ़ोन से कुछ बाहर नहीं जाता</string>
+    <string name="more_terms_row" formatted="false">उपयोग की शर्तें</string>
+    <string name="more_terms_caption" formatted="false">यह ऐप क्या है, और क्या नहीं</string>
+    <string name="more_version" formatted="false">अर्याड्ने {version}</string>
+    <string name="more_made_for" formatted="false">एक बार में एक यात्रा के लिए</string>
+    <string name="more_feedback_title" formatted="false">बताइए कैसा रहा</string>
+    <string name="more_feedback_no_account" formatted="false">कोई खाता नहीं</string>
+    <string name="more_feedback_body" formatted="false">अर्याड्ने का कोई सर्वर नहीं है, इसलिए यह नोट आपके लिए कॉपी होता है ताकि आप इसे जहाँ चाहें चिपका सकें। इसके साथ कुछ नहीं जुड़ा: न आपकी यात्राएँ, न रकमें, न तस्वीरें।</string>
+    <string name="more_the_note" formatted="false">नोट</string>
+    <string name="more_placeholder" formatted="false">क्या हुआ, और क्या उम्मीद थी</string>
+    <string name="more_clear" formatted="false">साफ़ करें</string>
+    <string name="more_copy" formatted="false">नोट कॉपी करें</string>
+    <string name="more_copied" formatted="false">कॉपी हो गया</string>
+    <string name="more_copied_thanks" formatted="false">कॉपी हो गया। {topic} नोट आते ही पढ़े जाते हैं — धन्यवाद।</string>
+    <string name="feedback_problem" formatted="false">समस्या</string>
+    <string name="feedback_suggestion" formatted="false">सुझाव</string>
+    <string name="feedback_question" formatted="false">प्रश्न</string>
+    <string name="more_no_trip_open" formatted="false">कोई यात्रा खुली नहीं</string>
+    <string name="more_start_one" formatted="false">एक शुरू करें, रिकॉर्ड शुरू होता है</string>
+    <string name="add_title" formatted="false">खर्च जोड़ें</string>
+    <string name="add_day_record" formatted="false">दिन का रिकॉर्ड</string>
+    <string name="add_your_journey" formatted="false">आपकी यात्रा</string>
+    <string name="add_no_trip" formatted="false">खर्च जोड़ने से पहले यात्रा बनाएँ या खोलें।</string>
+    <string name="add_closed_trip" formatted="false">यह यात्रा बंद हो रही है या बंद है। खर्च जोड़ने से पहले इसे फिर खोलें या बंद करना रद्द करें।</string>
+    <string name="add_open_your_trips" formatted="false">अपनी यात्राएँ खोलें</string>
+    <string name="add_amount" formatted="false">रकम</string>
+    <string name="add_currency" formatted="false">मुद्रा</string>
+    <string name="add_choose_currency" formatted="false">खर्च की मुद्रा चुनें</string>
+    <string name="add_voice_hint" formatted="false">रकम या नोट बोलें</string>
+    <string name="add_back" formatted="false">हाथ से दर्ज से वापस</string>
+    <string name="add_another_currency" formatted="false">दूसरी मुद्रा</string>
+    <string name="add_voice_unavailable" formatted="false">ऑफ़लाइन अंग्रेज़ी आवाज़ Android संस्करण में है। आप अपना नोट यहाँ टाइप कर सकते हैं।</string>
+    <string name="add_note_too_long" formatted="false">आपका नोट 2,000 अक्षरों से अधिक है। सहेजने से पहले इसे संपादित करें; कोई शब्द हटाया नहीं गया।</string>
+    <string name="add_no_voice" formatted="false">कोई आवाज़ नोट नहीं जुड़ा। फिर कोशिश करें या टाइप करें।</string>
+    <string name="label_merchant" formatted="false">व्यापारी</string>
+    <string name="label_note" formatted="false">नोट</string>
+    <string name="label_date" formatted="false">तारीख</string>
+    <string name="label_save" formatted="false">सहेजें</string>
+    <string name="label_cancel" formatted="false">रद्द करें</string>
+    <string name="label_done" formatted="false">हो गया</string>
+    <string name="category_food" formatted="false">खाना</string>
+    <string name="category_transport" formatted="false">यात्रा-भाड़ा</string>
+    <string name="category_lodging" formatted="false">ठहरने की जगह</string>
+    <string name="category_shopping" formatted="false">खरीदारी</string>
+    <string name="category_entertainment" formatted="false">मनोरंजन</string>
+    <string name="category_other" formatted="false">अन्य</string>
+    <string name="category_tickets" formatted="false">टिकट</string>
+    <string name="window_seven" formatted="false">7 दिन</string>
+    <string name="window_thirty" formatted="false">30 दिन</string>
+    <string name="window_all" formatted="false">सर्वकाल</string>
+    <string name="unit_day" formatted="false">दिन</string>
+    <string name="unit_days" formatted="false">दिन</string>
+    <string name="unit_expense" formatted="false">खर्च</string>
+    <string name="unit_expenses" formatted="false">खर्च</string>
+    <string name="english_only_notice" formatted="false">यह स्क्रीन अभी अंग्रेज़ी में है। मुख्य प्रवाह — होम, समयरेखा, आँकड़े, अधिक और खर्च जोड़ें — अनूदित है।</string>
+    <string name="settings_title" formatted="false">सेटिंग्स</string>
+    <string name="settings_appearance" formatted="false">दिखावट</string>
+    <string name="settings_theme" formatted="false">थीम</string>
+    <string name="settings_profile" formatted="false">प्रोफ़ाइल और प्राथमिकताएँ</string>
+    <string name="settings_identity_money" formatted="false">पहचान और पैसा</string>
+    <string name="settings_display_name" formatted="false">प्रदर्शित नाम</string>
+    <string name="settings_set_name" formatted="false">नाम सेट करें</string>
+    <string name="settings_your_name" formatted="false">आपका नाम</string>
+    <string name="settings_shared_home" formatted="false">सभी यात्राओं और खर्च के आँकड़ों में साझा</string>
+    <string name="settings_trip_base" formatted="false">यात्रा की आधार मुद्रा</string>
+    <string name="settings_trip_totals" formatted="false">वर्तमान यात्रा के कुल योग</string>
+    <string name="settings_evening_reminder" formatted="false">शाम की याद दिलाना</string>
+    <string name="settings_off" formatted="false">बंद</string>
+    <string name="settings_interface" formatted="false">इंटरफ़ेस</string>
+    <string name="settings_exchange_rates" formatted="false">विनिमय दरें</string>
+    <string name="settings_manual_rates" formatted="false">निश्चित संदर्भ अनुमान</string>
+    <string name="settings_saved_rates" formatted="false">उपलब्ध दरें</string>
+    <string name="settings_no_foreign_rates" formatted="false">इन मुद्राओं के लिए कोई निश्चित दर उपलब्ध नहीं है</string>
+    <string name="settings_edit" formatted="false">बदलें</string>
+    <string name="settings_hide" formatted="false">छिपाएँ</string>
+    <string name="settings_already_base" formatted="false">अभी तक सब कुछ आधार मुद्रा में है।</string>
+    <string name="settings_no_rate_used" formatted="false">इस मुद्रा की दर उपलब्ध नहीं है; इसे बदला नहीं जा रहा</string>
+    <string name="settings_no_rate" formatted="false">दर उपलब्ध नहीं है</string>
+    <string name="settings_rate_dated" formatted="false">{date} की दर</string>
+    <string name="settings_set_rate" formatted="false">दर सेट करें</string>
+    <string name="settings_change" formatted="false">बदलें</string>
+    <string name="settings_rate" formatted="false">दर</string>
+    <string name="settings_set" formatted="false">सेट करें</string>
+    <string name="settings_not_number" formatted="false">संख्या नहीं</string>
+    <string name="settings_local_data" formatted="false">स्थानीय डेटा</string>
+    <string name="settings_private_device" formatted="false">डिवाइस पर निजी</string>
+    <string name="settings_stored_on_device" formatted="false">डिवाइस पर सहेजा गया</string>
+    <string name="settings_export_archive" formatted="false">आर्काइव निर्यात करें (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">अंतिम निदान</string>
+    <string name="settings_current_trip" formatted="false">वर्तमान यात्रा</string>
+    <string name="settings_no_trip" formatted="false">कोई यात्रा नहीं</string>
+    <string name="settings_no_trip_open" formatted="false">कोई खुली यात्रा नहीं</string>
+    <string name="settings_trip_overview" formatted="false">यात्रा अवलोकन</string>
+    <string name="settings_settled_card" formatted="false">निपटाई गई यात्रा कार्ड</string>
+    <string name="settings_view" formatted="false">देखें</string>
+    <string name="settings_continue_closing" formatted="false">यात्रा बंद करना जारी रखें</string>
+    <string name="settings_close_trip" formatted="false">यात्रा बंद करें</string>
+    <string name="settings_settle" formatted="false">निपटान करें</string>
+    <string name="settings_delete_this_trip" formatted="false">यह यात्रा हटाएँ</string>
+    <string name="settings_delete_trip" formatted="false">यात्रा हटाएँ</string>
+    <string name="settings_delete_description" formatted="false">इस डिवाइस से इस यात्रा की प्रविष्टियाँ और फ़ोटो स्थायी रूप से हटाता है।</string>
+    <string name="settings_confirm_delete" formatted="false">स्थायी हटाने की पुष्टि करें</string>
+    <string name="settings_export_before_delete" formatted="false">यदि आपको यह यात्रा वापस चाहिए हो तो पहले ZIP आर्काइव निर्यात करें।</string>
+    <string name="settings_delete_permanently" formatted="false">स्थायी रूप से हटाएँ</string>
+    <string name="settings_keep_trip" formatted="false">यात्रा रखें</string>
+    <string name="settings_paper" formatted="false">पेपर</string>
+    <string name="settings_night" formatted="false">रात</string>
+    <string name="settings_system" formatted="false">सिस्टम</string>
+    <string name="settings_paper_note" formatted="false">हर रोशनी में गर्म काग़ज़ जैसा रंग</string>
+    <string name="settings_night_note" formatted="false">कम रोशनी और शाम की समीक्षा के लिए रात का पेपर</string>
+    <string name="settings_system_note" formatted="false">डिवाइस की लाइट या डार्क सेटिंग का अनुसरण करता है</string>
+    <string name="settings_back_more" formatted="false">More पर वापस जाएँ</string>
+    <string name="settings_lede" formatted="false">दिखावट, भाषा, मुद्राएँ और स्थानीय डेटा।</string>
+    <string name="settings_on_device" formatted="false">केवल डिवाइस पर</string>
+    <string name="settings_no_account" formatted="false">खाता नहीं · सिंक नहीं</string>
+    <string name="settings_trip_singular" formatted="false">{count} यात्रा · {entries} मौजूदा प्रविष्टियाँ</string>
+    <string name="settings_trips_plural" formatted="false">{count} यात्राएँ · {entries} मौजूदा प्रविष्टियाँ</string>
+    <string name="settings_edit_accessible" formatted="false">{label} बदलें</string>
+    <string name="settings_currency_choose" formatted="false">मुद्रा चुनें</string>
+    <string name="settings_currency_search" formatted="false">कोड या नाम से खोजें</string>
+    <string name="settings_currency_search_a11y" formatted="false">मुद्राएँ खोजें</string>
+    <string name="settings_currency_codes" formatted="false">गणना में उपयोग होने वाले {count} कोड</string>
+    <string name="settings_currency_no_match" formatted="false">“{query}” से कुछ नहीं मिला। फ़ोटो पर मौजूद मुद्रा रसीद से पढ़ी जाएगी।</string>
+    <string name="settings_currency_other_receipt" formatted="false">दूसरे कोड की रसीद भी पढ़ी जाएगी, लेकिन उसे यात्रा की अपनी मुद्रा नहीं चुन सकते।</string>
+    <string name="settings_currency_choose_code" formatted="false">{code} चुनें</string>
+    <string name="settings_another_currency" formatted="false">दूसरी मुद्रा</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count} मुद्रा दर उपलब्ध</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count} मुद्रा दरें उपलब्ध</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">INR-आधारित निश्चित अनुमान; कोई ऑनलाइन अपडेट नहीं। आप मैनुअल सुधार दर्ज कर सकते हैं।</string>
+    <string name="trips_new_button" formatted="false">+ नई यात्रा</string>
+    <string name="trips_title" formatted="false">आपकी यात्राएँ</string>
+    <string name="trips_lede" formatted="false">इस डिवाइस पर सक्रिय और पूरी की गई यात्राएँ।</string>
+    <string name="trips_first_journey" formatted="false">आपकी पहली यात्रा यहाँ शुरू होती है।</string>
+    <string name="trips_past_empty" formatted="false">पूरी यात्राएँ उनके अंतिम कुल के साथ यहाँ संग्रहित हैं।</string>
+    <string name="trips_other_empty" formatted="false">यात्रा का नाम और तारीखें दें। सभी रसीदें और नोट साथ रहेंगे।</string>
+    <string name="trips_start_action" formatted="false">यात्रा शुरू करें</string>
+    <string name="trips_filter_empty" formatted="false">अभी कोई {filter} यात्रा नहीं।</string>
+    <string name="trips_back_action" formatted="false">यात्राओं से वापस</string>
+    <string name="trips_open_days" formatted="false">खुले दिन</string>
+    <string name="trips_loading_open_days" formatted="false">खुले दिन लोड हो रहे हैं</string>
+    <string name="trips_budget_currency" formatted="false">बजट · {currency}</string>
+    <string name="trips_not_set" formatted="false">सेट नहीं है</string>
+    <string name="home_empty_records" formatted="false">आपके सहेजे हुए फ़ोटो और हाथ से जोड़े खर्च यहाँ दिखेंगे।</string>
+    <string name="timeline_review_today" formatted="false">आज की समीक्षा करें</string>
+    <string name="timeline_upcoming_day" formatted="false">आने वाला दिन</string>
+    <string name="timeline_no_expenses" formatted="false">कोई खर्च नहीं</string>
+    <string name="timeline_waiting_today" formatted="false">आज प्रतीक्षा में</string>
+    <string name="timeline_recent_records" formatted="false">हाल की प्रविष्टियाँ</string>
+    <string name="timeline_take_photo" formatted="false">फ़ोटो लें</string>
+    <string name="nav_add_voice_expense" formatted="false">आवाज़ से खर्च जोड़ें</string>
+    <string name="nav_closed_trip_camera" formatted="false">बंद यात्रा में फ़ोटो नहीं लिए जा सकते</string>
+    <string name="nav_take_photo" formatted="false">फ़ोटो लें</string>
+    <string name="nav_search" formatted="false">रसीदें और खर्च खोजें</string>
+    <string name="nav_manage_trips" formatted="false">यात्राएँ बदलें या प्रबंधित करें</string>
+    <string name="stats_average_pace" formatted="false">{count} दिनों में</string>
+    <string name="stats_all_time_unconverted" formatted="false">{count} का रूपांतरण बाकी</string>
+    <string name="stats_unconverted_amount_one" formatted="false">बिना सहेजी दर वाली {count} राशि इस कुल में शामिल नहीं है।</string>
+    <string name="stats_unconverted_amount_many" formatted="false">बिना सहेजी दर वाली {count} राशियाँ इस कुल में शामिल नहीं हैं।</string>
+    <string name="stats_trip_budget" formatted="false">{trip} का बजट</string>
+    <string name="stats_current_trip_currency" formatted="false">वर्तमान यात्रा · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">खर्च {spent} / {budget}</string>
+    <string name="stats_budget_left" formatted="false">{amount} बाकी</string>
+    <string name="stats_budget_over" formatted="false">{amount} अधिक</string>
+    <string name="stats_share_currency" formatted="false">इस अवधि में {currency} खर्च का हिस्सा</string>
+    <string name="stats_category_await_one" formatted="false">दर मिलने पर {count} बिना रूपांतरण वाले खर्च के श्रेणी योग दिखेंगे।</string>
+    <string name="stats_category_await_many" formatted="false">दरें मिलने पर {count} बिना रूपांतरण वाले खर्चों के श्रेणी योग दिखेंगे।</string>
+    <string name="stats_no_categories" formatted="false">इस अवधि में खर्च नहीं हैं। खर्च की पुष्टि होने पर श्रेणियाँ यहाँ दिखेंगी।</string>
+    <string name="nav_shutter_waiting" formatted="false">फ़ोटो लें। इस यात्रा में {count} समीक्षा के लिए प्रतीक्षा कर रहे हैं</string>
+    <string name="nav_waiting_photos" formatted="false">{count} फ़ोटो प्रतीक्षा में</string>
+    <string name="more_journey_prefs" formatted="false">आपकी यात्रा, प्राथमिकताएँ और अन्य विकल्प।</string>
+    <string name="more_quick_access_now" formatted="false">त्वरित पहुँच</string>
+    <string name="more_jump_right_in" formatted="false">अभी शुरू करें</string>
+    <string name="more_no_open_trip_now" formatted="false">कोई खुली यात्रा नहीं</string>
+    <string name="more_register_ready" formatted="false">जब आप तैयार हों, आपकी यात्रा रजिस्टर भी तैयार है</string>
+    <string name="more_open_trips_now" formatted="false">यात्राएँ खोलें</string>
+    <string name="more_open_current_trip" formatted="false">मौजूदा यात्रा खोलें</string>
+    <string name="more_travel_book" formatted="false">आपकी यात्रा-पुस्तिका</string>
+    <string name="more_last_journey" formatted="false">पिछली यात्रा</string>
+    <string name="more_current_journey" formatted="false">मौजूदा यात्रा</string>
+    <string name="more_view_details" formatted="false">विवरण देखें ›</string>
+    <string name="more_view" formatted="false">देखें</string>
+    <string name="more_details" formatted="false">विवरण</string>
+    <string name="more_on_device" formatted="false">इस डिवाइस पर</string>
+    <string name="more_settings_profile_now" formatted="false">सेटिंग और प्रोफ़ाइल</string>
+    <string name="more_settings_profile_desc" formatted="false">मुद्राएँ, रूप और आपका नाम</string>
+    <string name="more_reminders_now" formatted="false">रिमाइंडर</string>
+    <string name="more_reminder_at" formatted="false">शाम का रिमाइंडर · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">शाम का रिमाइंडर बंद है</string>
+    <string name="more_export_restore" formatted="false">रिकॉर्ड निर्यात करें या पुनर्स्थापित करें</string>
+    <string name="more_export_restore_desc" formatted="false">स्थानीय ZIP संग्रह सहेजें या आयात करें</string>
+    <string name="more_privacy_boundaries_now" formatted="false">Ariadne खाता या खाता-आधारित सिंक नहीं है। वैकल्पिक सेवाओं और निर्यात की अपनी गोपनीयता सीमाएँ हैं।</string>
+    <string name="more_no_photo_expense" formatted="false">फ़ोटो के बिना राशि दर्ज करें</string>
+    <string name="more_no_photo_needed" formatted="false">फ़ोटो की ज़रूरत नहीं</string>
+    <string name="more_your_journey" formatted="false">आपकी यात्रा</string>
+    <string name="more_trip_currency" formatted="false">{place} · {currency} यात्रा मुद्रा</string>
+    <string name="date_jan" formatted="false">जन</string>
+    <string name="date_feb" formatted="false">फ़र</string>
+    <string name="date_mar" formatted="false">मार्च</string>
+    <string name="date_apr" formatted="false">अप्रै</string>
+    <string name="date_may" formatted="false">मई</string>
+    <string name="date_jun" formatted="false">जून</string>
+    <string name="date_jul" formatted="false">जुला</string>
+    <string name="date_aug" formatted="false">अग</string>
+    <string name="date_sep" formatted="false">सित</string>
+    <string name="date_oct" formatted="false">अक्टू</string>
+    <string name="date_nov" formatted="false">नव</string>
+    <string name="date_dec" formatted="false">दिस</string>
+    <string name="date_long_pattern" formatted="false">{day} {month} {year}</string>
+    <string name="date_short_pattern" formatted="false">{day} {month}</string>
+    <string name="date_range_pattern" formatted="false">{start} – {end}</string>
+    <string name="date_mon" formatted="false">सोम</string>
+    <string name="date_tue" formatted="false">मंगल</string>
+    <string name="date_wed" formatted="false">बुध</string>
+    <string name="date_thu" formatted="false">गुरु</string>
+    <string name="date_fri" formatted="false">शुक्र</string>
+    <string name="date_sat" formatted="false">शनि</string>
+    <string name="date_sun" formatted="false">रवि</string>
+    <string name="date_filing_today" formatted="false">दर्ज करें: आज, {date}</string>
+    <string name="date_filing_other" formatted="false">दर्ज करें: {date}</string>
+    <string name="platform_storage_android" formatted="false">यात्रा रिकॉर्ड, फ़ोटो और नोट इस डिवाइस पर Ariadne के निजी ऐप संग्रहण में रहते हैं। कुछ भी सिंक नहीं होता। ऐप हटाने पर डेटा मिट जाएगा; प्रति रखने के लिए पहले ZIP निर्यात करें।</string>
+    <string name="platform_storage_ios" formatted="false">यात्रा रिकॉर्ड इस ऐप के स्थानीय डेटाबेस में रहते हैं। फ़ोटो निजी Application Support में रखे जाते हैं और iCloud बैकअप में शामिल नहीं होते। कुछ भी सिंक नहीं होता। ऐप हटाने से पहले ZIP निर्यात करें।</string>
+    <string name="platform_storage_desktop" formatted="false">यात्राएँ और दरें स्थानीय .ariadne फ़ोल्डर में और फ़ोटो उसके पास रखे जाते हैं। कुछ भी सिंक नहीं होता। ऐप हटाने के बाद फ़ोल्डर रह सकता है; बैकअप के लिए ZIP निर्यात करें।</string>
+    <string name="platform_storage_browser" formatted="false">यह ब्राउज़र यात्रा डेटा और रसीद फ़ोटो स्थानीय रूप से रखता है। साइट डेटा मिटाने पर रिकॉर्ड मिट जाएगा; अलग प्रति के लिए ZIP निर्यात करें।</string>
+    <string name="platform_storage_preview" formatted="false">यह पूर्वावलोकन केवल इस सत्र के लिए डेटा मेमोरी में रखता है।</string>
+    <string name="platform_manual_rates" formatted="false">विनिमय दरें हाथ से दर्ज होकर इस डिवाइस पर रखी जाती हैं। Ariadne उन्हें अपने आप अपडेट नहीं करता।</string>
+    <string name="feedback_card_title" formatted="false">इसे बेहतर बनाने में मदद करें</string>
+    <string name="feedback_card_prompt" formatted="false">कुछ उलझनभरा, खराब या गायब है? साझा करने से पहले समीक्षा करने के लिए एक नोट लिखें।</string>
+    <string name="feedback_something_else" formatted="false">कुछ और</string>
+    <string name="feedback_your_note" formatted="false">आपका नोट</string>
+    <string name="feedback_prompt_hint" formatted="false">क्या हुआ? किससे मदद मिलेगी?</string>
+    <string name="feedback_copied_ready" formatted="false">कॉपी किया गया — पेस्ट करने के लिए तैयार</string>
+    <string name="feedback_copy" formatted="false">फ़ीडबैक कॉपी करें</string>
+    <string name="feedback_privacy_note" formatted="false">कुछ भी अपने आप नहीं भेजा जाता। यात्रा के नाम, रकम या फ़ोटो संलग्न नहीं होते। अपना नोट चुने हुए माध्यम में पेस्ट करें।</string>
+    <string name="feedback_topic_accessible" formatted="false">फ़ीडबैक विषय: {topic}</string>
+    <string name="trips_eyebrow" formatted="false">रजिस्टर</string>
+    <string name="trips_ongoing" formatted="false">जारी</string>
+    <string name="trips_past" formatted="false">पिछली</string>
+    <string name="trips_status_closing" formatted="false">समाप्त हो रही है</string>
+    <string name="trips_current_trip" formatted="false">वर्तमान यात्रा</string>
+    <string name="trips_open_days_count" formatted="false">{count} खुले दिन</string>
+    <string name="trips_budget_amount" formatted="false">बजट · {amount}</string>
+    <string name="open_name" formatted="false">{name} खोलें</string>
+    <string name="trips_filter_empty_all" formatted="false">अभी कोई यात्रा नहीं।</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">अभी कोई जारी यात्रा नहीं।</string>
+    <string name="trips_filter_empty_past" formatted="false">अभी कोई पिछली यात्रा नहीं।</string>
+    <string name="trips_card_description" formatted="false">{name}, {dates}, {status}{current}, {days}, {openDays}, बजट {budget}</string>
+    <string name="rail_today" formatted="false">आज</string>
+    <string name="rail_starts" formatted="false">शुरू</string>
+    <string name="home_avg_per_day" formatted="false">औसत {amount} / दिन</string>
+    <string name="home_average_per_day_none" formatted="false">प्रति दिन औसत: —</string>
+    <string name="timeline_closed" formatted="false">बंद</string>
+    <string name="timeline_progress_short" formatted="false">{total} में से दिन {day} · {closed} बंद</string>
+    <string name="timeline_settled" formatted="false">निपटान हो गया</string>
+    <string name="timeline_review_count" formatted="false">{count} की समीक्षा करें</string>
+    <string name="timeline_add" formatted="false">+ जोड़ें</string>
+    <string name="settings_home_currency" formatted="false">होम मुद्रा</string>
+    <string name="settings_language" formatted="false">भाषा</string>
+    <string name="settings_clear" formatted="false">हटाएँ</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">गोपनीयता नीति</string>
+    <string name="more_terms_of_use" formatted="false">उपयोग की शर्तें</string>
+    <string name="add_heard_by_voice" formatted="false">आवाज़ में सुना गया</string>
+    <string name="add_heard_place" formatted="false">स्थान या वस्तु · {place}</string>
+    <string name="add_heard_check" formatted="false">खर्च भरने से पहले सुने गए की जाँच करें।</string>
+    <string name="add_use_price_place" formatted="false">कीमत और स्थान इस्तेमाल करें</string>
+    <string name="add_use_this_price" formatted="false">यह कीमत इस्तेमाल करें</string>
+    <string name="add_keep_as_note" formatted="false">इसके बजाय नोट के रूप में रखें</string>
+    <string name="add_dismiss" formatted="false">हटाएँ</string>
+    <string name="add_select_date" formatted="false">तारीख चुनें</string>
+    <string name="add_today_date" formatted="false">आज, {date}</string>
+    <string name="add_choose_date" formatted="false">तारीख चुनें</string>
+    <string name="add_date_field" formatted="false">तारीख · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">श्रेणी</string>
+    <string name="add_receipt_required" formatted="false">{category} के लिए रसीद फ़ोटो ज़रूरी है। फ़ोटो जुड़ने तक सहेजना यह खर्च समीक्षा के लिए रखेगा।</string>
+    <string name="add_toggle_merchant" formatted="false">व्यापारी और नोट दिखाएँ/छुपाएँ</string>
+    <string name="add_merchant_note" formatted="false">व्यापारी और नोट (वैकल्पिक)</string>
+    <string name="add_merchant_hint" formatted="false">दुकान का नाम या नोट जोड़ें…</string>
+    <string name="add_merchant_field" formatted="false">व्यापारी या स्थान</string>
+    <string name="add_merchant_placeholder" formatted="false">यह कहाँ था?</string>
+    <string name="add_note_placeholder" formatted="false">नोट जोड़ें…</string>
+    <string name="add_note_count" formatted="false">{count} / 2,000 अक्षर</string>
+    <string name="add_possible_duplicate" formatted="false">संभावित डुप्लिकेट: एक ही दिन के भीतर उसी व्यापारी, रकम और मुद्रा का खर्च दर्ज हुआ है। सहेजने से पहले जाँचें; दोनों सही हो सकते हैं।</string>
+    <string name="add_view_duplicate" formatted="false">मेल खाता खर्च देखें</string>
+    <string name="add_saving" formatted="false">सहेजा जा रहा है…</string>
+    <string name="add_save_expense" formatted="false">खर्च सहेजें</string>
+    <string name="export_eyebrow" formatted="false">आपकी प्रति</string>
+    <string name="export_title" formatted="false">संग्रहित करें और पुनर्स्थापित करें</string>
+    <string name="export_lede" formatted="false">अपने रिकॉर्ड की पूरी स्थानीय ZIP प्रति सहेजें, या इस डिवाइस पर एक पुनर्स्थापित करें।</string>
+    <string name="export_inside_label" formatted="false">संग्रह के भीतर</string>
+    <string name="export_together_title" formatted="false">आपका रिकॉर्ड, एक साथ।</string>
+    <string name="export_contents_body" formatted="false">आपकी यात्राओं, प्रविष्टियों, विनिमय दरों, यात्रियों, ऑडिट पंक्तियों और रसीद फ़ोटो (`ariadne-export-v1`) वाली एक स्थानीय ZIP, साथ में CSV सारांश जिन्हें आप कहीं भी देख सकते हैं।</string>
+    <string name="export_before_label" formatted="false">सहेजने या पुनर्स्थापित करने से पहले</string>
+    <string name="export_warning" formatted="false">ZIP एन्क्रिप्टेड नहीं है और इसमें संवेदनशील रिकॉर्ड और फ़ोटो हैं। क्लाउड से जुड़ा सहेजने का स्थान इसे अपलोड कर सकता है। इसे सावधानी से रखें और साझा करें।</string>
+    <string name="export_unavailable" formatted="false">इस बिल्ड में फ़ाइल सतह नहीं है, इसलिए यहाँ संग्रह सहेजा या खोला नहीं जा सकता।</string>
+    <string name="export_working" formatted="false">काम चल रहा है…</string>
+    <string name="export_create_zip" formatted="false">ZIP संग्रह बनाएँ</string>
+    <string name="export_restore_label" formatted="false">संग्रह से पुनर्स्थापित करें</string>
+    <string name="export_restore_replaces" formatted="false">Ariadne ZIP संग्रह पुनर्स्थापित करने से इस डिवाइस पर मौजूद यात्राएँ, दरें और रसीद फ़ोटो बदल जाएँगे। दोनों रखना चाहते हैं तो पहले नई प्रति निर्यात करें।</string>
+    <string name="export_restore_choose" formatted="false">पहले निर्यात किए गए Ariadne ZIP संग्रह को चुनें ताकि उसकी यात्राएँ, दरें, प्राथमिकताएँ और रसीद फ़ोटो इस डिवाइस पर पुनर्स्थापित हों।</string>
+    <string name="export_restore_action" formatted="false">ZIP संग्रह से पुनर्स्थापित करें</string>
+    <string name="export_choose_replace" formatted="false">ZIP चुनें और बदलें</string>
+    <string name="legal_about_build" formatted="false">इस बिल्ड के बारे में</string>
+    <string name="legal_updated" formatted="false">अपडेटेड {revision} · उत्पाद प्रकटीकरण मसविदा</string>
+    <string name="legal_short_version" formatted="false">संक्षिप्त सारांश</string>
+    <string name="rule_line" formatted="false">नियम रेखा</string>
+    <string name="tick_mark" formatted="false">टिक चिह्न</string>
+    <string name="show_tab" formatted="false">{tab} दिखाएँ</string>
+    <string name="fold_margin" formatted="false">हाशिया समेटें</string>
+    <string name="unfold_margin" formatted="false">हाशिया खोलें</string>
+    <string name="plate_study" formatted="false">{name} की चित्र-अध्ययन</string>
+    <string name="keypad_point" formatted="false">बिंदु</string>
+    <string name="keypad_backspace" formatted="false">मिटाएँ</string>
+    <string name="keypad_type_point" formatted="false">बिंदु दर्ज करें</string>
+    <string name="keypad_type_digit" formatted="false">{digit} दर्ज करें</string>
+    <string name="keypad_delete_digit" formatted="false">अंक मिटाएँ</string>
+    <string name="nav_back_to" formatted="false">{label} पर वापस</string>
+    <string name="nav_manual_entry" formatted="false">मैनुअल एंट्री</string>
+    <string name="nav_data_export" formatted="false">डेटा निर्यात</string>
+    <string name="nav_preferences" formatted="false">प्राथमिकताएँ</string>
+    <string name="nav_stats" formatted="false">आँकड़े</string>
+    <string name="nav_search_label" formatted="false">खोज</string>
+    <string name="nav_the_record" formatted="false">रिकॉर्ड</string>
+    <string name="nav_the_photograph" formatted="false">फ़ोटो</string>
+    <string name="nav_the_trip_card" formatted="false">ट्रिप कार्ड</string>
+    <string name="nav_new_trip" formatted="false">नई यात्रा</string>
+    <string name="nav_join_trip" formatted="false">यात्रा में शामिल होंं</string>
+    <string name="nav_the_current_page" formatted="false">वर्तमान पृष्ठ</string>
+    <string name="nav_stacked_over" formatted="false">{page}, {parent} के ऊपर</string>
+    <string name="nav_privacy" formatted="false">गोपनीयता</string>
+    <string name="nav_terms" formatted="false">शर्तें</string>
+    <string name="nav_the_first_page" formatted="false">पहला पृष्ठ</string>
+    <string name="nav_the_shutter" formatted="false">शटर</string>
+    <string name="nav_the_shutter_short" formatted="false">शटर</string>
+    <string name="startup_tagline" formatted="false">हर यात्रा एक निशान छोड़ती है।</string>
+    <string name="startup_opening" formatted="false">आपका रिकॉर्ड खुल रहा है</string>
+    <string name="notice_close" formatted="false">बंद करें</string>
+    <string name="trip_spent" formatted="false">खर्च हुआ</string>
+    <string name="trip_days_closed_label" formatted="false">बंद दिन</string>
+    <string name="trip_since" formatted="false">से</string>
+    <string name="trip_of" formatted="false">{whole} में से {part}</string>
+    <string name="trip_label" formatted="false">यात्रा</string>
+    <string name="trip_no_home_estimate" formatted="false">अभी कोई होम-करेंसी अनुमान नहीं</string>
+    <string name="trip_home_estimate" formatted="false">आपकी होम करेंसी में ≈ {amount} {code}</string>
+    <string name="trip_unconverted_one" formatted="false">{count} राशि की दर सहेजी नहीं गई है, इसलिए उसे छोड़ा गया है.</string>
+    <string name="trip_unconverted_many" formatted="false">{count} राशियों की दरें सहेजी नहीं गई हैं, इसलिए उन्हें छोड़ा गया है.</string>
+    <string name="trip_at_this_pace" formatted="false">इस गति से · अनुमान</string>
+    <string name="trip_estimate_one" formatted="false">यात्रा के अंत तक, {count} बंद दिन के आधार पर। यह दर्ज कुल राशि नहीं है।</string>
+    <string name="trip_estimate_many" formatted="false">यात्रा के अंत तक, {count} बंद दिनों के आधार पर। यह दर्ज कुल राशि नहीं है।</string>
+    <string name="trip_estimate_recurring_one" formatted="false">यात्रा के अंत तक, {count} बंद दिन और नवीनतम दर्ज लागत पर संभावित आवर्ती के रूप में चिह्नित {patterns} के आधार पर। यह दर्ज कुल राशि नहीं है।</string>
+    <string name="trip_estimate_recurring_many" formatted="false">यात्रा के अंत तक, {count} बंद दिनों और नवीनतम दर्ज लागत पर संभावित आवर्ती के रूप में चिह्नित {patterns} के आधार पर। यह दर्ज कुल राशि नहीं है।</string>
+    <string name="trip_within_budget" formatted="false">आपके बजट के भीतर लगभग {amount}।</string>
+    <string name="trip_above_budget" formatted="false">आपके बजट से लगभग {amount} अधिक।</string>
+    <string name="trip_ahead_of_pace" formatted="false">यात्रा की गति से आगे</string>
+    <string name="trip_change_budget" formatted="false">बजट बदलें</string>
+    <string name="trip_set_budget" formatted="false">बजट सेट करें</string>
+    <string name="trip_how_far" formatted="false">कितना आगे</string>
+    <string name="trip_see_days" formatted="false">दिन देखें</string>
+    <string name="trip_spent_in" formatted="false">किसमें खर्च हुआ</string>
+    <string name="trip_nothing_tallied" formatted="false">अभी कुछ गिना नहीं गया। पहली एंट्री एक फ़ॉर्म नहीं, एक तस्वीर है।</string>
+    <string name="trip_all_of_it" formatted="false">कुल</string>
+    <string name="trip_currency_label" formatted="false">मुद्रा</string>
+    <string name="trip_base_home_note" formatted="false">आधार {base} · होम {home}. मूल राशि कभी हटाकर नहीं बदली जाती — वह बदले गए आँकड़े के नीचे बनी रहती है.</string>
+    <string name="trip_the_rates" formatted="false">दरें</string>
+    <string name="trip_two_phones" formatted="false">दो फ़ोन</string>
+    <string name="trip_handover_empty" formatted="false">इस यात्रा को कोड से किसी को सौंपें — तारीखें, मुद्रा, बजट। कोई खाता नहीं, कोई सर्वर नहीं, कोई सिंक नहीं।</string>
+    <string name="trip_handover_names" formatted="false">{names} — सौंपी गई राशियाँ आपकी राशियों के बगल में दिखाई जाती हैं और कभी उनमें नहीं जोड़ी जातीं।</string>
+    <string name="trip_the_codes" formatted="false">कोड</string>
+    <string name="trip_receipt_policy" formatted="false">रसीद नीति</string>
+    <string name="trip_receipt_policy_note" formatted="false">आवश्यक फ़ोटो जुड़ने तक खर्च को कुल में शामिल नहीं होने देते। इसे बदलना इस यात्रा की मौजूदा प्रविष्टियों पर भी लागू होता है।</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}: फ़ोटो आवश्यक · बदलने के लिए टैप करें</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}: फ़ोटो वैकल्पिक · बदलने के लिए टैप करें</string>
+    <string name="trip_receipt_required" formatted="false">{category}: फ़ोटो आवश्यक</string>
+    <string name="trip_receipt_optional" formatted="false">{category}: फ़ोटो वैकल्पिक</string>
+    <string name="trip_also_on_device" formatted="false">इस डिवाइस पर भी</string>
+    <string name="open_trip" formatted="false">यह यात्रा खोलें</string>
+    <string name="trip_the_card" formatted="false">कार्ड</string>
+    <string name="trip_continue_closing" formatted="false">बंद करना जारी रखें</string>
+    <string name="trip_close_trip" formatted="false">यात्रा बंद करें</string>
+    <string name="trip_start_another" formatted="false">दूसरी यात्रा शुरू करें</string>
+    <string name="stats_rail_all_trips" formatted="false">सभी यात्राएँ</string>
+    <string name="stats_rail_entries" formatted="false">प्रविष्टियाँ</string>
+    <string name="stats_higher_day" formatted="false">खर्च का अधिक दिन</string>
+    <string name="stats_higher_day_body" formatted="false">आज दर्ज {today} इस यात्रा में खर्च वाले पिछले {count} दिनों की सामान्य {typical} से कम से कम दोगुना है।</string>
+    <string name="stats_higher_day_caveat" formatted="false">एक तुलना है, कोई निर्णय या पूर्वानुमान नहीं। बाद के खर्च इसे बदल सकते हैं।</string>
+    <string name="stats_recurring_title" formatted="false">संभावित आवर्ती खर्च</string>
+    <string name="stats_recurring_body" formatted="false">पुष्टि किए गए भावी शुल्क नहीं, बार-बार दर्ज खरीद के आधार पर।</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · दैनिक</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · साप्ताहिक</string>
+    <string name="stats_pattern_detail" formatted="false">हाल की {count} प्रविष्टियाँ · {currency} · अंतिम {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">{merchant} पैटर्न अनदेखा करें</string>
+    <string name="stats_more_patterns_one" formatted="false">{count} और संभावित पैटर्न</string>
+    <string name="stats_more_patterns_many" formatted="false">{count} और संभावित पैटर्न</string>
+    <string name="stats_restore_one" formatted="false">{count} अनदेखा पैटर्न बहाल करें</string>
+    <string name="stats_restore_many" formatted="false">{count} अनदेखे पैटर्न बहाल करें</string>
+    <string name="stats_ignored_note" formatted="false">अनदेखे पैटर्न ऐप पुनः आरंभ होने पर लौट आते हैं। पूर्वानुमान इन पैटर्न का उपयोग भावी शुल्क के लिए कर सकते हैं; दोहरी गिनती से बचने के लिए पिछले आवर्ती खर्च ऐतिहासिक औसत से हटा दिए जाते हैं।</string>
+    <string name="stats_at_a_glance" formatted="false">एक नज़र में</string>
+    <string name="stats_snapshot_lede" formatted="false">चुनी गई अवधि में पूर्ण खर्च</string>
+    <string name="stats_expenses_label" formatted="false">खर्च</string>
+    <string name="stats_days_with_expenses" formatted="false">खर्च वाले दिन</string>
+    <string name="stats_largest_converted" formatted="false">सबसे बड़ा रूपांतरित खर्च</string>
+    <string name="stats_no_rate" formatted="false">सहेजी गई दर के बिना उपलब्ध नहीं</string>
+    <string name="stats_excluded_one" formatted="false">सहेजी गई दर न होने के कारण {count} खर्च को सबसे बड़े खर्च की तुलना से बाहर रखा गया है।</string>
+    <string name="stats_excluded_many" formatted="false">सहेजी गई दरें न होने के कारण {count} खर्च सबसे बड़े खर्च की तुलना से बाहर रखे गए हैं।</string>
+    <string name="stats_guidance_unavailable" formatted="false">जब तक सभी खर्चों की दर सहेजी नहीं जाती, बजट मार्गदर्शन उपलब्ध नहीं है।</string>
+    <string name="stats_already_over" formatted="false">पहले से बजट से {amount} अधिक।</string>
+    <string name="stats_allowance_one" formatted="false">यात्रा शुरू हो चुकी है तो आज सहित, शेष {count} दिन में प्रति दिन {amount} तक।</string>
+    <string name="stats_allowance_many" formatted="false">यात्रा शुरू हो चुकी है तो आज सहित, शेष {count} दिनों में प्रति दिन {amount} तक।</string>
+    <string name="stats_estimated_over" formatted="false">अनुमानित कुल: {amount} · इस गति से बजट से अधिक</string>
+    <string name="stats_estimated_within" formatted="false">अनुमानित कुल: {amount} · इस गति से बजट के भीतर</string>
+    <string name="stats_estimate_one" formatted="false">{count} बंद दिन के आधार पर अनुमान; यह दर्ज खर्च नहीं है।</string>
+    <string name="stats_estimate_many" formatted="false">{count} बंद दिनों के आधार पर अनुमान; यह दर्ज खर्च नहीं है।</string>
+    <string name="stats_estimate_recurring_one" formatted="false">{count} बंद दिन और नवीनतम दर्ज लागत पर संभावित आवर्ती के रूप में चिह्नित {patterns} के आधार पर अनुमान; यह दर्ज खर्च नहीं है।</string>
+    <string name="stats_estimate_recurring_many" formatted="false">{count} बंद दिनों और नवीनतम दर्ज लागत पर संभावित आवर्ती के रूप में चिह्नित {patterns} के आधार पर अनुमान; यह दर्ज खर्च नहीं है।</string>
+    <string name="stats_forecast_pending" formatted="false">पर्याप्त बंद-दिन खर्च इतिहास होने पर एक पूर्वानुमान दिखाई देगा।</string>
+    <string name="back" formatted="false">वापस</string>
+    <string name="new_trip_join_with_code" formatted="false">कोड से जुड़ें</string>
+    <string name="new_trip_first_title" formatted="false">आपकी पहली यात्रा</string>
+    <string name="new_trip_next_title" formatted="false">आपकी अगली यात्रा</string>
+    <string name="new_trip_tagline" formatted="false">योजना। ट्रैक। खर्च।</string>
+    <string name="new_trip_name_label" formatted="false">यात्रा का नाम</string>
+    <string name="new_trip_name_placeholder" formatted="false">वॉरसॉ में सप्ताहांत</string>
+    <string name="new_trip_destination_label" formatted="false">गंतव्य (वैकल्पिक)</string>
+    <string name="new_trip_destination_placeholder" formatted="false">वॉरसॉ, पोलैंड</string>
+    <string name="new_trip_start_label" formatted="false">प्रारंभ तिथि</string>
+    <string name="new_trip_end_label" formatted="false">समाप्ति तिथि</string>
+    <string name="new_trip_hide_durations" formatted="false">त्वरित अवधि छिपाएँ</string>
+    <string name="new_trip_quick_durations" formatted="false">त्वरित अवधियाँ</string>
+    <string name="new_trip_dates_label" formatted="false">तारीखें</string>
+    <string name="new_trip_day_one" formatted="false">{count} दिन</string>
+    <string name="new_trip_span_weekend" formatted="false">सप्ताहांत</string>
+    <string name="new_trip_span_one_week" formatted="false">1 सप्ताह</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2 सप्ताह</string>
+    <string name="new_trip_trip_currency" formatted="false">यात्रा मुद्रा</string>
+    <string name="new_trip_home_currency" formatted="false">होम करेंसी: {code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">कोड या देश से मुद्रा खोजें…</string>
+    <string name="new_trip_no_match" formatted="false">कोई मेल खाती मुद्रा नहीं</string>
+    <string name="new_trip_choose_code" formatted="false">{code} चुनें</string>
+    <string name="new_trip_budget_label" formatted="false">बजट (वैकल्पिक)</string>
+    <string name="new_trip_budget_placeholder" formatted="false">जैसे 25000</string>
+    <string name="new_trip_creating" formatted="false">बनाया जा रहा है…</string>
+    <string name="new_trip_create" formatted="false">यात्रा बनाएँ</string>
+    <string name="new_trip_explore_sample" formatted="false">नमूना यात्रा के साथ देखें</string>
+    <string name="new_trip_use_date" formatted="false">यह तारीख़ इस्तेमाल करें</string>
+    <string name="new_trip_select_date" formatted="false">तारीख़ चुनें</string>
+    <string name="ledger_most_one" formatted="false">इस यात्रा में अब तक सबसे अधिक खर्च {category} पर हुआ — इसका {share}%, {count} प्रविष्टि में। बाकी सब ऊपर के कॉलम में है।</string>
+    <string name="ledger_most_many" formatted="false">इस यात्रा में अब तक सबसे अधिक खर्च {category} पर हुआ — इसका {share}%, {count} प्रविष्टियों में। बाकी सब ऊपर के कॉलम में है।</string>
+    <string name="ledger_rate_one" formatted="false">≈ {date} की दर से रूपांतरित</string>
+    <string name="ledger_rate_range" formatted="false">≈ {start} – {end} के दौरान लागू दरों से रूपांतरित</string>
+    <string name="ledger_not_counted" formatted="false">{amount} गिना नहीं गया — अभी {code} की दर नहीं है</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">चश्मे से कोई फ़ोटो नहीं आई। फिर कोशिश करें, लाइब्रेरी का उपयोग करें, या मैन्युअली दर्ज करें।</string>
+    <string name="cap_glasses_failed" formatted="false">चश्मे फ़ोटो नहीं ले सके। फिर कोशिश करें या फ़ोन इस्तेमाल करने के लिए उन्हें डिस्कनेक्ट करें।</string>
+    <string name="cap_camera_not_ready" formatted="false">कैमरा तैयार नहीं है। कैमरा अनुमति दें, लाइब्रेरी का उपयोग करें, या मैन्युअली दर्ज करें।</string>
+    <string name="cap_taking_photo" formatted="false">फ़ोटो ली जा रही है…</string>
+    <string name="cap_take_with_glasses" formatted="false">अपने चश्मे से फ़ोटो लें</string>
+    <string name="cap_tap_frame" formatted="false">रखने के लिए फ़्रेम पर टैप करें</string>
+    <string name="cap_use_library_or_manual" formatted="false">लाइब्रेरी का उपयोग करें या मैन्युअली दर्ज करें</string>
+    <string name="cap_nothing_waiting" formatted="false">कुछ प्रतीक्षित नहीं</string>
+    <string name="cap_waiting_count" formatted="false">{count} प्रतीक्षित</string>
+    <string name="cap_close_camera" formatted="false">कैमरा बंद करें</string>
+    <string name="cap_open_glasses_status" formatted="false">AI चश्मे की स्थिति खोलें</string>
+    <string name="cap_not_on_this_device" formatted="false">इस डिवाइस पर नहीं</string>
+    <string name="cap_close_glasses_panel" formatted="false">चश्मे पैनल बंद करें</string>
+    <string name="cap_paired" formatted="false">वे जुड़े हुए हैं।</string>
+    <string name="cap_not_paired" formatted="false">अभी जोड़े नहीं गए।</string>
+    <string name="cap_no_glasses_here" formatted="false">इस डिवाइस तक कोई चश्मा नहीं पहुँचता।</string>
+    <string name="cap_glasses_shutter_body" formatted="false">शटर वही चित्र लेता है जो चश्मे देखते हैं, इसलिए फ़ोन आपकी जेब में ही रह सकता है।</string>
+    <string name="cap_glasses_pair_body" formatted="false">Meta AI में एक बार पेयर करें। उसके बाद शटर चश्मों का उपयोग करता है, और यह पैनल केवल स्थिति दिखाता है।</string>
+    <string name="cap_disconnect" formatted="false">डिस्कनेक्ट करें</string>
+    <string name="cap_cancel_connection" formatted="false">कनेक्शन रद्द करें</string>
+    <string name="cap_connect" formatted="false">जोड़ें</string>
+    <string name="cap_viewfinder" formatted="false">व्यूफ़ाइंडर। फ़ोटो रखने के लिए टैप करें।</string>
+    <string name="cap_keep_photo" formatted="false">फ़ोटो रखें</string>
+    <string name="cap_filing_select_day" formatted="false">दाखिला: दिन चुनें</string>
+    <string name="cap_change_filing_day" formatted="false">दाखिला दिन बदलें</string>
+    <string name="cap_review_waiting" formatted="false">{waiting} की समीक्षा करें</string>
+    <string name="cap_close_day_sheet" formatted="false">दिन शीट बंद करें</string>
+    <string name="cap_the_day" formatted="false">दिन</string>
+    <string name="cap_which_day" formatted="false">यह किस दिन के लिए है?</string>
+    <string name="cap_day_rule_body" formatted="false">एक तस्वीर उस दिन की होती है जो बीत चुका है। कल की रसीद कल के दिन दर्ज हो सकती है; कल की कभी नहीं।</string>
+    <string name="cap_no_days_yet" formatted="false">इस यात्रा का अभी कोई दिन नहीं आया, इसलिए यहाँ दर्ज करने के लिए कुछ नहीं है।</string>
+    <string name="cap_file_on" formatted="false">{date} को दर्ज करें</string>
+    <string name="cap_file_on_that_day" formatted="false">इस फ़ोटो को उस दिन दर्ज करें</string>
+    <string name="cap_library" formatted="false">लाइब्रेरी</string>
+    <string name="cap_manual" formatted="false">मैन्युअल</string>
+    <string name="cap_import_receipts" formatted="false">रसीद फ़ोटो आयात करें</string>
+    <string name="cap_import_from_library" formatted="false">लाइब्रेरी से आयात करें</string>
+    <string name="cap_add_existing_receipts" formatted="false">मौजूदा रसीद फ़ोटो जोड़ें</string>
+    <string name="cap_photograph_now" formatted="false">अभी फ़ोटो लें · राशि बाद में तय करें</string>
+    <string name="cap_trip_closed" formatted="false">यह यात्रा बंद है।</string>
+    <string name="cap_no_trip_open" formatted="false">कोई यात्रा खुली नहीं है।</string>
+    <string name="cap_closed_photos_stay" formatted="false">इसकी फ़ोटो अभी भी यहाँ हैं, और इसका कार्ड अभी भी आपका है।</string>
+    <string name="cap_photo_needs_journey" formatted="false">किसी फ़ोटो को किसी यात्रा का होना चाहिए।</string>
+    <string name="cap_open_your_trips" formatted="false">अपनी यात्राएँ खोलें</string>
+    <string name="cap_journey_not_started" formatted="false">यह यात्रा अभी शुरू नहीं हुई। इसके पहले दिन या बाद में खर्च जोड़ें।</string>
+    <string name="cap_home" formatted="false">होम</string>
+    <string name="cap_no_trip_open_body" formatted="false">कोई यात्रा खुली नहीं है। किसी फ़ोटो को किसी यात्रा का होना चाहिए।</string>
+    <string name="cap_trip_closed_body" formatted="false">यह यात्रा बंद है। इसकी फ़ोटो अभी भी यहाँ हैं, और इसका कार्ड अभी भी आपका है।</string>
+    <string name="cap_no_camera_import" formatted="false">यहाँ कैमरा नहीं है — फ़ोटो लाने के लिए टैप करें</string>
+    <string name="cap_no_camera_plate" formatted="false">यहाँ कैमरा नहीं है — प्लेट के लिए टैप करें</string>
+    <string name="cap_glasses_connected" formatted="false">AI चश्मे जुड़े हैं</string>
+    <string name="cap_connect_glasses" formatted="false">AI चश्मे जोड़ें</string>
+    <string name="cap_from_the_library" formatted="false">लाइब्रेरी से</string>
+    <string name="cap_no_figure_yet" formatted="false">यहाँ राशि नहीं · बाद में तय करें</string>
+    <string name="cap_shutter" formatted="false">शटर</string>
+    <string name="day_close_day" formatted="false">दिन बंद करें</string>
+    <string name="day_reconcile_preview" formatted="false">दिन मिलाएँ · सभी फ़्रेम पूर्वावलोकन</string>
+    <string name="day_plate_of" formatted="false">प्लेट {index} / {count}</string>
+    <string name="day_earlier" formatted="false">पहले</string>
+    <string name="day_later" formatted="false">बाद में</string>
+    <string name="day_kept_no_amount" formatted="false">बिना राशि के रखा गया</string>
+    <string name="day_nothing_read" formatted="false">कुछ नहीं पढ़ा गया — टाइप करें या छोड़ दें</string>
+    <string name="day_read_from_photo" formatted="false">फ़ोटो से पढ़ा गया</string>
+    <string name="day_is_it_amount" formatted="false">क्या यह {amount} है?</string>
+    <string name="day_yes_save_it" formatted="false">हाँ, सहेजें</string>
+    <string name="day_no_let_me_enter" formatted="false">नहीं, मैं दर्ज करता हूँ</string>
+    <string name="day_confirm" formatted="false">पुष्टि करें</string>
+    <string name="day_confirm_ready" formatted="false">{count} तैयार की पुष्टि करें</string>
+    <string name="day_confirm_ready_note" formatted="false">जिन फ़ोटो में पहले से राशि है उन्हें रखता है; बाकी स्टैक में रहते हैं।</string>
+    <string name="day_keep_without_amount" formatted="false">बिना राशि के रखें</string>
+    <string name="day_no_amount" formatted="false">कोई राशि नहीं</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">बाकी को बिना राशि के पुष्टि करें</string>
+    <string name="day_close_the_day" formatted="false">दिन बंद करें</string>
+    <string name="day_closing_note" formatted="false">बंद करने से दिन दर्ज हो जाता है। किसी भी कार्ड को रिकॉर्ड से बाद में संपादित किया जा सकता है।</string>
+    <string name="day_yes_save" formatted="false">हाँ, सहेजें</string>
+    <string name="day_no_enter_it" formatted="false">नहीं, दर्ज करें</string>
+    <string name="day_next_photograph" formatted="false">अगली फ़ोटो</string>
+    <string name="day_nothing_left_to_settle" formatted="false">निपटाने के लिए कुछ नहीं बचा</string>
+    <string name="day_left_to_settle" formatted="false">{count} निपटाने बाकी</string>
+    <string name="day_on" formatted="false">{date} को</string>
+    <string name="day_photographs" formatted="false">फ़ोटो</string>
+    <string name="day_confirmed" formatted="false">पुष्टि किए गए</string>
+    <string name="day_still_open" formatted="false">अभी खुला है</string>
+    <string name="day_trip_closed_no_day" formatted="false">यह यात्रा बंद है, इसलिए दर्ज करने के लिए कोई दिन नहीं बचा।</string>
+    <string name="day_back_to_day" formatted="false">दिन पर वापस</string>
+    <string name="detail_delete_title" formatted="false">इस फ़ोटो को हटाएँ?</string>
+    <string name="detail_delete_body" formatted="false">इसकी फ़ोटो और आँकड़े रिकॉर्ड से हट जाएँगे। जब तक ऐप खुला है, आप उन्हें सूचना से 15 सेकंड तक वापस ला सकते हैं।</string>
+    <string name="detail_keep_photo" formatted="false">फ़ोटो रखें</string>
+    <string name="detail_deleting" formatted="false">हटाया जा रहा है…</string>
+    <string name="detail_delete_photo" formatted="false">फ़ोटो हटाएँ</string>
+    <string name="detail_photograph" formatted="false">फ़ोटो</string>
+    <string name="detail_the_photograph" formatted="false">फ़ोटो</string>
+    <string name="detail_not_in_record" formatted="false">वह फ़ोटो अब रिकॉर्ड में नहीं है।</string>
+    <string name="detail_back_to_record" formatted="false">रिकॉर्ड पर वापस</string>
+    <string name="detail_close_photo" formatted="false">फ़ोटो बंद करें</string>
+    <string name="detail_typing_safe" formatted="false">टाइप कर रहे हैं · फ़ोटो सुरक्षित है</string>
+    <string name="detail_receipt_date_hint" formatted="false">रसीद पर {suggested} दिख सकता है; {filed} के अंतर्गत दर्ज है। फ़ोटो जाँचें: OCR तारीखें सुझाव हैं और रिकॉर्ड नहीं बदलतीं।</string>
+    <string name="detail_tax_hint" formatted="false">रसीद पर संभावित कर: {amount}। फ़ोटो जाँचें; यह सहेजा नहीं जाता और कुल में नहीं जोड़ा जाता।</string>
+    <string name="detail_duplicate_hint" formatted="false">संभावित डुप्लिकेट: दाखिला तिथि से एक दिन के भीतर किसी अन्य पूर्ण खर्च में वही व्यापारी, राशि और मुद्रा है। दोनों वैध हो सकते हैं; पुष्टि से पहले जाँचें।</string>
+    <string name="detail_edit_amount" formatted="false">राशि संपादित करें</string>
+    <string name="detail_done_entering" formatted="false">राशि दर्ज करना पूरा</string>
+    <string name="detail_where" formatted="false">कहाँ</string>
+    <string name="detail_where_placeholder" formatted="false">दुकान का नाम, यदि चाहें</string>
+    <string name="detail_what_it_was" formatted="false">यह किसके लिए था</string>
+    <string name="detail_category_hint" formatted="false">वैकल्पिक · कुछ भी आपके लिए क्रमबद्ध नहीं है</string>
+    <string name="detail_remember_by" formatted="false">इससे याद रखें</string>
+    <string name="detail_note_placeholder" formatted="false">बाद के लिए एक पंक्ति</string>
+    <string name="detail_closed_body" formatted="false">यह यात्रा बंद है। फ़ोटो और उसके आँकड़े वैसे ही रहेंगे; समाप्त यात्रा में कुछ नया दर्ज नहीं हो सकता।</string>
+    <string name="detail_leave_open" formatted="false">इसे खुला छोड़ें</string>
+    <string name="detail_choose_category" formatted="false">{category} चुनें</string>
+    <string name="detail_choose_currency" formatted="false">मुद्रा {code} चुनें</string>
+    <string name="detail_currency_this" formatted="false">मुद्रा {code}, इसी फ़ोटो वाली</string>
+    <string name="detail_currency" formatted="false">मुद्रा {code}</string>
+    <string name="detail_currency_locked" formatted="false">मुद्रा {code}, बंद यात्रा में बदली नहीं जा सकती</string>
+    <string name="voice_preparing" formatted="false">ऑफ़लाइन वॉइस तैयार हो रहा है…</string>
+    <string name="voice_listening_locally" formatted="false">इसी डिवाइस पर सुन रहा है…</string>
+    <string name="voice_stop_and_insert" formatted="false">रिकॉर्डिंग रोकें और जोड़ें</string>
+    <string name="voice_say_amount" formatted="false">राशि बोलें</string>
+    <string name="voice_say_amount_unavailable" formatted="false">राशि बोलें, इस बिल्ड में उपलब्ध नहीं</string>
+    <string name="voice_listening_for_amount" formatted="false">राशि के लिए सुन रहा है</string>
+    <string name="voice_no_microphone" formatted="false">इस बिल्ड में माइक्रोफ़ोन नहीं है</string>
+    <string name="voice_listening" formatted="false">सुन रहा है…</string>
+    <string name="voice_offline_dictation" formatted="false">ऑफ़लाइन वॉइस डिक्टेशन</string>
+    <string name="voice_cancel_dictation" formatted="false">ऑफ़लाइन वॉइस डिक्टेशन रद्द करें</string>
+    <string name="voice_on_device_recording" formatted="false">डिवाइस पर रिकॉर्डिंग · अंग्रेज़ी</string>
+    <string name="voice_warming_model" formatted="false">ऑफ़लाइन मॉडल तैयार हो रहा है</string>
+    <string name="voice_finishing_note" formatted="false">नोट पूरा हो रहा है…</string>
+    <string name="voice_keep_speaking" formatted="false">बोलते रहें, या जोड़ें</string>
+    <string name="voice_speak_expense" formatted="false">अपना खर्च बोलें</string>
+    <string name="voice_preparing_short" formatted="false">ऑफ़लाइन वॉइस तैयार हो रहा है</string>
+    <string name="voice_audio_stays" formatted="false">ऑडियो इसी डिवाइस की मेमोरी में रहता है और कभी अपलोड नहीं होता।</string>
+    <string name="voice_loading_english_model" formatted="false">बंडल किए गए अंग्रेज़ी मॉडल को इसी डिवाइस पर लोड हो रहा है। पहली बार थोड़ा समय लगेगा।</string>
+    <string name="voice_closing_mic" formatted="false">माइक्रोफ़ोन बंद हो रहा है</string>
+    <string name="voice_tap_mic_when_done" formatted="false">पूरा होने पर माइक या जोड़ें पर टैप करें</string>
+    <string name="voice_loading_model" formatted="false">स्थानीय मॉडल लोड हो रहा है…</string>
+    <string name="voice_words_heard" formatted="false">सुने गए शब्द</string>
+    <string name="voice_example_phrases" formatted="false">उदाहरण वाक्यांश</string>
+    <string name="voice_clear_spoken" formatted="false">बोले गए शब्द मिटाएँ</string>
+    <string name="voice_clear" formatted="false">मिटाएँ</string>
+    <string name="voice_try_phrases" formatted="false">“coffee twelve fifty”, “450 rupees taxi” बोलकर देखें, या एक छोटा नोट बोलें।</string>
+    <string name="voice_ready_moment" formatted="false">एक पल में तैयार — संकेतक नीला होते ही स्वाभाविक रूप से बोलें।</string>
+    <string name="voice_detected" formatted="false">पहचाना गया</string>
+    <string name="voice_finishing" formatted="false">पूरा हो रहा है…</string>
+    <string name="voice_review" formatted="false">{amount} की समीक्षा करें</string>
+    <string name="voice_insert_note" formatted="false">नोट जोड़ें</string>
+    <string name="voice_done_speaking" formatted="false">बोलना पूरा</string>
+    <string name="voice_note_unavailable" formatted="false">वॉइस नोट उपलब्ध नहीं</string>
+    <string name="voice_dismiss_notice" formatted="false">वॉइस सूचना खारिज करें</string>
+    <string name="voice_offline_voice" formatted="false">ऑफ़लाइन वॉइस</string>
+    <string name="voice_ok" formatted="false">ठीक है</string>
+    <string name="handoff_no_trip" formatted="false">हस्तांतरित करने के लिए कोई यात्रा खुली नहीं है.</string>
+    <string name="handoff_eyebrow" formatted="false">दो फ़ोन</string>
+    <string name="handoff_title" formatted="false">एक बही,\nसौंप दी गई</string>
+    <string name="handoff_lede" formatted="false">योजना के साथ एक कोड जाता है। आँकड़ों के साथ एक कोड लौटता है। न खाता, न सर्वर।</string>
+    <string name="handoff_the_plan" formatted="false">योजना</string>
+    <string name="handoff_code_too_long" formatted="false">इस यात्रा को कोड के रूप में नहीं लिखा जा सकता — इसकी तारीखें कोड की सीमा से बाहर हैं।</string>
+    <string name="handoff_read_it_out" formatted="false">इसे पढ़कर बताएँ या पंक्ति भेजें। वे इससे जुड़कर वही तारीखें, मुद्रा और बजट पाते हैं — यात्रा का नाम उनकी पसंद।</string>
+    <string name="handoff_budget_dropped" formatted="false">बजट कोड में समाहित होने के लिए बहुत बड़ा है, इसलिए वह उसमें नहीं है। बाकी सब है.</string>
+    <string name="handoff_copy_trip_code" formatted="false">यात्रा कोड कॉपी करें</string>
+    <string name="handoff_on_clipboard" formatted="false">क्लिपबोर्ड पर</string>
+    <string name="handoff_day_back" formatted="false">एक दिन, वापस सौंपा गया</string>
+    <string name="handoff_day_line" formatted="false">बंद दिन की हर पुष्टिकृत राशि, एक पंक्ति में। न फ़ोटो, न नोट: केवल रिकॉर्ड का वह हिस्सा जिसमें राशि है।</string>
+    <string name="handoff_no_closed_day" formatted="false">अभी कोई दिन राशि के साथ बंद नहीं हुआ। पहले कोई दिन बंद करें — बंद दिन का काम ही हस्तांतर है।</string>
+    <string name="handoff_copy_day" formatted="false">उस दिन को कॉपी करें</string>
+    <string name="handoff_their_figures" formatted="false">उनके आँकड़े</string>
+    <string name="handoff_paste_line" formatted="false">उनके भेजी पंक्ति चिपकाएँ। कुछ भी जोड़े जाने से पहले यह यहाँ पढ़ा जाता है, और वही पंक्ति दो बार चिपकाने पर दो बार गिने जाने के बजाय अस्वीकार कर दी जाती है।</string>
+    <string name="handoff_lines_one" formatted="false">{count} पंक्ति</string>
+    <string name="handoff_lines_many" formatted="false">{count} पंक्तियाँ</string>
+    <string name="handoff_add_their_figures" formatted="false">उनके आँकड़े जोड़ें</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} बिना दर के</string>
+    <string name="handoff_remove" formatted="false">हटाएँ</string>
+    <string name="handoff_footer" formatted="false">कोड दो बार सौंपा जा सकता है; दूसरी बार चिपकाना अस्वीकार होता है। कोड हाथ से संपादित हो सकता है — चेकसम दुर्घटना पकड़ता है, धोखा नहीं। और अब भी सिंक नहीं: यहाँ कुछ भी अपने आप अपडेट नहीं होता।</string>
+    <string name="handoff_back_to_trip" formatted="false">यात्रा पर वापस</string>
+    <string name="handoff_the_ledger_line" formatted="false">बही की पंक्ति</string>
+    <string name="record_eyebrow" formatted="false">रिकॉर्ड</string>
+    <string name="record_title" formatted="false">रिकॉर्ड</string>
+    <string name="record_capture" formatted="false">कैप्चर</string>
+    <string name="record_no_day" formatted="false">अभी कोई दिन नहीं</string>
+    <string name="record_future_day" formatted="false">यह दिन अभी नहीं आया। इस पर कुछ नहीं है — यह यात्रा का वह हिस्सा है जो अभी बाकी है।</string>
+    <string name="record_go_today" formatted="false">आज पर जाएँ</string>
+    <string name="record_empty_day" formatted="false">इस दिन कुछ नहीं रखा गया। खाली दिन भी यात्रा का हिस्सा है — वह दिन जब आप टहलते हुए बिताते हैं।</string>
+    <string name="record_add_photograph" formatted="false">एक फ़ोटो जोड़ें</string>
+    <string name="record_tallied" formatted="false">जोड़ा गया</string>
+    <string name="record_with_them" formatted="false">उनके साथ</string>
+    <string name="record_their_lines" formatted="false">उनकी पंक्तियाँ कोड के रूप में आईं: उस व्यक्ति ने पुष्टि की जिसने पैसे खर्च किए, और यहाँ उद्धृत हैं। उनके बारे में कुछ भी आपके रिकॉर्ड या कार्ड में नहीं है।</string>
+    <string name="record_open_cards_one" formatted="false">{count} कार्ड अभी खुला है। दिन बंद करने तक कुछ भी कुल में नहीं है — ऊपर के आँकड़े वे हैं जो फ़ोटो ने कहे, वे नहीं जिनकी आपने पुष्टि की।</string>
+    <string name="record_open_cards_many" formatted="false">{count} कार्ड अभी खुले हैं। दिन बंद करने तक कुछ भी कुल में नहीं है — ऊपर के आँकड़े वे हैं जो फ़ोटो ने कहे, वे नहीं जिनकी आपने पुष्टि की।</string>
+    <string name="record_trip_link" formatted="false">यात्रा</string>
+    <string name="record_trip_closed" formatted="false">यह यात्रा बंद है। रिकॉर्ड पढ़ा जा सकता है और उसका कार्ड आपका है; उसमें कुछ नहीं जोड़ा जा सकता।</string>
+    <string name="record_day_closed" formatted="false">यह दिन बंद है। इसके कार्ड अब भी यहाँ से संपादित हो सकते हैं।</string>
+    <string name="record_close_this_day" formatted="false">यह दिन बंद करें</string>
+    <string name="record_open_day" formatted="false">यह दिन खोलें</string>
+    <string name="record_open_photograph" formatted="false">यह फ़ोटो खोलें</string>
+    <string name="frame_not_here" formatted="false">वह फ़ोटो अब यहाँ नहीं है।</string>
+    <string name="frame_back_to_today" formatted="false">आज पर वापस</string>
+    <string name="frame_found" formatted="false">{amount} मिला।</string>
+    <string name="frame_confirmed" formatted="false">पुष्टि हो गई।</string>
+    <string name="frame_kept_no_amount" formatted="false">बिना राशि के रखा गया।</string>
+    <string name="frame_in_record" formatted="false">रिकॉर्ड में है।</string>
+    <string name="frame_no_amount_needed" formatted="false">अभी राशि की ज़रूरत नहीं है।</string>
+    <string name="frame_confirm_at_close_day" formatted="false">दिन बंद करते समय इसकी पुष्टि करें।</string>
+    <string name="frame_already_counted" formatted="false">यह पहले ही गिना गया है।</string>
+    <string name="frame_stays_as_is" formatted="false">यह रिकॉर्ड में वैसा ही रहता है।</string>
+    <string name="frame_day_closed" formatted="false">जिस दिन यह है वह बंद है।</string>
+    <string name="frame_finish_at_close_day" formatted="false">आप इसे दिन बंद करते समय पूरा कर सकते हैं।</string>
+    <string name="frame_receipt" formatted="false">रसीद</string>
+    <string name="frame_photograph_kept" formatted="false">फ़ोटो रखा गया</string>
+    <string name="frame_keep_for_later" formatted="false">बाद के लिए रखें</string>
+    <string name="frame_open_editor" formatted="false">पूरा संपादक खोलें</string>
+    <string name="frame_price_heard" formatted="false">सुनी गई कीमत</string>
+    <string name="frame_is_this_the_amount" formatted="false">क्या यह रसीद की राशि है? आपकी पुष्टि तक कुछ नहीं सहेजा जाता।</string>
+    <string name="frame_use_this_price" formatted="false">हाँ, यह कीमत इस्तेमाल करें</string>
+    <string name="frame_no_edit_it" formatted="false">नहीं — इसे संपादित करें</string>
+    <string name="frame_go_back_one_page" formatted="false">एक पृष्ठ पीछे जाएँ</string>
+    <string name="budget_back" formatted="false">बजट से वापस</string>
+    <string name="budget_change" formatted="false">बजट बदलें</string>
+    <string name="budget_set" formatted="false">बजट तय करें</string>
+    <string name="budget_lede" formatted="false">एक बाड़, ताला नहीं। Ariadne इसके कारण कभी कोई खर्च नहीं रोकता; यह दिखाता है कि यात्रा इसके मुकाबले कहाँ खड़ी है, और फ़ैसला आपका है।</string>
+    <string name="budget_no_trip" formatted="false">अभी बजट बनाने के लिए कोई यात्रा नहीं है।</string>
+    <string name="budget_open_register" formatted="false">रजिस्टर खोलें</string>
+    <string name="budget_in" formatted="false">{code} में</string>
+    <string name="budget_the_fence_in" formatted="false">बाड़, {code} में</string>
+    <string name="budget_the_budget_in" formatted="false">बजट, {code} में</string>
+    <string name="budget_any_point" formatted="false">बाड़ यात्रा के किसी भी बिंदु पर लगाई जा सकती है; पहले दिन होना ज़रूरी नहीं।</string>
+    <string name="budget_leave_blank" formatted="false">बाड़ न चाहें तो खाली छोड़ दें। उसके बिना यात्रा यात्रा ही है — बस वह उस रेखा से खुद की तुलना करना बंद कर देती है जो आपने कभी नहीं खींची।</string>
+    <string name="budget_save" formatted="false">बजट सहेजें</string>
+    <string name="budget_closed" formatted="false">यह यात्रा बंद है, इसलिए इसकी बाड़ बाकी रिकॉर्ड के साथ तय हो चुकी है।</string>
+    <string name="budget_while_here" formatted="false">जब आप यहाँ हैं</string>
+    <string name="budget_daily_pace" formatted="false">दैनिक गति</string>
+    <string name="budget_pace_one" formatted="false">अब तक खर्च, इस यात्रा के चले {count} दिन में।</string>
+    <string name="budget_pace_many" formatted="false">अब तक खर्च, इस यात्रा के चले {count} दिनों में।</string>
+    <string name="search_title" formatted="false">एक चीज़ याद करें</string>
+    <string name="search_example_query" formatted="false">जूते · 1200 · THB · 21 Nov</string>
+    <string name="search_the_record" formatted="false">रिकॉर्ड में खोजें</string>
+    <string name="search_lede" formatted="false">दुकान, कीमत, मुद्रा या दिन लिखें। आपने जो कुछ रखा है वह सब यहाँ है — बिना राशि छोड़ी चीज़ें भी। ‘मंगलवार की टैक्सी रसीदें’ या ‘₹1000 से अधिक के भोजन’ आज़माएँ। सप्ताह के दिन सबसे हाल की बार हैं; राशि फ़िल्टर बताई गई मुद्रा में हैं।</string>
+    <string name="search_how_to_ask" formatted="false">आप कैसे पूछ सकते हैं</string>
+    <string name="search_by_shop" formatted="false">दुकान से</string>
+    <string name="search_example_shop" formatted="false">जूते</string>
+    <string name="search_by_figure" formatted="false">राशि से</string>
+    <string name="search_by_currency" formatted="false">मुद्रा से</string>
+    <string name="search_by_day" formatted="false">दिन से</string>
+    <string name="search_nothing" formatted="false">इस नाम से कुछ नहीं।</string>
+    <string name="search_nothing_body" formatted="false">कीमत, दुकान या जिस दिन हुआ उसे आज़माएँ। खोज वह पढ़ती है जो आपने फ़ोटो पर लिखा और वह जो पहचानकर्ता ने उस पर से पढ़ा।</string>
+    <string name="search_kept_one" formatted="false">{count} रखा गया</string>
+    <string name="search_kept_many" formatted="false">{count} रखे गए</string>
+    <string name="search_open_result" formatted="false">यह परिणाम खोलें</string>
+    <string name="paid_by" formatted="false">किसने भुगतान किया</string>
+    <string name="payment_cash" formatted="false">नकद</string>
+    <string name="payment_card" formatted="false">कार्ड</string>
+    <string name="payment_not_specified" formatted="false">निर्दिष्ट नहीं</string>
+    <string name="integrity_duplicate" formatted="false">संभावित डुप्लिकेट फ़्रेम। इसी जैसी फ़ोटो, राशि और व्यापारी पास-पास के समय में दर्ज हुए।</string>
+    <string name="integrity_magnitude" formatted="false">यहाँ आपके सामान्य से {factor}×। रसीद से मिलाकर दशमलव बिंदु जाँचें।</string>
+    <string name="integrity_receipt_required" formatted="false">इस यात्रा में {category} के लिए रसीद फ़ोटो चाहिए।</string>
+    <string name="integrity_not_counted" formatted="false">अभी गिना नहीं गया।</string>
+    <string name="integrity_accept" formatted="false">मैंने सहेजी गई राशि जाँची — इस खर्च को अलग गिनें</string>
+    <string name="integrity_review_note" formatted="false">समीक्षा सहेजे गए आँकड़े पर लागू होती है। कोई सुधार पहले सहेजें।</string>
+    <string name="photo_import_unavailable" formatted="false">इस डिवाइस पर फ़ोटो आयात उपलब्ध नहीं है।</string>
+    <string name="attach_receipt_photo" formatted="false">रसीद फ़ोटो जोड़ें</string>
+    <string name="reimbursable" formatted="false">प्रतिपूर्तियोग्य</string>
+    <string name="reimbursable_yes" formatted="false">हाँ</string>
+    <string name="reimbursable_no" formatted="false">नहीं</string>
+    <string name="reimbursable_unspecified" formatted="false">अनिर्दिष्ट</string>
+    <string name="join_eyebrow" formatted="false">एक यात्रा, साझा</string>
+    <string name="join_lede" formatted="false">उनके पढ़े कोड को लिखें। सोलह अक्षर, चार-चार के समूहों में।</string>
+    <string name="join_the_code" formatted="false">कोड</string>
+    <string name="join_this_is_the_plan" formatted="false">यही योजना है</string>
+    <string name="join_budget_word" formatted="false">बजट</string>
+    <string name="join_what_to_call_it" formatted="false">यहाँ इसे क्या कहें</string>
+    <string name="join_the_shared_trip" formatted="false">साझा यात्रा</string>
+    <string name="join_this_trip" formatted="false">इस यात्रा में शामिल हों</string>
+    <string name="join_copy_not_link" formatted="false">कोड एक प्रति है, लिंक नहीं। योजना इस फ़ोन पर आती है और आपकी रहती है — उनके बदलने पर यहाँ कुछ नहीं बदलता।</string>
+    <string name="join_not_now" formatted="false">अभी नहीं</string>
+    <string name="code_problem_too_long" formatted="false">कोड बहुत लंबा है।</string>
+    <string name="code_problem_type_first" formatted="false">पहले कोड लिखें या चिपकाएँ।</string>
+    <string name="code_problem_trip_prefix" formatted="false">यात्रा कोड AR1 से शुरू होता है।</string>
+    <string name="code_problem_trip_length" formatted="false">AR1 के बाद यात्रा कोड सोलह अक्षर का होता है — इसमें {count} हैं।</string>
+    <string name="code_problem_unknown_symbol" formatted="false">'{bad}' कोड के अक्षरों में से एक नहीं है।</string>
+    <string name="code_problem_trip_currency" formatted="false">कोड ऐसी मुद्रा बताता है जो तीन अक्षर की नहीं है।</string>
+    <string name="code_problem_mismatch" formatted="false">एक अक्षर गलत है — कोड जाँचें और फिर कोशिश करें।</string>
+    <string name="code_problem_paste_line" formatted="false">उनके भेजी पंक्ति चिपकाएँ।</string>
+    <string name="code_problem_ledger_prefix" formatted="false">बही कोड AR2 से शुरू होता है।</string>
+    <string name="code_problem_entry_currency" formatted="false">एक प्रविष्टि ऐसी मुद्रा बताती है जो तीन अक्षर की नहीं है।</string>
+    <string name="code_problem_line_damaged" formatted="false">बही की पंक्ति {line} क्षतिग्रस्त है।</string>
+    <string name="code_problem_stops_early" formatted="false">पंक्ति अंतिम प्रविष्टि से पहले रुक जाती है — पूरी चिपकाएँ।</string>
+    <string name="ledger_already_on_trip" formatted="false">वह बही पहले से इस यात्रा में है।</string>
+    <string name="batch_title" formatted="false">दिन का मिलान करें</string>
+    <string name="batch_lede" formatted="false">इन प्रस्तावित आँकड़ों को एक साथ देखें। एक पुष्टि से {count} स्पष्ट कुल तय हो जाते हैं। अनुपलब्ध, अस्पष्ट या चिह्नित फ़्रेम व्यक्तिगत समीक्षा के लिए क्रम में बने रहते हैं।</string>
+    <string name="batch_frame" formatted="false">फ़्रेम {id}</string>
+    <string name="batch_no_amount" formatted="false">राशि नहीं पढ़ी गई</string>
+    <string name="batch_needs_integrity" formatted="false">अखंडता समीक्षा चाहिए · इस बैच में नहीं</string>
+    <string name="batch_proposed" formatted="false">पुष्टि के लिए प्रस्तावित</string>
+    <string name="batch_still_reading" formatted="false">अभी पढ़ रहा है · इस बैच में नहीं</string>
+    <string name="batch_needs_check" formatted="false">व्यक्तिगत राशि जाँच चाहिए · इस बैच में नहीं</string>
+    <string name="batch_review_frame" formatted="false">इस फ़्रेम की समीक्षा करें</string>
+    <string name="batch_confirm_one" formatted="false">पूर्वावलोकित {count} कुल की पुष्टि करें</string>
+    <string name="batch_confirm_many" formatted="false">पूर्वावलोकित {count} कुल की पुष्टि करें</string>
+    <string name="batch_return" formatted="false">समीक्षा क्रम पर लौटें</string>
+    <string name="currency_outside_catalogue" formatted="false">सूची से बाहर का एक कोड</string>
+    <string name="currency_nothing_matches" formatted="false">“{query}” से कुछ नहीं मिला। इस सूची में जो भी हो, फ़ोटो की अपनी मुद्रा रसीद से ही पढ़ी जाती है।</string>
+    <string name="currency_codes_count" formatted="false">गणना जो {count} कोड पढ़ती है</string>
+    <string name="currency_other_code_note" formatted="false">किसी अन्य कोड की रसीद भी पढ़ी और दिखाई जाती है; वह बस यात्रा की अपनी मुद्रा नहीं बन सकती।</string>
+    <string name="currency_search_hint" formatted="false">कोड या नाम से खोजें</string>
+    <string name="camera_viewfinder" formatted="false">कैमरा व्यूफ़ाइंडर</string>
+    <string name="camera_ready" formatted="false">कैमरा तैयार</string>
+    <string name="camera_unavailable" formatted="false">कैमरा उपलब्ध नहीं</string>
+    <string name="ocr_read_from_photo" formatted="false">फ़ोटो से पढ़ा गया · सबसे मज़बूत पहले</string>
+    <string name="photo_manual_no_photograph" formatted="false">मैनुअल खर्च · कोई फ़ोटो नहीं</string>
+    <string name="illustration_twelfth" formatted="false">12 नव · वारसॉ</string>
+    <string name="illustration_eleventh" formatted="false">11 नव · वारसॉ</string>
+    <string name="card_closed_keepsake" formatted="false">बंद स्मारक · केवल पढ़ने के लिए</string>
+    <string name="card_closing_ritual" formatted="false">सांझ समापन विधि</string>
+    <string name="card_live_record" formatted="false">लाइव यात्रा रिकॉर्ड</string>
+    <string name="card_close_the_trip" formatted="false">यात्रा बंद करें</string>
+    <string name="card_the_trip_card" formatted="false">ट्रिप कार्ड</string>
+    <string name="card_trip_summary" formatted="false">यात्रा सारांश</string>
+    <string name="card_lede_closed" formatted="false">नीचे की हर राशि उसी दर पर स्थिर है जो यात्रा बंद होते समय थी।</string>
+    <string name="card_lede_closing" formatted="false">शटर रुका हुआ है। कार्ड सील करने से पहले बाकी फ़्रेम निपटाएँ या स्पष्ट रूप से चिह्नित करें।</string>
+    <string name="card_lede_live" formatted="false">अब तक की यात्रा का जीवंत प्रमाण। अंतिम दिन निपटाने पर कार्ड सील और निर्यात करने के लिए यात्रा बंद करें।</string>
+    <string name="card_settle_one" formatted="false">बकाया {count} फ़्रेम निपटाएँ</string>
+    <string name="card_settle_many" formatted="false">बकाया {count} फ़्रेम निपटाएँ</string>
+    <string name="card_close_unsettled_one" formatted="false">{count} फ़्रेम अनिपटाया चिह्नित करके बंद करें</string>
+    <string name="card_close_unsettled_many" formatted="false">{count} फ़्रेम अनिपटाए चिह्नित करके बंद करें</string>
+    <string name="card_close_all_settled" formatted="false">यात्रा बंद करें · सभी फ़्रेम निपटे</string>
+    <string name="card_cancel_closing" formatted="false">बंद करना रद्द करें</string>
+    <string name="card_amendments" formatted="false">संशोधन</string>
+    <string name="card_reason_for_reopening" formatted="false">फिर से खोलने का कारण</string>
+    <string name="card_why_change" formatted="false">रिकॉर्ड को बदलने की ज़रूरत क्यों है?</string>
+    <string name="card_reopen_trip" formatted="false">यात्रा फिर से खोलें और कारण दर्ज करें</string>
+    <string name="card_business_review" formatted="false">व्यावसायिक खर्च समीक्षा</string>
+    <string name="card_before_you_submit" formatted="false">जमा करने से पहले</string>
+    <string name="card_review_optional" formatted="false">समीक्षा वैकल्पिक है और तय नहीं करती कि आपका नियोक्ता क्या चुकाएगा। केवल पूर्ण प्रविष्टियाँ जाँची जाती हैं।</string>
+    <string name="card_pending_one" formatted="false">{count} प्रविष्टि को अभी समीक्षा या निपटान चाहिए और वह खर्च स्प्रेडशीट में न आ सके।</string>
+    <string name="card_pending_many" formatted="false">{count} प्रविष्टियों को अभी समीक्षा या निपटान चाहिए और वे खर्च स्प्रेडशीट में न आ सकें।</string>
+    <string name="card_no_missing" formatted="false">पूर्ण खर्चों में कोई विवरण अनुपलब्ध नहीं मिला।</string>
+    <string name="card_entries_one" formatted="false">{count} प्रविष्टि में जाँचने के विवरण हैं:</string>
+    <string name="card_entries_many" formatted="false">{count} प्रविष्टियों में जाँचने के विवरण हैं:</string>
+    <string name="card_expense" formatted="false">खर्च</string>
+    <string name="card_open_entry" formatted="false">प्रविष्टि खोलें</string>
+    <string name="card_save_spreadsheet" formatted="false">खर्च स्प्रेडशीट सहेजें (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">केवल वास्तविक निपटाए गए खर्च। रसीद फ़ोटो स्प्रेडशीट में नहीं जोड़े जाते।</string>
+    <string name="card_preparing_pdf" formatted="false">PDF तैयार हो रहा है…</string>
+    <string name="card_save_pdf" formatted="false">रसीदों के साथ PDF सहेजें</string>
+    <string name="card_pdf_note" formatted="false">वास्तविक निपटाए गए खर्च और उनकी उपलब्ध रसीद छवियाँ शामिल हैं। अपठनीय फ़ोटो निर्यात रोक देती है।</string>
+    <string name="card_pdf_android_only" formatted="false">रसीदों के साथ PDF फ़िलहाल केवल Android पर उपलब्ध है। अन्य डिवाइसों पर रसीद फ़ोटो के लिए स्थानीय संग्रह निर्यात करें।</string>
+    <string name="card_keep_or_share" formatted="false">अपनी प्रति रखें या साझा करें</string>
+    <string name="card_files_local" formatted="false">फ़ाइलें आपके डिवाइस पर ही सहेजी जाती हैं; Ariadne उन्हें कभी अपलोड नहीं करता। CSV में केवल आपकी प्रविष्टियाँ हैं — स्प्रेडशीट में व्यापारी कोशिकाओं को सादा पाठ मानें।</string>
+    <string name="card_rendering_png" formatted="false">स्मारक PNG बना रहा है…</string>
+    <string name="card_save_png" formatted="false">स्मारक कार्ड PNG सहेजें</string>
+    <string name="card_saved" formatted="false">स्मारक कार्ड सहेजा गया।</string>
+    <string name="card_save_cancelled" formatted="false">सहेजना रद्द किया गया।</string>
+    <string name="card_save_failed" formatted="false">कार्ड सहेजा नहीं जा सका।</string>
+    <string name="card_save_csv" formatted="false">CSV सहेजें</string>
+    <string name="card_save_text_ledger" formatted="false">पाठ बही सहेजें</string>
+    <string name="card_text_copied" formatted="false">पाठ कॉपी हुआ</string>
+    <string name="card_copy_text_ledger" formatted="false">पाठ बही कॉपी करें</string>
+    <string name="review_missing_amount" formatted="false">राशि या मुद्रा अनुपलब्ध</string>
+    <string name="review_missing_category" formatted="false">श्रेणी अनुपलब्ध</string>
+    <string name="review_no_photo" formatted="false">कोई रसीद फ़ोटो दर्ज नहीं</string>
+    <string name="review_not_settled" formatted="false">निपटाया नहीं गया</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE बही</string>
+    <string name="card_closed" formatted="false">बंद</string>
+    <string name="card_closing" formatted="false">बंद हो रहा है</string>
+    <string name="card_open" formatted="false">खुला</string>
+    <string name="card_your_settled_total" formatted="false">आपका निपटाया कुल · {code}</string>
+    <string name="card_daily_pace" formatted="false">दैनिक गति</string>
+    <string name="card_frames_kept" formatted="false">रखे गए फ़्रेम</string>
+    <string name="card_budget_room" formatted="false">बजट में जगह</string>
+    <string name="card_over_fence" formatted="false">बाड़ से ऊपर</string>
+    <string name="card_status" formatted="false">स्थिति</string>
+    <string name="card_all_settled" formatted="false">सब निपटा</string>
+    <string name="card_open_one" formatted="false">{count} खुला</string>
+    <string name="card_open_many" formatted="false">{count} खुले</string>
+    <string name="card_frames_summary" formatted="false">{frames} फ़्रेम रखे · {unsettled} अनिपटे · {deleted} हटाए (ऑडिट किए)</string>
+    <string name="card_unconverted" formatted="false">आधार कुल से बाहर · अपरिवर्तित</string>
+    <string name="card_daily_rhythm" formatted="false">दैनिक लय · {code}</string>
+    <string name="card_chart_description" formatted="false">दैनिक खर्च चार्ट; सटीक तारीखें और आँकड़े नीचे</string>
+    <string name="card_by_category" formatted="false">श्रेणी के अनुसार</string>
+    <string name="card_uncategorised" formatted="false">बिना श्रेणी</string>
+    <string name="card_tender" formatted="false">भुगतान · निपटाई राशियाँ</string>
+    <string name="card_unspecified" formatted="false">अनिर्दिष्ट</string>
+    <string name="card_unsettled_frames" formatted="false">अनिपटे फ़्रेम · {count}</string>
+    <string name="card_amount_missing" formatted="false">राशि अनुपलब्ध</string>
+    <string name="card_integrity_needed" formatted="false">अखंडता समीक्षा चाहिए</string>
+    <string name="card_not_settled" formatted="false">निपटाया नहीं गया</string>
+    <string name="card_companions" formatted="false">साथी · आपके साथ अलग दर्ज, कभी जोड़े नहीं</string>
+    <string name="card_solo_ledger" formatted="false">एकल बही — कोई साथी शेयर कोड चिपकाया नहीं गया।</string>
+    <string name="card_audit_trail" formatted="false">ऑडिट ट्रेल</string>
+    <string name="audit_begin_close" formatted="false">बंद करना शुरू</string>
+    <string name="audit_finish_settled" formatted="false">निपटाकर समाप्त</string>
+    <string name="audit_finish_unsettled" formatted="false">अनिपटाया छोड़कर समाप्त</string>
+    <string name="audit_cancel_close" formatted="false">बंद करना रद्द</string>
+    <string name="audit_reopen" formatted="false">फिर से खोलना</string>
+    <string name="audit_deleted" formatted="false">हटाया गया</string>
+    <string name="card_kept_locally" formatted="false">डिवाइस पर स्थानीय रूप से रखा गया</string>
+</resources>

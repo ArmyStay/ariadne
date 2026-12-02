@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">Upcoming</string>
+    <string name="waiting" formatted="false">Waiting</string>
+    <string name="waiting_count" formatted="false">{count} waiting</string>
+    <string name="kept" formatted="false">Kept</string>
+    <string name="open" formatted="false">Open</string>
+    <string name="closed" formatted="false">Closed</string>
+    <string name="today" formatted="false">Today</string>
+    <string name="days" formatted="false">Days</string>
+    <string name="day_count" formatted="false">{count} days</string>
+    <string name="this_trip" formatted="false">This trip</string>
+    <string name="all_trips" formatted="false">All trips</string>
+    <string name="no_rate_here" formatted="false">No home estimate yet</string>
+    <string name="spent_so_far" formatted="false">Spent so far</string>
+    <string name="trip_total" formatted="false">Trip total</string>
+    <string name="something_went_wrong" formatted="false">Something went wrong. Please try again.</string>
+    <string name="nothing_kept_yet" formatted="false">Nothing kept yet</string>
+    <string name="nothing_kept_today" formatted="false">Nothing kept today</string>
+    <string name="rail_closed_days" formatted="false">{count} closed</string>
+    <string name="day_closed_nothing" formatted="false">Day closed · nothing kept</string>
+    <string name="day_closed_kept" formatted="false">Day closed · {count} kept</string>
+    <string name="day_kept_waiting" formatted="false">{kept} kept · {waiting} waiting</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept} kept · nothing waiting</string>
+    <string name="home_somewhere_new" formatted="false">Somewhere New</string>
+    <string name="home_choose_trip" formatted="false">Choose a Trip</string>
+    <string name="home_tagline" formatted="false">Plan · Track · Spend</string>
+    <string name="home_create_trip" formatted="false">Create a trip</string>
+    <string name="home_open_register" formatted="false">Open the trip register</string>
+    <string name="home_no_trips_body" formatted="false">A journey, from its first day to its last. Photographs now; figures at nightfall.</string>
+    <string name="home_all_trips_closed_body" formatted="false">Every trip on this device is closed. Open one from the register, or begin another.</string>
+    <string name="home_trip_closed_body" formatted="false">This trip is closed. Nothing new can be filed against it; the record and the card stay exactly as they were.</string>
+    <string name="home_see_card" formatted="false">See the card</string>
+    <string name="home_the_register" formatted="false">The register</string>
+    <string name="home_trip_not_started" formatted="false">The trip has not started yet</string>
+    <string name="home_day_of_trip" formatted="false">Day {day} of {total}</string>
+    <string name="home_trip_days" formatted="false">{count} days</string>
+    <string name="home_add_manually" formatted="false">Add an expense manually</string>
+    <string name="home_voice_note" formatted="false">Voice note</string>
+    <string name="home_voice_hint" formatted="false">Speak an expense instead of typing it</string>
+    <string name="home_the_trip" formatted="false">The Trip</string>
+    <string name="home_trips_row" formatted="false">Trips</string>
+    <string name="home_register_count" formatted="false">{count} in the register</string>
+    <string name="home_the_register_lower" formatted="false">the register</string>
+    <string name="home_days_closed" formatted="false">{closed} of {total} days closed</string>
+    <string name="home_the_record" formatted="false">The record</string>
+    <string name="home_nothing_kept_today" formatted="false">nothing kept today</string>
+    <string name="home_kept_today" formatted="false">{count} kept today</string>
+    <string name="home_search_what_you_kept" formatted="false">Search what you kept</string>
+    <string name="home_search_caption" formatted="false">by shop, price, day</string>
+    <string name="home_recent_entries" formatted="false">Recent entries</string>
+    <string name="home_across_this_trip" formatted="false">across this trip</string>
+    <string name="home_no_entries_body" formatted="false">No expenses recorded yet. Tap the shutter below to photograph a receipt, or add an expense manually above.</string>
+    <string name="home_open_this_photograph" formatted="false">Open this photograph</string>
+    <string name="home_open_photo_named" formatted="false">Open {title}, {date}</string>
+    <string name="home_privacy_line" formatted="false">No account. No sync. The record stays here.</string>
+    <string name="home_budget_line" formatted="false">of {total} budget · {rest} left</string>
+    <string name="home_budget_over" formatted="false">of {total} budget · {over} over</string>
+    <string name="home_day_count" formatted="false">{count} on this day</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} home</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">{count} without a saved rate</string>
+    <string name="timeline_title" formatted="false">Timeline</string>
+    <string name="timeline_lede" formatted="false">The journey and every day in it.</string>
+    <string name="timeline_run_of_days" formatted="false">the trip as a run of days</string>
+    <string name="timeline_open" formatted="false">open</string>
+    <string name="timeline_no_days_body" formatted="false">A trip has no days until it has dates.</string>
+    <string name="timeline_start_trip" formatted="false">Start a trip</string>
+    <string name="timeline_upcoming" formatted="false">Upcoming · {count} days</string>
+    <string name="timeline_days_closed" formatted="false">{closed} of {total} days closed</string>
+    <string name="timeline_progress" formatted="false">Day {day} of {total} · {counted} counted · {closed} closed</string>
+    <string name="timeline_calendar" formatted="false">{label}. Calendar progress.</string>
+    <string name="timeline_days_heading" formatted="false">Days</string>
+    <string name="timeline_trip_ended" formatted="false">This trip has ended</string>
+    <string name="stats_insights" formatted="false">Insights</string>
+    <string name="stats_spending" formatted="false">Spending</string>
+    <string name="stats_every_trip_on_device" formatted="false">Every trip on this device · {currency}</string>
+    <string name="stats_loading" formatted="false">Loading your spending…</string>
+    <string name="stats_switch_to_all" formatted="false">Switch to all trips</string>
+    <string name="stats_switch_to_this" formatted="false">Switch to this trip</string>
+    <string name="stats_busiest_day" formatted="false">Busiest day</string>
+    <string name="stats_no_day_with_figure" formatted="false">No day with a figure yet</string>
+    <string name="stats_on_day" formatted="false">{amount} on {day}</string>
+    <string name="stats_largest_expense" formatted="false">Largest expense</string>
+    <string name="stats_days_in_view" formatted="false">Days in this view</string>
+    <string name="stats_trips_on_device" formatted="false">Trips on device</string>
+    <string name="stats_days_with_spending" formatted="false">Days with spending</string>
+    <string name="stats_of_total_days" formatted="false">{withSpend} of {total} days</string>
+    <string name="stats_export" formatted="false">Export</string>
+    <string name="stats_a_local_copy" formatted="false">a local copy</string>
+    <string name="stats_keep_a_copy" formatted="false">Keep a copy of this record</string>
+    <string name="stats_export_body" formatted="false">A ZIP archive of every trip, receipt photograph and rate on this device. It is not encrypted, and it leaves only when you save it somewhere.</string>
+    <string name="stats_export_archive" formatted="false">Export archive</string>
+    <string name="stats_restore" formatted="false">Restore</string>
+    <string name="stats_no_finished_body" formatted="false">No finished expenses yet. Confirm an expense on any trip and your spending breakdown will appear here.</string>
+    <string name="stats_all_time_total" formatted="false">All-time total</string>
+    <string name="stats_period_total" formatted="false">Period total</string>
+    <string name="stats_daily_pace" formatted="false">Daily pace</string>
+    <string name="stats_over_one_day" formatted="false">over 1 day of this period</string>
+    <string name="stats_over_days" formatted="false">over {count} days of this period</string>
+    <string name="stats_photos_no_amount_one" formatted="false">1 photograph has no amount yet</string>
+    <string name="stats_photos_no_amount_many" formatted="false">{count} photographs have no amount yet</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">Nothing is missing from the record — the figure just has not been written down.</string>
+    <string name="stats_add_amount" formatted="false">Add amount</string>
+    <string name="stats_rate_one" formatted="false">1 amount needs an exchange rate</string>
+    <string name="stats_rate_many" formatted="false">{count} amounts need an exchange rate</string>
+    <string name="stats_rate_detail_one" formatted="false">It is kept in {code} and is not in the {target} total above until a rate is saved.</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes} are not in the {target} total above until rates are saved.</string>
+    <string name="stats_set_a_rate" formatted="false">Set a rate</string>
+    <string name="stats_no_recorded_dates" formatted="false">No recorded dates</string>
+    <string name="stats_budget_title" formatted="false">{name} budget</string>
+    <string name="stats_current_trip" formatted="false">Current trip · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">Spent {spent} of {budget}</string>
+    <string name="stats_left" formatted="false">{amount} left</string>
+    <string name="stats_over" formatted="false">{amount} over</string>
+    <string name="stats_by_category" formatted="false">By category</string>
+    <string name="stats_share_of" formatted="false">Share of {currency} spending in this period</string>
+    <string name="stats_categories_await_rate" formatted="false">Category totals will appear once rates are saved for the {count} unconverted amounts.</string>
+    <string name="stats_no_expenses_period" formatted="false">No expenses in this period yet. Categories appear here once an expense is confirmed.</string>
+    <string name="stats_all_uncategorised" formatted="false">Every amount in this period is uncategorised, so there is nothing to compare yet.</string>
+    <string name="stats_choose_categories" formatted="false">Choose categories</string>
+    <string name="stats_uncategorised" formatted="false">Uncategorised</string>
+    <string name="stats_entry_one" formatted="false">1 entry</string>
+    <string name="stats_entries_many" formatted="false">{count} entries</string>
+    <string name="stats_by_currency" formatted="false">By currency</string>
+    <string name="stats_original_currencies" formatted="false">Amounts as paid in their original currencies</string>
+    <string name="stats_expense_one" formatted="false">1 expense</string>
+    <string name="stats_expenses_many" formatted="false">{count} expenses</string>
+    <string name="stats_day_by_day" formatted="false">Day by day</string>
+    <string name="stats_monthly" formatted="false">Monthly · most recent 12 months · {currency}</string>
+    <string name="stats_daily" formatted="false">Daily · {currency}</string>
+    <string name="more_title" formatted="false">More</string>
+    <string name="more_lede" formatted="false">Everything about this book that is not the book itself.</string>
+    <string name="more_open_settings" formatted="false">Open settings and profile</string>
+    <string name="more_trips_row" formatted="false">Trips</string>
+    <string name="more_trips_on_device" formatted="false">{count} on this device</string>
+    <string name="more_categories_row" formatted="false">Categories</string>
+    <string name="more_categories_caption" formatted="false">What your money is filed under</string>
+    <string name="more_language_row" formatted="false">Language &amp; currency</string>
+    <string name="more_language_caption" formatted="false">One currency for every total</string>
+    <string name="more_reminder_row" formatted="false">The evening reminder</string>
+    <string name="more_reminder_on" formatted="false">On at {clock}</string>
+    <string name="more_reminder_off" formatted="false">Off — nothing leaves this phone</string>
+    <string name="more_export_row" formatted="false">Export &amp; backup</string>
+    <string name="more_export_caption" formatted="false">Also on Stats, beside the totals</string>
+    <string name="more_how_row" formatted="false">How Ariadne works</string>
+    <string name="more_how_caption" formatted="false">The ritual, the record, and what it will not do</string>
+    <string name="more_privacy_row" formatted="false">Privacy</string>
+    <string name="more_privacy_caption" formatted="false">Nothing leaves this phone</string>
+    <string name="more_terms_row" formatted="false">Terms of use</string>
+    <string name="more_terms_caption" formatted="false">What this app is, and is not</string>
+    <string name="more_version" formatted="false">Ariadne {version}</string>
+    <string name="more_made_for" formatted="false">Made for one trip at a time</string>
+    <string name="more_feedback_title" formatted="false">Tell us how it went</string>
+    <string name="more_feedback_no_account" formatted="false">no account</string>
+    <string name="more_feedback_body" formatted="false">Ariadne has no server, so this note is copied for you to paste wherever you like. Nothing is attached to it: not your trips, your amounts, or your photographs.</string>
+    <string name="more_the_note" formatted="false">The note</string>
+    <string name="more_placeholder" formatted="false">What happened, and what you expected</string>
+    <string name="more_clear" formatted="false">Clear</string>
+    <string name="more_copy" formatted="false">Copy the note</string>
+    <string name="more_copied" formatted="false">Copied</string>
+    <string name="more_copied_thanks" formatted="false">Copied. {topic} notes are read as they arrive — thank you.</string>
+    <string name="feedback_problem" formatted="false">Problem</string>
+    <string name="feedback_suggestion" formatted="false">Suggestion</string>
+    <string name="feedback_question" formatted="false">Question</string>
+    <string name="more_no_trip_open" formatted="false">No trip open</string>
+    <string name="more_start_one" formatted="false">Start one, and the record begins</string>
+    <string name="add_title" formatted="false">Add expense</string>
+    <string name="add_day_record" formatted="false">Day's record</string>
+    <string name="add_your_journey" formatted="false">Your journey</string>
+    <string name="add_no_trip" formatted="false">Create or open a trip before adding an expense.</string>
+    <string name="add_closed_trip" formatted="false">This trip is closing or closed. Reopen it or cancel closing before adding an expense.</string>
+    <string name="add_open_your_trips" formatted="false">Open your trips</string>
+    <string name="add_amount" formatted="false">Amount</string>
+    <string name="add_currency" formatted="false">Currency</string>
+    <string name="add_choose_currency" formatted="false">Choose expense currency</string>
+    <string name="add_voice_hint" formatted="false">Speak the amount or a note</string>
+    <string name="add_back" formatted="false">Back from manual entry</string>
+    <string name="add_another_currency" formatted="false">Another currency</string>
+    <string name="add_voice_unavailable" formatted="false">Offline English voice is available in the Android build. You can type your note here.</string>
+    <string name="add_note_too_long" formatted="false">Your note is over 2,000 characters. Edit it before saving; no words were discarded.</string>
+    <string name="add_no_voice" formatted="false">No voice note was added. You can try again or type.</string>
+    <string name="label_merchant" formatted="false">Merchant</string>
+    <string name="label_note" formatted="false">Note</string>
+    <string name="label_date" formatted="false">Date</string>
+    <string name="label_save" formatted="false">Save</string>
+    <string name="label_cancel" formatted="false">Cancel</string>
+    <string name="label_done" formatted="false">Done</string>
+    <string name="category_food" formatted="false">Food</string>
+    <string name="category_transport" formatted="false">Transport</string>
+    <string name="category_lodging" formatted="false">Lodging</string>
+    <string name="category_shopping" formatted="false">Shopping</string>
+    <string name="category_entertainment" formatted="false">Entertainment</string>
+    <string name="category_other" formatted="false">Other</string>
+    <string name="category_tickets" formatted="false">Tickets</string>
+    <string name="window_seven" formatted="false">7 days</string>
+    <string name="window_thirty" formatted="false">30 days</string>
+    <string name="window_all" formatted="false">All time</string>
+    <string name="unit_day" formatted="false">day</string>
+    <string name="unit_days" formatted="false">days</string>
+    <string name="unit_expense" formatted="false">expense</string>
+    <string name="unit_expenses" formatted="false">expenses</string>
+    <string name="english_only_notice" formatted="false">This screen is still in English. The core flow — Home, Timeline, Stats, More and Add expense — is translated.</string>
+    <string name="settings_title" formatted="false">Settings</string>
+    <string name="settings_appearance" formatted="false">Appearance</string>
+    <string name="settings_theme" formatted="false">Theme</string>
+    <string name="settings_profile" formatted="false">Profile &amp; Preferences</string>
+    <string name="settings_identity_money" formatted="false">Identity &amp; money</string>
+    <string name="settings_display_name" formatted="false">Display name</string>
+    <string name="settings_set_name" formatted="false">Set name</string>
+    <string name="settings_your_name" formatted="false">Your name</string>
+    <string name="settings_shared_home" formatted="false">Shared across all trips and spending stats</string>
+    <string name="settings_trip_base" formatted="false">Trip base currency</string>
+    <string name="settings_trip_totals" formatted="false">Totals for the current trip</string>
+    <string name="settings_evening_reminder" formatted="false">Evening reminder</string>
+    <string name="settings_off" formatted="false">Off</string>
+    <string name="settings_interface" formatted="false">Interface</string>
+    <string name="settings_exchange_rates" formatted="false">Exchange Rates</string>
+    <string name="settings_manual_rates" formatted="false">Fixed reference estimates</string>
+    <string name="settings_saved_rates" formatted="false">Rates available</string>
+    <string name="settings_no_foreign_rates" formatted="false">No fixed rate is available for these currencies</string>
+    <string name="settings_edit" formatted="false">Edit</string>
+    <string name="settings_hide" formatted="false">Hide</string>
+    <string name="settings_already_base" formatted="false">Everything so far is already in the base currency.</string>
+    <string name="settings_no_rate_used" formatted="false">no rate on file — this currency is not being converted</string>
+    <string name="settings_no_rate" formatted="false">no rate on file</string>
+    <string name="settings_rate_dated" formatted="false">rate dated {date}</string>
+    <string name="settings_set_rate" formatted="false">Set rate</string>
+    <string name="settings_change" formatted="false">Change</string>
+    <string name="settings_rate" formatted="false">rate</string>
+    <string name="settings_set" formatted="false">Set</string>
+    <string name="settings_not_number" formatted="false">not a number</string>
+    <string name="settings_local_data" formatted="false">Local Data</string>
+    <string name="settings_private_device" formatted="false">Private on device</string>
+    <string name="settings_stored_on_device" formatted="false">Stored on device</string>
+    <string name="settings_export_archive" formatted="false">Export archive (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">Last diagnostic</string>
+    <string name="settings_current_trip" formatted="false">Current Trip</string>
+    <string name="settings_no_trip" formatted="false">No trip</string>
+    <string name="settings_no_trip_open" formatted="false">No trip open</string>
+    <string name="settings_trip_overview" formatted="false">Trip overview</string>
+    <string name="settings_settled_card" formatted="false">Settled trip card</string>
+    <string name="settings_view" formatted="false">View</string>
+    <string name="settings_continue_closing" formatted="false">Continue closing trip</string>
+    <string name="settings_close_trip" formatted="false">Close trip</string>
+    <string name="settings_settle" formatted="false">Settle</string>
+    <string name="settings_delete_this_trip" formatted="false">Delete this trip</string>
+    <string name="settings_delete_trip" formatted="false">Delete trip</string>
+    <string name="settings_delete_description" formatted="false">Permanently deletes this trip's entries and photos from this device.</string>
+    <string name="settings_confirm_delete" formatted="false">Confirm permanent deletion</string>
+    <string name="settings_export_before_delete" formatted="false">Export a ZIP archive first if you may ever want this trip back.</string>
+    <string name="settings_delete_permanently" formatted="false">Delete permanently</string>
+    <string name="settings_keep_trip" formatted="false">Keep trip</string>
+    <string name="settings_paper" formatted="false">Paper</string>
+    <string name="settings_night" formatted="false">Night</string>
+    <string name="settings_system" formatted="false">System</string>
+    <string name="settings_paper_note" formatted="false">Warm paper stock in every light</string>
+    <string name="settings_night_note" formatted="false">Night paper for dim cabins and evening review</string>
+    <string name="settings_system_note" formatted="false">Follows your device's light or dark setting</string>
+    <string name="settings_back_more" formatted="false">Back to More</string>
+    <string name="settings_lede" formatted="false">Appearance, language, currencies, and local data.</string>
+    <string name="settings_on_device" formatted="false">on device only</string>
+    <string name="settings_no_account" formatted="false">no account · no sync</string>
+    <string name="settings_trip_singular" formatted="false">{count} trip · {entries} current entries</string>
+    <string name="settings_trips_plural" formatted="false">{count} trips · {entries} current entries</string>
+    <string name="settings_edit_accessible" formatted="false">Edit {label}</string>
+    <string name="settings_currency_choose" formatted="false">Choose a currency</string>
+    <string name="settings_currency_search" formatted="false">Search by code or name</string>
+    <string name="settings_currency_search_a11y" formatted="false">Search currencies</string>
+    <string name="settings_currency_codes" formatted="false">the {count} codes the arithmetic reads</string>
+    <string name="settings_currency_no_match" formatted="false">Nothing matches “{query}”. A photograph's own currency is still read from the receipt, whatever this list holds.</string>
+    <string name="settings_currency_other_receipt" formatted="false">A receipt in any other code is still read and shown as it is; it simply cannot be a trip's own currency.</string>
+    <string name="settings_currency_choose_code" formatted="false">Choose {code}</string>
+    <string name="settings_another_currency" formatted="false">Another currency</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count} currency rate available</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count} currency rates available</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">Fixed INR-based estimates; no online updates. You can enter a manual correction.</string>
+    <string name="trips_new_button" formatted="false">+ New trip</string>
+    <string name="trips_title" formatted="false">Your Trips</string>
+    <string name="trips_lede" formatted="false">Active and settled journeys on this device.</string>
+    <string name="trips_first_journey" formatted="false">Your first journey starts here.</string>
+    <string name="trips_past_empty" formatted="false">Closed journeys are archived here with their settled totals.</string>
+    <string name="trips_other_empty" formatted="false">Give a journey a name and dates. Every receipt and note stays together.</string>
+    <string name="trips_start_action" formatted="false">Start a trip</string>
+    <string name="trips_filter_empty" formatted="false">No {filter} trips yet.</string>
+    <string name="trips_back_action" formatted="false">Back from Trips</string>
+    <string name="trips_open_days" formatted="false">Open days</string>
+    <string name="trips_loading_open_days" formatted="false">loading open days</string>
+    <string name="trips_budget_currency" formatted="false">Budget · {currency}</string>
+    <string name="trips_not_set" formatted="false">not set</string>
+    <string name="home_empty_records" formatted="false">Photographs and manual expenses will appear here as you keep them.</string>
+    <string name="timeline_review_today" formatted="false">Review today</string>
+    <string name="timeline_upcoming_day" formatted="false">Upcoming day</string>
+    <string name="timeline_no_expenses" formatted="false">No expenses</string>
+    <string name="timeline_waiting_today" formatted="false">waiting today</string>
+    <string name="timeline_recent_records" formatted="false">recent records</string>
+    <string name="timeline_take_photo" formatted="false">Take a photograph</string>
+    <string name="nav_add_voice_expense" formatted="false">Add an expense by voice</string>
+    <string name="nav_closed_trip_camera" formatted="false">A closed trip takes no photographs</string>
+    <string name="nav_take_photo" formatted="false">Take a photograph</string>
+    <string name="nav_search" formatted="false">Search receipts and expenses</string>
+    <string name="nav_manage_trips" formatted="false">Switch or manage trips</string>
+    <string name="stats_average_pace" formatted="false">over {count} days</string>
+    <string name="stats_all_time_unconverted" formatted="false">{count} unconverted</string>
+    <string name="stats_unconverted_amount_one" formatted="false">{count} amount without a saved rate excluded from this total.</string>
+    <string name="stats_unconverted_amount_many" formatted="false">{count} amounts without a saved rate excluded from this total.</string>
+    <string name="stats_trip_budget" formatted="false">{trip} budget</string>
+    <string name="stats_current_trip_currency" formatted="false">Current trip · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">Spent {spent} of {budget}</string>
+    <string name="stats_budget_left" formatted="false">{amount} left</string>
+    <string name="stats_budget_over" formatted="false">{amount} over</string>
+    <string name="stats_share_currency" formatted="false">Share of {currency} spending in this period</string>
+    <string name="stats_category_await_one" formatted="false">Category totals will appear when {count} unconverted expense has a saved rate.</string>
+    <string name="stats_category_await_many" formatted="false">Category totals will appear when {count} unconverted expenses have a saved rate.</string>
+    <string name="stats_no_categories" formatted="false">No expenses in this period yet. Categories appear here once an expense is confirmed.</string>
+    <string name="nav_shutter_waiting" formatted="false">Take a photograph. {count} waiting to review across this trip</string>
+    <string name="nav_waiting_photos" formatted="false">{count} waiting photos</string>
+    <string name="more_journey_prefs" formatted="false">Your journey, preferences, and more.</string>
+    <string name="more_quick_access_now" formatted="false">Quick Access</string>
+    <string name="more_jump_right_in" formatted="false">Jump right in</string>
+    <string name="more_no_open_trip_now" formatted="false">No open trip</string>
+    <string name="more_register_ready" formatted="false">Your trip register is ready when you are</string>
+    <string name="more_open_trips_now" formatted="false">Open trips</string>
+    <string name="more_open_current_trip" formatted="false">Open current trip</string>
+    <string name="more_travel_book" formatted="false">YOUR TRAVEL BOOK</string>
+    <string name="more_last_journey" formatted="false">LAST JOURNEY</string>
+    <string name="more_current_journey" formatted="false">CURRENT JOURNEY</string>
+    <string name="more_view_details" formatted="false">View details ›</string>
+    <string name="more_view" formatted="false">VIEW</string>
+    <string name="more_details" formatted="false">Details</string>
+    <string name="more_on_device" formatted="false">On this device</string>
+    <string name="more_settings_profile_now" formatted="false">Settings &amp; profile</string>
+    <string name="more_settings_profile_desc" formatted="false">Currencies, appearance and your name</string>
+    <string name="more_reminders_now" formatted="false">Reminders</string>
+    <string name="more_reminder_at" formatted="false">Evening reminder · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">Evening reminder is off</string>
+    <string name="more_export_restore" formatted="false">Export or restore record</string>
+    <string name="more_export_restore_desc" formatted="false">Save or import a local ZIP archive</string>
+    <string name="more_privacy_boundaries_now" formatted="false">No Ariadne account or account-based sync. Optional services and exports have their own privacy boundaries.</string>
+    <string name="more_no_photo_expense" formatted="false">Enter an amount without a photo</string>
+    <string name="more_no_photo_needed" formatted="false">No photo needed</string>
+    <string name="more_your_journey" formatted="false">Your journey</string>
+    <string name="more_trip_currency" formatted="false">{place} · {currency} trip currency</string>
+    <string name="date_jan" formatted="false">Jan</string>
+    <string name="date_feb" formatted="false">Feb</string>
+    <string name="date_mar" formatted="false">Mar</string>
+    <string name="date_apr" formatted="false">Apr</string>
+    <string name="date_may" formatted="false">May</string>
+    <string name="date_jun" formatted="false">Jun</string>
+    <string name="date_jul" formatted="false">Jul</string>
+    <string name="date_aug" formatted="false">Aug</string>
+    <string name="date_sep" formatted="false">Sep</string>
+    <string name="date_oct" formatted="false">Oct</string>
+    <string name="date_nov" formatted="false">Nov</string>
+    <string name="date_dec" formatted="false">Dec</string>
+    <string name="date_long_pattern" formatted="false">{day} {month} {year}</string>
+    <string name="date_short_pattern" formatted="false">{day} {month}</string>
+    <string name="date_range_pattern" formatted="false">{start} – {end}</string>
+    <string name="date_mon" formatted="false">Mon</string>
+    <string name="date_tue" formatted="false">Tue</string>
+    <string name="date_wed" formatted="false">Wed</string>
+    <string name="date_thu" formatted="false">Thu</string>
+    <string name="date_fri" formatted="false">Fri</string>
+    <string name="date_sat" formatted="false">Sat</string>
+    <string name="date_sun" formatted="false">Sun</string>
+    <string name="date_filing_today" formatted="false">Filing on: Today, {date}</string>
+    <string name="date_filing_other" formatted="false">Filing on: {date}</string>
+    <string name="platform_storage_android" formatted="false">Trip records, photos, and notes stay in Ariadne's private app storage on this device. Nothing is synced. Uninstalling removes this data; export a ZIP archive first to keep a copy.</string>
+    <string name="platform_storage_ios" formatted="false">Trip records stay in this app's local database. Photos are stored in private Application Support and excluded from iCloud backup. Nothing is synced. Export a ZIP before uninstalling to keep a copy.</string>
+    <string name="platform_storage_desktop" formatted="false">Trips and rates are stored in the local .ariadne folder beside receipt photos. Nothing is synced. The folder may remain after uninstall; export a ZIP to back up or move your record.</string>
+    <string name="platform_storage_browser" formatted="false">This browser stores trip data and receipt photos locally. Clearing site data removes the record; export a ZIP to keep a separate copy.</string>
+    <string name="platform_storage_preview" formatted="false">This preview keeps data in memory for this session only.</string>
+    <string name="platform_manual_rates" formatted="false">Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically.</string>
+    <string name="feedback_card_title" formatted="false">Help make it better</string>
+    <string name="feedback_card_prompt" formatted="false">Something confusing, broken, or missing? Write a note you can review before sharing.</string>
+    <string name="feedback_something_else" formatted="false">Something else</string>
+    <string name="feedback_your_note" formatted="false">Your note</string>
+    <string name="feedback_prompt_hint" formatted="false">What happened? What would help?</string>
+    <string name="feedback_copied_ready" formatted="false">Copied — ready to paste</string>
+    <string name="feedback_copy" formatted="false">Copy feedback</string>
+    <string name="feedback_privacy_note" formatted="false">Nothing is sent automatically. No trip names, amounts or photos are attached. Paste your note into a channel you choose.</string>
+    <string name="feedback_topic_accessible" formatted="false">Feedback topic: {topic}</string>
+    <string name="trips_eyebrow" formatted="false">Register</string>
+    <string name="trips_ongoing" formatted="false">Ongoing</string>
+    <string name="trips_past" formatted="false">Past</string>
+    <string name="trips_status_closing" formatted="false">Closing</string>
+    <string name="trips_current_trip" formatted="false">current trip</string>
+    <string name="trips_open_days_count" formatted="false">{count} open days</string>
+    <string name="trips_budget_amount" formatted="false">Budget · {amount}</string>
+    <string name="open_name" formatted="false">Open {name}</string>
+    <string name="trips_filter_empty_all" formatted="false">No trips yet.</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">No ongoing trips yet.</string>
+    <string name="trips_filter_empty_past" formatted="false">No past trips yet.</string>
+    <string name="trips_card_description" formatted="false">{name}, {dates}, {status}{current}, {days}, {openDays}, budget {budget}</string>
+    <string name="rail_today" formatted="false">today</string>
+    <string name="rail_starts" formatted="false">starts</string>
+    <string name="home_avg_per_day" formatted="false">Avg. {amount} / day</string>
+    <string name="home_average_per_day_none" formatted="false">Average per day: —</string>
+    <string name="timeline_closed" formatted="false">closed</string>
+    <string name="timeline_progress_short" formatted="false">Day {day} of {total} · {closed} closed</string>
+    <string name="timeline_settled" formatted="false">Settled</string>
+    <string name="timeline_review_count" formatted="false">Review {count}</string>
+    <string name="timeline_add" formatted="false">+ Add</string>
+    <string name="settings_home_currency" formatted="false">Home currency</string>
+    <string name="settings_language" formatted="false">Language</string>
+    <string name="settings_clear" formatted="false">Clear</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">Privacy Policy</string>
+    <string name="more_terms_of_use" formatted="false">Terms of use</string>
+    <string name="add_heard_by_voice" formatted="false">Heard by voice</string>
+    <string name="add_heard_place" formatted="false">Place or item · {place}</string>
+    <string name="add_heard_check" formatted="false">Check what was heard before filling your expense.</string>
+    <string name="add_use_price_place" formatted="false">Use price &amp; place</string>
+    <string name="add_use_this_price" formatted="false">Use this price</string>
+    <string name="add_keep_as_note" formatted="false">Keep as note instead</string>
+    <string name="add_dismiss" formatted="false">Dismiss</string>
+    <string name="add_select_date" formatted="false">Select date</string>
+    <string name="add_today_date" formatted="false">Today, {date}</string>
+    <string name="add_choose_date" formatted="false">Choose date</string>
+    <string name="add_date_field" formatted="false">Date · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">Category</string>
+    <string name="add_receipt_required" formatted="false">{category} needs a receipt photo. Save keeps this expense for review until a photo is attached.</string>
+    <string name="add_toggle_merchant" formatted="false">Toggle merchant and note</string>
+    <string name="add_merchant_note" formatted="false">Merchant &amp; note (optional)</string>
+    <string name="add_merchant_hint" formatted="false">Add shop name or note…</string>
+    <string name="add_merchant_field" formatted="false">Merchant or place</string>
+    <string name="add_merchant_placeholder" formatted="false">Where was it?</string>
+    <string name="add_note_placeholder" formatted="false">Add a note…</string>
+    <string name="add_note_count" formatted="false">{count} / 2,000 characters</string>
+    <string name="add_possible_duplicate" formatted="false">Possible duplicate: an expense with the same merchant, amount and currency was recorded within one day. Check it before saving; both may be valid.</string>
+    <string name="add_view_duplicate" formatted="false">View matching expense</string>
+    <string name="add_saving" formatted="false">Saving…</string>
+    <string name="add_save_expense" formatted="false">Save expense</string>
+    <string name="export_eyebrow" formatted="false">Your copy</string>
+    <string name="export_title" formatted="false">Archive &amp; restore</string>
+    <string name="export_lede" formatted="false">Save a complete local ZIP copy of your record, or restore one onto this device.</string>
+    <string name="export_inside_label" formatted="false">INSIDE THE ARCHIVE</string>
+    <string name="export_together_title" formatted="false">Your record, together.</string>
+    <string name="export_contents_body" formatted="false">One local ZIP with your trips, entries, exchange rates, travellers, audit lines, and receipt photos (`ariadne-export-v1`), alongside CSV summaries you can inspect anywhere.</string>
+    <string name="export_before_label" formatted="false">BEFORE YOU SAVE OR RESTORE</string>
+    <string name="export_warning" formatted="false">The ZIP is not encrypted and contains sensitive records and photos. A cloud-backed save location may upload it. Store and share it carefully.</string>
+    <string name="export_unavailable" formatted="false">This build does not provide a file surface, so it cannot save or open an archive here.</string>
+    <string name="export_working" formatted="false">Working…</string>
+    <string name="export_create_zip" formatted="false">Create ZIP archive</string>
+    <string name="export_restore_label" formatted="false">RESTORE FROM ARCHIVE</string>
+    <string name="export_restore_replaces" formatted="false">Restoring an Ariadne ZIP archive replaces the trips, rates, and receipt photos currently on this device. Export a fresh copy first if you want to keep both.</string>
+    <string name="export_restore_choose" formatted="false">Choose a previously exported Ariadne ZIP archive to restore its trips, rates, preferences, and receipt photos onto this device.</string>
+    <string name="export_restore_action" formatted="false">Restore from ZIP archive</string>
+    <string name="export_choose_replace" formatted="false">Choose ZIP &amp; replace</string>
+    <string name="legal_about_build" formatted="false">About this build</string>
+    <string name="legal_updated" formatted="false">Updated {revision} · Product disclosure draft</string>
+    <string name="legal_short_version" formatted="false">The short version</string>
+    <string name="rule_line" formatted="false">Rule line</string>
+    <string name="tick_mark" formatted="false">Tick mark</string>
+    <string name="show_tab" formatted="false">Show {tab}</string>
+    <string name="fold_margin" formatted="false">Fold the margin</string>
+    <string name="unfold_margin" formatted="false">Unfold the margin</string>
+    <string name="plate_study" formatted="false">Plate study of {name}</string>
+    <string name="keypad_point" formatted="false">point</string>
+    <string name="keypad_backspace" formatted="false">Backspace</string>
+    <string name="keypad_type_point" formatted="false">Type the point</string>
+    <string name="keypad_type_digit" formatted="false">Type {digit}</string>
+    <string name="keypad_delete_digit" formatted="false">Delete a digit</string>
+    <string name="nav_back_to" formatted="false">Back to {label}</string>
+    <string name="nav_manual_entry" formatted="false">Manual entry</string>
+    <string name="nav_data_export" formatted="false">Data export</string>
+    <string name="nav_preferences" formatted="false">Preferences</string>
+    <string name="nav_stats" formatted="false">Stats</string>
+    <string name="nav_search_label" formatted="false">Search</string>
+    <string name="nav_the_record" formatted="false">the record</string>
+    <string name="nav_the_photograph" formatted="false">the photograph</string>
+    <string name="nav_the_trip_card" formatted="false">the trip card</string>
+    <string name="nav_new_trip" formatted="false">new trip</string>
+    <string name="nav_join_trip" formatted="false">join a trip</string>
+    <string name="nav_the_current_page" formatted="false">the current page</string>
+    <string name="nav_stacked_over" formatted="false">{page}, stacked over {parent}</string>
+    <string name="nav_privacy" formatted="false">privacy</string>
+    <string name="nav_terms" formatted="false">terms</string>
+    <string name="nav_the_first_page" formatted="false">the first page</string>
+    <string name="nav_the_shutter" formatted="false">the shutter</string>
+    <string name="nav_the_shutter_short" formatted="false">shutter</string>
+    <string name="startup_tagline" formatted="false">Every journey leaves a trace.</string>
+    <string name="startup_opening" formatted="false">Opening your record</string>
+    <string name="notice_close" formatted="false">close</string>
+    <string name="trip_spent" formatted="false">Spent</string>
+    <string name="trip_days_closed_label" formatted="false">Days closed</string>
+    <string name="trip_since" formatted="false">Since</string>
+    <string name="trip_of" formatted="false">{part} of {whole}</string>
+    <string name="trip_label" formatted="false">trip</string>
+    <string name="trip_no_home_estimate" formatted="false">No home estimate yet</string>
+    <string name="trip_home_estimate" formatted="false">≈ {amount} {code} in your home currency</string>
+    <string name="trip_unconverted_one" formatted="false">{count} amount has no saved rate and is left out.</string>
+    <string name="trip_unconverted_many" formatted="false">{count} amounts have no saved rate and are left out.</string>
+    <string name="trip_at_this_pace" formatted="false">At this pace · estimate</string>
+    <string name="trip_estimate_one" formatted="false">By the end of the trip, based on {count} closed day. Not a recorded total.</string>
+    <string name="trip_estimate_many" formatted="false">By the end of the trip, based on {count} closed days. Not a recorded total.</string>
+    <string name="trip_estimate_recurring_one" formatted="false">By the end of the trip, based on {count} closed day and {patterns} marked as possibly recurring at the latest recorded cost. Not a recorded total.</string>
+    <string name="trip_estimate_recurring_many" formatted="false">By the end of the trip, based on {count} closed days and {patterns} marked as possibly recurring at the latest recorded cost. Not a recorded total.</string>
+    <string name="trip_within_budget" formatted="false">About {amount} within your budget.</string>
+    <string name="trip_above_budget" formatted="false">About {amount} above your budget.</string>
+    <string name="trip_ahead_of_pace" formatted="false">ahead of the trip's own pace</string>
+    <string name="trip_change_budget" formatted="false">change the budget</string>
+    <string name="trip_set_budget" formatted="false">set a budget</string>
+    <string name="trip_how_far" formatted="false">how far</string>
+    <string name="trip_see_days" formatted="false">see the days</string>
+    <string name="trip_spent_in" formatted="false">what it was spent in</string>
+    <string name="trip_nothing_tallied" formatted="false">Nothing tallied yet. The first capture is a photograph, not a form.</string>
+    <string name="trip_all_of_it" formatted="false">all of it</string>
+    <string name="trip_currency_label" formatted="false">currency</string>
+    <string name="trip_base_home_note" formatted="false">Base {base} · home {home}. The original amount is never converted away — it stays under the figure it became.</string>
+    <string name="trip_the_rates" formatted="false">the rates</string>
+    <string name="trip_two_phones" formatted="false">two phones</string>
+    <string name="trip_handover_empty" formatted="false">Hand this trip to someone with a code — the dates, the currency, the budget. No account, no server, nothing that syncs.</string>
+    <string name="trip_handover_names" formatted="false">{names} — figures handed over, quoted beside yours and never merged into them.</string>
+    <string name="trip_the_codes" formatted="false">the codes</string>
+    <string name="trip_receipt_policy" formatted="false">Receipt policy</string>
+    <string name="trip_receipt_policy_note" formatted="false">Required photos keep an expense out of totals until attached. Changing this also applies to existing entries on this trip.</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}: photo required · tap to change</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}: photo optional · tap to change</string>
+    <string name="trip_receipt_required" formatted="false">{category}: photo required</string>
+    <string name="trip_receipt_optional" formatted="false">{category}: photo optional</string>
+    <string name="trip_also_on_device" formatted="false">also on this device</string>
+    <string name="open_trip" formatted="false">Open this trip</string>
+    <string name="trip_the_card" formatted="false">The card</string>
+    <string name="trip_continue_closing" formatted="false">Continue closing</string>
+    <string name="trip_close_trip" formatted="false">Close the trip</string>
+    <string name="trip_start_another" formatted="false">Start another trip</string>
+    <string name="stats_rail_all_trips" formatted="false">all trips</string>
+    <string name="stats_rail_entries" formatted="false">entries</string>
+    <string name="stats_higher_day" formatted="false">A higher spending day</string>
+    <string name="stats_higher_day_body" formatted="false">Today’s recorded {today} is at least twice the typical {typical} from {count} earlier days with spending on this trip.</string>
+    <string name="stats_higher_day_caveat" formatted="false">A comparison, not a judgment or a forecast. Later expenses may change it.</string>
+    <string name="stats_recurring_title" formatted="false">Possible recurring expenses</string>
+    <string name="stats_recurring_body" formatted="false">Based on repeated recorded purchases, not confirmed future charges.</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · daily</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · weekly</string>
+    <string name="stats_pattern_detail" formatted="false">{count} recent entries · {currency} · last {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">Ignore {merchant} pattern</string>
+    <string name="stats_more_patterns_one" formatted="false">{count} more possible pattern</string>
+    <string name="stats_more_patterns_many" formatted="false">{count} more possible patterns</string>
+    <string name="stats_restore_one" formatted="false">Restore {count} ignored pattern</string>
+    <string name="stats_restore_many" formatted="false">Restore {count} ignored patterns</string>
+    <string name="stats_ignored_note" formatted="false">Ignored patterns return when the app restarts. Forecasts can use these patterns for future charges; past recurring expenses are removed from the historical average to avoid double-counting.</string>
+    <string name="stats_at_a_glance" formatted="false">At a glance</string>
+    <string name="stats_snapshot_lede" formatted="false">Finished expenses in the selected period</string>
+    <string name="stats_expenses_label" formatted="false">Expenses</string>
+    <string name="stats_days_with_expenses" formatted="false">Days with expenses</string>
+    <string name="stats_largest_converted" formatted="false">Largest converted expense</string>
+    <string name="stats_no_rate" formatted="false">Not available without a saved rate</string>
+    <string name="stats_excluded_one" formatted="false">{count} expense is excluded from the largest expense comparison because a saved rate is missing.</string>
+    <string name="stats_excluded_many" formatted="false">{count} expenses are excluded from the largest expense comparison because a saved rate is missing.</string>
+    <string name="stats_guidance_unavailable" formatted="false">Budget guidance is unavailable until all expenses have a saved exchange rate.</string>
+    <string name="stats_already_over" formatted="false">Already {amount} over budget.</string>
+    <string name="stats_allowance_one" formatted="false">Up to {amount} per day across {count} remaining day, including today if the trip has started.</string>
+    <string name="stats_allowance_many" formatted="false">Up to {amount} per day across {count} remaining days, including today if the trip has started.</string>
+    <string name="stats_estimated_over" formatted="false">Estimated total: {amount} · over budget at this pace</string>
+    <string name="stats_estimated_within" formatted="false">Estimated total: {amount} · within budget at this pace</string>
+    <string name="stats_estimate_one" formatted="false">Estimate based on {count} closed day; not a recorded expense.</string>
+    <string name="stats_estimate_many" formatted="false">Estimate based on {count} closed days; not a recorded expense.</string>
+    <string name="stats_estimate_recurring_one" formatted="false">Estimate based on {count} closed day and {patterns} marked as possibly recurring at the latest recorded cost; not a recorded expense.</string>
+    <string name="stats_estimate_recurring_many" formatted="false">Estimate based on {count} closed days and {patterns} marked as possibly recurring at the latest recorded cost; not a recorded expense.</string>
+    <string name="stats_forecast_pending" formatted="false">A forecast will appear when there is enough closed-day spending history.</string>
+    <string name="back" formatted="false">Back</string>
+    <string name="new_trip_join_with_code" formatted="false">Join with a code</string>
+    <string name="new_trip_first_title" formatted="false">Your first trip</string>
+    <string name="new_trip_next_title" formatted="false">Your next trip</string>
+    <string name="new_trip_tagline" formatted="false">Plan. Track. Spend.</string>
+    <string name="new_trip_name_label" formatted="false">Trip name</string>
+    <string name="new_trip_name_placeholder" formatted="false">Weekend in Warsaw</string>
+    <string name="new_trip_destination_label" formatted="false">Destination (optional)</string>
+    <string name="new_trip_destination_placeholder" formatted="false">Warsaw, Poland</string>
+    <string name="new_trip_start_label" formatted="false">Start date</string>
+    <string name="new_trip_end_label" formatted="false">End date</string>
+    <string name="new_trip_hide_durations" formatted="false">Hide quick durations</string>
+    <string name="new_trip_quick_durations" formatted="false">Quick durations</string>
+    <string name="new_trip_dates_label" formatted="false">Dates</string>
+    <string name="new_trip_day_one" formatted="false">{count} day</string>
+    <string name="new_trip_span_weekend" formatted="false">Weekend</string>
+    <string name="new_trip_span_one_week" formatted="false">1 week</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2 weeks</string>
+    <string name="new_trip_trip_currency" formatted="false">Trip currency</string>
+    <string name="new_trip_home_currency" formatted="false">Home currency: {code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">Search currency by code or country…</string>
+    <string name="new_trip_no_match" formatted="false">No matching currency</string>
+    <string name="new_trip_choose_code" formatted="false">Choose {code}</string>
+    <string name="new_trip_budget_label" formatted="false">Budget (optional)</string>
+    <string name="new_trip_budget_placeholder" formatted="false">e.g. 25000</string>
+    <string name="new_trip_creating" formatted="false">Creating…</string>
+    <string name="new_trip_create" formatted="false">Create trip</string>
+    <string name="new_trip_explore_sample" formatted="false">Explore with a sample trip</string>
+    <string name="new_trip_use_date" formatted="false">Use date</string>
+    <string name="new_trip_select_date" formatted="false">Select date</string>
+    <string name="ledger_most_one" formatted="false">Most of this trip so far went on {category} — {share}% of it, across {count} entry. Everything else is in the column above.</string>
+    <string name="ledger_most_many" formatted="false">Most of this trip so far went on {category} — {share}% of it, across {count} entries. Everything else is in the column above.</string>
+    <string name="ledger_rate_one" formatted="false">≈ converted at the rate for {date}</string>
+    <string name="ledger_rate_range" formatted="false">≈ converted at the rates in force {start} – {end}</string>
+    <string name="ledger_not_counted" formatted="false">{amount} not counted — no {code} rate yet</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">No photo arrived from the glasses. Try again, use Library, or enter manually.</string>
+    <string name="cap_glasses_failed" formatted="false">The glasses could not take a photo. Try again or disconnect them to use the phone.</string>
+    <string name="cap_camera_not_ready" formatted="false">Camera not ready. Allow camera access, use Library, or enter manually.</string>
+    <string name="cap_taking_photo" formatted="false">Taking photo…</string>
+    <string name="cap_take_with_glasses" formatted="false">Take a photo with your glasses</string>
+    <string name="cap_tap_frame" formatted="false">Tap the frame to keep it</string>
+    <string name="cap_use_library_or_manual" formatted="false">Use Library or enter manually</string>
+    <string name="cap_nothing_waiting" formatted="false">Nothing waiting</string>
+    <string name="cap_waiting_count" formatted="false">{count} waiting</string>
+    <string name="cap_close_camera" formatted="false">Close camera</string>
+    <string name="cap_open_glasses_status" formatted="false">Open AI Glasses status</string>
+    <string name="cap_not_on_this_device" formatted="false">Not on this device</string>
+    <string name="cap_close_glasses_panel" formatted="false">Close the glasses panel</string>
+    <string name="cap_paired" formatted="false">They are paired.</string>
+    <string name="cap_not_paired" formatted="false">Not paired yet.</string>
+    <string name="cap_no_glasses_here" formatted="false">This device has no glasses to reach.</string>
+    <string name="cap_glasses_shutter_body" formatted="false">The shutter takes the picture the glasses see, so the phone can stay in your pocket.</string>
+    <string name="cap_glasses_pair_body" formatted="false">Pair once in Meta AI. After that the shutter uses the glasses, and this panel is only a status.</string>
+    <string name="cap_disconnect" formatted="false">Disconnect</string>
+    <string name="cap_cancel_connection" formatted="false">Cancel connection</string>
+    <string name="cap_connect" formatted="false">Connect</string>
+    <string name="cap_viewfinder" formatted="false">Viewfinder. Tap to keep the photograph.</string>
+    <string name="cap_keep_photo" formatted="false">Keep the photograph</string>
+    <string name="cap_filing_select_day" formatted="false">Filing on: Select day</string>
+    <string name="cap_change_filing_day" formatted="false">Change filing day</string>
+    <string name="cap_review_waiting" formatted="false">Review {waiting}</string>
+    <string name="cap_close_day_sheet" formatted="false">Close the day sheet</string>
+    <string name="cap_the_day" formatted="false">the day</string>
+    <string name="cap_which_day" formatted="false">Which day is this for?</string>
+    <string name="cap_day_rule_body" formatted="false">A photograph belongs to a day that has happened. Yesterday's receipt can be filed on yesterday; tomorrow's cannot be filed at all.</string>
+    <string name="cap_no_days_yet" formatted="false">None of this journey's days has happened yet, so there is nothing here to file into.</string>
+    <string name="cap_file_on" formatted="false">File on {date}</string>
+    <string name="cap_file_on_that_day" formatted="false">File this photograph on that day</string>
+    <string name="cap_library" formatted="false">Library</string>
+    <string name="cap_manual" formatted="false">Manual</string>
+    <string name="cap_import_receipts" formatted="false">Import receipt photos</string>
+    <string name="cap_import_from_library" formatted="false">Import from Library</string>
+    <string name="cap_add_existing_receipts" formatted="false">Add existing receipt photos</string>
+    <string name="cap_photograph_now" formatted="false">Photograph now · settle the amount later</string>
+    <string name="cap_trip_closed" formatted="false">This trip is closed.</string>
+    <string name="cap_no_trip_open" formatted="false">No trip is open.</string>
+    <string name="cap_closed_photos_stay" formatted="false">Its photographs are still here, and its card is still yours.</string>
+    <string name="cap_photo_needs_journey" formatted="false">A photograph needs a journey to belong to.</string>
+    <string name="cap_open_your_trips" formatted="false">Open Your Trips</string>
+    <string name="cap_journey_not_started" formatted="false">This journey has not started yet. Add expenses on its first day or later.</string>
+    <string name="cap_home" formatted="false">Home</string>
+    <string name="cap_no_trip_open_body" formatted="false">No trip is open. A photograph needs a journey to belong to.</string>
+    <string name="cap_trip_closed_body" formatted="false">This trip is closed. Its photographs are still here, and its card is still yours.</string>
+    <string name="cap_no_camera_import" formatted="false">No camera here — tap to bring a photograph in</string>
+    <string name="cap_no_camera_plate" formatted="false">No camera here — tap for a plate</string>
+    <string name="cap_glasses_connected" formatted="false">AI Glasses connected</string>
+    <string name="cap_connect_glasses" formatted="false">Connect AI Glasses</string>
+    <string name="cap_from_the_library" formatted="false">From the library</string>
+    <string name="cap_no_figure_yet" formatted="false">no figure here · settle it later</string>
+    <string name="cap_shutter" formatted="false">Shutter</string>
+    <string name="day_close_day" formatted="false">Close day</string>
+    <string name="day_reconcile_preview" formatted="false">Reconcile day · preview all frames</string>
+    <string name="day_plate_of" formatted="false">plate {index} of {count}</string>
+    <string name="day_earlier" formatted="false">Earlier</string>
+    <string name="day_later" formatted="false">Later</string>
+    <string name="day_kept_no_amount" formatted="false">kept without an amount</string>
+    <string name="day_nothing_read" formatted="false">nothing read — type it, or leave it</string>
+    <string name="day_read_from_photo" formatted="false">read from the photograph</string>
+    <string name="day_is_it_amount" formatted="false">Is it {amount}?</string>
+    <string name="day_yes_save_it" formatted="false">Yes, save it</string>
+    <string name="day_no_let_me_enter" formatted="false">No, let me enter it</string>
+    <string name="day_confirm" formatted="false">Confirm</string>
+    <string name="day_confirm_ready" formatted="false">Confirm {count} ready</string>
+    <string name="day_confirm_ready_note" formatted="false">Keeps every photograph that already has an amount; the rest stay in the stack.</string>
+    <string name="day_keep_without_amount" formatted="false">Keep it without an amount</string>
+    <string name="day_no_amount" formatted="false">No amount</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">Confirm rest as no amount</string>
+    <string name="day_close_the_day" formatted="false">Close the day</string>
+    <string name="day_closing_note" formatted="false">Closing files the day. Any card can still be edited from the record.</string>
+    <string name="day_yes_save" formatted="false">Yes, save</string>
+    <string name="day_no_enter_it" formatted="false">No, enter it</string>
+    <string name="day_next_photograph" formatted="false">Next photograph</string>
+    <string name="day_nothing_left_to_settle" formatted="false">Nothing left to settle</string>
+    <string name="day_left_to_settle" formatted="false">{count} left to settle</string>
+    <string name="day_on" formatted="false">on {date}</string>
+    <string name="day_photographs" formatted="false">photographs</string>
+    <string name="day_confirmed" formatted="false">confirmed</string>
+    <string name="day_still_open" formatted="false">still open</string>
+    <string name="day_trip_closed_no_day" formatted="false">This trip is closed, so there is no day left to file.</string>
+    <string name="day_back_to_day" formatted="false">Back to the day</string>
+    <string name="detail_delete_title" formatted="false">Delete this photograph?</string>
+    <string name="detail_delete_body" formatted="false">Its photo and figures will leave the record. You can restore them from the notification for 15 seconds, while this app stays open.</string>
+    <string name="detail_keep_photo" formatted="false">Keep photograph</string>
+    <string name="detail_deleting" formatted="false">Deleting…</string>
+    <string name="detail_delete_photo" formatted="false">Delete photograph</string>
+    <string name="detail_photograph" formatted="false">Photograph</string>
+    <string name="detail_the_photograph" formatted="false">The photograph</string>
+    <string name="detail_not_in_record" formatted="false">That photograph is not in the record any more.</string>
+    <string name="detail_back_to_record" formatted="false">Back to the record</string>
+    <string name="detail_close_photo" formatted="false">Close photograph</string>
+    <string name="detail_typing_safe" formatted="false">typing · the photograph is safe</string>
+    <string name="detail_receipt_date_hint" formatted="false">Receipt may show {suggested}; filed under {filed}. Check the photo: OCR dates are suggestions and do not change the record.</string>
+    <string name="detail_tax_hint" formatted="false">Possible tax on receipt: {amount}. Check the photo; this is not saved or added to the total.</string>
+    <string name="detail_duplicate_hint" formatted="false">Possible duplicate: another finished expense has the same merchant, amount and currency within one day of the filing date. Both may be legitimate; check before confirming.</string>
+    <string name="detail_edit_amount" formatted="false">Edit amount</string>
+    <string name="detail_done_entering" formatted="false">Done entering amount</string>
+    <string name="detail_where" formatted="false">Where</string>
+    <string name="detail_where_placeholder" formatted="false">the shop, if you want it named</string>
+    <string name="detail_what_it_was" formatted="false">What it was</string>
+    <string name="detail_category_hint" formatted="false">optional · nothing is sorted for you</string>
+    <string name="detail_remember_by" formatted="false">Remember it by</string>
+    <string name="detail_note_placeholder" formatted="false">a line for later</string>
+    <string name="detail_closed_body" formatted="false">This trip is closed. The photograph and its figures stay exactly as they were; nothing new can be filed against a finished journey.</string>
+    <string name="detail_leave_open" formatted="false">Leave it open</string>
+    <string name="detail_choose_category" formatted="false">Choose {category}</string>
+    <string name="detail_choose_currency" formatted="false">Choose currency {code}</string>
+    <string name="detail_currency_this" formatted="false">Currency {code}, the one on this photograph</string>
+    <string name="detail_currency" formatted="false">Currency {code}</string>
+    <string name="detail_currency_locked" formatted="false">Currency {code}, not changeable on a closed trip</string>
+    <string name="voice_preparing" formatted="false">Preparing offline voice…</string>
+    <string name="voice_listening_locally" formatted="false">Listening locally…</string>
+    <string name="voice_stop_and_insert" formatted="false">Stop recording and insert</string>
+    <string name="voice_say_amount" formatted="false">Say the amount</string>
+    <string name="voice_say_amount_unavailable" formatted="false">Say the amount, not available in this build</string>
+    <string name="voice_listening_for_amount" formatted="false">Listening for the amount</string>
+    <string name="voice_no_microphone" formatted="false">No microphone in this build</string>
+    <string name="voice_listening" formatted="false">Listening…</string>
+    <string name="voice_offline_dictation" formatted="false">Offline voice dictation</string>
+    <string name="voice_cancel_dictation" formatted="false">Cancel offline voice dictation</string>
+    <string name="voice_on_device_recording" formatted="false">On-device recording · English</string>
+    <string name="voice_warming_model" formatted="false">Warming offline model</string>
+    <string name="voice_finishing_note" formatted="false">Finishing note…</string>
+    <string name="voice_keep_speaking" formatted="false">Keep speaking, or insert</string>
+    <string name="voice_speak_expense" formatted="false">Speak your expense</string>
+    <string name="voice_preparing_short" formatted="false">Preparing offline voice</string>
+    <string name="voice_audio_stays" formatted="false">Audio stays in memory on this device and is never uploaded.</string>
+    <string name="voice_loading_english_model" formatted="false">Loading the bundled English model locally. First use takes a moment.</string>
+    <string name="voice_closing_mic" formatted="false">Closing microphone</string>
+    <string name="voice_tap_mic_when_done" formatted="false">Tap mic or insert when done</string>
+    <string name="voice_loading_model" formatted="false">Loading local model…</string>
+    <string name="voice_words_heard" formatted="false">Words heard</string>
+    <string name="voice_example_phrases" formatted="false">Example phrases</string>
+    <string name="voice_clear_spoken" formatted="false">Clear spoken words</string>
+    <string name="voice_clear" formatted="false">Clear</string>
+    <string name="voice_try_phrases" formatted="false">Try “coffee twelve fifty”, “450 rupees taxi”, or dictate a short note.</string>
+    <string name="voice_ready_moment" formatted="false">Ready in a moment — speak naturally once the indicator turns blue.</string>
+    <string name="voice_detected" formatted="false">Detected</string>
+    <string name="voice_finishing" formatted="false">Finishing…</string>
+    <string name="voice_review" formatted="false">Review {amount}</string>
+    <string name="voice_insert_note" formatted="false">Insert note</string>
+    <string name="voice_done_speaking" formatted="false">Done speaking</string>
+    <string name="voice_note_unavailable" formatted="false">Voice note unavailable</string>
+    <string name="voice_dismiss_notice" formatted="false">Dismiss voice notice</string>
+    <string name="voice_offline_voice" formatted="false">Offline voice</string>
+    <string name="voice_ok" formatted="false">OK</string>
+    <string name="handoff_no_trip" formatted="false">There is no trip open to hand over.</string>
+    <string name="handoff_eyebrow" formatted="false">two phones</string>
+    <string name="handoff_title" formatted="false">One ledger,\nhanded over</string>
+    <string name="handoff_lede" formatted="false">A code goes out with the plan. A code comes back with the figures. No account, no server.</string>
+    <string name="handoff_the_plan" formatted="false">the plan</string>
+    <string name="handoff_code_too_long" formatted="false">This trip cannot be written as a code — its dates are outside what a code carries.</string>
+    <string name="handoff_read_it_out" formatted="false">Read it out, or send the line. They join with it and have the same dates, currency and budget — the trip's name is theirs to choose.</string>
+    <string name="handoff_budget_dropped" formatted="false">The budget is too large for a code to carry, so it is not in it. Everything else is.</string>
+    <string name="handoff_copy_trip_code" formatted="false">Copy the trip code</string>
+    <string name="handoff_on_clipboard" formatted="false">on the clipboard</string>
+    <string name="handoff_day_back" formatted="false">a day, handed back</string>
+    <string name="handoff_day_line" formatted="false">Every confirmed figure on a closed day, as one line. No photograph, no note: only the part of the record that has an amount in it.</string>
+    <string name="handoff_no_closed_day" formatted="false">No day is closed with a figure on it yet. Close a day first — the hand-over is what a finished day is for.</string>
+    <string name="handoff_copy_day" formatted="false">Copy the day</string>
+    <string name="handoff_their_figures" formatted="false">their figures</string>
+    <string name="handoff_paste_line" formatted="false">Paste the line they sent. It is read here before anything is added, and the same line pasted twice is refused rather than counted twice.</string>
+    <string name="handoff_lines_one" formatted="false">{count} line</string>
+    <string name="handoff_lines_many" formatted="false">{count} lines</string>
+    <string name="handoff_add_their_figures" formatted="false">Add their figures</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} with no rate</string>
+    <string name="handoff_remove" formatted="false">Remove</string>
+    <string name="handoff_footer" formatted="false">A code can be handed over twice; the second paste is refused. A code can be edited by hand — the checksum catches an accident, not a fraud. And there is still no sync: nothing here updates on its own.</string>
+    <string name="handoff_back_to_trip" formatted="false">Back to the trip</string>
+    <string name="handoff_the_ledger_line" formatted="false">the ledger line</string>
+    <string name="record_eyebrow" formatted="false">Record</string>
+    <string name="record_title" formatted="false">The record</string>
+    <string name="record_capture" formatted="false">Capture</string>
+    <string name="record_no_day" formatted="false">No day yet</string>
+    <string name="record_future_day" formatted="false">This day hasn't happened yet. There is nothing on it — it is the part of the journey still ahead.</string>
+    <string name="record_go_today" formatted="false">Go to today</string>
+    <string name="record_empty_day" formatted="false">Nothing kept on this day. An empty day is still part of the trip — it is the one you spent walking.</string>
+    <string name="record_add_photograph" formatted="false">Add a photograph</string>
+    <string name="record_tallied" formatted="false">Tallied</string>
+    <string name="record_with_them" formatted="false">With them</string>
+    <string name="record_their_lines" formatted="false">Their lines arrived as a code: confirmed by the person who spent the money, and quoted here. Nothing about them is in your record or in your card.</string>
+    <string name="record_open_cards_one" formatted="false">{count} card is still open. Nothing is in the total until you close the day — the figures above are what the photographs said, not what you have confirmed.</string>
+    <string name="record_open_cards_many" formatted="false">{count} cards are still open. Nothing is in the total until you close the day — the figures above are what the photographs said, not what you have confirmed.</string>
+    <string name="record_trip_link" formatted="false">Trip</string>
+    <string name="record_trip_closed" formatted="false">This trip is closed. The record is readable and its card is yours; nothing can be added to it.</string>
+    <string name="record_day_closed" formatted="false">This day is closed. Its cards can still be edited from here.</string>
+    <string name="record_close_this_day" formatted="false">Close this day</string>
+    <string name="record_open_day" formatted="false">Open this day</string>
+    <string name="record_open_photograph" formatted="false">Open this photograph</string>
+    <string name="frame_not_here" formatted="false">That photograph is not here any more.</string>
+    <string name="frame_back_to_today" formatted="false">Back to today</string>
+    <string name="frame_found" formatted="false">Found {amount}.</string>
+    <string name="frame_confirmed" formatted="false">Confirmed.</string>
+    <string name="frame_kept_no_amount" formatted="false">Kept without an amount.</string>
+    <string name="frame_in_record" formatted="false">In the record.</string>
+    <string name="frame_no_amount_needed" formatted="false">No amount is needed now.</string>
+    <string name="frame_confirm_at_close_day" formatted="false">Confirm it at Close Day.</string>
+    <string name="frame_already_counted" formatted="false">It is already counted.</string>
+    <string name="frame_stays_as_is" formatted="false">It stays in the record as it is.</string>
+    <string name="frame_day_closed" formatted="false">The day it belongs to is closed.</string>
+    <string name="frame_finish_at_close_day" formatted="false">You can finish it at Close Day.</string>
+    <string name="frame_receipt" formatted="false">Receipt</string>
+    <string name="frame_photograph_kept" formatted="false">Photograph kept</string>
+    <string name="frame_keep_for_later" formatted="false">Keep for later</string>
+    <string name="frame_open_editor" formatted="false">Open the full editor</string>
+    <string name="frame_price_heard" formatted="false">Price heard</string>
+    <string name="frame_is_this_the_amount" formatted="false">Is this the amount on the receipt? Nothing is saved until you confirm.</string>
+    <string name="frame_use_this_price" formatted="false">Yes, use this price</string>
+    <string name="frame_no_edit_it" formatted="false">No — edit it</string>
+    <string name="frame_go_back_one_page" formatted="false">Go back one page</string>
+    <string name="budget_back" formatted="false">Back from the budget</string>
+    <string name="budget_change" formatted="false">Change the budget</string>
+    <string name="budget_set" formatted="false">Set a budget</string>
+    <string name="budget_lede" formatted="false">A fence, not a lock. Ariadne never refuses an expense because of it; it shows you where the trip stands against it and lets you decide.</string>
+    <string name="budget_no_trip" formatted="false">There is no trip to budget for yet.</string>
+    <string name="budget_open_register" formatted="false">Open the register</string>
+    <string name="budget_in" formatted="false">In {code}</string>
+    <string name="budget_the_fence_in" formatted="false">The fence, in {code}</string>
+    <string name="budget_the_budget_in" formatted="false">The budget, in {code}</string>
+    <string name="budget_any_point" formatted="false">A fence can be set at any point in a trip; it does not have to be there on the first day.</string>
+    <string name="budget_leave_blank" formatted="false">Leave it blank for no fence. A trip without one is still a trip — it just stops comparing itself to a line you never drew.</string>
+    <string name="budget_save" formatted="false">Save the budget</string>
+    <string name="budget_closed" formatted="false">This trip is closed, so its fence is fixed with the rest of the record.</string>
+    <string name="budget_while_here" formatted="false">While you are here</string>
+    <string name="budget_daily_pace" formatted="false">Daily pace</string>
+    <string name="budget_pace_one" formatted="false">Spent so far, over the {count} day this trip has run.</string>
+    <string name="budget_pace_many" formatted="false">Spent so far, over the {count} days this trip has run.</string>
+    <string name="search_title" formatted="false">Remember a thing</string>
+    <string name="search_example_query" formatted="false">shoes · 1200 · THB · 21 Nov</string>
+    <string name="search_the_record" formatted="false">Search the record</string>
+    <string name="search_lede" formatted="false">Type a shop, a price, a currency, or a day. Everything you kept is in here - including the things you left without an amount. Try ‘taxi receipts from Tuesday’ or ‘meals over ₹1000’. Weekdays mean the most recent occurrence; amount filters use the stated currency.</string>
+    <string name="search_how_to_ask" formatted="false">how you can ask</string>
+    <string name="search_by_shop" formatted="false">By the shop</string>
+    <string name="search_example_shop" formatted="false">shoes</string>
+    <string name="search_by_figure" formatted="false">By the figure</string>
+    <string name="search_by_currency" formatted="false">By the currency</string>
+    <string name="search_by_day" formatted="false">By the day</string>
+    <string name="search_nothing" formatted="false">Nothing by that name.</string>
+    <string name="search_nothing_body" formatted="false">Try a price, the shop, or the day it happened. Search reads what you typed on the photograph, and what the recogniser read off it.</string>
+    <string name="search_kept_one" formatted="false">{count} kept</string>
+    <string name="search_kept_many" formatted="false">{count} kept</string>
+    <string name="search_open_result" formatted="false">Open this result</string>
+    <string name="paid_by" formatted="false">Paid by</string>
+    <string name="payment_cash" formatted="false">Cash</string>
+    <string name="payment_card" formatted="false">Card</string>
+    <string name="payment_not_specified" formatted="false">Not specified</string>
+    <string name="integrity_duplicate" formatted="false">Possible duplicate frame. A similar photo, amount and merchant were recorded nearby in time.</string>
+    <string name="integrity_magnitude" formatted="false">{factor}× your usual here. Check the decimal point against the receipt.</string>
+    <string name="integrity_receipt_required" formatted="false">{category} needs a receipt photo on this trip.</string>
+    <string name="integrity_not_counted" formatted="false">Not counted yet.</string>
+    <string name="integrity_accept" formatted="false">I checked the saved amount — count this expense separately</string>
+    <string name="integrity_review_note" formatted="false">Review applies to the saved figure. Save any correction first.</string>
+    <string name="photo_import_unavailable" formatted="false">Photo import is unavailable on this device.</string>
+    <string name="attach_receipt_photo" formatted="false">Attach receipt photo</string>
+    <string name="reimbursable" formatted="false">Reimbursable</string>
+    <string name="reimbursable_yes" formatted="false">yes</string>
+    <string name="reimbursable_no" formatted="false">no</string>
+    <string name="reimbursable_unspecified" formatted="false">unspecified</string>
+    <string name="join_eyebrow" formatted="false">a trip, shared</string>
+    <string name="join_lede" formatted="false">Type the code they read out. Sixteen characters, in groups of four.</string>
+    <string name="join_the_code" formatted="false">the code</string>
+    <string name="join_this_is_the_plan" formatted="false">this is the plan</string>
+    <string name="join_budget_word" formatted="false">budget</string>
+    <string name="join_what_to_call_it" formatted="false">what to call it here</string>
+    <string name="join_the_shared_trip" formatted="false">the shared trip</string>
+    <string name="join_this_trip" formatted="false">Join this trip</string>
+    <string name="join_copy_not_link" formatted="false">A code is a copy, not a link. The plan lands on this phone and stays yours — nothing here updates when theirs does.</string>
+    <string name="join_not_now" formatted="false">Not now</string>
+    <string name="code_problem_too_long" formatted="false">The code is too long.</string>
+    <string name="code_problem_type_first" formatted="false">Type or paste a code first.</string>
+    <string name="code_problem_trip_prefix" formatted="false">A trip code starts with AR1.</string>
+    <string name="code_problem_trip_length" formatted="false">A trip code is sixteen characters after AR1 — this one has {count}.</string>
+    <string name="code_problem_unknown_symbol" formatted="false">'{bad}' is not one of a code's characters.</string>
+    <string name="code_problem_trip_currency" formatted="false">The code names a currency that is not three letters.</string>
+    <string name="code_problem_mismatch" formatted="false">One character is wrong — check the code and try again.</string>
+    <string name="code_problem_paste_line" formatted="false">Paste the line they sent you.</string>
+    <string name="code_problem_ledger_prefix" formatted="false">A ledger code starts with AR2.</string>
+    <string name="code_problem_entry_currency" formatted="false">An entry names a currency that is not three letters.</string>
+    <string name="code_problem_line_damaged" formatted="false">Line {line} of the ledger is damaged.</string>
+    <string name="code_problem_stops_early" formatted="false">The line stops before its last entry — paste all of it.</string>
+    <string name="ledger_already_on_trip" formatted="false">That ledger is already on this trip.</string>
+    <string name="batch_title" formatted="false">Reconcile day</string>
+    <string name="batch_lede" formatted="false">Review these proposed figures together. One confirmation settles the {count} clear totals. Missing, ambiguous or flagged frames stay in sequence for individual review.</string>
+    <string name="batch_frame" formatted="false">Frame {id}</string>
+    <string name="batch_no_amount" formatted="false">No amount read</string>
+    <string name="batch_needs_integrity" formatted="false">Needs integrity review · not in this batch</string>
+    <string name="batch_proposed" formatted="false">Proposed for confirmation</string>
+    <string name="batch_still_reading" formatted="false">Still reading · not in this batch</string>
+    <string name="batch_needs_check" formatted="false">Needs an individual amount check · not in this batch</string>
+    <string name="batch_review_frame" formatted="false">Review this frame</string>
+    <string name="batch_confirm_one" formatted="false">Confirm {count} previewed total</string>
+    <string name="batch_confirm_many" formatted="false">Confirm {count} previewed totals</string>
+    <string name="batch_return" formatted="false">Return to the review sequence</string>
+    <string name="currency_outside_catalogue" formatted="false">a code outside the catalogue</string>
+    <string name="currency_nothing_matches" formatted="false">Nothing matches “{query}”. A photograph's own currency is still read from the receipt, whatever this list holds.</string>
+    <string name="currency_codes_count" formatted="false">the {count} codes the arithmetic reads</string>
+    <string name="currency_other_code_note" formatted="false">A receipt in any other code is still read and shown as it is; it simply cannot be a trip's own currency.</string>
+    <string name="currency_search_hint" formatted="false">Search by code or name</string>
+    <string name="camera_viewfinder" formatted="false">Camera viewfinder</string>
+    <string name="camera_ready" formatted="false">Camera ready</string>
+    <string name="camera_unavailable" formatted="false">Camera unavailable</string>
+    <string name="ocr_read_from_photo" formatted="false">Read from photo · strongest first</string>
+    <string name="photo_manual_no_photograph" formatted="false">Manual expense · no photograph</string>
+    <string name="illustration_twelfth" formatted="false">12 Nov · Warsaw</string>
+    <string name="illustration_eleventh" formatted="false">11 Nov · Warsaw</string>
+    <string name="card_closed_keepsake" formatted="false">CLOSED KEEPSAKE · READ-ONLY</string>
+    <string name="card_closing_ritual" formatted="false">NIGHTFALL CLOSING RITUAL</string>
+    <string name="card_live_record" formatted="false">LIVE JOURNEY RECORD</string>
+    <string name="card_close_the_trip" formatted="false">Close the trip</string>
+    <string name="card_the_trip_card" formatted="false">The Trip Card</string>
+    <string name="card_trip_summary" formatted="false">Trip summary</string>
+    <string name="card_lede_closed" formatted="false">Every figure below is frozen at the rate it carried when the journey closed.</string>
+    <string name="card_lede_closing" formatted="false">The shutter is paused. Settle or explicitly mark the remaining frames before sealing the card.</string>
+    <string name="card_lede_live" formatted="false">A live proof of your journey so far. Close the trip when the final day is settled to seal and export the card.</string>
+    <string name="card_settle_one" formatted="false">Settle {count} outstanding frame</string>
+    <string name="card_settle_many" formatted="false">Settle {count} outstanding frames</string>
+    <string name="card_close_unsettled_one" formatted="false">Close with {count} frame marked unsettled</string>
+    <string name="card_close_unsettled_many" formatted="false">Close with {count} frames marked unsettled</string>
+    <string name="card_close_all_settled" formatted="false">Close the trip · all frames settled</string>
+    <string name="card_cancel_closing" formatted="false">Cancel closing</string>
+    <string name="card_amendments" formatted="false">AMENDMENTS</string>
+    <string name="card_reason_for_reopening" formatted="false">Reason for reopening</string>
+    <string name="card_why_change" formatted="false">Why does the record need to change?</string>
+    <string name="card_reopen_trip" formatted="false">Reopen the trip and record the reason</string>
+    <string name="card_business_review" formatted="false">BUSINESS EXPENSE REVIEW</string>
+    <string name="card_before_you_submit" formatted="false">Before you submit</string>
+    <string name="card_review_optional" formatted="false">Review is optional and does not determine what your employer will reimburse. Only finished entries are checked.</string>
+    <string name="card_pending_one" formatted="false">{count} entry still needs review or settlement and may not appear in the expense spreadsheet.</string>
+    <string name="card_pending_many" formatted="false">{count} entries still need review or settlement and may not appear in the expense spreadsheet.</string>
+    <string name="card_no_missing" formatted="false">No missing details found in finished expenses.</string>
+    <string name="card_entries_one" formatted="false">{count} entry has details to check:</string>
+    <string name="card_entries_many" formatted="false">{count} entries have details to check:</string>
+    <string name="card_expense" formatted="false">Expense</string>
+    <string name="card_open_entry" formatted="false">Open entry</string>
+    <string name="card_save_spreadsheet" formatted="false">Save expense spreadsheet (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">Actual settled expenses only. Receipt photos are not embedded in the spreadsheet.</string>
+    <string name="card_preparing_pdf" formatted="false">Preparing PDF…</string>
+    <string name="card_save_pdf" formatted="false">Save PDF with receipts</string>
+    <string name="card_pdf_note" formatted="false">Includes actual settled expenses and their available receipt images. An unreadable photo stops the export.</string>
+    <string name="card_pdf_android_only" formatted="false">PDF with receipts is currently available on Android only. Export the local archive for receipt photos on other devices.</string>
+    <string name="card_keep_or_share" formatted="false">KEEP OR SHARE YOUR COPY</string>
+    <string name="card_files_local" formatted="false">Files are saved locally through your device; Ariadne never uploads them. CSV contains your entries only — treat merchant cells as plain text in spreadsheets.</string>
+    <string name="card_rendering_png" formatted="false">Rendering keepsake PNG…</string>
+    <string name="card_save_png" formatted="false">Save keepsake card PNG</string>
+    <string name="card_saved" formatted="false">Keepsake card saved.</string>
+    <string name="card_save_cancelled" formatted="false">Save cancelled.</string>
+    <string name="card_save_failed" formatted="false">Card could not be saved.</string>
+    <string name="card_save_csv" formatted="false">Save CSV</string>
+    <string name="card_save_text_ledger" formatted="false">Save text ledger</string>
+    <string name="card_text_copied" formatted="false">Text copied</string>
+    <string name="card_copy_text_ledger" formatted="false">Copy text ledger</string>
+    <string name="review_missing_amount" formatted="false">Missing amount or currency</string>
+    <string name="review_missing_category" formatted="false">Missing category</string>
+    <string name="review_no_photo" formatted="false">No receipt photo recorded</string>
+    <string name="review_not_settled" formatted="false">Not settled</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE LEDGER</string>
+    <string name="card_closed" formatted="false">CLOSED</string>
+    <string name="card_closing" formatted="false">CLOSING</string>
+    <string name="card_open" formatted="false">OPEN</string>
+    <string name="card_your_settled_total" formatted="false">Your settled total · {code}</string>
+    <string name="card_daily_pace" formatted="false">Daily pace</string>
+    <string name="card_frames_kept" formatted="false">Frames kept</string>
+    <string name="card_budget_room" formatted="false">Budget room</string>
+    <string name="card_over_fence" formatted="false">Over fence</string>
+    <string name="card_status" formatted="false">Status</string>
+    <string name="card_all_settled" formatted="false">All settled</string>
+    <string name="card_open_one" formatted="false">{count} open</string>
+    <string name="card_open_many" formatted="false">{count} open</string>
+    <string name="card_frames_summary" formatted="false">{frames} frames kept · {unsettled} unsettled · {deleted} deleted (audited)</string>
+    <string name="card_unconverted" formatted="false">Outside the base total · unconverted</string>
+    <string name="card_daily_rhythm" formatted="false">Daily rhythm · {code}</string>
+    <string name="card_chart_description" formatted="false">Daily spending chart; exact dates and figures below</string>
+    <string name="card_by_category" formatted="false">By category</string>
+    <string name="card_uncategorised" formatted="false">Uncategorised</string>
+    <string name="card_tender" formatted="false">Tender · settled amounts</string>
+    <string name="card_unspecified" formatted="false">Unspecified</string>
+    <string name="card_unsettled_frames" formatted="false">Unsettled frames · {count}</string>
+    <string name="card_amount_missing" formatted="false">amount missing</string>
+    <string name="card_integrity_needed" formatted="false">integrity review needed</string>
+    <string name="card_not_settled" formatted="false">not settled</string>
+    <string name="card_companions" formatted="false">Companions · quoted beside yours, never summed</string>
+    <string name="card_solo_ledger" formatted="false">Solo ledger — no companion share codes pasted.</string>
+    <string name="card_audit_trail" formatted="false">Audit trail</string>
+    <string name="audit_begin_close" formatted="false">begin close</string>
+    <string name="audit_finish_settled" formatted="false">finish settled</string>
+    <string name="audit_finish_unsettled" formatted="false">finish unsettled</string>
+    <string name="audit_cancel_close" formatted="false">cancel close</string>
+    <string name="audit_reopen" formatted="false">reopen</string>
+    <string name="audit_deleted" formatted="false">deleted</string>
+    <string name="card_kept_locally" formatted="false">Kept locally on device</string>
+</resources>

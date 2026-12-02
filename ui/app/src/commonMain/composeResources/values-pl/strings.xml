@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">Nadchodzące</string>
+    <string name="waiting" formatted="false">Oczekuje</string>
+    <string name="waiting_count" formatted="false">{count} oczekuje</string>
+    <string name="kept" formatted="false">Zachowane</string>
+    <string name="open" formatted="false">Otwarta</string>
+    <string name="closed" formatted="false">Zamknięta</string>
+    <string name="today" formatted="false">Dzisiaj</string>
+    <string name="days" formatted="false">Dni</string>
+    <string name="day_count" formatted="false">{count} dni</string>
+    <string name="this_trip" formatted="false">Ta podróż</string>
+    <string name="all_trips" formatted="false">Wszystkie podróże</string>
+    <string name="no_rate_here" formatted="false">Jeszcze brak wyceny w domu</string>
+    <string name="spent_so_far" formatted="false">Wydane do tej pory</string>
+    <string name="trip_total" formatted="false">Suma podróży</string>
+    <string name="something_went_wrong" formatted="false">Coś poszło nie tak. Spróbuj ponownie.</string>
+    <string name="nothing_kept_yet" formatted="false">Nic jeszcze nie zachowano</string>
+    <string name="nothing_kept_today" formatted="false">nic dziś nie zachowano</string>
+    <string name="rail_closed_days" formatted="false">{count} zamkniętych</string>
+    <string name="day_closed_nothing" formatted="false">Dzień zamknięty · nic nie zachowano</string>
+    <string name="day_closed_kept" formatted="false">Dzień zamknięty · {count} zachowanych</string>
+    <string name="day_kept_waiting" formatted="false">{kept} zachowanych · {waiting} oczekuje</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept} zachowanych · nic nie oczekuje</string>
+    <string name="home_somewhere_new" formatted="false">Gdzieś nowego</string>
+    <string name="home_choose_trip" formatted="false">Wybierz podróż</string>
+    <string name="home_tagline" formatted="false">Planuj · Śledź · Wydawaj</string>
+    <string name="home_create_trip" formatted="false">Utwórz podróż</string>
+    <string name="home_open_register" formatted="false">Otwórz rejestr podróży</string>
+    <string name="home_no_trips_body" formatted="false">Podróż od pierwszego dnia do ostatniego. Teraz zdjęcia; wieczorem liczby.</string>
+    <string name="home_all_trips_closed_body" formatted="false">Wszystkie podróże na tym urządzeniu są zamknięte. Otwórz jedną z rejestru albo zacznij kolejną.</string>
+    <string name="home_trip_closed_body" formatted="false">Ta podróż jest zamknięta. Niczego nowego nie można do niej dopisać; zapis i karta zostają takie, jakie były.</string>
+    <string name="home_see_card" formatted="false">Zobacz kartę</string>
+    <string name="home_the_register" formatted="false">Rejestr</string>
+    <string name="home_trip_not_started" formatted="false">Podróż jeszcze się nie zaczęła</string>
+    <string name="home_day_of_trip" formatted="false">Dzień {day} z {total}</string>
+    <string name="home_trip_days" formatted="false">{count} dni</string>
+    <string name="home_add_manually" formatted="false">Dodaj wydatek ręcznie</string>
+    <string name="home_voice_note" formatted="false">Notatka głosowa</string>
+    <string name="home_voice_hint" formatted="false">Powiedz wydatek zamiast go wpisywać</string>
+    <string name="home_the_trip" formatted="false">Podróż</string>
+    <string name="home_trips_row" formatted="false">Podróże</string>
+    <string name="home_register_count" formatted="false">{count} w rejestrze</string>
+    <string name="home_the_register_lower" formatted="false">rejestr</string>
+    <string name="home_days_closed" formatted="false">{closed} z {total} dni zamkniętych</string>
+    <string name="home_the_record" formatted="false">Zapis</string>
+    <string name="home_nothing_kept_today" formatted="false">nic dziś nie zachowano</string>
+    <string name="home_kept_today" formatted="false">{count} zachowanych dziś</string>
+    <string name="home_search_what_you_kept" formatted="false">Szukaj w tym, co zachowałeś</string>
+    <string name="home_search_caption" formatted="false">po sklepie, cenie, dniu</string>
+    <string name="home_recent_entries" formatted="false">Ostatnie wpisy</string>
+    <string name="home_across_this_trip" formatted="false">w tej podróży</string>
+    <string name="home_no_entries_body" formatted="false">Nie zapisano jeszcze żadnych wydatków. Dotknij migawki poniżej, aby sfotografować paragon, albo dodaj wydatek ręcznie powyżej.</string>
+    <string name="home_open_this_photograph" formatted="false">Otwórz to zdjęcie</string>
+    <string name="home_open_photo_named" formatted="false">{title}, {date} — otwórz</string>
+    <string name="home_privacy_line" formatted="false">Bez konta. Bez synchronizacji. Zapis zostaje tutaj.</string>
+    <string name="home_budget_line" formatted="false">z budżetu {total} · zostało {rest}</string>
+    <string name="home_budget_over" formatted="false">z budżetu {total} · przekroczone o {over}</string>
+    <string name="home_day_count" formatted="false">{count} tego dnia</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} w domu</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">{count} bez zapisanego kursu</string>
+    <string name="timeline_title" formatted="false">Oś czasu</string>
+    <string name="timeline_lede" formatted="false">Podróż i każdy jej dzień.</string>
+    <string name="timeline_run_of_days" formatted="false">podróż jako ciąg dni</string>
+    <string name="timeline_open" formatted="false">otwarte</string>
+    <string name="timeline_no_days_body" formatted="false">Podróż nie ma dni, dopóki nie ma dat.</string>
+    <string name="timeline_start_trip" formatted="false">Zacznij podróż</string>
+    <string name="timeline_upcoming" formatted="false">Nadchodzące · {count} dni</string>
+    <string name="timeline_days_closed" formatted="false">{closed} z {total} dni zamkniętych</string>
+    <string name="timeline_progress" formatted="false">Dzień {day} z {total} · {counted} policzonych · {closed} zamkniętych</string>
+    <string name="timeline_calendar" formatted="false">{label}. Postęp kalendarza.</string>
+    <string name="timeline_days_heading" formatted="false">Dni</string>
+    <string name="timeline_trip_ended" formatted="false">Ta podróż się zakończyła</string>
+    <string name="stats_insights" formatted="false">Spostrzeżenia</string>
+    <string name="stats_spending" formatted="false">Wydatki</string>
+    <string name="stats_every_trip_on_device" formatted="false">Każda podróż na tym urządzeniu · {currency}</string>
+    <string name="stats_loading" formatted="false">Wczytywanie wydatków…</string>
+    <string name="stats_switch_to_all" formatted="false">Przełącz na wszystkie podróże</string>
+    <string name="stats_switch_to_this" formatted="false">Przełącz na tę podróż</string>
+    <string name="stats_busiest_day" formatted="false">Najbardziej zajęty dzień</string>
+    <string name="stats_no_day_with_figure" formatted="false">Jeszcze żaden dzień z kwotą</string>
+    <string name="stats_on_day" formatted="false">{amount} dnia {day}</string>
+    <string name="stats_largest_expense" formatted="false">Największy wydatek</string>
+    <string name="stats_days_in_view" formatted="false">Dni w tym widoku</string>
+    <string name="stats_trips_on_device" formatted="false">Podróże na urządzeniu</string>
+    <string name="stats_days_with_spending" formatted="false">Dni z wydatkami</string>
+    <string name="stats_of_total_days" formatted="false">{withSpend} z {total} dni</string>
+    <string name="stats_export" formatted="false">Eksport</string>
+    <string name="stats_a_local_copy" formatted="false">lokalna kopia</string>
+    <string name="stats_keep_a_copy" formatted="false">Zachowaj kopię tego zapisu</string>
+    <string name="stats_export_body" formatted="false">Archiwum ZIP każdej podróży, zdjęcia paragonu i kursu na tym urządzeniu. Nie jest szyfrowane i wychodzi tylko wtedy, gdy je gdzieś zapiszesz.</string>
+    <string name="stats_export_archive" formatted="false">Eksportuj archiwum</string>
+    <string name="stats_restore" formatted="false">Przywróć</string>
+    <string name="stats_no_finished_body" formatted="false">Nie ma jeszcze ukończonych wydatków. Potwierdź wydatek w dowolnej podróży, a podział wydatków pojawi się tutaj.</string>
+    <string name="stats_all_time_total" formatted="false">Suma od początku</string>
+    <string name="stats_period_total" formatted="false">Suma okresu</string>
+    <string name="stats_daily_pace" formatted="false">Tempo dzienne</string>
+    <string name="stats_over_one_day" formatted="false">w ciągu 1 dnia tego okresu</string>
+    <string name="stats_over_days" formatted="false">w ciągu {count} dni tego okresu</string>
+    <string name="stats_photos_no_amount_one" formatted="false">1 zdjęcie nie ma jeszcze kwoty</string>
+    <string name="stats_photos_no_amount_many" formatted="false">{count} zdjęć nie ma jeszcze kwoty</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">W zapisie nic nie brakuje — kwota po prostu nie została jeszcze zapisana.</string>
+    <string name="stats_add_amount" formatted="false">Dodaj kwotę</string>
+    <string name="stats_rate_one" formatted="false">1 kwota wymaga kursu wymiany</string>
+    <string name="stats_rate_many" formatted="false">{count} kwot wymaga kursu wymiany</string>
+    <string name="stats_rate_detail_one" formatted="false">Jest prowadzona w {code} i nie wchodzi do sumy {target} powyżej, dopóki kurs nie zostanie zapisany.</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes} nie wchodzą do sumy {target} powyżej, dopóki kursy nie zostaną zapisane.</string>
+    <string name="stats_set_a_rate" formatted="false">Ustaw kurs</string>
+    <string name="stats_no_recorded_dates" formatted="false">Brak zapisanych dat</string>
+    <string name="stats_budget_title" formatted="false">Budżet: {name}</string>
+    <string name="stats_current_trip" formatted="false">Bieżąca podróż · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">Wydano {spent} z {budget}</string>
+    <string name="stats_left" formatted="false">zostało {amount}</string>
+    <string name="stats_over" formatted="false">przekroczone o {amount}</string>
+    <string name="stats_by_category" formatted="false">Według kategorii</string>
+    <string name="stats_share_of" formatted="false">Udział wydatków w {currency} w tym okresie</string>
+    <string name="stats_categories_await_rate" formatted="false">Sumy kategorii pojawią się, gdy kursy zostaną zapisane dla {count} nieprzeliczonych kwot.</string>
+    <string name="stats_no_expenses_period" formatted="false">Brak wydatków w tym okresie. Kategorie pojawią się tutaj, gdy wydatek zostanie potwierdzony.</string>
+    <string name="stats_all_uncategorised" formatted="false">Każda kwota w tym okresie jest bez kategorii, więc nie ma czego porównywać.</string>
+    <string name="stats_choose_categories" formatted="false">Wybierz kategorie</string>
+    <string name="stats_uncategorised" formatted="false">Bez kategorii</string>
+    <string name="stats_entry_one" formatted="false">1 wpis</string>
+    <string name="stats_entries_many" formatted="false">{count} wpisów</string>
+    <string name="stats_by_currency" formatted="false">Według waluty</string>
+    <string name="stats_original_currencies" formatted="false">Kwoty tak, jak zapłacono w walucie oryginalnej</string>
+    <string name="stats_expense_one" formatted="false">1 wydatek</string>
+    <string name="stats_expenses_many" formatted="false">{count} wydatków</string>
+    <string name="stats_day_by_day" formatted="false">Dzień po dniu</string>
+    <string name="stats_monthly" formatted="false">Miesięcznie · ostatnie 12 miesięcy · {currency}</string>
+    <string name="stats_daily" formatted="false">Dziennie · {currency}</string>
+    <string name="more_title" formatted="false">Więcej</string>
+    <string name="more_lede" formatted="false">Wszystko o tym notesie poza samym notesem.</string>
+    <string name="more_open_settings" formatted="false">Otwórz ustawienia i profil</string>
+    <string name="more_trips_row" formatted="false">Podróże</string>
+    <string name="more_trips_on_device" formatted="false">{count} na tym urządzeniu</string>
+    <string name="more_categories_row" formatted="false">Kategorie</string>
+    <string name="more_categories_caption" formatted="false">Pod co trafiają twoje pieniądze</string>
+    <string name="more_language_row" formatted="false">Język i waluta</string>
+    <string name="more_language_caption" formatted="false">Jedna waluta dla wszystkich sum</string>
+    <string name="more_reminder_row" formatted="false">Wieczorne przypomnienie</string>
+    <string name="more_reminder_on" formatted="false">Włączone o {clock}</string>
+    <string name="more_reminder_off" formatted="false">Wyłączone — nic nie opuszcza tego telefonu</string>
+    <string name="more_export_row" formatted="false">Eksport i kopia</string>
+    <string name="more_export_caption" formatted="false">Także w Wydatkach, obok sum</string>
+    <string name="more_how_row" formatted="false">Jak działa Ariadne</string>
+    <string name="more_how_caption" formatted="false">Rytuał, zapis i to, czego nie zrobi</string>
+    <string name="more_privacy_row" formatted="false">Prywatność</string>
+    <string name="more_privacy_caption" formatted="false">Nic nie opuszcza tego telefonu</string>
+    <string name="more_terms_row" formatted="false">Warunki korzystania</string>
+    <string name="more_terms_caption" formatted="false">Czym ta aplikacja jest, a czym nie</string>
+    <string name="more_version" formatted="false">Ariadne {version}</string>
+    <string name="more_made_for" formatted="false">Dla jednej podróży naraz</string>
+    <string name="more_feedback_title" formatted="false">Powiedz nam, jak było</string>
+    <string name="more_feedback_no_account" formatted="false">bez konta</string>
+    <string name="more_feedback_body" formatted="false">Ariadne nie ma serwera, więc ta notatka jest kopiowana, abyś mógł wkleić ją, gdzie chcesz. Nic nie jest dołączone: ani podróże, ani kwoty, ani zdjęcia.</string>
+    <string name="more_the_note" formatted="false">Notatka</string>
+    <string name="more_placeholder" formatted="false">Co się stało i czego oczekiwałeś</string>
+    <string name="more_clear" formatted="false">Wyczyść</string>
+    <string name="more_copy" formatted="false">Kopiuj notatkę</string>
+    <string name="more_copied" formatted="false">Skopiowano</string>
+    <string name="more_copied_thanks" formatted="false">Skopiowano. Notatki „{topic}” są czytane, gdy przychodzą — dziękujemy.</string>
+    <string name="feedback_problem" formatted="false">Problem</string>
+    <string name="feedback_suggestion" formatted="false">Sugestia</string>
+    <string name="feedback_question" formatted="false">Pytanie</string>
+    <string name="more_no_trip_open" formatted="false">Żadna podróż nie jest otwarta</string>
+    <string name="more_start_one" formatted="false">Zacznij jedną, a zapis się zacznie</string>
+    <string name="add_title" formatted="false">Dodaj wydatek</string>
+    <string name="add_day_record" formatted="false">Zapis dnia</string>
+    <string name="add_your_journey" formatted="false">Twoja podróż</string>
+    <string name="add_no_trip" formatted="false">Utwórz lub otwórz podróż, zanim dodasz wydatek.</string>
+    <string name="add_closed_trip" formatted="false">Ta podróż jest zamykana albo zamknięta. Otwórz ją ponownie lub anuluj zamykanie, zanim dodasz wydatek.</string>
+    <string name="add_open_your_trips" formatted="false">Otwórz swoje podróże</string>
+    <string name="add_amount" formatted="false">Kwota</string>
+    <string name="add_currency" formatted="false">Waluta</string>
+    <string name="add_choose_currency" formatted="false">Wybierz walutę wydatku</string>
+    <string name="add_voice_hint" formatted="false">Powiedz kwotę lub notatkę</string>
+    <string name="add_back" formatted="false">Wróć do ręcznego wpisu</string>
+    <string name="add_another_currency" formatted="false">Inna waluta</string>
+    <string name="add_voice_unavailable" formatted="false">Angielski głos offline jest w wersji na Androida. Notatkę możesz wpisać tutaj.</string>
+    <string name="add_note_too_long" formatted="false">Twoja notatka ma ponad 2000 znaków. Popraw ją przed zapisaniem; żadne słowo nie zostało odrzucone.</string>
+    <string name="add_no_voice" formatted="false">Nie dodano notatki głosowej. Możesz spróbować ponownie albo wpisać.</string>
+    <string name="label_merchant" formatted="false">Sprzedawca</string>
+    <string name="label_note" formatted="false">Notatka</string>
+    <string name="label_date" formatted="false">Data</string>
+    <string name="label_save" formatted="false">Zapisz</string>
+    <string name="label_cancel" formatted="false">Anuluj</string>
+    <string name="label_done" formatted="false">Gotowe</string>
+    <string name="category_food" formatted="false">Jedzenie</string>
+    <string name="category_transport" formatted="false">Transport</string>
+    <string name="category_lodging" formatted="false">Nocleg</string>
+    <string name="category_shopping" formatted="false">Zakupy</string>
+    <string name="category_entertainment" formatted="false">Rozrywka</string>
+    <string name="category_other" formatted="false">Inne</string>
+    <string name="category_tickets" formatted="false">Bilety</string>
+    <string name="window_seven" formatted="false">7 dni</string>
+    <string name="window_thirty" formatted="false">30 dni</string>
+    <string name="window_all" formatted="false">Cały czas</string>
+    <string name="unit_day" formatted="false">dzień</string>
+    <string name="unit_days" formatted="false">dni</string>
+    <string name="unit_expense" formatted="false">wydatek</string>
+    <string name="unit_expenses" formatted="false">wydatków</string>
+    <string name="english_only_notice" formatted="false">Ten ekran jest jeszcze po angielsku. Główny przepływ — Start, Oś czasu, Wydatki, Więcej i Dodaj wydatek — jest przetłumaczony.</string>
+    <string name="settings_title" formatted="false">Ustawienia</string>
+    <string name="settings_appearance" formatted="false">Wygląd</string>
+    <string name="settings_theme" formatted="false">Motyw</string>
+    <string name="settings_profile" formatted="false">Profil i preferencje</string>
+    <string name="settings_identity_money" formatted="false">Tożsamość i pieniądze</string>
+    <string name="settings_display_name" formatted="false">Wyświetlana nazwa</string>
+    <string name="settings_set_name" formatted="false">Ustaw nazwę</string>
+    <string name="settings_your_name" formatted="false">Twoje imię</string>
+    <string name="settings_shared_home" formatted="false">Wspólne dla wszystkich podróży i statystyk wydatków</string>
+    <string name="settings_trip_base" formatted="false">Waluta bazowa podróży</string>
+    <string name="settings_trip_totals" formatted="false">Sumy bieżącej podróży</string>
+    <string name="settings_evening_reminder" formatted="false">Wieczorne przypomnienie</string>
+    <string name="settings_off" formatted="false">Wył.</string>
+    <string name="settings_interface" formatted="false">Interfejs</string>
+    <string name="settings_exchange_rates" formatted="false">Kursy walut</string>
+    <string name="settings_manual_rates" formatted="false">Stałe szacunki referencyjne</string>
+    <string name="settings_saved_rates" formatted="false">Dostępne kursy</string>
+    <string name="settings_no_foreign_rates" formatted="false">Dla tych walut nie ma dostępnego stałego kursu</string>
+    <string name="settings_edit" formatted="false">Edytuj</string>
+    <string name="settings_hide" formatted="false">Ukryj</string>
+    <string name="settings_already_base" formatted="false">Dotąd wszystko jest już w walucie bazowej.</string>
+    <string name="settings_no_rate_used" formatted="false">Brak zapisanego kursu; ta waluta nie jest przeliczana</string>
+    <string name="settings_no_rate" formatted="false">Brak zapisanego kursu</string>
+    <string name="settings_rate_dated" formatted="false">Kurs z dnia {date}</string>
+    <string name="settings_set_rate" formatted="false">Ustaw kurs</string>
+    <string name="settings_change" formatted="false">Zmień</string>
+    <string name="settings_rate" formatted="false">kurs</string>
+    <string name="settings_set" formatted="false">Ustaw</string>
+    <string name="settings_not_number" formatted="false">to nie jest liczba</string>
+    <string name="settings_local_data" formatted="false">Dane lokalne</string>
+    <string name="settings_private_device" formatted="false">Prywatne na urządzeniu</string>
+    <string name="settings_stored_on_device" formatted="false">Zapisane na urządzeniu</string>
+    <string name="settings_export_archive" formatted="false">Eksportuj archiwum (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">Ostatnia diagnostyka</string>
+    <string name="settings_current_trip" formatted="false">Bieżąca podróż</string>
+    <string name="settings_no_trip" formatted="false">Brak podróży</string>
+    <string name="settings_no_trip_open" formatted="false">Brak otwartej podróży</string>
+    <string name="settings_trip_overview" formatted="false">Podgląd podróży</string>
+    <string name="settings_settled_card" formatted="false">Karta rozliczonej podróży</string>
+    <string name="settings_view" formatted="false">Pokaż</string>
+    <string name="settings_continue_closing" formatted="false">Kontynuuj zamykanie podróży</string>
+    <string name="settings_close_trip" formatted="false">Zamknij podróż</string>
+    <string name="settings_settle" formatted="false">Rozlicz</string>
+    <string name="settings_delete_this_trip" formatted="false">Usuń tę podróż</string>
+    <string name="settings_delete_trip" formatted="false">Usuń podróż</string>
+    <string name="settings_delete_description" formatted="false">Trwale usuwa wpisy i zdjęcia tej podróży z tego urządzenia.</string>
+    <string name="settings_confirm_delete" formatted="false">Potwierdź trwałe usunięcie</string>
+    <string name="settings_export_before_delete" formatted="false">Najpierw wyeksportuj archiwum ZIP, jeśli możesz chcieć odzyskać tę podróż.</string>
+    <string name="settings_delete_permanently" formatted="false">Usuń trwale</string>
+    <string name="settings_keep_trip" formatted="false">Zachowaj podróż</string>
+    <string name="settings_paper" formatted="false">Papier</string>
+    <string name="settings_night" formatted="false">Noc</string>
+    <string name="settings_system" formatted="false">System</string>
+    <string name="settings_paper_note" formatted="false">Ciepły papier w każdym świetle</string>
+    <string name="settings_night_note" formatted="false">Nocny papier do ciemnych kabin i wieczornego przeglądu</string>
+    <string name="settings_system_note" formatted="false">Zgodnie z jasnym lub ciemnym motywem urządzenia</string>
+    <string name="settings_back_more" formatted="false">Wróć do Więcej</string>
+    <string name="settings_lede" formatted="false">Wygląd, język, waluty i dane lokalne.</string>
+    <string name="settings_on_device" formatted="false">Tylko na urządzeniu</string>
+    <string name="settings_no_account" formatted="false">Bez konta · bez synchronizacji</string>
+    <string name="settings_trip_singular" formatted="false">{count} podróż · {entries} bieżące wpisy</string>
+    <string name="settings_trips_plural" formatted="false">{count} podróże · {entries} bieżące wpisy</string>
+    <string name="settings_edit_accessible" formatted="false">Edytuj: {label}</string>
+    <string name="settings_currency_choose" formatted="false">Wybierz walutę</string>
+    <string name="settings_currency_search" formatted="false">Szukaj według kodu lub nazwy</string>
+    <string name="settings_currency_search_a11y" formatted="false">Szukaj walut</string>
+    <string name="settings_currency_codes" formatted="false">{count} kody obsługiwane przez obliczenia</string>
+    <string name="settings_currency_no_match" formatted="false">Brak wyników dla „{query}”. Waluta na zdjęciu nadal zostanie odczytana z paragonu.</string>
+    <string name="settings_currency_other_receipt" formatted="false">Paragon w innym kodzie też zostanie odczytany, ale ta waluta nie może być walutą podróży.</string>
+    <string name="settings_currency_choose_code" formatted="false">Wybierz {code}</string>
+    <string name="settings_another_currency" formatted="false">Inna waluta</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count} kurs waluty dostępny</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count} kursy walut dostępne</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">Stałe szacunki oparte na INR; bez aktualizacji online. Możesz wprowadzić ręczną korektę.</string>
+    <string name="trips_new_button" formatted="false">+ Nowa podróż</string>
+    <string name="trips_title" formatted="false">Twoje podróże</string>
+    <string name="trips_lede" formatted="false">Aktywne i rozliczone podróże na tym urządzeniu.</string>
+    <string name="trips_first_journey" formatted="false">Tutaj zaczyna się Twoja pierwsza podróż.</string>
+    <string name="trips_past_empty" formatted="false">Zamknięte podróże są tu archiwizowane wraz z rozliczonymi sumami.</string>
+    <string name="trips_other_empty" formatted="false">Nadaj podróży nazwę i daty. Wszystkie paragony i notatki pozostaną razem.</string>
+    <string name="trips_start_action" formatted="false">Rozpocznij podróż</string>
+    <string name="trips_filter_empty" formatted="false">Brak podróży: {filter}.</string>
+    <string name="trips_back_action" formatted="false">Wróć do podróży</string>
+    <string name="trips_open_days" formatted="false">Otwarte dni</string>
+    <string name="trips_loading_open_days" formatted="false">Wczytywanie otwartych dni</string>
+    <string name="trips_budget_currency" formatted="false">Budżet · {currency}</string>
+    <string name="trips_not_set" formatted="false">nie ustawiono</string>
+    <string name="home_empty_records" formatted="false">Zapisane zdjęcia i ręcznie dodane wydatki pojawią się tutaj.</string>
+    <string name="timeline_review_today" formatted="false">Sprawdź dziś</string>
+    <string name="timeline_upcoming_day" formatted="false">Nadchodzący dzień</string>
+    <string name="timeline_no_expenses" formatted="false">Brak wydatków</string>
+    <string name="timeline_waiting_today" formatted="false">oczekujące dziś</string>
+    <string name="timeline_recent_records" formatted="false">Ostatnie wpisy</string>
+    <string name="timeline_take_photo" formatted="false">Zrób zdjęcie</string>
+    <string name="nav_add_voice_expense" formatted="false">Dodaj wydatek głosem</string>
+    <string name="nav_closed_trip_camera" formatted="false">Zamknięta podróż nie przyjmuje zdjęć</string>
+    <string name="nav_take_photo" formatted="false">Zrób zdjęcie</string>
+    <string name="nav_search" formatted="false">Szukaj paragonów i wydatków</string>
+    <string name="nav_manage_trips" formatted="false">Przełącz lub zarządzaj podróżami</string>
+    <string name="stats_average_pace" formatted="false">przez {count} dni</string>
+    <string name="stats_all_time_unconverted" formatted="false">{count} nieprzeliczone</string>
+    <string name="stats_unconverted_amount_one" formatted="false">Kwota bez zapisanego kursu ({count}) jest pominięta w tej sumie.</string>
+    <string name="stats_unconverted_amount_many" formatted="false">Kwoty bez zapisanego kursu ({count}) są pominięte w tej sumie.</string>
+    <string name="stats_trip_budget" formatted="false">Budżet: {trip}</string>
+    <string name="stats_current_trip_currency" formatted="false">Bieżąca podróż · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">Wydano {spent} z {budget}</string>
+    <string name="stats_budget_left" formatted="false">Pozostało {amount}</string>
+    <string name="stats_budget_over" formatted="false">Przekroczono o {amount}</string>
+    <string name="stats_share_currency" formatted="false">Udział wydatków w {currency} w tym okresie</string>
+    <string name="stats_category_await_one" formatted="false">Sumy kategorii pojawią się po zapisaniu kursu dla nieprzeliczonej kwoty ({count}).</string>
+    <string name="stats_category_await_many" formatted="false">Sumy kategorii pojawią się po zapisaniu kursów dla {count} nieprzeliczonych kwot.</string>
+    <string name="stats_no_categories" formatted="false">Brak wydatków w tym okresie. Kategorie pojawią się po zatwierdzeniu wydatku.</string>
+    <string name="nav_shutter_waiting" formatted="false">Zrób zdjęcie. {count} do sprawdzenia w tej podróży</string>
+    <string name="nav_waiting_photos" formatted="false">{count} oczekujące zdjęcia</string>
+    <string name="more_journey_prefs" formatted="false">Twoja podróż, ustawienia i nie tylko.</string>
+    <string name="more_quick_access_now" formatted="false">Szybki dostęp</string>
+    <string name="more_jump_right_in" formatted="false">Przejdź od razu do działania</string>
+    <string name="more_no_open_trip_now" formatted="false">Brak otwartej podróży</string>
+    <string name="more_register_ready" formatted="false">Twój rejestr podróży będzie gotowy, gdy Ty będziesz</string>
+    <string name="more_open_trips_now" formatted="false">Otwórz podróże</string>
+    <string name="more_open_current_trip" formatted="false">Otwórz bieżącą podróż</string>
+    <string name="more_travel_book" formatted="false">TWÓJ DZIENNIK PODRÓŻY</string>
+    <string name="more_last_journey" formatted="false">OSTATNIA PODRÓŻ</string>
+    <string name="more_current_journey" formatted="false">BIEŻĄCA PODRÓŻ</string>
+    <string name="more_view_details" formatted="false">Zobacz szczegóły ›</string>
+    <string name="more_view" formatted="false">ZOBACZ</string>
+    <string name="more_details" formatted="false">Szczegóły</string>
+    <string name="more_on_device" formatted="false">Na tym urządzeniu</string>
+    <string name="more_settings_profile_now" formatted="false">Ustawienia i profil</string>
+    <string name="more_settings_profile_desc" formatted="false">Waluty, wygląd i Twoje imię</string>
+    <string name="more_reminders_now" formatted="false">Przypomnienia</string>
+    <string name="more_reminder_at" formatted="false">Wieczorne przypomnienie · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">Wieczorne przypomnienie jest wyłączone</string>
+    <string name="more_export_restore" formatted="false">Eksportuj lub przywróć zapis</string>
+    <string name="more_export_restore_desc" formatted="false">Zapisz lub zaimportuj lokalne archiwum ZIP</string>
+    <string name="more_privacy_boundaries_now" formatted="false">Brak konta Ariadne i synchronizacji z kontem. Usługi opcjonalne i eksport mają własne zasady prywatności.</string>
+    <string name="more_no_photo_expense" formatted="false">Wpisz kwotę bez zdjęcia</string>
+    <string name="more_no_photo_needed" formatted="false">Zdjęcie nie jest potrzebne</string>
+    <string name="more_your_journey" formatted="false">Twoja podróż</string>
+    <string name="more_trip_currency" formatted="false">{place} · waluta podróży: {currency}</string>
+    <string name="date_jan" formatted="false">sty</string>
+    <string name="date_feb" formatted="false">lut</string>
+    <string name="date_mar" formatted="false">mar</string>
+    <string name="date_apr" formatted="false">kwi</string>
+    <string name="date_may" formatted="false">maj</string>
+    <string name="date_jun" formatted="false">cze</string>
+    <string name="date_jul" formatted="false">lip</string>
+    <string name="date_aug" formatted="false">sie</string>
+    <string name="date_sep" formatted="false">wrz</string>
+    <string name="date_oct" formatted="false">paź</string>
+    <string name="date_nov" formatted="false">lis</string>
+    <string name="date_dec" formatted="false">gru</string>
+    <string name="date_long_pattern" formatted="false">{day} {month} {year}</string>
+    <string name="date_short_pattern" formatted="false">{day} {month}</string>
+    <string name="date_range_pattern" formatted="false">{start} – {end}</string>
+    <string name="date_mon" formatted="false">pon.</string>
+    <string name="date_tue" formatted="false">wt.</string>
+    <string name="date_wed" formatted="false">śr.</string>
+    <string name="date_thu" formatted="false">czw.</string>
+    <string name="date_fri" formatted="false">pt.</string>
+    <string name="date_sat" formatted="false">sob.</string>
+    <string name="date_sun" formatted="false">niedz.</string>
+    <string name="date_filing_today" formatted="false">Przypisz: dziś, {date}</string>
+    <string name="date_filing_other" formatted="false">Przypisz: {date}</string>
+    <string name="platform_storage_android" formatted="false">Rejestry podróży, zdjęcia i notatki pozostają w prywatnej pamięci aplikacji Ariadne na tym urządzeniu. Nic nie jest synchronizowane. Odinstalowanie usuwa te dane; wcześniej wyeksportuj ZIP, aby zachować kopię.</string>
+    <string name="platform_storage_ios" formatted="false">Rejestry podróży są w lokalnej bazie aplikacji. Zdjęcia są w prywatnym Application Support i nie trafiają do kopii iCloud. Nic nie jest synchronizowane. Przed odinstalowaniem wyeksportuj ZIP.</string>
+    <string name="platform_storage_desktop" formatted="false">Podróże i kursy są w lokalnym folderze .ariadne, a zdjęcia obok niego. Nic nie jest synchronizowane. Folder może pozostać po odinstalowaniu; wyeksportuj ZIP, aby wykonać kopię lub przenieść dane.</string>
+    <string name="platform_storage_browser" formatted="false">Ta przeglądarka lokalnie przechowuje dane podróży i zdjęcia paragonów. Usunięcie danych witryny kasuje rejestr; wyeksportuj ZIP, aby zachować osobną kopię.</string>
+    <string name="platform_storage_preview" formatted="false">Ten podgląd przechowuje dane w pamięci tylko na czas tej sesji.</string>
+    <string name="platform_manual_rates" formatted="false">Kursy walut wpisuje się ręcznie i przechowuje na tym urządzeniu. Ariadne nie aktualizuje ich automatycznie.</string>
+    <string name="feedback_card_title" formatted="false">Pomóż nam ulepszyć aplikację</string>
+    <string name="feedback_card_prompt" formatted="false">Coś jest niejasne, nie działa lub czegoś brakuje? Napisz notatkę, którą możesz sprawdzić przed udostępnieniem.</string>
+    <string name="feedback_something_else" formatted="false">Coś innego</string>
+    <string name="feedback_your_note" formatted="false">Twoja notatka</string>
+    <string name="feedback_prompt_hint" formatted="false">Co się stało? Co by pomogło?</string>
+    <string name="feedback_copied_ready" formatted="false">Skopiowano — gotowe do wklejenia</string>
+    <string name="feedback_copy" formatted="false">Kopiuj opinię</string>
+    <string name="feedback_privacy_note" formatted="false">Nic nie jest wysyłane automatycznie. Nazwy podróży, kwoty ani zdjęcia nie są dołączane. Wklej notatkę w wybranym kanale.</string>
+    <string name="feedback_topic_accessible" formatted="false">Temat opinii: {topic}</string>
+    <string name="trips_eyebrow" formatted="false">Rejestr</string>
+    <string name="trips_ongoing" formatted="false">Trwająca</string>
+    <string name="trips_past" formatted="false">Zakończona</string>
+    <string name="trips_status_closing" formatted="false">Zamykana</string>
+    <string name="trips_current_trip" formatted="false">bieżąca podróż</string>
+    <string name="trips_open_days_count" formatted="false">{count} otwartych dni</string>
+    <string name="trips_budget_amount" formatted="false">Budżet · {amount}</string>
+    <string name="open_name" formatted="false">Otwórz {name}</string>
+    <string name="trips_filter_empty_all" formatted="false">Brak podróży.</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">Brak trwających podróży.</string>
+    <string name="trips_filter_empty_past" formatted="false">Brak zakończonych podróży.</string>
+    <string name="trips_card_description" formatted="false">{name}, {dates}, {status}{current}, {days}, {openDays}, budżet {budget}</string>
+    <string name="rail_today" formatted="false">dziś</string>
+    <string name="rail_starts" formatted="false">początek</string>
+    <string name="home_avg_per_day" formatted="false">Śr. {amount} / dzień</string>
+    <string name="home_average_per_day_none" formatted="false">Średnia dzienna: —</string>
+    <string name="timeline_closed" formatted="false">zamknięte</string>
+    <string name="timeline_progress_short" formatted="false">Dzień {day} z {total} · {closed} zamkniętych</string>
+    <string name="timeline_settled" formatted="false">Rozliczony</string>
+    <string name="timeline_review_count" formatted="false">Sprawdź {count}</string>
+    <string name="timeline_add" formatted="false">+ Dodaj</string>
+    <string name="settings_home_currency" formatted="false">Waluta domowa</string>
+    <string name="settings_language" formatted="false">Język</string>
+    <string name="settings_clear" formatted="false">Wyczyść</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">Polityka prywatności</string>
+    <string name="more_terms_of_use" formatted="false">Warunki korzystania</string>
+    <string name="add_heard_by_voice" formatted="false">Usłyszane głosem</string>
+    <string name="add_heard_place" formatted="false">Miejsce lub rzecz · {place}</string>
+    <string name="add_heard_check" formatted="false">Sprawdź, co usłyszano, zanim wypełnisz wydatek.</string>
+    <string name="add_use_price_place" formatted="false">Użyj ceny i miejsca</string>
+    <string name="add_use_this_price" formatted="false">Użyj tej ceny</string>
+    <string name="add_keep_as_note" formatted="false">Zachowaj jako notatkę</string>
+    <string name="add_dismiss" formatted="false">Odrzuć</string>
+    <string name="add_select_date" formatted="false">Wybierz datę</string>
+    <string name="add_today_date" formatted="false">Dzisiaj, {date}</string>
+    <string name="add_choose_date" formatted="false">Wybierz datę</string>
+    <string name="add_date_field" formatted="false">Data · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">Kategoria</string>
+    <string name="add_receipt_required" formatted="false">{category} wymaga zdjęcia paragonu. Zapis zachowa ten wydatek do sprawdzenia, dopóki nie dodasz zdjęcia.</string>
+    <string name="add_toggle_merchant" formatted="false">Pokaż lub ukryj sprzedawcę i notatkę</string>
+    <string name="add_merchant_note" formatted="false">Sprzedawca i notatka (opcjonalnie)</string>
+    <string name="add_merchant_hint" formatted="false">Dodaj nazwę sklepu lub notatkę…</string>
+    <string name="add_merchant_field" formatted="false">Sprzedawca lub miejsce</string>
+    <string name="add_merchant_placeholder" formatted="false">Gdzie to było?</string>
+    <string name="add_note_placeholder" formatted="false">Dodaj notatkę…</string>
+    <string name="add_note_count" formatted="false">{count} / 2000 znaków</string>
+    <string name="add_possible_duplicate" formatted="false">Możliwa duplikacja: wydatek o tym samym sprzedawcy, kwocie i walucie zapisano w ciągu jednego dnia. Sprawdź przed zapisaniem; oba mogą być prawidłowe.</string>
+    <string name="add_view_duplicate" formatted="false">Pokaż pasujący wydatek</string>
+    <string name="add_saving" formatted="false">Zapisywanie…</string>
+    <string name="add_save_expense" formatted="false">Zapisz wydatek</string>
+    <string name="export_eyebrow" formatted="false">Twoja kopia</string>
+    <string name="export_title" formatted="false">Archiwizuj i przywróć</string>
+    <string name="export_lede" formatted="false">Zapisz kompletną lokalną kopię ZIP swojego rekordu albo przywróć jedną na to urządzenie.</string>
+    <string name="export_inside_label" formatted="false">W ARCHIWUM</string>
+    <string name="export_together_title" formatted="false">Twój rekord, w jednym miejscu.</string>
+    <string name="export_contents_body" formatted="false">Jedno lokalne ZIP z Twoimi podróżami, wpisami, kursami, współpodróżnymi, liniami audytu i zdjęciami paragonów (`ariadne-export-v1`), obok podsumowań CSV, które przejrzysz gdziekolwiek.</string>
+    <string name="export_before_label" formatted="false">PRZED ZAPISEM LUB PRZYWRÓCENIEM</string>
+    <string name="export_warning" formatted="false">Plik ZIP nie jest szyfrowany i zawiera wrażliwe rekordy oraz zdjęcia. Lokalizacja w chmurze może go przesłać. Przechowuj go i udostępniaj ostrożnie.</string>
+    <string name="export_unavailable" formatted="false">Ta kompilacja nie udostępnia systemu plików, więc nie można tu zapisać ani otworzyć archiwum.</string>
+    <string name="export_working" formatted="false">Działanie…</string>
+    <string name="export_create_zip" formatted="false">Utwórz archiwum ZIP</string>
+    <string name="export_restore_label" formatted="false">PRZYWRÓĆ Z ARCHIWUM</string>
+    <string name="export_restore_replaces" formatted="false">Przywrócenie archiwum ZIP Ariadne zastępuje podróże, kursy i zdjęcia paragonów aktualnie na tym urządzeniu. Jeśli chcesz zachować oba, najpierw wyeksportuj świeżą kopię.</string>
+    <string name="export_restore_choose" formatted="false">Wybierz wcześniej wyeksportowane archiwum ZIP Ariadne, aby przywrócić na to urządzenie jego podróże, kursy, preferencje i zdjęcia paragonów.</string>
+    <string name="export_restore_action" formatted="false">Przywróć z archiwum ZIP</string>
+    <string name="export_choose_replace" formatted="false">Wybierz ZIP i zastąp</string>
+    <string name="legal_about_build" formatted="false">O tej kompilacji</string>
+    <string name="legal_updated" formatted="false">Zaktualizowano {revision} · Projekt ujawnienia informacji o produkcie</string>
+    <string name="legal_short_version" formatted="false">W skrócie</string>
+    <string name="rule_line" formatted="false">Linia reguły</string>
+    <string name="tick_mark" formatted="false">Znacznik wyboru</string>
+    <string name="show_tab" formatted="false">Pokaż {tab}</string>
+    <string name="fold_margin" formatted="false">Zwiń margen</string>
+    <string name="unfold_margin" formatted="false">Rozwiń margen</string>
+    <string name="plate_study" formatted="false">Studium {name}</string>
+    <string name="keypad_point" formatted="false">kropka</string>
+    <string name="keypad_backspace" formatted="false">Backspace</string>
+    <string name="keypad_type_point" formatted="false">Wpisz kropkę</string>
+    <string name="keypad_type_digit" formatted="false">Wpisz {digit}</string>
+    <string name="keypad_delete_digit" formatted="false">Usuń cyfrę</string>
+    <string name="nav_back_to" formatted="false">Wstecz do {label}</string>
+    <string name="nav_manual_entry" formatted="false">Wpisy ręczne</string>
+    <string name="nav_data_export" formatted="false">Eksport danych</string>
+    <string name="nav_preferences" formatted="false">Preferencje</string>
+    <string name="nav_stats" formatted="false">Statystyki</string>
+    <string name="nav_search_label" formatted="false">Szukaj</string>
+    <string name="nav_the_record" formatted="false">rekord</string>
+    <string name="nav_the_photograph" formatted="false">zdjęcie</string>
+    <string name="nav_the_trip_card" formatted="false">karta podróży</string>
+    <string name="nav_new_trip" formatted="false">nowa podróż</string>
+    <string name="nav_join_trip" formatted="false">dołącz do podróży</string>
+    <string name="nav_the_current_page" formatted="false">bieżąca strona</string>
+    <string name="nav_stacked_over" formatted="false">{page}, nad {parent}</string>
+    <string name="nav_privacy" formatted="false">prywatność</string>
+    <string name="nav_terms" formatted="false">warunki</string>
+    <string name="nav_the_first_page" formatted="false">pierwsza strona</string>
+    <string name="nav_the_shutter" formatted="false">migawka</string>
+    <string name="nav_the_shutter_short" formatted="false">migawka</string>
+    <string name="startup_tagline" formatted="false">Każda podróż zostawia ślad.</string>
+    <string name="startup_opening" formatted="false">Otwieranie Twojego rekordu</string>
+    <string name="notice_close" formatted="false">zamknij</string>
+    <string name="trip_spent" formatted="false">Wydano</string>
+    <string name="trip_days_closed_label" formatted="false">Zamknięte dni</string>
+    <string name="trip_since" formatted="false">Od</string>
+    <string name="trip_of" formatted="false">{part} z {whole}</string>
+    <string name="trip_label" formatted="false">podróż</string>
+    <string name="trip_no_home_estimate" formatted="false">Brak jeszcze przeliczenia na walutę domową</string>
+    <string name="trip_home_estimate" formatted="false">≈ {amount} {code} w twojej walucie domowej</string>
+    <string name="trip_unconverted_one" formatted="false">{count} kwota nie ma zapisanego kursu i została pominięta.</string>
+    <string name="trip_unconverted_many" formatted="false">{count} kwot nie ma zapisanego kursu i zostały pominięte.</string>
+    <string name="trip_at_this_pace" formatted="false">W tym tempie · szacunek</string>
+    <string name="trip_estimate_one" formatted="false">Do końca podróży, na podstawie {count} zamkniętego dnia. To nie jest zaksięgowana suma.</string>
+    <string name="trip_estimate_many" formatted="false">Do końca podróży, na podstawie {count} zamkniętych dni. To nie jest zaksięgowana suma.</string>
+    <string name="trip_estimate_recurring_one" formatted="false">Do końca podróży, na podstawie {count} zamkniętego dnia i {patterns} pozycji oznaczonej jako prawdopodobnie powtarzająca się, po ostatnio zapisanej kwocie. To nie jest zaksięgowana suma.</string>
+    <string name="trip_estimate_recurring_many" formatted="false">Do końca podróży, na podstawie {count} zamkniętych dni i {patterns} pozycji oznaczonych jako prawdopodobnie powtarzające się, po ostatnio zapisanej kwocie. To nie jest zaksięgowana suma.</string>
+    <string name="trip_within_budget" formatted="false">Około {amount} w ramach budżetu.</string>
+    <string name="trip_above_budget" formatted="false">Około {amount} ponad budżet.</string>
+    <string name="trip_ahead_of_pace" formatted="false">przed własnym tempem podróży</string>
+    <string name="trip_change_budget" formatted="false">zmień budżet</string>
+    <string name="trip_set_budget" formatted="false">ustaw budżet</string>
+    <string name="trip_how_far" formatted="false">jak daleko</string>
+    <string name="trip_see_days" formatted="false">zobacz dni</string>
+    <string name="trip_spent_in" formatted="false">w czym wydano</string>
+    <string name="trip_nothing_tallied" formatted="false">Nic jeszcze nie policzono. Pierwszy zapis to zdjęcie, nie formularz.</string>
+    <string name="trip_all_of_it" formatted="false">wszystko</string>
+    <string name="trip_currency_label" formatted="false">waluta</string>
+    <string name="trip_base_home_note" formatted="false">Podstawa {base} · domowa {home}. Oryginalna kwota nigdy nie jest zamieniana bezpowrotnie — pozostaje pod liczbą, w którą się przekształciła.</string>
+    <string name="trip_the_rates" formatted="false">kursy</string>
+    <string name="trip_two_phones" formatted="false">dwa telefony</string>
+    <string name="trip_handover_empty" formatted="false">Przekaż tę podróż komuś kodem — daty, walutę, budżet. Bez konta, bez serwera, bez niczego, co by się synchronizowało.</string>
+    <string name="trip_handover_names" formatted="false">{names} — przekazane kwoty są pokazywane obok Twoich i nigdy nie są z nimi łączone.</string>
+    <string name="trip_the_codes" formatted="false">kody</string>
+    <string name="trip_receipt_policy" formatted="false">Zasada paragonów</string>
+    <string name="trip_receipt_policy_note" formatted="false">Wymagane zdjęcie trzyma wydatek poza sumami, dopóki nie zostanie dołączone. Zmiana dotyczy też istniejących wpisów w tej podróży.</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}: zdjęcie wymagane · dotknij, aby zmienić</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}: zdjęcie opcjonalne · dotknij, aby zmienić</string>
+    <string name="trip_receipt_required" formatted="false">{category}: zdjęcie wymagane</string>
+    <string name="trip_receipt_optional" formatted="false">{category}: zdjęcie opcjonalne</string>
+    <string name="trip_also_on_device" formatted="false">też na tym urządzeniu</string>
+    <string name="open_trip" formatted="false">Otwórz tę podróż</string>
+    <string name="trip_the_card" formatted="false">Karta</string>
+    <string name="trip_continue_closing" formatted="false">Kontynuuj zamykanie</string>
+    <string name="trip_close_trip" formatted="false">Zamknij podróż</string>
+    <string name="trip_start_another" formatted="false">Rozpocznij kolejną podróż</string>
+    <string name="stats_rail_all_trips" formatted="false">wszystkie podróże</string>
+    <string name="stats_rail_entries" formatted="false">wpisy</string>
+    <string name="stats_higher_day" formatted="false">Dzień z wyższymi wydatkami</string>
+    <string name="stats_higher_day_body" formatted="false">Zapisane dzisiaj {today} to co najmniej dwukrotność typowych {typical} z {count} wcześniejszych dni z wydatkami w tej podróży.</string>
+    <string name="stats_higher_day_caveat" formatted="false">Porównanie, nie ocena ani prognoza. Późniejsze wydatki mogą je zmienić.</string>
+    <string name="stats_recurring_title" formatted="false">Możliwe wydatki cykliczne</string>
+    <string name="stats_recurring_body" formatted="false">Na podstawie wielokrotnie zapisanych zakupów, nie potwierdzonych przyszłych opłat.</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · codziennie</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · co tydzień</string>
+    <string name="stats_pattern_detail" formatted="false">{count} ostatnich wpisów · {currency} · ostatnio {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">Ignoruj wzorzec {merchant}</string>
+    <string name="stats_more_patterns_one" formatted="false">{count} kolejny możliwy wzorzec</string>
+    <string name="stats_more_patterns_many" formatted="false">{count} kolejnych możliwych wzorców</string>
+    <string name="stats_restore_one" formatted="false">Przywróć {count} ignorowany wzorzec</string>
+    <string name="stats_restore_many" formatted="false">Przywróć {count} ignorowanych wzorców</string>
+    <string name="stats_ignored_note" formatted="false">Ignorowane wzorce wracają po ponownym uruchomieniu aplikacji. Prognozy mogą używać tych wzorców do przyszłych opłat; przeszłe wydatki cykliczne są usuwane ze średniej historycznej, aby uniknąć podwójnego liczenia.</string>
+    <string name="stats_at_a_glance" formatted="false">W skrócie</string>
+    <string name="stats_snapshot_lede" formatted="false">Zakończone wydatki w wybranym okresie</string>
+    <string name="stats_expenses_label" formatted="false">Wydatki</string>
+    <string name="stats_days_with_expenses" formatted="false">Dni z wydatkami</string>
+    <string name="stats_largest_converted" formatted="false">Największy przeliczony wydatek</string>
+    <string name="stats_no_rate" formatted="false">Niedostępne bez zapisanego kursu</string>
+    <string name="stats_excluded_one" formatted="false">{count} wydatek jest wykluczony z porównania największych wydatków, ponieważ brakuje zapisanego kursu.</string>
+    <string name="stats_excluded_many" formatted="false">{count} wydatków jest wykluczonych z porównania największych wydatków, ponieważ brakuje zapisanego kursu.</string>
+    <string name="stats_guidance_unavailable" formatted="false">Wskazówki budżetowe są niedostępne, dopóki wszystkie wydatki nie będą miały zapisanego kursu.</string>
+    <string name="stats_already_over" formatted="false">Już {amount} ponad budżet.</string>
+    <string name="stats_allowance_one" formatted="false">Do {amount} dziennie przez pozostały {count} dzień, w tym dzisiaj, jeśli podróż się rozpoczęła.</string>
+    <string name="stats_allowance_many" formatted="false">Do {amount} dziennie przez pozostałe {count} dni, w tym dzisiaj, jeśli podróż się rozpoczęła.</string>
+    <string name="stats_estimated_over" formatted="false">Szacunkowa suma: {amount} · w tym tempie ponad budżet</string>
+    <string name="stats_estimated_within" formatted="false">Szacunkowa suma: {amount} · w tym tempie w ramach budżetu</string>
+    <string name="stats_estimate_one" formatted="false">Szacunek na podstawie {count} zamkniętego dnia; nie jest to zaksięgowany wydatek.</string>
+    <string name="stats_estimate_many" formatted="false">Szacunek na podstawie {count} zamkniętych dni; nie jest to zaksięgowany wydatek.</string>
+    <string name="stats_estimate_recurring_one" formatted="false">Szacunek na podstawie {count} zamkniętego dnia i {patterns} pozycji oznaczonej jako prawdopodobnie powtarzająca się, po ostatnio zapisanej kwocie; nie jest to zaksięgowany wydatek.</string>
+    <string name="stats_estimate_recurring_many" formatted="false">Szacunek na podstawie {count} zamkniętych dni i {patterns} pozycji oznaczonych jako prawdopodobnie powtarzające się, po ostatnio zapisanej kwocie; nie jest to zaksięgowany wydatek.</string>
+    <string name="stats_forecast_pending" formatted="false">Prognoza pojawi się, gdy będzie wystarczająca historia wydatków z zamkniętych dni.</string>
+    <string name="back" formatted="false">Wstecz</string>
+    <string name="new_trip_join_with_code" formatted="false">Dołącz kodem</string>
+    <string name="new_trip_first_title" formatted="false">Twoja pierwsza podróż</string>
+    <string name="new_trip_next_title" formatted="false">Twoja kolejna podróż</string>
+    <string name="new_trip_tagline" formatted="false">Planuj. Śledź. Wydawaj.</string>
+    <string name="new_trip_name_label" formatted="false">Nazwa podróży</string>
+    <string name="new_trip_name_placeholder" formatted="false">Weekend w Warszawie</string>
+    <string name="new_trip_destination_label" formatted="false">Miejsce docelowe (opcjonalnie)</string>
+    <string name="new_trip_destination_placeholder" formatted="false">Warszawa, Polska</string>
+    <string name="new_trip_start_label" formatted="false">Data rozpoczęcia</string>
+    <string name="new_trip_end_label" formatted="false">Data zakończenia</string>
+    <string name="new_trip_hide_durations" formatted="false">Ukryj szybkie okresy</string>
+    <string name="new_trip_quick_durations" formatted="false">Szybkie okresy</string>
+    <string name="new_trip_dates_label" formatted="false">Daty</string>
+    <string name="new_trip_day_one" formatted="false">{count} dzień</string>
+    <string name="new_trip_span_weekend" formatted="false">Weekend</string>
+    <string name="new_trip_span_one_week" formatted="false">1 tydzień</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2 tygodnie</string>
+    <string name="new_trip_trip_currency" formatted="false">Waluta podróży</string>
+    <string name="new_trip_home_currency" formatted="false">Waluta domowa: {code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">Szukaj waluty po kodzie lub kraju…</string>
+    <string name="new_trip_no_match" formatted="false">Brak pasującej waluty</string>
+    <string name="new_trip_choose_code" formatted="false">Wybierz {code}</string>
+    <string name="new_trip_budget_label" formatted="false">Budżet (opcjonalnie)</string>
+    <string name="new_trip_budget_placeholder" formatted="false">np. 25000</string>
+    <string name="new_trip_creating" formatted="false">Tworzenie…</string>
+    <string name="new_trip_create" formatted="false">Utwórz podróż</string>
+    <string name="new_trip_explore_sample" formatted="false">Poznaj z przykładową podróżą</string>
+    <string name="new_trip_use_date" formatted="false">Użyj daty</string>
+    <string name="new_trip_select_date" formatted="false">Wybierz datę</string>
+    <string name="ledger_most_one" formatted="false">Większość tej podróży poszła dotąd na {category} — {share}% z tego, w {count} wpisie. Cała reszta jest w kolumnie powyżej.</string>
+    <string name="ledger_most_many" formatted="false">Większość tej podróży poszła dotąd na {category} — {share}% z tego, w {count} wpisach. Cała reszta jest w kolumnie powyżej.</string>
+    <string name="ledger_rate_one" formatted="false">≈ przeliczone po kursie z {date}</string>
+    <string name="ledger_rate_range" formatted="false">≈ przeliczone po kursach obowiązujących {start} – {end}</string>
+    <string name="ledger_not_counted" formatted="false">{amount} nie policzono — brak kursu {code}</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">Nie odebrano zdjęcia z okularów. Spróbuj ponownie, użyj biblioteki lub wpisz ręcznie.</string>
+    <string name="cap_glasses_failed" formatted="false">Okulary nie mogły zrobić zdjęcia. Spróbuj ponownie lub odłącz je, aby użyć telefonu.</string>
+    <string name="cap_camera_not_ready" formatted="false">Aparat niegotowy. Zezwól na dostęp do aparatu, użyj biblioteki lub wpisz ręcznie.</string>
+    <string name="cap_taking_photo" formatted="false">Robienie zdjęcia…</string>
+    <string name="cap_take_with_glasses" formatted="false">Zrób zdjęcie okularami</string>
+    <string name="cap_tap_frame" formatted="false">Dotknij ramki, aby zachować</string>
+    <string name="cap_use_library_or_manual" formatted="false">Użyj biblioteki lub wpisz ręcznie</string>
+    <string name="cap_nothing_waiting" formatted="false">Nic nie czeka</string>
+    <string name="cap_waiting_count" formatted="false">{count} oczekuje</string>
+    <string name="cap_close_camera" formatted="false">Zamknij aparat</string>
+    <string name="cap_open_glasses_status" formatted="false">Otwórz stan okularów AI</string>
+    <string name="cap_not_on_this_device" formatted="false">Nie na tym urządzeniu</string>
+    <string name="cap_close_glasses_panel" formatted="false">Zamknij panel okularów</string>
+    <string name="cap_paired" formatted="false">Są sparowane.</string>
+    <string name="cap_not_paired" formatted="false">Jeszcze niesparowane.</string>
+    <string name="cap_no_glasses_here" formatted="false">To urządzenie nie ma okularów, z którymi można się połączyć.</string>
+    <string name="cap_glasses_shutter_body" formatted="false">Migawka robi zdjęcie, które widzą okulary, więc telefon może zostać w kieszeni.</string>
+    <string name="cap_glasses_pair_body" formatted="false">Sparuj raz w Meta AI. Potem migawka używa okularów, a ten panel pokazuje tylko stan.</string>
+    <string name="cap_disconnect" formatted="false">Odłącz</string>
+    <string name="cap_cancel_connection" formatted="false">Anuluj połączenie</string>
+    <string name="cap_connect" formatted="false">Połącz</string>
+    <string name="cap_viewfinder" formatted="false">Wizjer. Dotknij, aby zachować zdjęcie.</string>
+    <string name="cap_keep_photo" formatted="false">Zachowaj zdjęcie</string>
+    <string name="cap_filing_select_day" formatted="false">Przypisz do: wybierz día</string>
+    <string name="cap_change_filing_day" formatted="false">Zmień dzień przypisania</string>
+    <string name="cap_review_waiting" formatted="false">Przejrzyj {waiting}</string>
+    <string name="cap_close_day_sheet" formatted="false">Zamknij arkusz dnia</string>
+    <string name="cap_the_day" formatted="false">dzień</string>
+    <string name="cap_which_day" formatted="false">Na jaki dzień to jest?</string>
+    <string name="cap_day_rule_body" formatted="false">Zdjęcie należy do dnia, który już nastąpił. Paragon z wczoraj można przypisać do wczoraj; jutrzejszy w ogóle nie.</string>
+    <string name="cap_no_days_yet" formatted="false">Żaden dzień tej podróży jeszcze nie nastąpił, więc nie ma tu czego przypisać.</string>
+    <string name="cap_file_on" formatted="false">Przypisz na {date}</string>
+    <string name="cap_file_on_that_day" formatted="false">Przypisz to zdjęcie do tego dnia</string>
+    <string name="cap_library" formatted="false">Biblioteka</string>
+    <string name="cap_manual" formatted="false">Ręcznie</string>
+    <string name="cap_import_receipts" formatted="false">Importuj zdjęcia paragonów</string>
+    <string name="cap_import_from_library" formatted="false">Importuj z biblioteki</string>
+    <string name="cap_add_existing_receipts" formatted="false">Dodaj istniejące zdjęcia paragonów</string>
+    <string name="cap_photograph_now" formatted="false">Zrób zdjęcie teraz · kwotę ustalisz później</string>
+    <string name="cap_trip_closed" formatted="false">Ta podróż jest zamknięta.</string>
+    <string name="cap_no_trip_open" formatted="false">Żadna podróż nie jest otwarta.</string>
+    <string name="cap_closed_photos_stay" formatted="false">Jego zdjęcia są nadal tutaj, a karta wciąż jest Twoja.</string>
+    <string name="cap_photo_needs_journey" formatted="false">Zdjęcie potrzebuje podróży, do której należy.</string>
+    <string name="cap_open_your_trips" formatted="false">Otwórz swoje podróże</string>
+    <string name="cap_journey_not_started" formatted="false">Ta podróż jeszcze się nie rozpoczęła. Dodawaj wydatki od jej pierwszego dnia lub później.</string>
+    <string name="cap_home" formatted="false">Strona główna</string>
+    <string name="cap_no_trip_open_body" formatted="false">Żadna podróż nie jest otwarta. Zdjęcie potrzebuje podróży, do której należy.</string>
+    <string name="cap_trip_closed_body" formatted="false">Ta podróż jest zamknięta. Jej zdjęcia są nadal tutaj, a karta wciąż jest Twoja.</string>
+    <string name="cap_no_camera_import" formatted="false">Nie tu aparatu — dotknij, aby dodać zdjęcie</string>
+    <string name="cap_no_camera_plate" formatted="false">Nie tu aparatu — dotknij, aby narysować planszę</string>
+    <string name="cap_glasses_connected" formatted="false">Okulary AI połączone</string>
+    <string name="cap_connect_glasses" formatted="false">Połącz okulary AI</string>
+    <string name="cap_from_the_library" formatted="false">Z biblioteki</string>
+    <string name="cap_no_figure_yet" formatted="false">brak kwoty tutaj · ustalisz później</string>
+    <string name="cap_shutter" formatted="false">Migawka</string>
+    <string name="day_close_day" formatted="false">Zamknij dzień</string>
+    <string name="day_reconcile_preview" formatted="false">Dzień · podgląd wszystkich klatek</string>
+    <string name="day_plate_of" formatted="false">plansza {index} z {count}</string>
+    <string name="day_earlier" formatted="false">Wcześniej</string>
+    <string name="day_later" formatted="false">Później</string>
+    <string name="day_kept_no_amount" formatted="false">zachowane bez kwoty</string>
+    <string name="day_nothing_read" formatted="false">niczego nie odczytano — wpisz lub zostaw</string>
+    <string name="day_read_from_photo" formatted="false">odczytano ze zdjęcia</string>
+    <string name="day_is_it_amount" formatted="false">Czy to {amount}?</string>
+    <string name="day_yes_save_it" formatted="false">Tak, zapisz</string>
+    <string name="day_no_let_me_enter" formatted="false">Nie, wpiszę sam</string>
+    <string name="day_confirm" formatted="false">Potwierdź</string>
+    <string name="day_confirm_ready" formatted="false">Potwierdź {count} gotowych</string>
+    <string name="day_confirm_ready_note" formatted="false">Zachowuje każde zdjęcie, które ma już kwotę; reszta zostaje na stosie.</string>
+    <string name="day_keep_without_amount" formatted="false">Zachowaj bez kwoty</string>
+    <string name="day_no_amount" formatted="false">Brak kwoty</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">Potwierdź resztę bez kwoty</string>
+    <string name="day_close_the_day" formatted="false">Zamknij dzień</string>
+    <string name="day_closing_note" formatted="false">Zamknięcie zapisuje dzień. Każdą kartę nadal można edytować z rejestr.</string>
+    <string name="day_yes_save" formatted="false">Tak, zapisz</string>
+    <string name="day_no_enter_it" formatted="false">Nie, wpisz</string>
+    <string name="day_next_photograph" formatted="false">Następne zdjęcie</string>
+    <string name="day_nothing_left_to_settle" formatted="false">Nic do rozliczenia</string>
+    <string name="day_left_to_settle" formatted="false">{count} do rozliczenia</string>
+    <string name="day_on" formatted="false">{date}</string>
+    <string name="day_photographs" formatted="false">zdjęcia</string>
+    <string name="day_confirmed" formatted="false">potwierdzone</string>
+    <string name="day_still_open" formatted="false">nadal otwarte</string>
+    <string name="day_trip_closed_no_day" formatted="false">Ta podróż jest zamknięta, nie ma już dnia do przypisania.</string>
+    <string name="day_back_to_day" formatted="false">Wróć do dnia</string>
+    <string name="detail_delete_title" formatted="false">Usunąć to zdjęcie?</string>
+    <string name="detail_delete_body" formatted="false">Jego zdjęcie i liczby znikną z rejestru. Możesz je przywrócić z powiadomienia przez 15 sekund, dopóki aplikacja jest otwarta.</string>
+    <string name="detail_keep_photo" formatted="false">Zachowaj zdjęcie</string>
+    <string name="detail_deleting" formatted="false">Usuwanie…</string>
+    <string name="detail_delete_photo" formatted="false">Usuń zdjęcie</string>
+    <string name="detail_photograph" formatted="false">Zdjęcie</string>
+    <string name="detail_the_photograph" formatted="false">Zdjęcie</string>
+    <string name="detail_not_in_record" formatted="false">Tego zdjęcia nie ma już w rejestrze.</string>
+    <string name="detail_back_to_record" formatted="false">Wróć do rejestru</string>
+    <string name="detail_close_photo" formatted="false">Zamknij zdjęcie</string>
+    <string name="detail_typing_safe" formatted="false">wpisywanie · zdjęcie jest bezpieczne</string>
+    <string name="detail_receipt_date_hint" formatted="false">Paragon może wskazywać {suggested}; zapisano pod {filed}. Sprawdź zdjęcie: daty OCR to sugestie i nie zmieniają rejestru.</string>
+    <string name="detail_tax_hint" formatted="false">Możliwy podatek na paragonie: {amount}. Sprawdź zdjęcie; nie jest zapisywany ani dodawany do sumy.</string>
+    <string name="detail_duplicate_hint" formatted="false">Możliwy duplikat: inny zakończony wydatek ma tego samego sprzedawcę, kwotę i walutę w ciągu jednego dnia od daty przypisania. Oba mogą być prawidłowe; sprawdź przed potwierdzeniem.</string>
+    <string name="detail_edit_amount" formatted="false">Edytuj kwotę</string>
+    <string name="detail_done_entering" formatted="false">Kwotę wpisano</string>
+    <string name="detail_where" formatted="false">Gdzie</string>
+    <string name="detail_where_placeholder" formatted="false">sklep, jeśli chcesz go nazwać</string>
+    <string name="detail_what_it_was" formatted="false">Na co</string>
+    <string name="detail_category_hint" formatted="false">opcjonalne · nic nie jest sortowane za Ciebie</string>
+    <string name="detail_remember_by" formatted="false">Zapamiętaj po</string>
+    <string name="detail_note_placeholder" formatted="false">linia na później</string>
+    <string name="detail_closed_body" formatted="false">Ta podróż jest zamknięta. Zdjęcie i jego liczby pozostają bez zmian; na zakończoną podróż nie można nic dodać.</string>
+    <string name="detail_leave_open" formatted="false">Zostaw otwarte</string>
+    <string name="detail_choose_category" formatted="false">Wybierz {category}</string>
+    <string name="detail_choose_currency" formatted="false">Wybierz walutę {code}</string>
+    <string name="detail_currency_this" formatted="false">Waluta {code}, ta ze zdjęcia</string>
+    <string name="detail_currency" formatted="false">Waluta {code}</string>
+    <string name="detail_currency_locked" formatted="false">Waluta {code}, niezmieniona w zamkniętej podróży</string>
+    <string name="voice_preparing" formatted="false">Przygotowywanie głosu offline…</string>
+    <string name="voice_listening_locally" formatted="false">Nasłuchuje lokalnie…</string>
+    <string name="voice_stop_and_insert" formatted="false">Zatrzymaj nagrywanie i wstaw</string>
+    <string name="voice_say_amount" formatted="false">Powiedz kwotę</string>
+    <string name="voice_say_amount_unavailable" formatted="false">Powiedz kwotę, niedostępne w tej wersji</string>
+    <string name="voice_listening_for_amount" formatted="false">Nasłuchuje kwoty</string>
+    <string name="voice_no_microphone" formatted="false">Brak mikrofonu w tej wersji</string>
+    <string name="voice_listening" formatted="false">Nasłuchuję…</string>
+    <string name="voice_offline_dictation" formatted="false">Dyktowanie głosowe offline</string>
+    <string name="voice_cancel_dictation" formatted="false">Anuluj dyktowanie offline</string>
+    <string name="voice_on_device_recording" formatted="false">Nagrywanie na urządzeniu · angielski</string>
+    <string name="voice_warming_model" formatted="false">Rozgrzewanie modelu offline</string>
+    <string name="voice_finishing_note" formatted="false">Kończenie notatki…</string>
+    <string name="voice_keep_speaking" formatted="false">Mów dalej lub wstaw</string>
+    <string name="voice_speak_expense" formatted="false">Powiedz swój wydatek</string>
+    <string name="voice_preparing_short" formatted="false">Przygotowywanie głosu offline</string>
+    <string name="voice_audio_stays" formatted="false">Audio pozostaje w pamięci tego urządzenia i nigdy nie jest przesyłane.</string>
+    <string name="voice_loading_english_model" formatted="false">Ładowanie lokalnie dołączonego modelu angielskiego. Pierwsze użycie chwilę potrwa.</string>
+    <string name="voice_closing_mic" formatted="false">Zamykanie mikrofonu</string>
+    <string name="voice_tap_mic_when_done" formatted="false">Gotowe? Dotknij mikrofonu lub wstaw</string>
+    <string name="voice_loading_model" formatted="false">Ładowanie modelu lokalnego…</string>
+    <string name="voice_words_heard" formatted="false">Usłyszane słowa</string>
+    <string name="voice_example_phrases" formatted="false">Przykładowe frazy</string>
+    <string name="voice_clear_spoken" formatted="false">Wyczyść wypowiedziane słowa</string>
+    <string name="voice_clear" formatted="false">Wyczyść</string>
+    <string name="voice_try_phrases" formatted="false">Spróbuj „coffee twelve fifty”, „450 rupees taxi” lub podyktuj krótką notatkę.</string>
+    <string name="voice_ready_moment" formatted="false">Niebędzie gotowe za chwilę — mów naturalnie, gdy wskaźnik zmieni się na niebieski.</string>
+    <string name="voice_detected" formatted="false">Wykryto</string>
+    <string name="voice_finishing" formatted="false">Kończenie…</string>
+    <string name="voice_review" formatted="false">Sprawdź {amount}</string>
+    <string name="voice_insert_note" formatted="false">Wstaw notatkę</string>
+    <string name="voice_done_speaking" formatted="false">Skończyłem mówić</string>
+    <string name="voice_note_unavailable" formatted="false">Notatka głosowa niedostępna</string>
+    <string name="voice_dismiss_notice" formatted="false">Zamknij powiadomienie głosowe</string>
+    <string name="voice_offline_voice" formatted="false">Głos offline</string>
+    <string name="voice_ok" formatted="false">OK</string>
+    <string name="handoff_no_trip" formatted="false">Nie ma otwartej podróży do przekazania.</string>
+    <string name="handoff_eyebrow" formatted="false">dwa telefony</string>
+    <string name="handoff_title" formatted="false">Jedna księga,\nprzekazana</string>
+    <string name="handoff_lede" formatted="false">Kod wychodzi z planem. Kod wraca z liczbami. Bez konta, bez serwera.</string>
+    <string name="handoff_the_plan" formatted="false">plan</string>
+    <string name="handoff_code_too_long" formatted="false">Tej podróży nie da się zapisać jako kodu — jej daty wykraczają poza to, co kod niesie.</string>
+    <string name="handoff_read_it_out" formatted="false">Odczytaj go lub wyślij linię. Dołączają z nim i mają te same daty, walutę i budżet — nazwę podróży wybierają sami.</string>
+    <string name="handoff_budget_dropped" formatted="false">Budżet jest za duży, by zmieścił się w kodzie, więc go tam nie ma. Cała reszta tak.</string>
+    <string name="handoff_copy_trip_code" formatted="false">Kopiuj kod podróży</string>
+    <string name="handoff_on_clipboard" formatted="false">w schowku</string>
+    <string name="handoff_day_back" formatted="false">jeden dzień, przekazany de vuelta</string>
+    <string name="handoff_day_line" formatted="false">Każda potwierdzona kwota z zamkniętego dnia w jednej linii. Bez zdjęcia, bez notatki: tylko ta część zapisu, w której jest kwota.</string>
+    <string name="handoff_no_closed_day" formatted="false">Żaden dzień nie został jeszcze zamknięty z kwotą. Najpierw zamknij dzień — po to jest gotowy dzień.</string>
+    <string name="handoff_copy_day" formatted="false">Kopiuj dzień</string>
+    <string name="handoff_their_figures" formatted="false">ich liczby</string>
+    <string name="handoff_paste_line" formatted="false">Wklej linię, którą wysłali. Jest czytana tutaj, zanim cokolwiek zostanie dodane, a ta sama linia wklejona dwukrotnie jest odrzucana, a nie liczona dwa razy.</string>
+    <string name="handoff_lines_one" formatted="false">{count} linia</string>
+    <string name="handoff_lines_many" formatted="false">{count} linii</string>
+    <string name="handoff_add_their_figures" formatted="false">Dodaj ich liczby</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} bez kursu</string>
+    <string name="handoff_remove" formatted="false">Usuń</string>
+    <string name="handoff_footer" formatted="false">Kod można przekazać dwukrotnie; drugie wklejenie jest odrzucane. Kod można edytować ręcznie — suma kontrolna wyłapuje pomyłkę, nie oszustwo. I nadal nie ma synchronizacji: nic tu nie aktualizuje się samo.</string>
+    <string name="handoff_back_to_trip" formatted="false">Wstecz do podróży</string>
+    <string name="handoff_the_ledger_line" formatted="false">linia księgi</string>
+    <string name="record_eyebrow" formatted="false">Rekord</string>
+    <string name="record_title" formatted="false">Rekord</string>
+    <string name="record_capture" formatted="false">Przechwyć</string>
+    <string name="record_no_day" formatted="false">Jeszcze nie ma dnia</string>
+    <string name="record_future_day" formatted="false">Ten dzień jeszcze nie nadszedł. Nie ma na nim nic — to ta część podróży, która wciąż przed wami.</string>
+    <string name="record_go_today" formatted="false">Przejdź do dzisiaj</string>
+    <string name="record_empty_day" formatted="false">Niczego nie zapisano na ten dzień. Pusty dzień to nadal część podróży — ten, który spędziliście na spacerze.</string>
+    <string name="record_add_photograph" formatted="false">Dodaj zdjęcie</string>
+    <string name="record_tallied" formatted="false">Zliczono</string>
+    <string name="record_with_them" formatted="false">Z nimi</string>
+    <string name="record_their_lines" formatted="false">Ich linie przyszły jako kod: potwierdzone przez osobę, która wydała pieniądze, i zacytowane tutaj. Nic z nich nie ma w Twoim zapisie ani na karcie.</string>
+    <string name="record_open_cards_one" formatted="false">{count} karta jest nadal otwarta. Nic nie wchodzi do sumy, dopóki nie zamkniesz dnia — liczby powyżej to to, co powiedziały zdjęcia, nie to, co potwierdziłeś.</string>
+    <string name="record_open_cards_many" formatted="false">{count} kart jest nadal otwartych. Nic nie wchodzi do sumy, dopóki nie zamkniesz dnia — liczby powyżej to to, co powiedziały zdjęcia, nie to, co potwierdziłeś.</string>
+    <string name="record_trip_link" formatted="false">Podróż</string>
+    <string name="record_trip_closed" formatted="false">Ta podróż jest zamknięta. Rekord jest czytelny, a jego karta należy do ciebie; nie można niczego dodać.</string>
+    <string name="record_day_closed" formatted="false">Ten dzień jest zamknięty. Jego karty nadal można edytować stąd.</string>
+    <string name="record_close_this_day" formatted="false">Zamknij ten dzień</string>
+    <string name="record_open_day" formatted="false">Otwórz ten dzień</string>
+    <string name="record_open_photograph" formatted="false">Otwórz to zdjęcie</string>
+    <string name="frame_not_here" formatted="false">Tego zdjęcia już tu nie ma.</string>
+    <string name="frame_back_to_today" formatted="false">Wstecz do dzisiaj</string>
+    <string name="frame_found" formatted="false">Znaleziono {amount}.</string>
+    <string name="frame_confirmed" formatted="false">Potwierdzono.</string>
+    <string name="frame_kept_no_amount" formatted="false">Zapisano bez kwoty.</string>
+    <string name="frame_in_record" formatted="false">W zapisie.</string>
+    <string name="frame_no_amount_needed" formatted="false">Kwota nie jest teraz potrzebna.</string>
+    <string name="frame_confirm_at_close_day" formatted="false">Potwierdź przy zamykaniu dnia.</string>
+    <string name="frame_already_counted" formatted="false">Już jest liczone.</string>
+    <string name="frame_stays_as_is" formatted="false">Zostaje w zapisie bez zmian.</string>
+    <string name="frame_day_closed" formatted="false">Dzień, do którego należy, jest zamknięty.</string>
+    <string name="frame_finish_at_close_day" formatted="false">Możesz to dokończyć przy zamykaniu dnia.</string>
+    <string name="frame_receipt" formatted="false">Potwierdzenie</string>
+    <string name="frame_photograph_kept" formatted="false">Zdjęcie zapisano</string>
+    <string name="frame_keep_for_later" formatted="false">Zachowaj na później</string>
+    <string name="frame_open_editor" formatted="false">Otwórz pełny edytor</string>
+    <string name="frame_price_heard" formatted="false">Usłyszana cena</string>
+    <string name="frame_is_this_the_amount" formatted="false">Czy to kwota z paragonu? Nic nie jest zapisywane, dopóki nie potwierdzisz.</string>
+    <string name="frame_use_this_price" formatted="false">Tak, użyj tej ceny</string>
+    <string name="frame_no_edit_it" formatted="false">Nie — edytuj</string>
+    <string name="frame_go_back_one_page" formatted="false">Cofnij o jedną stronę</string>
+    <string name="budget_back" formatted="false">Wstecz z budżetu</string>
+    <string name="budget_change" formatted="false">Zmień budżet</string>
+    <string name="budget_set" formatted="false">Ustaw budżet</string>
+    <string name="budget_lede" formatted="false">Plot, nie zamek. Ariadne nigdy nie odmawia wydatku z jego powodu; pokazuje, gdzie podróż stoi wobec niego, i pozwala zdecydować.</string>
+    <string name="budget_no_trip" formatted="false">Nie ma jeszcze podróży do zabudżetowania.</string>
+    <string name="budget_open_register" formatted="false">Otwórz rejestr</string>
+    <string name="budget_in" formatted="false">W {code}</string>
+    <string name="budget_the_fence_in" formatted="false">Plot, w {code}</string>
+    <string name="budget_the_budget_in" formatted="false">Budżet, w {code}</string>
+    <string name="budget_any_point" formatted="false">Plot można ustawić w dowolnym momencie podróży; nie musi być od pierwszego dnia.</string>
+    <string name="budget_leave_blank" formatted="false">Zostaw puste, aby nie było plotu. Podróż bez niego to nadal podróż — po prostu przestaje porównywać się z linią, której nigdy nie narysowałeś.</string>
+    <string name="budget_save" formatted="false">Zapisz budżet</string>
+    <string name="budget_closed" formatted="false">Ta podróż jest zamknięta, więc jej plot jest ustalony razem z resztą zapisu.</string>
+    <string name="budget_while_here" formatted="false">Skoro tu jesteś</string>
+    <string name="budget_daily_pace" formatted="false">Dzienne tempo</string>
+    <string name="budget_pace_one" formatted="false">Wydane dotąd w ciągu {count} dnia tej podróży.</string>
+    <string name="budget_pace_many" formatted="false">Wydane dotąd w ciągu {count} dni tej podróży.</string>
+    <string name="search_title" formatted="false">Przypomnij sobie coś</string>
+    <string name="search_example_query" formatted="false">buty · 1200 · THB · 21 lis.</string>
+    <string name="search_the_record" formatted="false">Przeszukaj zapis</string>
+    <string name="search_lede" formatted="false">Wpisz sklep, cenę, walutę lub dzień. Wszystko, co zachowałeś, jest tutaj — łącznie z rzeczami zostawionymi bez kwoty. Spróbuj „paragony za taksówkę z wtorku” lub „posiłki powyżej ₹1000”. Dni tygodnia oznaczają ostatnie wystąpienie; filtry kwot używają podanej waluty.</string>
+    <string name="search_how_to_ask" formatted="false">jak możesz pytać</string>
+    <string name="search_by_shop" formatted="false">Według sklepu</string>
+    <string name="search_example_shop" formatted="false">buty</string>
+    <string name="search_by_figure" formatted="false">Według kwoty</string>
+    <string name="search_by_currency" formatted="false">Według waluty</string>
+    <string name="search_by_day" formatted="false">Według dnia</string>
+    <string name="search_nothing" formatted="false">Nic pod tą nazwą.</string>
+    <string name="search_nothing_body" formatted="false">Spróbuj ceny, sklepu lub dnia, w którym to się stało. Szukajka czyta to, co wpisałeś na zdjęciu, i to, co odczytał z niego rozpoznawacz.</string>
+    <string name="search_kept_one" formatted="false">{count} zapisany</string>
+    <string name="search_kept_many" formatted="false">{count} zapisanych</string>
+    <string name="search_open_result" formatted="false">Otwórz ten wynik</string>
+    <string name="paid_by" formatted="false">Opłacone przez</string>
+    <string name="payment_cash" formatted="false">Gotówka</string>
+    <string name="payment_card" formatted="false">Karta</string>
+    <string name="payment_not_specified" formatted="false">Nie podano</string>
+    <string name="integrity_duplicate" formatted="false">Możliwa zduplikowana klatka. Podobne zdjęcie, kwota i sprzedawca zapisano niedaleko w czasie.</string>
+    <string name="integrity_magnitude" formatted="false">{factor}× twojej normy tutaj. Sprawdź przecinek względem paragonu.</string>
+    <string name="integrity_receipt_required" formatted="false">{category} wymaga na tej podróży zdjęcia paragonu.</string>
+    <string name="integrity_not_counted" formatted="false">Jeszcze nie policzono.</string>
+    <string name="integrity_accept" formatted="false">Sprawdziłem zapisaną kwotę — licz ten wydatek osobno</string>
+    <string name="integrity_review_note" formatted="false">Kontrola dotyczy zapisanej liczby. Najpierw zapisz poprawkę.</string>
+    <string name="photo_import_unavailable" formatted="false">Import zdjęć nie jest dostępny na tym urządzeniu.</string>
+    <string name="attach_receipt_photo" formatted="false">Dołącz zdjęcie paragonu</string>
+    <string name="reimbursable" formatted="false">Zwracane</string>
+    <string name="reimbursable_yes" formatted="false">tak</string>
+    <string name="reimbursable_no" formatted="false">nie</string>
+    <string name="reimbursable_unspecified" formatted="false">nieokreślone</string>
+    <string name="join_eyebrow" formatted="false">podróż, współdzielona</string>
+    <string name="join_lede" formatted="false">Wpisz kod, który odczytali. Szesnaście znaków, w grupach po cztery.</string>
+    <string name="join_the_code" formatted="false">kod</string>
+    <string name="join_this_is_the_plan" formatted="false">to jest plan</string>
+    <string name="join_budget_word" formatted="false">budżet</string>
+    <string name="join_what_to_call_it" formatted="false">jak to tu nazwać</string>
+    <string name="join_the_shared_trip" formatted="false">współdzielona podróż</string>
+    <string name="join_this_trip" formatted="false">Dołącz do tej podróży</string>
+    <string name="join_copy_not_link" formatted="false">Kod to kopia, nie link. Plan ląduje na tym telefonie i zostaje twój — nic tu się nie aktualizuje, gdy zmieni się ich.</string>
+    <string name="join_not_now" formatted="false">Nie teraz</string>
+    <string name="code_problem_too_long" formatted="false">Kod jest za długi.</string>
+    <string name="code_problem_type_first" formatted="false">Najpierw wpisz lub wklej kod.</string>
+    <string name="code_problem_trip_prefix" formatted="false">Kod podróży zaczyna się od AR1.</string>
+    <string name="code_problem_trip_length" formatted="false">Kod podróży ma szesnaście znaków po AR1 — ten ma {count}.</string>
+    <string name="code_problem_unknown_symbol" formatted="false">„{bad}” nie jest znakiem kodu.</string>
+    <string name="code_problem_trip_currency" formatted="false">Kod wskazuje walutę, która nie ma trzech liter.</string>
+    <string name="code_problem_mismatch" formatted="false">Jeden znak jest błędny — sprawdź kod i spróbuj ponownie.</string>
+    <string name="code_problem_paste_line" formatted="false">Wklej linię, którą ci wysłali.</string>
+    <string name="code_problem_ledger_prefix" formatted="false">Kod księgi zaczyna się od AR2.</string>
+    <string name="code_problem_entry_currency" formatted="false">Wpis wskazuje walutę, która nie ma trzech liter.</string>
+    <string name="code_problem_line_damaged" formatted="false">Linia {line} księgi jest uszkodzona.</string>
+    <string name="code_problem_stops_early" formatted="false">Linia kończy się przed ostatnim wpisem — wklej całość.</string>
+    <string name="ledger_already_on_trip" formatted="false">Ta księga jest już w tej podróży.</string>
+    <string name="batch_title" formatted="false">Dzień rozliczenia</string>
+    <string name="batch_lede" formatted="false">Przejrzyj razem te proponowane kwoty. Jedno potwierdzenie rozlicza {count} jednoznaczne sumy. Brakujące, niejednoznaczne lub oflagowane klatki pozostają w kolejce do indywidualnego sprawdzenia.</string>
+    <string name="batch_frame" formatted="false">Klatka {id}</string>
+    <string name="batch_no_amount" formatted="false">Nie odczytano kwoty</string>
+    <string name="batch_needs_integrity" formatted="false">Wymaga kontroli integralności · poza tą partią</string>
+    <string name="batch_proposed" formatted="false">Zaproponowano do potwierdzenia</string>
+    <string name="batch_still_reading" formatted="false">Jeszcze czytane · poza tą partią</string>
+    <string name="batch_needs_check" formatted="false">Wymaga indywidualnego sprawdzenia kwoty · poza tą partią</string>
+    <string name="batch_review_frame" formatted="false">Przejrzyj tę klatkę</string>
+    <string name="batch_confirm_one" formatted="false">Potwierdź {count} podglądaną sumę</string>
+    <string name="batch_confirm_many" formatted="false">Potwierdź {count} podglądanych sum</string>
+    <string name="batch_return" formatted="false">Wróć do kolejności przeglądu</string>
+    <string name="currency_outside_catalogue" formatted="false">kod spoza katalogu</string>
+    <string name="currency_nothing_matches" formatted="false">Nic nie pasuje do „{query}”. Własna waluta zdjęcia jest nadal czytana z paragonu, cokolwiek zawiera ta lista.</string>
+    <string name="currency_codes_count" formatted="false">{count} kodów, które czyta arytmetyka</string>
+    <string name="currency_other_code_note" formatted="false">Paragon w innym kodzie jest nadal czytany i pokazywany jak jest; po prostu nie może być własną walutą podróży.</string>
+    <string name="currency_search_hint" formatted="false">Szukaj po kodzie lub nazwie</string>
+    <string name="camera_viewfinder" formatted="false">Wizjer aparatu</string>
+    <string name="camera_ready" formatted="false">Aparat gotowy</string>
+    <string name="camera_unavailable" formatted="false">Aparat niedostępny</string>
+    <string name="ocr_read_from_photo" formatted="false">Odczytane ze zdjęcia · najpewniejsze najpierw</string>
+    <string name="photo_manual_no_photograph" formatted="false">Wydatek ręczny · bez zdjęcia</string>
+    <string name="illustration_twelfth" formatted="false">12 lis. · Warszawa</string>
+    <string name="illustration_eleventh" formatted="false">11 lis. · Warszawa</string>
+    <string name="card_closed_keepsake" formatted="false">ZAMKNIĘTA PAMIĄTKA · TYLKO ODCZYT</string>
+    <string name="card_closing_ritual" formatted="false">Rytuał zamknięcia o zmierzchu</string>
+    <string name="card_live_record" formatted="false">ŻYWY ZAPIS PODRÓŻY</string>
+    <string name="card_close_the_trip" formatted="false">Zamknij podróż</string>
+    <string name="card_the_trip_card" formatted="false">Karta podróży</string>
+    <string name="card_trip_summary" formatted="false">Podsumowanie podróży</string>
+    <string name="card_lede_closed" formatted="false">Każda kwota poniżej jest zamrożona po kursie z chwili zamknięcia podróży.</string>
+    <string name="card_lede_closing" formatted="false">Migawka jest wstrzymana. Rozlicz lub jawnie oznacz pozostałe klatki przed zapieczętowaniem karty.</string>
+    <string name="card_lede_live" formatted="false">Żywy dowód Twojej podróży dotąd. Zamknij podróż, gdy ostatni dzień będzie rozliczony, by zapieczętować i wyeksportować kartę.</string>
+    <string name="card_settle_one" formatted="false">Rozlicz {count} oczekującą klatkę</string>
+    <string name="card_settle_many" formatted="false">Rozlicz {count} oczekujące klatki</string>
+    <string name="card_close_unsettled_one" formatted="false">Zamknij z {count} klatką oznaczoną jako nierozliczona</string>
+    <string name="card_close_unsettled_many" formatted="false">Zamknij z {count} klatkami oznaczonymi jako nierozliczone</string>
+    <string name="card_close_all_settled" formatted="false">Zamknij podróż · wszystkie klatki rozliczone</string>
+    <string name="card_cancel_closing" formatted="false">Anuluj zamykanie</string>
+    <string name="card_amendments" formatted="false">POPRAWKI</string>
+    <string name="card_reason_for_reopening" formatted="false">Powód ponownego otwarcia</string>
+    <string name="card_why_change" formatted="false">Dlaczego zapis musi się zmienić?</string>
+    <string name="card_reopen_trip" formatted="false">Otwórz podróż ponownie i zapisz powód</string>
+    <string name="card_business_review" formatted="false">KONTROLA WYDATKÓW SŁUŻBOWYCH</string>
+    <string name="card_before_you_submit" formatted="false">Zanim wyślesz</string>
+    <string name="card_review_optional" formatted="false">Kontrola jest dobrowolna i nie przesądza, co zwraci pracodawca. Sprawdzane są tylko ukończone wpisy.</string>
+    <string name="card_pending_one" formatted="false">{count} wpis wymaga jeszcze przeglądu lub rozliczenia i może nie pojawić się w arkuszu wydatków.</string>
+    <string name="card_pending_many" formatted="false">{count} wpisów wymaga jeszcze przeglądu lub rozliczenia i może nie pojawić się w arkuszu wydatków.</string>
+    <string name="card_no_missing" formatted="false">Nie znaleziono braków w ukończonych wydatkach.</string>
+    <string name="card_entries_one" formatted="false">{count} wpis ma szczegóły do sprawdzenia:</string>
+    <string name="card_entries_many" formatted="false">{count} wpisów ma szczegóły do sprawdzenia:</string>
+    <string name="card_expense" formatted="false">Wydatek</string>
+    <string name="card_open_entry" formatted="false">Otwórz wpis</string>
+    <string name="card_save_spreadsheet" formatted="false">Zapisz arkusz wydatków (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">Tylko rzeczywiście rozliczone wydatki. Zdjęcia paragonów nie są osadzane w arkuszu.</string>
+    <string name="card_preparing_pdf" formatted="false">Przygotowywanie PDF…</string>
+    <string name="card_save_pdf" formatted="false">Zapisz PDF z paragonami</string>
+    <string name="card_pdf_note" formatted="false">Zawiera rzeczywiście rozliczone wydatki i dostępne zdjęcia paragonów. Nieczytelne zdjęcie przerywa eksport.</string>
+    <string name="card_pdf_android_only" formatted="false">PDF z paragonami jest obecnie dostępny tylko na Androidzie. Eksportuj lokalne archiwum, aby otrzymać zdjęcia paragonów na innych urządzeniach.</string>
+    <string name="card_keep_or_share" formatted="false">ZACHOWAJ LUB UDOSTĘPNIJ SWOJĄ KOPIĘ</string>
+    <string name="card_files_local" formatted="false">Pliki są zapisywane lokalnie przez Twoje urządzenie; Ariadne nigdy ich nie przesyła. CSV zawiera tylko Twoje wpisy — w arkuszach traktuj komórki sprzedawcy jako zwykły tekst.</string>
+    <string name="card_rendering_png" formatted="false">Renderowanie PNG pamiątki…</string>
+    <string name="card_save_png" formatted="false">Zapisz kartę pamiątki PNG</string>
+    <string name="card_saved" formatted="false">Zapisano kartę pamiątki.</string>
+    <string name="card_save_cancelled" formatted="false">Zapis anulowany.</string>
+    <string name="card_save_failed" formatted="false">Nie udało się zapisać karty.</string>
+    <string name="card_save_csv" formatted="false">Zapisz CSV</string>
+    <string name="card_save_text_ledger" formatted="false">Zapisz księgę tekstową</string>
+    <string name="card_text_copied" formatted="false">Tekst skopiowany</string>
+    <string name="card_copy_text_ledger" formatted="false">Kopiuj księgę tekstową</string>
+    <string name="review_missing_amount" formatted="false">Brak kwoty lub waluty</string>
+    <string name="review_missing_category" formatted="false">Brak kategorii</string>
+    <string name="review_no_photo" formatted="false">Nie zapisano zdjęcia paragonu</string>
+    <string name="review_not_settled" formatted="false">Nierozliczone</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE KSIĘGA</string>
+    <string name="card_closed" formatted="false">ZAMKNIĘTA</string>
+    <string name="card_closing" formatted="false">ZAMYKANIE</string>
+    <string name="card_open" formatted="false">OTWARTA</string>
+    <string name="card_your_settled_total" formatted="false">Twoja rozliczona suma · {code}</string>
+    <string name="card_daily_pace" formatted="false">Dzienne tempo</string>
+    <string name="card_frames_kept" formatted="false">Zapisane klatki</string>
+    <string name="card_budget_room" formatted="false">Zapas budżetu</string>
+    <string name="card_over_fence" formatted="false">Ponad plotem</string>
+    <string name="card_status" formatted="false">Stan</string>
+    <string name="card_all_settled" formatted="false">Wszystko rozliczone</string>
+    <string name="card_open_one" formatted="false">{count} otwarta</string>
+    <string name="card_open_many" formatted="false">{count} otwartych</string>
+    <string name="card_frames_summary" formatted="false">{frames} zapisanych klatek · {unsettled} nierozliczonych · {deleted} usuniętych (zapisanych w audycie)</string>
+    <string name="card_unconverted" formatted="false">Poza sumą bazową · nieprzeliczone</string>
+    <string name="card_daily_rhythm" formatted="false">Dzienny rytm · {code}</string>
+    <string name="card_chart_description" formatted="false">Wykaz dziennych wydatków; dokładne daty i kwoty poniżej</string>
+    <string name="card_by_category" formatted="false">Według kategorii</string>
+    <string name="card_uncategorised" formatted="false">Bez kategorii</string>
+    <string name="card_tender" formatted="false">Forma płatności · rozliczone kwoty</string>
+    <string name="card_unspecified" formatted="false">Nieokreślone</string>
+    <string name="card_unsettled_frames" formatted="false">Nierozliczone klatki · {count}</string>
+    <string name="card_amount_missing" formatted="false">brak kwoty</string>
+    <string name="card_integrity_needed" formatted="false">wymaga kontroli integralności</string>
+    <string name="card_not_settled" formatted="false">nierozliczone</string>
+    <string name="card_companions" formatted="false">Towarzysze · cytowani obok Twoich, nigdy sumowani</string>
+    <string name="card_solo_ledger" formatted="false">Samodzielna księga — nie wklejono żadnych kodów towarzyszy.</string>
+    <string name="card_audit_trail" formatted="false">Ślad audytowy</string>
+    <string name="audit_begin_close" formatted="false">zaczęto zamykanie</string>
+    <string name="audit_finish_settled" formatted="false">zamknięto rozliczone</string>
+    <string name="audit_finish_unsettled" formatted="false">zamknięto nierozliczone</string>
+    <string name="audit_cancel_close" formatted="false">anulowano zamykanie</string>
+    <string name="audit_reopen" formatted="false">ponownie otwarto</string>
+    <string name="audit_deleted" formatted="false">usunięto</string>
+    <string name="card_kept_locally" formatted="false">Zapisane lokalnie na urządzeniu</string>
+</resources>

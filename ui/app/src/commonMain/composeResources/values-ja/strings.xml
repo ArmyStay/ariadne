@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">これから</string>
+    <string name="waiting" formatted="false">待機中</string>
+    <string name="waiting_count" formatted="false">{count}件待機</string>
+    <string name="kept" formatted="false">保存済み</string>
+    <string name="open" formatted="false">進行中</string>
+    <string name="closed" formatted="false">終了</string>
+    <string name="today" formatted="false">今日</string>
+    <string name="days" formatted="false">日</string>
+    <string name="day_count" formatted="false">{count}日</string>
+    <string name="this_trip" formatted="false">この旅</string>
+    <string name="all_trips" formatted="false">すべての旅</string>
+    <string name="no_rate_here" formatted="false">まだ自国通貨の見積もりなし</string>
+    <string name="spent_so_far" formatted="false">これまでの支出</string>
+    <string name="trip_total" formatted="false">旅の合計</string>
+    <string name="something_went_wrong" formatted="false">問題が発生しました。もう一度お試しください。</string>
+    <string name="nothing_kept_yet" formatted="false">まだ何も保存されていません</string>
+    <string name="nothing_kept_today" formatted="false">今日は保存なし</string>
+    <string name="rail_closed_days" formatted="false">{count}日終了</string>
+    <string name="day_closed_nothing" formatted="false">終了した日 · 保存なし</string>
+    <string name="day_closed_kept" formatted="false">終了した日 · {count}件保存</string>
+    <string name="day_kept_waiting" formatted="false">{kept}件保存 · {waiting}件待機</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept}件保存 · 待機なし</string>
+    <string name="home_somewhere_new" formatted="false">どこか新しい場所</string>
+    <string name="home_choose_trip" formatted="false">旅を選ぶ</string>
+    <string name="home_tagline" formatted="false">計画 · 記録 · 支出</string>
+    <string name="home_create_trip" formatted="false">旅をつくる</string>
+    <string name="home_open_register" formatted="false">旅の一覧を開く</string>
+    <string name="home_no_trips_body" formatted="false">最初の日から最後の日までの旅。いまは写真、夜には数字。</string>
+    <string name="home_all_trips_closed_body" formatted="false">この端末の旅はすべて終了しています。一覧から開くか、新しく始めてください。</string>
+    <string name="home_trip_closed_body" formatted="false">この旅は終了しています。新しく記録することはできません。記録とカードはそのまま残ります。</string>
+    <string name="home_see_card" formatted="false">カードを見る</string>
+    <string name="home_the_register" formatted="false">一覧</string>
+    <string name="home_trip_not_started" formatted="false">旅はまだ始まっていません</string>
+    <string name="home_day_of_trip" formatted="false">{total}日中{day}日目</string>
+    <string name="home_trip_days" formatted="false">{count}日</string>
+    <string name="home_add_manually" formatted="false">支出を手入力で追加</string>
+    <string name="home_voice_note" formatted="false">音声メモ</string>
+    <string name="home_voice_hint" formatted="false">入力するかわりに支出を話す</string>
+    <string name="home_the_trip" formatted="false">旅</string>
+    <string name="home_trips_row" formatted="false">旅</string>
+    <string name="home_register_count" formatted="false">一覧に{count}件</string>
+    <string name="home_the_register_lower" formatted="false">一覧</string>
+    <string name="home_days_closed" formatted="false">{total}日中{closed}日終了</string>
+    <string name="home_the_record" formatted="false">記録</string>
+    <string name="home_nothing_kept_today" formatted="false">今日は保存なし</string>
+    <string name="home_kept_today" formatted="false">今日{count}件保存</string>
+    <string name="home_search_what_you_kept" formatted="false">保存したものを検索</string>
+    <string name="home_search_caption" formatted="false">店、金額、日付で</string>
+    <string name="home_recent_entries" formatted="false">最近の記録</string>
+    <string name="home_across_this_trip" formatted="false">この旅の全体で</string>
+    <string name="home_no_entries_body" formatted="false">まだ支出が記録されていません。下のシャッターでレシートを撮るか、上で支出を手入力してください。</string>
+    <string name="home_open_this_photograph" formatted="false">この写真を開く</string>
+    <string name="home_open_photo_named" formatted="false">{title}、{date}を開く</string>
+    <string name="home_privacy_line" formatted="false">アカウントなし。同期なし。記録はここに残ります。</string>
+    <string name="home_budget_line" formatted="false">{total}の予算のうち · 残り{rest}</string>
+    <string name="home_budget_over" formatted="false">{total}の予算のうち · {over}超過</string>
+    <string name="home_day_count" formatted="false">この日{count}件</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} 自国通貨</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">レート未保存 {count}件</string>
+    <string name="timeline_title" formatted="false">タイムライン</string>
+    <string name="timeline_lede" formatted="false">旅とその一日一日。</string>
+    <string name="timeline_run_of_days" formatted="false">日々の連なりとしての旅</string>
+    <string name="timeline_open" formatted="false">進行中</string>
+    <string name="timeline_no_days_body" formatted="false">日付のない旅に日はありません。</string>
+    <string name="timeline_start_trip" formatted="false">旅を始める</string>
+    <string name="timeline_upcoming" formatted="false">これから · {count}日</string>
+    <string name="timeline_days_closed" formatted="false">{total}日中{closed}日終了</string>
+    <string name="timeline_progress" formatted="false">{total}日中{day}日目 · {counted}件集計 · {closed}日終了</string>
+    <string name="timeline_calendar" formatted="false">{label}。カレンダーの進み具合。</string>
+    <string name="timeline_days_heading" formatted="false">日</string>
+    <string name="timeline_trip_ended" formatted="false">この旅は終わりました</string>
+    <string name="stats_insights" formatted="false">インサイト</string>
+    <string name="stats_spending" formatted="false">支出</string>
+    <string name="stats_every_trip_on_device" formatted="false">この端末のすべての旅 · {currency}</string>
+    <string name="stats_loading" formatted="false">支出を読み込み中…</string>
+    <string name="stats_switch_to_all" formatted="false">すべての旅に切りかえ</string>
+    <string name="stats_switch_to_this" formatted="false">この旅に切りかえ</string>
+    <string name="stats_busiest_day" formatted="false">いちばん忙しかった日</string>
+    <string name="stats_no_day_with_figure" formatted="false">まだ金額のある日はありません</string>
+    <string name="stats_on_day" formatted="false">{day}に{amount}</string>
+    <string name="stats_largest_expense" formatted="false">最大の支出</string>
+    <string name="stats_days_in_view" formatted="false">この表示の日数</string>
+    <string name="stats_trips_on_device" formatted="false">端末の旅</string>
+    <string name="stats_days_with_spending" formatted="false">支出のある日</string>
+    <string name="stats_of_total_days" formatted="false">{total}日中{withSpend}日</string>
+    <string name="stats_export" formatted="false">書き出し</string>
+    <string name="stats_a_local_copy" formatted="false">ローカルコピー</string>
+    <string name="stats_keep_a_copy" formatted="false">この記録のコピーを残す</string>
+    <string name="stats_export_body" formatted="false">この端末のすべての旅、レシート写真、レートをまとめたZIPです。暗号化はされておらず、どこかに保存したときだけ外に出ます。</string>
+    <string name="stats_export_archive" formatted="false">アーカイブを書き出す</string>
+    <string name="stats_restore" formatted="false">復元</string>
+    <string name="stats_no_finished_body" formatted="false">まだ確定した支出はありません。どの旅でも支出を確定すると、ここに内訳が表示されます。</string>
+    <string name="stats_all_time_total" formatted="false">全期間の合計</string>
+    <string name="stats_period_total" formatted="false">この期間の合計</string>
+    <string name="stats_daily_pace" formatted="false">一日あたり</string>
+    <string name="stats_over_one_day" formatted="false">この期間の1日あたり</string>
+    <string name="stats_over_days" formatted="false">この期間の{count}日あたり</string>
+    <string name="stats_photos_no_amount_one" formatted="false">金額のない写真が1枚</string>
+    <string name="stats_photos_no_amount_many" formatted="false">金額のない写真が{count}枚</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">記録から抜けているものはありません。金額がまだ書かれていないだけです。</string>
+    <string name="stats_add_amount" formatted="false">金額を追加</string>
+    <string name="stats_rate_one" formatted="false">為替レートが必要な金額が1件</string>
+    <string name="stats_rate_many" formatted="false">為替レートが必要な金額が{count}件</string>
+    <string name="stats_rate_detail_one" formatted="false">{code}で記録されており、レートが保存されるまで上の{target}合計には入りません。</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes}は、レートが保存されるまで上の{target}合計には入りません。</string>
+    <string name="stats_set_a_rate" formatted="false">レートを設定</string>
+    <string name="stats_no_recorded_dates" formatted="false">記録された日付なし</string>
+    <string name="stats_budget_title" formatted="false">{name}の予算</string>
+    <string name="stats_current_trip" formatted="false">現在の旅 · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">{budget}のうち{spent}支出</string>
+    <string name="stats_left" formatted="false">残り{amount}</string>
+    <string name="stats_over" formatted="false">{amount}超過</string>
+    <string name="stats_by_category" formatted="false">カテゴリ別</string>
+    <string name="stats_share_of" formatted="false">この期間の{currency}支出の割合</string>
+    <string name="stats_categories_await_rate" formatted="false">換算されていない{count}件の金額のレートが保存されると、カテゴリ別の合計が表示されます。</string>
+    <string name="stats_no_expenses_period" formatted="false">この期間にはまだ支出がありません。支出を確定するとカテゴリがここに表示されます。</string>
+    <string name="stats_all_uncategorised" formatted="false">この期間の金額はすべてカテゴリ未設定のため、比較できるものがありません。</string>
+    <string name="stats_choose_categories" formatted="false">カテゴリを選ぶ</string>
+    <string name="stats_uncategorised" formatted="false">カテゴリなし</string>
+    <string name="stats_entry_one" formatted="false">記録1件</string>
+    <string name="stats_entries_many" formatted="false">記録{count}件</string>
+    <string name="stats_by_currency" formatted="false">通貨別</string>
+    <string name="stats_original_currencies" formatted="false">支払ったもとの通貨のままの金額</string>
+    <string name="stats_expense_one" formatted="false">支出1件</string>
+    <string name="stats_expenses_many" formatted="false">支出{count}件</string>
+    <string name="stats_day_by_day" formatted="false">日ごと</string>
+    <string name="stats_monthly" formatted="false">月ごと · 直近12か月 · {currency}</string>
+    <string name="stats_daily" formatted="false">日ごと · {currency}</string>
+    <string name="more_title" formatted="false">その他</string>
+    <string name="more_lede" formatted="false">この帳面そのものを除いた、この帳面のすべて。</string>
+    <string name="more_open_settings" formatted="false">設定とプロフィールを開く</string>
+    <string name="more_trips_row" formatted="false">旅</string>
+    <string name="more_trips_on_device" formatted="false">この端末に{count}件</string>
+    <string name="more_categories_row" formatted="false">カテゴリ</string>
+    <string name="more_categories_caption" formatted="false">お金が何に分類されるか</string>
+    <string name="more_language_row" formatted="false">言語と通貨</string>
+    <string name="more_language_caption" formatted="false">すべての合計にひとつの通貨</string>
+    <string name="more_reminder_row" formatted="false">夜のリマインダー</string>
+    <string name="more_reminder_on" formatted="false">{clock}にオン</string>
+    <string name="more_reminder_off" formatted="false">オフ — この端末から何も出ません</string>
+    <string name="more_export_row" formatted="false">書き出しとバックアップ</string>
+    <string name="more_export_caption" formatted="false">合計のとなり、インサイトにもあります</string>
+    <string name="more_how_row" formatted="false">Ariadneの仕組み</string>
+    <string name="more_how_caption" formatted="false">儀式、記録、そしてしないこと</string>
+    <string name="more_privacy_row" formatted="false">プライバシー</string>
+    <string name="more_privacy_caption" formatted="false">この端末から何も出ません</string>
+    <string name="more_terms_row" formatted="false">利用条件</string>
+    <string name="more_terms_caption" formatted="false">このアプリが何で、何でないか</string>
+    <string name="more_version" formatted="false">Ariadne {version}</string>
+    <string name="more_made_for" formatted="false">一度にひとつの旅のために</string>
+    <string name="more_feedback_title" formatted="false">どうだったか教えてください</string>
+    <string name="more_feedback_no_account" formatted="false">アカウントなし</string>
+    <string name="more_feedback_body" formatted="false">Ariadneにはサーバーがないため、このメモは好きな場所に貼りつけられるようコピーされます。旅も金額も写真も、何も添付されません。</string>
+    <string name="more_the_note" formatted="false">メモ</string>
+    <string name="more_placeholder" formatted="false">何が起きて、何を期待していたか</string>
+    <string name="more_clear" formatted="false">消去</string>
+    <string name="more_copy" formatted="false">メモをコピー</string>
+    <string name="more_copied" formatted="false">コピーしました</string>
+    <string name="more_copied_thanks" formatted="false">コピーしました。「{topic}」のメモは届きしだい読まれます — ありがとうございます。</string>
+    <string name="feedback_problem" formatted="false">問題</string>
+    <string name="feedback_suggestion" formatted="false">提案</string>
+    <string name="feedback_question" formatted="false">質問</string>
+    <string name="more_no_trip_open" formatted="false">開いている旅はありません</string>
+    <string name="more_start_one" formatted="false">ひとつ始めれば、記録が始まります</string>
+    <string name="add_title" formatted="false">支出を追加</string>
+    <string name="add_day_record" formatted="false">その日の記録</string>
+    <string name="add_your_journey" formatted="false">あなたの旅</string>
+    <string name="add_no_trip" formatted="false">支出を追加する前に旅をつくるか開いてください。</string>
+    <string name="add_closed_trip" formatted="false">この旅は終了中か終了しています。支出を追加する前に、開き直すか終了をやめてください。</string>
+    <string name="add_open_your_trips" formatted="false">旅を開く</string>
+    <string name="add_amount" formatted="false">金額</string>
+    <string name="add_currency" formatted="false">通貨</string>
+    <string name="add_choose_currency" formatted="false">支出の通貨を選ぶ</string>
+    <string name="add_voice_hint" formatted="false">金額かメモを話す</string>
+    <string name="add_back" formatted="false">手入力に戻る</string>
+    <string name="add_another_currency" formatted="false">別の通貨</string>
+    <string name="add_voice_unavailable" formatted="false">オフラインの英語音声はAndroid版にあります。ここにメモを入力できます。</string>
+    <string name="add_note_too_long" formatted="false">メモが2,000文字を超えています。保存する前に編集してください。単語は何も捨てていません。</string>
+    <string name="add_no_voice" formatted="false">音声メモは追加されませんでした。もう一度試すか、入力してください。</string>
+    <string name="label_merchant" formatted="false">店</string>
+    <string name="label_note" formatted="false">メモ</string>
+    <string name="label_date" formatted="false">日付</string>
+    <string name="label_save" formatted="false">保存</string>
+    <string name="label_cancel" formatted="false">キャンセル</string>
+    <string name="label_done" formatted="false">完了</string>
+    <string name="category_food" formatted="false">食費</string>
+    <string name="category_transport" formatted="false">交通</string>
+    <string name="category_lodging" formatted="false">宿泊</string>
+    <string name="category_shopping" formatted="false">買い物</string>
+    <string name="category_entertainment" formatted="false">娯楽</string>
+    <string name="category_other" formatted="false">その他</string>
+    <string name="category_tickets" formatted="false">チケット</string>
+    <string name="window_seven" formatted="false">7日</string>
+    <string name="window_thirty" formatted="false">30日</string>
+    <string name="window_all" formatted="false">全期間</string>
+    <string name="unit_day" formatted="false">日</string>
+    <string name="unit_days" formatted="false">日</string>
+    <string name="unit_expense" formatted="false">支出</string>
+    <string name="unit_expenses" formatted="false">支出</string>
+    <string name="english_only_notice" formatted="false">この画面はまだ英語です。中心の流れ — ホーム、タイムライン、インサイト、その他、支出を追加 — は翻訳済みです。</string>
+    <string name="settings_title" formatted="false">設定</string>
+    <string name="settings_appearance" formatted="false">外観</string>
+    <string name="settings_theme" formatted="false">テーマ</string>
+    <string name="settings_profile" formatted="false">プロフィールと設定</string>
+    <string name="settings_identity_money" formatted="false">プロフィールと通貨</string>
+    <string name="settings_display_name" formatted="false">表示名</string>
+    <string name="settings_set_name" formatted="false">名前を設定</string>
+    <string name="settings_your_name" formatted="false">あなたの名前</string>
+    <string name="settings_shared_home" formatted="false">すべての旅行と支出統計で共有</string>
+    <string name="settings_trip_base" formatted="false">旅行の基準通貨</string>
+    <string name="settings_trip_totals" formatted="false">現在の旅行の合計</string>
+    <string name="settings_evening_reminder" formatted="false">夜のリマインダー</string>
+    <string name="settings_off" formatted="false">オフ</string>
+    <string name="settings_interface" formatted="false">インターフェース</string>
+    <string name="settings_exchange_rates" formatted="false">為替レート</string>
+    <string name="settings_manual_rates" formatted="false">固定の参考推定値</string>
+    <string name="settings_saved_rates" formatted="false">利用可能なレート</string>
+    <string name="settings_no_foreign_rates" formatted="false">これらの通貨に利用できる固定レートはありません</string>
+    <string name="settings_edit" formatted="false">編集</string>
+    <string name="settings_hide" formatted="false">非表示</string>
+    <string name="settings_already_base" formatted="false">これまでの金額はすべて基準通貨です。</string>
+    <string name="settings_no_rate_used" formatted="false">レート未登録・この通貨は換算されません</string>
+    <string name="settings_no_rate" formatted="false">レート未登録</string>
+    <string name="settings_rate_dated" formatted="false">{date}時点のレート</string>
+    <string name="settings_set_rate" formatted="false">レートを設定</string>
+    <string name="settings_change" formatted="false">変更</string>
+    <string name="settings_rate" formatted="false">レート</string>
+    <string name="settings_set" formatted="false">設定</string>
+    <string name="settings_not_number" formatted="false">数値ではありません</string>
+    <string name="settings_local_data" formatted="false">ローカルデータ</string>
+    <string name="settings_private_device" formatted="false">端末内で非公開</string>
+    <string name="settings_stored_on_device" formatted="false">端末に保存済み</string>
+    <string name="settings_export_archive" formatted="false">アーカイブをエクスポート (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">最後の診断</string>
+    <string name="settings_current_trip" formatted="false">現在の旅行</string>
+    <string name="settings_no_trip" formatted="false">旅行なし</string>
+    <string name="settings_no_trip_open" formatted="false">開いている旅行はありません</string>
+    <string name="settings_trip_overview" formatted="false">旅行の概要</string>
+    <string name="settings_settled_card" formatted="false">精算済み旅行カード</string>
+    <string name="settings_view" formatted="false">表示</string>
+    <string name="settings_continue_closing" formatted="false">旅行の終了を続ける</string>
+    <string name="settings_close_trip" formatted="false">旅行を終了</string>
+    <string name="settings_settle" formatted="false">精算</string>
+    <string name="settings_delete_this_trip" formatted="false">この旅行を削除</string>
+    <string name="settings_delete_trip" formatted="false">旅行を削除</string>
+    <string name="settings_delete_description" formatted="false">この端末から旅行の記録と写真を完全に削除します。</string>
+    <string name="settings_confirm_delete" formatted="false">完全削除を確認</string>
+    <string name="settings_export_before_delete" formatted="false">旅行を復元する可能性がある場合は先にZIPをエクスポートしてください。</string>
+    <string name="settings_delete_permanently" formatted="false">完全に削除</string>
+    <string name="settings_keep_trip" formatted="false">旅行を保持</string>
+    <string name="settings_paper" formatted="false">ペーパー</string>
+    <string name="settings_night" formatted="false">ナイト</string>
+    <string name="settings_system" formatted="false">システム</string>
+    <string name="settings_paper_note" formatted="false">どんな明るさでも温かみのある紙色</string>
+    <string name="settings_night_note" formatted="false">暗い客室や夜の確認に適した夜色</string>
+    <string name="settings_system_note" formatted="false">端末のライト／ダーク設定に従う</string>
+    <string name="settings_back_more" formatted="false">その他に戻る</string>
+    <string name="settings_lede" formatted="false">外観、言語、通貨、ローカルデータ。</string>
+    <string name="settings_on_device" formatted="false">端末内のみ</string>
+    <string name="settings_no_account" formatted="false">アカウントなし · 同期なし</string>
+    <string name="settings_trip_singular" formatted="false">旅行{count}件 · 現在の記録{entries}件</string>
+    <string name="settings_trips_plural" formatted="false">旅行{count}件 · 現在の記録{entries}件</string>
+    <string name="settings_edit_accessible" formatted="false">{label}を編集</string>
+    <string name="settings_currency_choose" formatted="false">通貨を選択</string>
+    <string name="settings_currency_search" formatted="false">コードまたは名前で検索</string>
+    <string name="settings_currency_search_a11y" formatted="false">通貨を検索</string>
+    <string name="settings_currency_codes" formatted="false">計算で読み取る{count}個のコード</string>
+    <string name="settings_currency_no_match" formatted="false">「{query}」に一致するものはありません。写真の通貨はレシートから読み取られます。</string>
+    <string name="settings_currency_other_receipt" formatted="false">別のコードのレシートも読み取れますが、旅行の通貨には設定できません。</string>
+    <string name="settings_currency_choose_code" formatted="false">{code}を選択</string>
+    <string name="settings_another_currency" formatted="false">別の通貨</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count}件の通貨レートが利用可能</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count}件の通貨レートが利用可能</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">INR基準の固定推定値です。オンライン更新はありません。手動で修正値を入力できます。</string>
+    <string name="trips_new_button" formatted="false">+ 新しい旅行</string>
+    <string name="trips_title" formatted="false">あなたの旅行</string>
+    <string name="trips_lede" formatted="false">この端末で進行中または精算済みの旅行です。</string>
+    <string name="trips_first_journey" formatted="false">最初の旅行はここから始まります。</string>
+    <string name="trips_past_empty" formatted="false">終了した旅行は精算済みの合計とともにここに保管されます。</string>
+    <string name="trips_other_empty" formatted="false">旅行の名前と日付を入力すると、レシートとメモがまとまります。</string>
+    <string name="trips_start_action" formatted="false">旅行を開始</string>
+    <string name="trips_filter_empty" formatted="false">{filter}の旅行はまだありません。</string>
+    <string name="trips_back_action" formatted="false">旅行一覧に戻る</string>
+    <string name="trips_open_days" formatted="false">未完了の日</string>
+    <string name="trips_loading_open_days" formatted="false">未完了の日を読み込み中</string>
+    <string name="trips_budget_currency" formatted="false">予算 · {currency}</string>
+    <string name="trips_not_set" formatted="false">未設定</string>
+    <string name="home_empty_records" formatted="false">保存した写真と手入力の支出がここに表示されます。</string>
+    <string name="timeline_review_today" formatted="false">今日を確認</string>
+    <string name="timeline_upcoming_day" formatted="false">これからの日</string>
+    <string name="timeline_no_expenses" formatted="false">支出なし</string>
+    <string name="timeline_waiting_today" formatted="false">今日の保留分</string>
+    <string name="timeline_recent_records" formatted="false">最近の記録</string>
+    <string name="timeline_take_photo" formatted="false">写真を撮る</string>
+    <string name="nav_add_voice_expense" formatted="false">音声で支出を追加</string>
+    <string name="nav_closed_trip_camera" formatted="false">終了した旅行では写真を撮れません</string>
+    <string name="nav_take_photo" formatted="false">写真を撮る</string>
+    <string name="nav_search" formatted="false">レシートと支出を検索</string>
+    <string name="nav_manage_trips" formatted="false">旅行を切り替え・管理</string>
+    <string name="stats_average_pace" formatted="false">{count}日間</string>
+    <string name="stats_all_time_unconverted" formatted="false">未換算 {count}件</string>
+    <string name="stats_unconverted_amount_one" formatted="false">レート未保存の金額{count}件は合計に含まれません。</string>
+    <string name="stats_unconverted_amount_many" formatted="false">レート未保存の金額{count}件は合計に含まれません。</string>
+    <string name="stats_trip_budget" formatted="false">{trip}の予算</string>
+    <string name="stats_current_trip_currency" formatted="false">現在の旅行 · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">支出 {spent} / {budget}</string>
+    <string name="stats_budget_left" formatted="false">残り {amount}</string>
+    <string name="stats_budget_over" formatted="false">超過 {amount}</string>
+    <string name="stats_share_currency" formatted="false">この期間の{currency}支出の割合</string>
+    <string name="stats_category_await_one" formatted="false">未換算額{count}件のレートが保存されるとカテゴリ別合計が表示されます。</string>
+    <string name="stats_category_await_many" formatted="false">未換算額{count}件のレートが保存されるとカテゴリ別合計が表示されます。</string>
+    <string name="stats_no_categories" formatted="false">この期間に支出はありません。支出を確定するとカテゴリが表示されます。</string>
+    <string name="nav_shutter_waiting" formatted="false">写真を撮ります。この旅行で確認待ちが{count}件</string>
+    <string name="nav_waiting_photos" formatted="false">確認待ちの写真{count}枚</string>
+    <string name="more_journey_prefs" formatted="false">旅の記録や設定などを確認できます。</string>
+    <string name="more_quick_access_now" formatted="false">クイックアクセス</string>
+    <string name="more_jump_right_in" formatted="false">すぐに始める</string>
+    <string name="more_no_open_trip_now" formatted="false">開いている旅はありません</string>
+    <string name="more_register_ready" formatted="false">準備ができたら、旅の記録もすぐに使えます</string>
+    <string name="more_open_trips_now" formatted="false">旅を開く</string>
+    <string name="more_open_current_trip" formatted="false">現在の旅を開く</string>
+    <string name="more_travel_book" formatted="false">旅の記録</string>
+    <string name="more_last_journey" formatted="false">前回の旅</string>
+    <string name="more_current_journey" formatted="false">現在の旅</string>
+    <string name="more_view_details" formatted="false">詳細を見る ›</string>
+    <string name="more_view" formatted="false">見る</string>
+    <string name="more_details" formatted="false">詳細</string>
+    <string name="more_on_device" formatted="false">このデバイス</string>
+    <string name="more_settings_profile_now" formatted="false">設定とプロフィール</string>
+    <string name="more_settings_profile_desc" formatted="false">通貨、外観、名前</string>
+    <string name="more_reminders_now" formatted="false">リマインダー</string>
+    <string name="more_reminder_at" formatted="false">夜のリマインダー · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">夜のリマインダーはオフです</string>
+    <string name="more_export_restore" formatted="false">記録をエクスポートまたは復元</string>
+    <string name="more_export_restore_desc" formatted="false">端末内のZIPアーカイブを保存または読み込み</string>
+    <string name="more_privacy_boundaries_now" formatted="false">Ariadne アカウントやアカウントによる同期はありません。任意サービスやエクスポートにはそれぞれのプライバシー範囲があります。</string>
+    <string name="more_no_photo_expense" formatted="false">写真なしで金額を入力</string>
+    <string name="more_no_photo_needed" formatted="false">写真は不要です</string>
+    <string name="more_your_journey" formatted="false">あなたの旅</string>
+    <string name="more_trip_currency" formatted="false">{place} · 旅の通貨 {currency}</string>
+    <string name="date_jan" formatted="false">1月</string>
+    <string name="date_feb" formatted="false">2月</string>
+    <string name="date_mar" formatted="false">3月</string>
+    <string name="date_apr" formatted="false">4月</string>
+    <string name="date_may" formatted="false">5月</string>
+    <string name="date_jun" formatted="false">6月</string>
+    <string name="date_jul" formatted="false">7月</string>
+    <string name="date_aug" formatted="false">8月</string>
+    <string name="date_sep" formatted="false">9月</string>
+    <string name="date_oct" formatted="false">10月</string>
+    <string name="date_nov" formatted="false">11月</string>
+    <string name="date_dec" formatted="false">12月</string>
+    <string name="date_long_pattern" formatted="false">{year}年{month}{day}日</string>
+    <string name="date_short_pattern" formatted="false">{month}{day}日</string>
+    <string name="date_range_pattern" formatted="false">{start}～{end}</string>
+    <string name="date_mon" formatted="false">月</string>
+    <string name="date_tue" formatted="false">火</string>
+    <string name="date_wed" formatted="false">水</string>
+    <string name="date_thu" formatted="false">木</string>
+    <string name="date_fri" formatted="false">金</string>
+    <string name="date_sat" formatted="false">土</string>
+    <string name="date_sun" formatted="false">日</string>
+    <string name="date_filing_today" formatted="false">記録日：今日、{date}</string>
+    <string name="date_filing_other" formatted="false">記録日：{date}</string>
+    <string name="platform_storage_android" formatted="false">旅の記録、写真、メモはこのデバイスの Ariadne 専用アプリ領域に保存されます。同期はされません。アプリを削除するとデータも消去されるため、残す場合は先に ZIP をエクスポートしてください。</string>
+    <string name="platform_storage_ios" formatted="false">旅の記録はアプリのローカルデータベースに保存されます。写真は非公開の Application Support に保存され、iCloud バックアップの対象外です。同期はされません。削除前に ZIP をエクスポートしてください。</string>
+    <string name="platform_storage_desktop" formatted="false">旅とレートはローカルの .ariadne フォルダーに、写真はその隣に保存されます。同期はされません。削除後もフォルダーが残る場合があります。バックアップや移行には ZIP をエクスポートしてください。</string>
+    <string name="platform_storage_browser" formatted="false">このブラウザーは旅のデータとレシート写真をローカルに保存します。サイトデータを消去すると記録も消えるため、別のコピーとして ZIP をエクスポートしてください。</string>
+    <string name="platform_storage_preview" formatted="false">このプレビューでは、データはこのセッション中だけメモリーに保存されます。</string>
+    <string name="platform_manual_rates" formatted="false">為替レートは手動で入力し、このデバイスに保存します。Ariadne が自動更新することはありません。</string>
+    <string name="feedback_card_title" formatted="false">改善にご協力ください</string>
+    <string name="feedback_card_prompt" formatted="false">分かりにくい点、動作しない箇所、不足している機能はありますか？共有前に確認できるメモを作成できます。</string>
+    <string name="feedback_something_else" formatted="false">その他</string>
+    <string name="feedback_your_note" formatted="false">メモ</string>
+    <string name="feedback_prompt_hint" formatted="false">何が起きましたか？どんな改善が役立ちますか？</string>
+    <string name="feedback_copied_ready" formatted="false">コピーしました — 貼り付けできます</string>
+    <string name="feedback_copy" formatted="false">フィードバックをコピー</string>
+    <string name="feedback_privacy_note" formatted="false">自動送信はされません。旅の名前、金額、写真は添付されません。選んだ方法でメモを貼り付けてください。</string>
+    <string name="feedback_topic_accessible" formatted="false">フィードバックの種類：{topic}</string>
+    <string name="trips_eyebrow" formatted="false">台帳</string>
+    <string name="trips_ongoing" formatted="false">進行中</string>
+    <string name="trips_past" formatted="false">終了</string>
+    <string name="trips_status_closing" formatted="false">終了処理中</string>
+    <string name="trips_current_trip" formatted="false">現在の旅行</string>
+    <string name="trips_open_days_count" formatted="false">未完了の日{count}日</string>
+    <string name="trips_budget_amount" formatted="false">予算 · {amount}</string>
+    <string name="open_name" formatted="false">{name}を開く</string>
+    <string name="trips_filter_empty_all" formatted="false">旅行はまだありません。</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">進行中の旅行はまだありません。</string>
+    <string name="trips_filter_empty_past" formatted="false">終了した旅行はまだありません。</string>
+    <string name="trips_card_description" formatted="false">{name}、{dates}、{status}{current}、{days}、{openDays}、予算 {budget}</string>
+    <string name="rail_today" formatted="false">今日</string>
+    <string name="rail_starts" formatted="false">開始</string>
+    <string name="home_avg_per_day" formatted="false">1日あたり平均 {amount}</string>
+    <string name="home_average_per_day_none" formatted="false">1日あたり平均：—</string>
+    <string name="timeline_closed" formatted="false">締切済み</string>
+    <string name="timeline_progress_short" formatted="false">{total}日中{day}日目 · {closed}日終了</string>
+    <string name="timeline_settled" formatted="false">精算済み</string>
+    <string name="timeline_review_count" formatted="false">{count}件を確認</string>
+    <string name="timeline_add" formatted="false">+ 追加</string>
+    <string name="settings_home_currency" formatted="false">自国通貨</string>
+    <string name="settings_language" formatted="false">言語</string>
+    <string name="settings_clear" formatted="false">クリア</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">プライバシーポリシー</string>
+    <string name="more_terms_of_use" formatted="false">利用規約</string>
+    <string name="add_heard_by_voice" formatted="false">音声で聞き取った内容</string>
+    <string name="add_heard_place" formatted="false">場所または品目 · {place}</string>
+    <string name="add_heard_check" formatted="false">支出を入力する前に、聞き取った内容を確認してください。</string>
+    <string name="add_use_price_place" formatted="false">金額と場所を使う</string>
+    <string name="add_use_this_price" formatted="false">この金額を使う</string>
+    <string name="add_keep_as_note" formatted="false">代わりにメモとして保持</string>
+    <string name="add_dismiss" formatted="false">閉じる</string>
+    <string name="add_select_date" formatted="false">日付を選択</string>
+    <string name="add_today_date" formatted="false">今日、{date}</string>
+    <string name="add_choose_date" formatted="false">日付を選ぶ</string>
+    <string name="add_date_field" formatted="false">日付 · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">カテゴリ</string>
+    <string name="add_receipt_required" formatted="false">{category}にはレシート写真が必要です。写真が添付されるまで、保存したこの支出は確認待ちとして保持されます。</string>
+    <string name="add_toggle_merchant" formatted="false">店とメモの表示を切り替える</string>
+    <string name="add_merchant_note" formatted="false">店とメモ（任意）</string>
+    <string name="add_merchant_hint" formatted="false">店名またはメモを追加…</string>
+    <string name="add_merchant_field" formatted="false">店または場所</string>
+    <string name="add_merchant_placeholder" formatted="false">どこで？</string>
+    <string name="add_note_placeholder" formatted="false">メモを追加…</string>
+    <string name="add_note_count" formatted="false">{count} / 2,000文字</string>
+    <string name="add_possible_duplicate" formatted="false">重複の可能性：同じ店・金額・通貨の支出が1日以内に記録されています。保存する前に確認してください。両方有効な場合もあります。</string>
+    <string name="add_view_duplicate" formatted="false">一致する支出を表示</string>
+    <string name="add_saving" formatted="false">保存中…</string>
+    <string name="add_save_expense" formatted="false">支出を保存</string>
+    <string name="export_eyebrow" formatted="false">あなたのコピー</string>
+    <string name="export_title" formatted="false">アーカイブと復元</string>
+    <string name="export_lede" formatted="false">記録の完全なローカルZIPコピーを保存するか、この端末に復元します。</string>
+    <string name="export_inside_label" formatted="false">アーカイブの内容</string>
+    <string name="export_together_title" formatted="false">記録をひとつに。</string>
+    <string name="export_contents_body" formatted="false">旅行、記録、為替レート、同行者、監査記録、レシート写真（`ariadne-export-v1`）をまとめたローカルZIPと、どこでも確認できるCSV要約。</string>
+    <string name="export_before_label" formatted="false">保存または復元の前に</string>
+    <string name="export_warning" formatted="false">ZIPは暗号化されておらず、機密性の高い記録と写真が含まれています。クラウド連携の保存先ではアップロードされることがあります。慎重に保管し、共有してください。</string>
+    <string name="export_unavailable" formatted="false">このビルドにはファイル操作機能がないため、ここでアーカイブを保存または開くことはできません。</string>
+    <string name="export_working" formatted="false">処理中…</string>
+    <string name="export_create_zip" formatted="false">ZIPアーカイブを作成</string>
+    <string name="export_restore_label" formatted="false">アーカイブから復元</string>
+    <string name="export_restore_replaces" formatted="false">AriadneのZIPアーカイブを復元すると、この端末上の旅行・レート・レシート写真が置き換えられます。両方を残したい場合は、先に新しいコピーを書き出してください。</string>
+    <string name="export_restore_choose" formatted="false">以前書き出したAriadneのZIPアーカイブを選ぶと、その旅行・レート・設定・レシート写真をこの端末に復元します。</string>
+    <string name="export_restore_action" formatted="false">ZIPアーカイブから復원</string>
+    <string name="export_choose_replace" formatted="false">ZIPを選んで置き換える</string>
+    <string name="legal_about_build" formatted="false">このビルドについて</string>
+    <string name="legal_updated" formatted="false">更新 {revision} · 製品開示のドラフト</string>
+    <string name="legal_short_version" formatted="false">要約</string>
+    <string name="rule_line" formatted="false">罫線</string>
+    <string name="tick_mark" formatted="false">チェックマーク</string>
+    <string name="show_tab" formatted="false">{tab}を表示</string>
+    <string name="fold_margin" formatted="false">余白を折りたたむ</string>
+    <string name="unfold_margin" formatted="false">余白を広げる</string>
+    <string name="plate_study" formatted="false">{name}の下絵</string>
+    <string name="keypad_point" formatted="false">点</string>
+    <string name="keypad_backspace" formatted="false">バックスペース</string>
+    <string name="keypad_type_point" formatted="false">点を入力</string>
+    <string name="keypad_type_digit" formatted="false">{digit}を入力</string>
+    <string name="keypad_delete_digit" formatted="false">数字を削除</string>
+    <string name="nav_back_to" formatted="false">{label}に戻る</string>
+    <string name="nav_manual_entry" formatted="false">手動入力</string>
+    <string name="nav_data_export" formatted="false">データ書き出し</string>
+    <string name="nav_preferences" formatted="false">設定</string>
+    <string name="nav_stats" formatted="false">統計</string>
+    <string name="nav_search_label" formatted="false">検索</string>
+    <string name="nav_the_record" formatted="false">記録</string>
+    <string name="nav_the_photograph" formatted="false">写真</string>
+    <string name="nav_the_trip_card" formatted="false">旅のカード</string>
+    <string name="nav_new_trip" formatted="false">新しい旅</string>
+    <string name="nav_join_trip" formatted="false">旅に参加</string>
+    <string name="nav_the_current_page" formatted="false">現在のページ</string>
+    <string name="nav_stacked_over" formatted="false">{page}、{parent}の上に重なっています</string>
+    <string name="nav_privacy" formatted="false">プライバシー</string>
+    <string name="nav_terms" formatted="false">利用規約</string>
+    <string name="nav_the_first_page" formatted="false">最初のページ</string>
+    <string name="nav_the_shutter" formatted="false">シャッター</string>
+    <string name="nav_the_shutter_short" formatted="false">シャッター</string>
+    <string name="startup_tagline" formatted="false">すべての旅は痕跡を残します。</string>
+    <string name="startup_opening" formatted="false">記録を開いています</string>
+    <string name="notice_close" formatted="false">閉じる</string>
+    <string name="trip_spent" formatted="false">支出</string>
+    <string name="trip_days_closed_label" formatted="false">締めた日数</string>
+    <string name="trip_since" formatted="false">期間</string>
+    <string name="trip_of" formatted="false">{whole}日中{part}日</string>
+    <string name="trip_label" formatted="false">旅行</string>
+    <string name="trip_no_home_estimate" formatted="false">自国通貨での概算はまだありません</string>
+    <string name="trip_home_estimate" formatted="false">自国通貨で約 {amount} {code}</string>
+    <string name="trip_unconverted_one" formatted="false">{count}件は保存されたレートがないため除外されています。</string>
+    <string name="trip_unconverted_many" formatted="false">{count}件は保存されたレートがないため除外されています。</string>
+    <string name="trip_at_this_pace" formatted="false">このペースで · 見込み</string>
+    <string name="trip_estimate_one" formatted="false">旅行終了までの見込み。締めた{count}日に基づくもので、記録された合計ではありません。</string>
+    <string name="trip_estimate_many" formatted="false">旅行終了までの見込み。締めた{count}日間に基づくもので、記録された合計ではありません。</string>
+    <string name="trip_estimate_recurring_one" formatted="false">旅行終了までの見込み。締めた{count}日と、直近の記録金額で繰り返しの可能性ありと印を付けた{patterns}件に基づきます。記録された合計ではありません。</string>
+    <string name="trip_estimate_recurring_many" formatted="false">旅行終了までの見込み。締めた{count}日間と、直近の記録金額で繰り返しの可能性ありと印を付けた{patterns}件に基づきます。記録された合計ではありません。</string>
+    <string name="trip_within_budget" formatted="false">予算内で約 {amount}。</string>
+    <string name="trip_above_budget" formatted="false">予算を約 {amount} 超過。</string>
+    <string name="trip_ahead_of_pace" formatted="false">旅行のペースより先行</string>
+    <string name="trip_change_budget" formatted="false">予算を変更</string>
+    <string name="trip_set_budget" formatted="false">予算を設定</string>
+    <string name="trip_how_far" formatted="false">進み具合</string>
+    <string name="trip_see_days" formatted="false">日付を見る</string>
+    <string name="trip_spent_in" formatted="false">支出の内訳</string>
+    <string name="trip_nothing_tallied" formatted="false">まだ何も集計されていません。最初の記録はフォームではなく写真です。</string>
+    <string name="trip_all_of_it" formatted="false">合計</string>
+    <string name="trip_currency_label" formatted="false">通貨</string>
+    <string name="trip_base_home_note" formatted="false">基準 {base} · 自国 {home}。元の金額は換算しても消えず、換算後の金額の下にそのまま残ります。</string>
+    <string name="trip_the_rates" formatted="false">レート</string>
+    <string name="trip_two_phones" formatted="false">2台のスマートフォン</string>
+    <string name="trip_handover_empty" formatted="false">コードでこの旅行を誰かに引き継げます——日付、通貨、予算。アカウントもサーバーも、同期するものもありません。</string>
+    <string name="trip_handover_names" formatted="false">{names}——引き継いだ金額はあなたの金額の横に示され、決して合算されません。</string>
+    <string name="trip_the_codes" formatted="false">コード</string>
+    <string name="trip_receipt_policy" formatted="false">領収書の規則</string>
+    <string name="trip_receipt_policy_note" formatted="false">必須の写真は、添付されるまで支出を合計から外します。変更はこの旅行の既存の記録にも適用されます。</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}：写真必須 · タップで変更</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}：写真は任意 · タップで変更</string>
+    <string name="trip_receipt_required" formatted="false">{category}：写真必須</string>
+    <string name="trip_receipt_optional" formatted="false">{category}：写真は任意</string>
+    <string name="trip_also_on_device" formatted="false">この端末にも</string>
+    <string name="open_trip" formatted="false">この旅行を開く</string>
+    <string name="trip_the_card" formatted="false">カード</string>
+    <string name="trip_continue_closing" formatted="false">終了を続ける</string>
+    <string name="trip_close_trip" formatted="false">旅行を終了</string>
+    <string name="trip_start_another" formatted="false">別の旅行を始める</string>
+    <string name="stats_rail_all_trips" formatted="false">すべての旅行</string>
+    <string name="stats_rail_entries" formatted="false">記録</string>
+    <string name="stats_higher_day" formatted="false">支出が多かった日</string>
+    <string name="stats_higher_day_body" formatted="false">本日記録された {today} は、この旅行で支出のあった以前の{count}日間の一般的な {typical} の少なくとも2倍です。</string>
+    <string name="stats_higher_day_caveat" formatted="false">比較であり、評価でも予測でもありません。後の支出で変わることがあります。</string>
+    <string name="stats_recurring_title" formatted="false">繰り返しの可能性がある支出</string>
+    <string name="stats_recurring_body" formatted="false">確認された将来の請求ではなく、繰り返し記録された購入に基づきます。</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · 毎日</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · 毎週</string>
+    <string name="stats_pattern_detail" formatted="false">直近{count}件 · {currency} · 最終 {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">{merchant}のパターンを無視</string>
+    <string name="stats_more_patterns_one" formatted="false">他{count}件の可能性のあるパターン</string>
+    <string name="stats_more_patterns_many" formatted="false">他{count}件の可能性のあるパターン</string>
+    <string name="stats_restore_one" formatted="false">無視した{count}件のパターンを復元</string>
+    <string name="stats_restore_many" formatted="false">無視した{count}件のパターンを復元</string>
+    <string name="stats_ignored_note" formatted="false">無視したパターンはアプリ再起動時に戻ります。予測ではこれらのパターンを将来の請求に使えます。二重計上を避けるため、過去の繰り返し支出は過去平均から除かれます。</string>
+    <string name="stats_at_a_glance" formatted="false">概要</string>
+    <string name="stats_snapshot_lede" formatted="false">選択した期間の確定支出</string>
+    <string name="stats_expenses_label" formatted="false">支出</string>
+    <string name="stats_days_with_expenses" formatted="false">支出のあった日数</string>
+    <string name="stats_largest_converted" formatted="false">最大の換算支出</string>
+    <string name="stats_no_rate" formatted="false">保存されたレートがないため表示できません</string>
+    <string name="stats_excluded_one" formatted="false">保存されたレートがないため、{count}件の支出は最大支出の比較から除外されています。</string>
+    <string name="stats_excluded_many" formatted="false">保存されたレートがないため、{count}件の支出は最大支出の比較から除外されています。</string>
+    <string name="stats_guidance_unavailable" formatted="false">すべての支出に保存為替レートがあるまで、予算のガイドは表示されません。</string>
+    <string name="stats_already_over" formatted="false">すでに予算を {amount} 超過。</string>
+    <string name="stats_allowance_one" formatted="false">旅行開始済みの場合は今日を含む残り{count}日間、1日あたり最大 {amount}。</string>
+    <string name="stats_allowance_many" formatted="false">旅行開始済みの場合は今日を含む残り{count}日間、1日あたり最大 {amount}。</string>
+    <string name="stats_estimated_over" formatted="false">推定合計: {amount} · このペースでは予算超過</string>
+    <string name="stats_estimated_within" formatted="false">推定合計: {amount} · このペースでは予算内</string>
+    <string name="stats_estimate_one" formatted="false">締めた{count}日に基づく見積もりであり、記録された支出ではありません。</string>
+    <string name="stats_estimate_many" formatted="false">締めた{count}日間に基づく見積もりであり、記録された支出ではありません。</string>
+    <string name="stats_estimate_recurring_one" formatted="false">締めた{count}日と、直近の記録金額で繰り返しの可能性ありと印を付けた{patterns}件に基づく見積もりであり、記録された支出ではありません。</string>
+    <string name="stats_estimate_recurring_many" formatted="false">締めた{count}日間と、直近の記録金額で繰り返しの可能性ありと印を付けた{patterns}件に基づく見積もりであり、記録された支出ではありません。</string>
+    <string name="stats_forecast_pending" formatted="false">締めた日の支出履歴が十分にたまると、予測が表示されます。</string>
+    <string name="back" formatted="false">戻る</string>
+    <string name="new_trip_join_with_code" formatted="false">コードで参加</string>
+    <string name="new_trip_first_title" formatted="false">最初の旅行</string>
+    <string name="new_trip_next_title" formatted="false">次の旅行</string>
+    <string name="new_trip_tagline" formatted="false">計画する。記録する。使う。</string>
+    <string name="new_trip_name_label" formatted="false">旅行名</string>
+    <string name="new_trip_name_placeholder" formatted="false">ワルシャワの週末</string>
+    <string name="new_trip_destination_label" formatted="false">目的地（任意）</string>
+    <string name="new_trip_destination_placeholder" formatted="false">ワルシャワ、ポーランド</string>
+    <string name="new_trip_start_label" formatted="false">開始日</string>
+    <string name="new_trip_end_label" formatted="false">終了日</string>
+    <string name="new_trip_hide_durations" formatted="false">クイック期間を隠す</string>
+    <string name="new_trip_quick_durations" formatted="false">クイック期間</string>
+    <string name="new_trip_dates_label" formatted="false">日付</string>
+    <string name="new_trip_day_one" formatted="false">{count}日</string>
+    <string name="new_trip_span_weekend" formatted="false">週末</string>
+    <string name="new_trip_span_one_week" formatted="false">1週間</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2週間</string>
+    <string name="new_trip_trip_currency" formatted="false">旅行の通貨</string>
+    <string name="new_trip_home_currency" formatted="false">自国通貨：{code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">コードや国名で通貨を検索…</string>
+    <string name="new_trip_no_match" formatted="false">該当する通貨なし</string>
+    <string name="new_trip_choose_code" formatted="false">{code}を選択</string>
+    <string name="new_trip_budget_label" formatted="false">予算（任意）</string>
+    <string name="new_trip_budget_placeholder" formatted="false">例：25000</string>
+    <string name="new_trip_creating" formatted="false">作成中…</string>
+    <string name="new_trip_create" formatted="false">旅行を作成</string>
+    <string name="new_trip_explore_sample" formatted="false">サンプル旅行で試す</string>
+    <string name="new_trip_use_date" formatted="false">この日付を使う</string>
+    <string name="new_trip_select_date" formatted="false">日付を選択</string>
+    <string name="ledger_most_one" formatted="false">これまでの旅行支出の大半は{category}でした——全体の{share}%、{count}件。残りは上の表にあります。</string>
+    <string name="ledger_most_many" formatted="false">これまでの旅行支出の大半は{category}でした——全体の{share}%、{count}件。残りは上の表にあります。</string>
+    <string name="ledger_rate_one" formatted="false">≈ {date}のレートで換算</string>
+    <string name="ledger_rate_range" formatted="false">≈ {start}～{end}の実勢レートで換算</string>
+    <string name="ledger_not_counted" formatted="false">{amount} は未計上 —— まだ {code} のレートがありません</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">グラスから写真が届きませんでした。もう一度試すか、ライブラリを使うか、手動で入力してください。</string>
+    <string name="cap_glasses_failed" formatted="false">グラスで写真を撮れませんでした。もう一度試すか、接続を解除してスマートフォンを使用してください。</string>
+    <string name="cap_camera_not_ready" formatted="false">カメラの準備ができていません。カメラへのアクセスを許可するか、ライブラリを使うか、手動で入力してください。</string>
+    <string name="cap_taking_photo" formatted="false">撮影中…</string>
+    <string name="cap_take_with_glasses" formatted="false">グラスで写真を撮影</string>
+    <string name="cap_tap_frame" formatted="false">枠をタップして保存</string>
+    <string name="cap_use_library_or_manual" formatted="false">ライブラリを使うか手動で入力</string>
+    <string name="cap_nothing_waiting" formatted="false">待ちなし</string>
+    <string name="cap_waiting_count" formatted="false">{count}件待ち</string>
+    <string name="cap_close_camera" formatted="false">カメラを閉じる</string>
+    <string name="cap_open_glasses_status" formatted="false">AIグラスの状態を開く</string>
+    <string name="cap_not_on_this_device" formatted="false">この端末では利用できません</string>
+    <string name="cap_close_glasses_panel" formatted="false">グラスのパネルを閉じる</string>
+    <string name="cap_paired" formatted="false">ペアリング済みです。</string>
+    <string name="cap_not_paired" formatted="false">まだペアリングされていません。</string>
+    <string name="cap_no_glasses_here" formatted="false">この端末には接続できるグラスがありません。</string>
+    <string name="cap_glasses_shutter_body" formatted="false">シャッターはグラスが見ている画像を撮るので、スマートフォンはポケットに入れたままで大丈夫です。</string>
+    <string name="cap_glasses_pair_body" formatted="false">Meta AIで一度ペアリングします。その後はシャッターがグラスを使い、このパネルは状態を表示するだけです。</string>
+    <string name="cap_disconnect" formatted="false">接続解除</string>
+    <string name="cap_cancel_connection" formatted="false">接続をキャンセル</string>
+    <string name="cap_connect" formatted="false">接続</string>
+    <string name="cap_viewfinder" formatted="false">ファインダー。タップして写真を保存。</string>
+    <string name="cap_keep_photo" formatted="false">写真を保存</string>
+    <string name="cap_filing_select_day" formatted="false">記録日：日付を選択</string>
+    <string name="cap_change_filing_day" formatted="false">記録日を変更</string>
+    <string name="cap_review_waiting" formatted="false">{waiting}を確認</string>
+    <string name="cap_close_day_sheet" formatted="false">日付シートを閉じる</string>
+    <string name="cap_the_day" formatted="false">日</string>
+    <string name="cap_which_day" formatted="false">これは何日の分ですか？</string>
+    <string name="cap_day_rule_body" formatted="false">写真はすでに過ぎた日に属します。昨日のレシートは昨日に記録できますが、明日のものは記録できません。</string>
+    <string name="cap_no_days_yet" formatted="false">この旅行はまだ始まっていないため、記録できる日がありません。</string>
+    <string name="cap_file_on" formatted="false">{date}に記録</string>
+    <string name="cap_file_on_that_day" formatted="false">この写真をその日に記録</string>
+    <string name="cap_library" formatted="false">ライブラリ</string>
+    <string name="cap_manual" formatted="false">手動</string>
+    <string name="cap_import_receipts" formatted="false">レシート写真を読み込む</string>
+    <string name="cap_import_from_library" formatted="false">ライブラリから読み込む</string>
+    <string name="cap_add_existing_receipts" formatted="false">既存のレシート写真を追加</string>
+    <string name="cap_photograph_now" formatted="false">今撮影 · 金額は後で確定</string>
+    <string name="cap_trip_closed" formatted="false">この旅行は終了しています。</string>
+    <string name="cap_no_trip_open" formatted="false">開いている旅行はありません。</string>
+    <string name="cap_closed_photos_stay" formatted="false">写真はここに残っており、カードもあなたのものです。</string>
+    <string name="cap_photo_needs_journey" formatted="false">写真には属する旅行が必要です。</string>
+    <string name="cap_open_your_trips" formatted="false">旅行を開く</string>
+    <string name="cap_journey_not_started" formatted="false">この旅行はまだ始まっていません。初日以降に支出を追加してください。</string>
+    <string name="cap_home" formatted="false">ホーム</string>
+    <string name="cap_no_trip_open_body" formatted="false">開いている旅行はありません。写真には属する旅行が必要です。</string>
+    <string name="cap_trip_closed_body" formatted="false">この旅行は終了しています。写真はここに残っており、カードもあなたのものです。</string>
+    <string name="cap_no_camera_import" formatted="false">ここにカメラはありません——タップして写真を読み込む</string>
+    <string name="cap_no_camera_plate" formatted="false">ここにカメラはありません——タップしてプレートを記録</string>
+    <string name="cap_glasses_connected" formatted="false">AIグラス接続済み</string>
+    <string name="cap_connect_glasses" formatted="false">AIグラスを接続</string>
+    <string name="cap_from_the_library" formatted="false">ライブラリから</string>
+    <string name="cap_no_figure_yet" formatted="false">金額なし · 後で確定</string>
+    <string name="cap_shutter" formatted="false">シャッター</string>
+    <string name="day_close_day" formatted="false">日を締める</string>
+    <string name="day_reconcile_preview" formatted="false">日の照合 · すべての記録をプレビュー</string>
+    <string name="day_plate_of" formatted="false">プレート {index} / {count}</string>
+    <string name="day_earlier" formatted="false">前へ</string>
+    <string name="day_later" formatted="false">次へ</string>
+    <string name="day_kept_no_amount" formatted="false">金額なしで保存</string>
+    <string name="day_nothing_read" formatted="false">読み取りなし——入力するかそのまま</string>
+    <string name="day_read_from_photo" formatted="false">写真から読み取り</string>
+    <string name="day_is_it_amount" formatted="false">{amount}ですか？</string>
+    <string name="day_yes_save_it" formatted="false">はい、保存</string>
+    <string name="day_no_let_me_enter" formatted="false">いいえ、自分で入力</string>
+    <string name="day_confirm" formatted="false">確認</string>
+    <string name="day_confirm_ready" formatted="false">準備済みの{count}件を確認</string>
+    <string name="day_confirm_ready_note" formatted="false">金額のある写真はすべて保存し、残りはスタックに残ります。</string>
+    <string name="day_keep_without_amount" formatted="false">金額なしで保存</string>
+    <string name="day_no_amount" formatted="false">金額なし</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">残りを金額なしで確認</string>
+    <string name="day_close_the_day" formatted="false">日を締める</string>
+    <string name="day_closing_note" formatted="false">締めるとその日は記録されます。どのカードも記録から後で編集できます。</string>
+    <string name="day_yes_save" formatted="false">はい、保存</string>
+    <string name="day_no_enter_it" formatted="false">いいえ、入力</string>
+    <string name="day_next_photograph" formatted="false">次の写真</string>
+    <string name="day_nothing_left_to_settle" formatted="false">精算するものはありません</string>
+    <string name="day_left_to_settle" formatted="false">残り{count}件</string>
+    <string name="day_on" formatted="false">{date}</string>
+    <string name="day_photographs" formatted="false">写真</string>
+    <string name="day_confirmed" formatted="false">確認済み</string>
+    <string name="day_still_open" formatted="false">未確認</string>
+    <string name="day_trip_closed_no_day" formatted="false">この旅行は終了しているため、記録する日がありません。</string>
+    <string name="day_back_to_day" formatted="false">日付に戻る</string>
+    <string name="detail_delete_title" formatted="false">この写真を削除しますか？</string>
+    <string name="detail_delete_body" formatted="false">写真と数値が記録から離れます。アプリを開いたまま、通知から15秒間復元できます。</string>
+    <string name="detail_keep_photo" formatted="false">写真を保持</string>
+    <string name="detail_deleting" formatted="false">削除中…</string>
+    <string name="detail_delete_photo" formatted="false">写真を削除</string>
+    <string name="detail_photograph" formatted="false">写真</string>
+    <string name="detail_the_photograph" formatted="false">写真</string>
+    <string name="detail_not_in_record" formatted="false">その写真は記録にありません。</string>
+    <string name="detail_back_to_record" formatted="false">記録に戻る</string>
+    <string name="detail_close_photo" formatted="false">写真を閉じる</string>
+    <string name="detail_typing_safe" formatted="false">入力中 · 写真は安全です</string>
+    <string name="detail_receipt_date_hint" formatted="false">レシートには{suggested}と書かれている可能性があり、{filed}に記録されています。写真を確認してください。OCRの日付は提案であり、記録を変更するものではありません。</string>
+    <string name="detail_tax_hint" formatted="false">レシートの税金の可能性: {amount}。写真を確認してください。保存も合計への加算もされません。</string>
+    <string name="detail_duplicate_hint" formatted="false">重複の可能性：記録日から1日以内に、同じ店舗・金額・通貨の別の確定支出があります。両方正しい可能性があります。確認前にご確認ください。</string>
+    <string name="detail_edit_amount" formatted="false">金額を編集</string>
+    <string name="detail_done_entering" formatted="false">金額の入力を終了</string>
+    <string name="detail_where" formatted="false">どこ</string>
+    <string name="detail_where_placeholder" formatted="false">店名（任意）</string>
+    <string name="detail_what_it_was" formatted="false">用途</string>
+    <string name="detail_category_hint" formatted="false">任意 · 自動では分類されません</string>
+    <string name="detail_remember_by" formatted="false">メモ</string>
+    <string name="detail_note_placeholder" formatted="false">あとで見るための一行</string>
+    <string name="detail_closed_body" formatted="false">この旅行は終了しています。写真とその数値はそのまま残り、終了した旅行には新たに記録を追加できません。</string>
+    <string name="detail_leave_open" formatted="false">開いたままにする</string>
+    <string name="detail_choose_category" formatted="false">{category}を選択</string>
+    <string name="detail_choose_currency" formatted="false">通貨 {code} を選択</string>
+    <string name="detail_currency_this" formatted="false">通貨 {code}、この写真のもの</string>
+    <string name="detail_currency" formatted="false">通貨 {code}</string>
+    <string name="detail_currency_locked" formatted="false">通貨 {code}、終了した旅行では変更できません</string>
+    <string name="voice_preparing" formatted="false">オフライン音声を準備中…</string>
+    <string name="voice_listening_locally" formatted="false">端末内で聞き取り中…</string>
+    <string name="voice_stop_and_insert" formatted="false">録音を停止して挿入</string>
+    <string name="voice_say_amount" formatted="false">金額を話してください</string>
+    <string name="voice_say_amount_unavailable" formatted="false">金額を話してください。このビルドでは利用できません</string>
+    <string name="voice_listening_for_amount" formatted="false">金額を聞き取り中</string>
+    <string name="voice_no_microphone" formatted="false">このビルドにマイクはありません</string>
+    <string name="voice_listening" formatted="false">聞き取り中…</string>
+    <string name="voice_offline_dictation" formatted="false">オフライン音声入力</string>
+    <string name="voice_cancel_dictation" formatted="false">オフライン音声入力をキャンセル</string>
+    <string name="voice_on_device_recording" formatted="false">端末内録音 · 英語</string>
+    <string name="voice_warming_model" formatted="false">オフラインモデルを準備中</string>
+    <string name="voice_finishing_note" formatted="false">メモを仕上げ中…</string>
+    <string name="voice_keep_speaking" formatted="false">話し続けるか、挿入</string>
+    <string name="voice_speak_expense" formatted="false">支出を話してください</string>
+    <string name="voice_preparing_short" formatted="false">オフライン音声を準備中</string>
+    <string name="voice_audio_stays" formatted="false">音声はこの端末のメモリ内に保持され、アップロードされることはありません。</string>
+    <string name="voice_loading_english_model" formatted="false">同梱の英語モデルを端末内に読み込んでいます。初回は少し時間がかかります。</string>
+    <string name="voice_closing_mic" formatted="false">マイクを閉じています</string>
+    <string name="voice_tap_mic_when_done" formatted="false">終わったらマイクをタップするか挿入</string>
+    <string name="voice_loading_model" formatted="false">ローカルモデルを読み込み中…</string>
+    <string name="voice_words_heard" formatted="false">認識した言葉</string>
+    <string name="voice_example_phrases" formatted="false">例のフレーズ</string>
+    <string name="voice_clear_spoken" formatted="false">話した言葉を消去</string>
+    <string name="voice_clear" formatted="false">消去</string>
+    <string name="voice_try_phrases" formatted="false">「coffee twelve fifty」「450 rupees taxi」と話すか、短いメモを話してください。</string>
+    <string name="voice_ready_moment" formatted="false">まもなく準備完了——インジケーターが青くなったら自然に話してください。</string>
+    <string name="voice_detected" formatted="false">検出</string>
+    <string name="voice_finishing" formatted="false">仕上げ中…</string>
+    <string name="voice_review" formatted="false">{amount} を確認</string>
+    <string name="voice_insert_note" formatted="false">メモを挿入</string>
+    <string name="voice_done_speaking" formatted="false">話し終えた</string>
+    <string name="voice_note_unavailable" formatted="false">音声メモは利用できません</string>
+    <string name="voice_dismiss_notice" formatted="false">音声通知を閉じる</string>
+    <string name="voice_offline_voice" formatted="false">オフライン音声</string>
+    <string name="voice_ok" formatted="false">OK</string>
+    <string name="handoff_no_trip" formatted="false">引き継ぐ旅が開かれていません。</string>
+    <string name="handoff_eyebrow" formatted="false">二つの電話</string>
+    <string name="handoff_title" formatted="false">一つの台帳、\n受け渡される</string>
+    <string name="handoff_lede" formatted="false">コードは計画とともに送られ、コードは数字とともに戻ってきます。アカウントもサーバーもありません。</string>
+    <string name="handoff_the_plan" formatted="false">計画</string>
+    <string name="handoff_code_too_long" formatted="false">この旅はコードとして書き表せません。日付がコードの範囲外です。</string>
+    <string name="handoff_read_it_out" formatted="false">読み上げるか、行を送ってください。相手はそれで参加し、同じ日付・通貨・予算を共有します。旅の名前は相手が決めます。</string>
+    <string name="handoff_budget_dropped" formatted="false">予算はコードに収まらない大きさなので含まれていません。それ以外はすべて含まれています。</string>
+    <string name="handoff_copy_trip_code" formatted="false">旅のコードをコピー</string>
+    <string name="handoff_on_clipboard" formatted="false">クリップボードに</string>
+    <string name="handoff_day_back" formatted="false">一日、戻されて</string>
+    <string name="handoff_day_line" formatted="false">閉じた日の確認済みの数字を一行に。写真もメモもなく、金額のある記録の部分だけ。</string>
+    <string name="handoff_no_closed_day" formatted="false">まだ数字つきで閉じられた日はありません。まず一日を閉じてください——終わった日のためにあるのです。</string>
+    <string name="handoff_copy_day" formatted="false">その日をコピー</string>
+    <string name="handoff_their_figures" formatted="false">相手の数字</string>
+    <string name="handoff_paste_line" formatted="false">相手が送った行を貼り付けてください。追加する前にここで読み込まれ、同じ行を二度貼り付けても二重に計上されずに拒否されます。</string>
+    <string name="handoff_lines_one" formatted="false">{count}行</string>
+    <string name="handoff_lines_many" formatted="false">{count}行</string>
+    <string name="handoff_add_their_figures" formatted="false">相手の数字を追加</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} レートなし</string>
+    <string name="handoff_remove" formatted="false">削除</string>
+    <string name="handoff_footer" formatted="false">コードは二度渡せますが、二度目の貼り付けは拒否されます。コードは手で編集できます——チェックサムは事故を見つけますが、不正は見つけません。そして依然として同期はありません:ここでは何も自動で更新されません。</string>
+    <string name="handoff_back_to_trip" formatted="false">旅に戻る</string>
+    <string name="handoff_the_ledger_line" formatted="false">台帳の行</string>
+    <string name="record_eyebrow" formatted="false">記録</string>
+    <string name="record_title" formatted="false">記録</string>
+    <string name="record_capture" formatted="false">撮影</string>
+    <string name="record_no_day" formatted="false">まだ日がありません</string>
+    <string name="record_future_day" formatted="false">この日はまだ来ていません。何もありません——旅のまだ先の部分です。</string>
+    <string name="record_go_today" formatted="false">今日へ</string>
+    <string name="record_empty_day" formatted="false">この日は何も残っていません。空の日も旅の一部——歩いて過ごした日です。</string>
+    <string name="record_add_photograph" formatted="false">写真を追加</string>
+    <string name="record_tallied" formatted="false">合計</string>
+    <string name="record_with_them" formatted="false">相手と</string>
+    <string name="record_their_lines" formatted="false">相手の行はコードとして届きました:お金を使った人が確認し、ここに引用されています。あなたの記録にもカードにも何も入りません。</string>
+    <string name="record_open_cards_one" formatted="false">{count}枚のカードがまだ開いています。日を閉じるまで合計には何も入りません——上の数字は写真が言ったことで、あなたが確認したことではありません。</string>
+    <string name="record_open_cards_many" formatted="false">{count}枚のカードがまだ開いています。日を閉じるまで合計には何も入りません——上の数字は写真が言ったことで、あなたが確認したことではありません。</string>
+    <string name="record_trip_link" formatted="false">旅</string>
+    <string name="record_trip_closed" formatted="false">この旅は閉じられています。記録は読め、カードはあなたのものです。何も追加できません。</string>
+    <string name="record_day_closed" formatted="false">この日は閉じられています。カードはここから編集できます。</string>
+    <string name="record_close_this_day" formatted="false">この日を閉じる</string>
+    <string name="record_open_day" formatted="false">この日を開く</string>
+    <string name="record_open_photograph" formatted="false">この写真を開く</string>
+    <string name="frame_not_here" formatted="false">その写真はもうここにありません。</string>
+    <string name="frame_back_to_today" formatted="false">今日に戻る</string>
+    <string name="frame_found" formatted="false">{amount} を検出。</string>
+    <string name="frame_confirmed" formatted="false">確認済み。</string>
+    <string name="frame_kept_no_amount" formatted="false">金額なしで保管。</string>
+    <string name="frame_in_record" formatted="false">記録にあります。</string>
+    <string name="frame_no_amount_needed" formatted="false">今は金額は不要です。</string>
+    <string name="frame_confirm_at_close_day" formatted="false">閉日で確認してください。</string>
+    <string name="frame_already_counted" formatted="false">すでに計上されています。</string>
+    <string name="frame_stays_as_is" formatted="false">記録にはそのまま残ります。</string>
+    <string name="frame_day_closed" formatted="false">属する日は閉じられています。</string>
+    <string name="frame_finish_at_close_day" formatted="false">閉日で完了できます。</string>
+    <string name="frame_receipt" formatted="false">レシート</string>
+    <string name="frame_photograph_kept" formatted="false">写真を保管</string>
+    <string name="frame_keep_for_later" formatted="false">あとで保管</string>
+    <string name="frame_open_editor" formatted="false">フルエディタを開く</string>
+    <string name="frame_price_heard" formatted="false">聞き取った金額</string>
+    <string name="frame_is_this_the_amount" formatted="false">レシートの金額ですか?確認するまで何も保存されません。</string>
+    <string name="frame_use_this_price" formatted="false">はい、この金額を使う</string>
+    <string name="frame_no_edit_it" formatted="false">いいえ——編集する</string>
+    <string name="frame_go_back_one_page" formatted="false">一つ前のページへ</string>
+    <string name="budget_back" formatted="false">予算から戻る</string>
+    <string name="budget_change" formatted="false">予算を変更</string>
+    <string name="budget_set" formatted="false">予算を設定</string>
+    <string name="budget_lede" formatted="false">柵であって錠ではありません。Ariadneはこれを理由に支出を拒みません。旅がこれに対してどこにあるかを示し、決めるのはあなたです。</string>
+    <string name="budget_no_trip" formatted="false">まだ予算を立てる旅がありません。</string>
+    <string name="budget_open_register" formatted="false">台帳を開く</string>
+    <string name="budget_in" formatted="false">{code} で</string>
+    <string name="budget_the_fence_in" formatted="false">柵、{code}</string>
+    <string name="budget_the_budget_in" formatted="false">予算、{code}</string>
+    <string name="budget_any_point" formatted="false">柵は旅のどの時点でも設定できます。初日からある必要はありません。</string>
+    <string name="budget_leave_blank" formatted="false">柵が不要なら空欄にしてください。柵のない旅も旅です——ただ、引いたことのない線と比べるのをやめるだけです。</string>
+    <string name="budget_save" formatted="false">予算を保存</string>
+    <string name="budget_closed" formatted="false">この旅は閉じられているので、柵も記録の他の部分とともに固定されています。</string>
+    <string name="budget_while_here" formatted="false">ここにいる間に</string>
+    <string name="budget_daily_pace" formatted="false">一日のペース</string>
+    <string name="budget_pace_one" formatted="false">これまでの支出、この旅が経過した{count}日について。</string>
+    <string name="budget_pace_many" formatted="false">これまでの支出、この旅が経過した{count}日について。</string>
+    <string name="search_title" formatted="false">何かを思い出す</string>
+    <string name="search_example_query" formatted="false">靴 · 1200 · THB · 11月21日</string>
+    <string name="search_the_record" formatted="false">記録を検索</string>
+    <string name="search_lede" formatted="false">店、金額、通貨、日を入力してください。保管したものはすべてここにあります——金額を残さなかったものも。 「火曜日のタクシーのレシート」や「₹1000超の食事」を試してください。曜日は直近を意味し、金額フィルタは指定通貨を使います。</string>
+    <string name="search_how_to_ask" formatted="false">聞き方</string>
+    <string name="search_by_shop" formatted="false">店で</string>
+    <string name="search_example_shop" formatted="false">靴</string>
+    <string name="search_by_figure" formatted="false">金額で</string>
+    <string name="search_by_currency" formatted="false">通貨で</string>
+    <string name="search_by_day" formatted="false">日で</string>
+    <string name="search_nothing" formatted="false">その名前では何もありません。</string>
+    <string name="search_nothing_body" formatted="false">金額、店、または起こった日を試してください。検索は写真に入力した内容と、認識が読み取った内容を読みます。</string>
+    <string name="search_kept_one" formatted="false">{count}件保管</string>
+    <string name="search_kept_many" formatted="false">{count}件保管</string>
+    <string name="search_open_result" formatted="false">この結果を開く</string>
+    <string name="paid_by" formatted="false">支払い方法</string>
+    <string name="payment_cash" formatted="false">現金</string>
+    <string name="payment_card" formatted="false">カード</string>
+    <string name="payment_not_specified" formatted="false">未指定</string>
+    <string name="integrity_duplicate" formatted="false">重複の可能性があるフレーム。似た写真・金額・店が近い時刻に記録されています。</string>
+    <string name="integrity_magnitude" formatted="false">ここでの普段の{factor}倍。レシートと小数点を確認してください。</string>
+    <string name="integrity_receipt_required" formatted="false">この旅では{category}にレシート写真が必要です。</string>
+    <string name="integrity_not_counted" formatted="false">まだ計上されていません。</string>
+    <string name="integrity_accept" formatted="false">保存された金額を確認しました——この支出は別に計上してください</string>
+    <string name="integrity_review_note" formatted="false">確認は保存済みの数字に対して行われます。修正は先に保存してください。</string>
+    <string name="photo_import_unavailable" formatted="false">この端末では写真の読み込みは利用できません。</string>
+    <string name="attach_receipt_photo" formatted="false">レシート写真を添付</string>
+    <string name="reimbursable" formatted="false">精算可能</string>
+    <string name="reimbursable_yes" formatted="false">はい</string>
+    <string name="reimbursable_no" formatted="false">いいえ</string>
+    <string name="reimbursable_unspecified" formatted="false">未指定</string>
+    <string name="join_eyebrow" formatted="false">旅は、共有される</string>
+    <string name="join_lede" formatted="false">相手が読み上げたコードを入力してください。16文字、4文字ずつのグループです。</string>
+    <string name="join_the_code" formatted="false">コード</string>
+    <string name="join_this_is_the_plan" formatted="false">これが計画です</string>
+    <string name="join_budget_word" formatted="false">予算</string>
+    <string name="join_what_to_call_it" formatted="false">ここでの呼び名</string>
+    <string name="join_the_shared_trip" formatted="false">共有された旅</string>
+    <string name="join_this_trip" formatted="false">この旅に参加</string>
+    <string name="join_copy_not_link" formatted="false">コードはコピーであってリンクではありません。計画はこの端末に届いてあなたのものになります——相手の計画が変わっても、ここは何も更新されません。</string>
+    <string name="join_not_now" formatted="false">今はしない</string>
+    <string name="code_problem_too_long" formatted="false">コードが長すぎます。</string>
+    <string name="code_problem_type_first" formatted="false">まずコードを入力するか貼り付けてください。</string>
+    <string name="code_problem_trip_prefix" formatted="false">旅のコードはAR1で始まります。</string>
+    <string name="code_problem_trip_length" formatted="false">旅のコードはAR1の後に16文字です——これは{count}文字です。</string>
+    <string name="code_problem_unknown_symbol" formatted="false">「{bad}」はコードの文字ではありません。</string>
+    <string name="code_problem_trip_currency" formatted="false">コードが3文字でない通貨を指定しています。</string>
+    <string name="code_problem_mismatch" formatted="false">一文字が間違っています——コードを確認してもう一度試してください。</string>
+    <string name="code_problem_paste_line" formatted="false">相手が送った行を貼り付けてください。</string>
+    <string name="code_problem_ledger_prefix" formatted="false">台帳コードはAR2で始まります。</string>
+    <string name="code_problem_entry_currency" formatted="false">一つの項目が3文字でない通貨を指定しています。</string>
+    <string name="code_problem_line_damaged" formatted="false">台帳の{line}行目が壊れています。</string>
+    <string name="code_problem_stops_early" formatted="false">行が最後の項目の前で終わっています——すべて貼り付けてください。</string>
+    <string name="ledger_already_on_trip" formatted="false">その台帳はすでにこの旅にあります。</string>
+    <string name="batch_title" formatted="false">日を照合</string>
+    <string name="batch_lede" formatted="false">提案された金額をまとめて確認してください。確認一回で明確な合計{count}件が確定します。不明・あいまい・フラグ付きのフレームは個別確認のため順番に残ります。</string>
+    <string name="batch_frame" formatted="false">フレーム {id}</string>
+    <string name="batch_no_amount" formatted="false">金額を読み取れず</string>
+    <string name="batch_needs_integrity" formatted="false">整合性確認が必要 · このバッチ外</string>
+    <string name="batch_proposed" formatted="false">確認用に提案</string>
+    <string name="batch_still_reading" formatted="false">読み取り中 · このバッチ外</string>
+    <string name="batch_needs_check" formatted="false">金額を個別確認が必要 · このバッチ外</string>
+    <string name="batch_review_frame" formatted="false">このフレームを確認</string>
+    <string name="batch_confirm_one" formatted="false">プレビュー済み合計{count}件を確認</string>
+    <string name="batch_confirm_many" formatted="false">プレビュー済み合計{count}件を確認</string>
+    <string name="batch_return" formatted="false">確認の順序に戻る</string>
+    <string name="currency_outside_catalogue" formatted="false">カタログ外のコード</string>
+    <string name="currency_nothing_matches" formatted="false">「{query}」に一致するものはありません。この一覧に何があっても、写真固有の通貨はレシートから読み取られます。</string>
+    <string name="currency_codes_count" formatted="false">計算が読む{count}個のコード</string>
+    <string name="currency_other_code_note" formatted="false">他のコードのレシートもそのまま読み取られ表示されます。ただ、旅固有の通貨にはなれません。</string>
+    <string name="currency_search_hint" formatted="false">コードまたは名前で検索</string>
+    <string name="camera_viewfinder" formatted="false">カメラのファインダー</string>
+    <string name="camera_ready" formatted="false">カメラ準備完了</string>
+    <string name="camera_unavailable" formatted="false">カメラは利用できません</string>
+    <string name="ocr_read_from_photo" formatted="false">写真から読み取り · 確度の高い順</string>
+    <string name="photo_manual_no_photograph" formatted="false">手入力の支出 · 写真なし</string>
+    <string name="illustration_twelfth" formatted="false">11月12日 · ワルシャワ</string>
+    <string name="illustration_eleventh" formatted="false">11月11日 · ワルシャワ</string>
+    <string name="card_closed_keepsake" formatted="false">閉じた記念品 · 閲覧のみ</string>
+    <string name="card_closing_ritual" formatted="false">夕暮れの締めの儀式</string>
+    <string name="card_live_record" formatted="false">進行中の旅の記録</string>
+    <string name="card_close_the_trip" formatted="false">旅を閉じる</string>
+    <string name="card_the_trip_card" formatted="false">旅のカード</string>
+    <string name="card_trip_summary" formatted="false">旅の要約</string>
+    <string name="card_lede_closed" formatted="false">以下のすべての数字は、旅が閉じられた時点のレートで固定されています。</string>
+    <string name="card_lede_closing" formatted="false">シャッターは一時停止中です。カードを封印する前に、残りのフレームを精算するか明示的に印を付けてください。</string>
+    <string name="card_lede_live" formatted="false">これまでの旅の生きた証。最後の日が精算されたら旅を閉じ、カードを封印して書き出してください。</string>
+    <string name="card_settle_one" formatted="false">未精算のフレームを{count}件精算</string>
+    <string name="card_settle_many" formatted="false">未精算のフレームを{count}件精算</string>
+    <string name="card_close_unsettled_one" formatted="false">{count}件を未精算として閉じる</string>
+    <string name="card_close_unsettled_many" formatted="false">{count}件を未精算として閉じる</string>
+    <string name="card_close_all_settled" formatted="false">旅を閉じる · 全フレーム精算済み</string>
+    <string name="card_cancel_closing" formatted="false">閉じるのをキャンセル</string>
+    <string name="card_amendments" formatted="false">修正记录</string>
+    <string name="card_reason_for_reopening" formatted="false">再開の理由</string>
+    <string name="card_why_change" formatted="false">記録はなぜ変更が必要ですか？</string>
+    <string name="card_reopen_trip" formatted="false">旅を再開して理由を記録</string>
+    <string name="card_business_review" formatted="false">業務経費の確認</string>
+    <string name="card_before_you_submit" formatted="false">提出する前に</string>
+    <string name="card_review_optional" formatted="false">確認は任意で、雇用主が精算する額を決めるものではありません。確認されるのは完了済みの項目だけです。</string>
+    <string name="card_pending_one" formatted="false">{count}件の項目はまだ確認または精算が必要で、経費シートに表示されないことがあります。</string>
+    <string name="card_pending_many" formatted="false">{count}件の項目はまだ確認または精算が必要で、経費シートに表示されないことがあります。</string>
+    <string name="card_no_missing" formatted="false">完了済みの支出に不足はありません。</string>
+    <string name="card_entries_one" formatted="false">{count}件の項目に確認すべき詳細があります:</string>
+    <string name="card_entries_many" formatted="false">{count}件の項目に確認すべき詳細があります:</string>
+    <string name="card_expense" formatted="false">支出</string>
+    <string name="card_open_entry" formatted="false">項目を開く</string>
+    <string name="card_save_spreadsheet" formatted="false">経費シートを保存（CSV）</string>
+    <string name="card_spreadsheet_note" formatted="false">実際に精算された支出のみ。レシート写真はシートに埋め込まれません。</string>
+    <string name="card_preparing_pdf" formatted="false">PDFを準備中…</string>
+    <string name="card_save_pdf" formatted="false">レシート付きPDFを保存</string>
+    <string name="card_pdf_note" formatted="false">実際に精算された支出と利用可能なレシート画像を含みます。読み取れない写真があると書き出しは中止されます。</string>
+    <string name="card_pdf_android_only" formatted="false">レシート付きPDFは現在Androidのみで利用できます。他の端末ではレシート写真のためにローカルアーカイブを書き出してください。</string>
+    <string name="card_keep_or_share" formatted="false">コピーを保管または共有</string>
+    <string name="card_files_local" formatted="false">ファイルは端末内に保存され、Ariadneがアップロードすることはありません。CSVにはあなたの項目だけが含まれます——表計算では店名セルを単なるテキストとして扱ってください。</string>
+    <string name="card_rendering_png" formatted="false">記念PNGを書き出し中…</string>
+    <string name="card_save_png" formatted="false">記念カードPNGを保存</string>
+    <string name="card_saved" formatted="false">記念カードを保存しました。</string>
+    <string name="card_save_cancelled" formatted="false">保存をキャンセルしました。</string>
+    <string name="card_save_failed" formatted="false">カードを保存できませんでした。</string>
+    <string name="card_save_csv" formatted="false">CSVを保存</string>
+    <string name="card_save_text_ledger" formatted="false">テキスト台帳を保存</string>
+    <string name="card_text_copied" formatted="false">テキストをコピーしました</string>
+    <string name="card_copy_text_ledger" formatted="false">テキスト台帳をコピー</string>
+    <string name="review_missing_amount" formatted="false">金額または通貨がありません</string>
+    <string name="review_missing_category" formatted="false">カテゴリがありません</string>
+    <string name="review_no_photo" formatted="false">レシート写真が記録されていません</string>
+    <string name="review_not_settled" formatted="false">未精算</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE 台帳</string>
+    <string name="card_closed" formatted="false">閉鎖</string>
+    <string name="card_closing" formatted="false">閉鎖中</string>
+    <string name="card_open" formatted="false">開放</string>
+    <string name="card_your_settled_total" formatted="false">確定合計 · {code}</string>
+    <string name="card_daily_pace" formatted="false">一日のペース</string>
+    <string name="card_frames_kept" formatted="false">保管フレーム数</string>
+    <string name="card_budget_room" formatted="false">予算の余裕</string>
+    <string name="card_over_fence" formatted="false">柵超え</string>
+    <string name="card_status" formatted="false">状態</string>
+    <string name="card_all_settled" formatted="false">すべて精算済み</string>
+    <string name="card_open_one" formatted="false">{count}件未精算</string>
+    <string name="card_open_many" formatted="false">{count}件未精算</string>
+    <string name="card_frames_summary" formatted="false">{frames}件保管 · {unsettled}件未精算 · {deleted}件削除（監査記録）</string>
+    <string name="card_unconverted" formatted="false">基準合計の外 · 未換算</string>
+    <string name="card_daily_rhythm" formatted="false">一日のリズム · {code}</string>
+    <string name="card_chart_description" formatted="false">日別支出チャート。正確な日付と金額は下に</string>
+    <string name="card_by_category" formatted="false">カテゴリ別</string>
+    <string name="card_uncategorised" formatted="false">未分類</string>
+    <string name="card_tender" formatted="false">支払い方法 · 確定金額</string>
+    <string name="card_unspecified" formatted="false">未指定</string>
+    <string name="card_unsettled_frames" formatted="false">未精算フレーム · {count}</string>
+    <string name="card_amount_missing" formatted="false">金額なし</string>
+    <string name="card_integrity_needed" formatted="false">整合性確認が必要</string>
+    <string name="card_not_settled" formatted="false">未精算</string>
+    <string name="card_companions" formatted="false">同行者 · あなたの隣に記載、合算はしない</string>
+    <string name="card_solo_ledger" formatted="false">単独の台帳——同行者の共有コードは貼り付けられていません。</string>
+    <string name="card_audit_trail" formatted="false">監査記録</string>
+    <string name="audit_begin_close" formatted="false">閉鎖開始</string>
+    <string name="audit_finish_settled" formatted="false">精算して完了</string>
+    <string name="audit_finish_unsettled" formatted="false">未精算のまま完了</string>
+    <string name="audit_cancel_close" formatted="false">閉鎖を取消</string>
+    <string name="audit_reopen" formatted="false">再開</string>
+    <string name="audit_deleted" formatted="false">削除</string>
+    <string name="card_kept_locally" formatted="false">端末内に保存</string>
+</resources>

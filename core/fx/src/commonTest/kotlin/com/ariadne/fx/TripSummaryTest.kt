@@ -41,20 +41,4 @@ class TripSummaryTest {
         assertEquals(0L, result.days[day.plusDays(1)])
         assertEquals(1, result.deleted, "A restored frame is not still deleted")
     }
-    @Test fun frankfurter_allowlist_accepts_only_https_rate_queries_without_fragments_or_credentials() {
-        val url = requireNotNull(Frankfurter.url(usd, listOf(eur, CurrencyCode.of("JPY"))))
-        val dayUrl = requireNotNull(Frankfurter.urlForDay(usd, listOf(eur), day))
-        assertTrue(Frankfurter.isAllowedUrl(url))
-        assertTrue(Frankfurter.isAllowedUrl(dayUrl))
-        assertTrue(Frankfurter.isAllowedUrl("https://api.frankfurter.dev:443/v2/rates?base=USD&quotes=EUR,JPY"))
-        assertTrue(Frankfurter.isAllowedUrl("https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR&date=2026-11-20"))
-        assertFalse(Frankfurter.isAllowedUrl("http://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR"))
-        assertFalse(Frankfurter.isAllowedUrl("https://evil.example/v2/rates?base=USD&quotes=EUR"))
-        assertFalse(Frankfurter.isAllowedUrl("https://user@api.frankfurter.dev/v2/rates?base=USD&quotes=EUR"))
-        assertFalse(Frankfurter.isAllowedUrl("https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR#frag"))
-        assertFalse(Frankfurter.isAllowedUrl("https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR&extra=1"))
-        // The v1 host stays off the allowlist on purpose: it prices only thirty
-        // currencies and answers a request for the rest with a 200 that omits them.
-        assertFalse(Frankfurter.isAllowedUrl("https://api.frankfurter.app/latest?from=USD&to=EUR,JPY"))
-    }
 }

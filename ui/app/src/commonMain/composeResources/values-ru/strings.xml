@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">Предстоит</string>
+    <string name="waiting" formatted="false">Ожидает</string>
+    <string name="waiting_count" formatted="false">{count} ожидает</string>
+    <string name="kept" formatted="false">Сохранено</string>
+    <string name="open" formatted="false">Открыта</string>
+    <string name="closed" formatted="false">Закрыта</string>
+    <string name="today" formatted="false">Сегодня</string>
+    <string name="days" formatted="false">Дни</string>
+    <string name="day_count" formatted="false">{count} дней</string>
+    <string name="this_trip" formatted="false">Эта поездка</string>
+    <string name="all_trips" formatted="false">Все поездки</string>
+    <string name="no_rate_here" formatted="false">Оценки в домашней валюте пока нет</string>
+    <string name="spent_so_far" formatted="false">Потрачено пока</string>
+    <string name="trip_total" formatted="false">Итог поездки</string>
+    <string name="something_went_wrong" formatted="false">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="nothing_kept_yet" formatted="false">Пока ничего не сохранено</string>
+    <string name="nothing_kept_today" formatted="false">сегодня ничего не сохранено</string>
+    <string name="rail_closed_days" formatted="false">{count} закрыто</string>
+    <string name="day_closed_nothing" formatted="false">День закрыт · ничего не сохранено</string>
+    <string name="day_closed_kept" formatted="false">День закрыт · {count} сохранено</string>
+    <string name="day_kept_waiting" formatted="false">{kept} сохранено · {waiting} ожидает</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept} сохранено · ничего не ожидает</string>
+    <string name="home_somewhere_new" formatted="false">Где-то новое</string>
+    <string name="home_choose_trip" formatted="false">Выбрать поездку</string>
+    <string name="home_tagline" formatted="false">Планировать · Вести · Тратить</string>
+    <string name="home_create_trip" formatted="false">Создать поездку</string>
+    <string name="home_open_register" formatted="false">Открыть список поездок</string>
+    <string name="home_no_trips_body" formatted="false">Поездка от первого дня до последнего. Сейчас фотографии; вечером цифры.</string>
+    <string name="home_all_trips_closed_body" formatted="false">Все поездки на этом устройстве закрыты. Откройте одну из списка или начните новую.</string>
+    <string name="home_trip_closed_body" formatted="false">Эта поездка закрыта. Ничего нового в неё не внести; запись и карточка остаются как были.</string>
+    <string name="home_see_card" formatted="false">Посмотреть карточку</string>
+    <string name="home_the_register" formatted="false">Список</string>
+    <string name="home_trip_not_started" formatted="false">Поездка ещё не началась</string>
+    <string name="home_day_of_trip" formatted="false">День {day} из {total}</string>
+    <string name="home_trip_days" formatted="false">{count} дней</string>
+    <string name="home_add_manually" formatted="false">Добавить расход вручную</string>
+    <string name="home_voice_note" formatted="false">Голосовая заметка</string>
+    <string name="home_voice_hint" formatted="false">Скажите расход вместо того, чтобы печатать</string>
+    <string name="home_the_trip" formatted="false">Поездка</string>
+    <string name="home_trips_row" formatted="false">Поездки</string>
+    <string name="home_register_count" formatted="false">{count} в списке</string>
+    <string name="home_the_register_lower" formatted="false">список</string>
+    <string name="home_days_closed" formatted="false">{closed} из {total} дней закрыто</string>
+    <string name="home_the_record" formatted="false">Запись</string>
+    <string name="home_nothing_kept_today" formatted="false">сегодня ничего не сохранено</string>
+    <string name="home_kept_today" formatted="false">сегодня сохранено {count}</string>
+    <string name="home_search_what_you_kept" formatted="false">Искать в том, что вы сохранили</string>
+    <string name="home_search_caption" formatted="false">по магазину, сумме, дню</string>
+    <string name="home_recent_entries" formatted="false">Последние записи</string>
+    <string name="home_across_this_trip" formatted="false">за всю поездку</string>
+    <string name="home_no_entries_body" formatted="false">Расходы пока не записаны. Нажмите затвор ниже, чтобы сфотографировать чек, или добавьте расход вручную выше.</string>
+    <string name="home_open_this_photograph" formatted="false">Открыть эту фотографию</string>
+    <string name="home_open_photo_named" formatted="false">Открыть {title}, {date}</string>
+    <string name="home_privacy_line" formatted="false">Без аккаунта. Без синхронизации. Запись остаётся здесь.</string>
+    <string name="home_budget_line" formatted="false">из бюджета {total} · осталось {rest}</string>
+    <string name="home_budget_over" formatted="false">из бюджета {total} · перерасход {over}</string>
+    <string name="home_day_count" formatted="false">{count} за этот день</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} дома</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">{count} без сохранённого курса</string>
+    <string name="timeline_title" formatted="false">Хронология</string>
+    <string name="timeline_lede" formatted="false">Поездка и каждый её день.</string>
+    <string name="timeline_run_of_days" formatted="false">поездка как череда дней</string>
+    <string name="timeline_open" formatted="false">открыто</string>
+    <string name="timeline_no_days_body" formatted="false">У поездки нет дней, пока нет дат.</string>
+    <string name="timeline_start_trip" formatted="false">Начать поездку</string>
+    <string name="timeline_upcoming" formatted="false">Предстоит · {count} дней</string>
+    <string name="timeline_days_closed" formatted="false">{closed} из {total} дней закрыто</string>
+    <string name="timeline_progress" formatted="false">День {day} из {total} · учтено {counted} · закрыто {closed}</string>
+    <string name="timeline_calendar" formatted="false">{label}. Ход календаря.</string>
+    <string name="timeline_days_heading" formatted="false">Дни</string>
+    <string name="timeline_trip_ended" formatted="false">Эта поездка закончилась</string>
+    <string name="stats_insights" formatted="false">Наблюдения</string>
+    <string name="stats_spending" formatted="false">Расходы</string>
+    <string name="stats_every_trip_on_device" formatted="false">Каждая поездка на этом устройстве · {currency}</string>
+    <string name="stats_loading" formatted="false">Загружаем ваши расходы…</string>
+    <string name="stats_switch_to_all" formatted="false">Перейти ко всем поездкам</string>
+    <string name="stats_switch_to_this" formatted="false">Перейти к этой поездке</string>
+    <string name="stats_busiest_day" formatted="false">Самый занятый день</string>
+    <string name="stats_no_day_with_figure" formatted="false">Пока нет дня с суммой</string>
+    <string name="stats_on_day" formatted="false">{amount} за {day}</string>
+    <string name="stats_largest_expense" formatted="false">Самая крупная трата</string>
+    <string name="stats_days_in_view" formatted="false">Дней в этом виде</string>
+    <string name="stats_trips_on_device" formatted="false">Поездок на устройстве</string>
+    <string name="stats_days_with_spending" formatted="false">Дней с расходами</string>
+    <string name="stats_of_total_days" formatted="false">{withSpend} из {total} дней</string>
+    <string name="stats_export" formatted="false">Экспорт</string>
+    <string name="stats_a_local_copy" formatted="false">локальная копия</string>
+    <string name="stats_keep_a_copy" formatted="false">Сохранить копию этой записи</string>
+    <string name="stats_export_body" formatted="false">ZIP-архив каждой поездки, фотографии чека и курса на этом устройстве. Он не зашифрован и уходит только тогда, когда вы сами его сохраните.</string>
+    <string name="stats_export_archive" formatted="false">Экспортировать архив</string>
+    <string name="stats_restore" formatted="false">Восстановить</string>
+    <string name="stats_no_finished_body" formatted="false">Завершённых расходов пока нет. Подтвердите расход в любой поездке — и здесь появится разбивка.</string>
+    <string name="stats_all_time_total" formatted="false">Итог за всё время</string>
+    <string name="stats_period_total" formatted="false">Итог за период</string>
+    <string name="stats_daily_pace" formatted="false">Темп в день</string>
+    <string name="stats_over_one_day" formatted="false">за 1 день этого периода</string>
+    <string name="stats_over_days" formatted="false">за {count} дней этого периода</string>
+    <string name="stats_photos_no_amount_one" formatted="false">1 фотография пока без суммы</string>
+    <string name="stats_photos_no_amount_many" formatted="false">{count} фотографий пока без суммы</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">В записи ничего не потеряно — сумма просто ещё не записана.</string>
+    <string name="stats_add_amount" formatted="false">Добавить сумму</string>
+    <string name="stats_rate_one" formatted="false">1 сумме нужен курс</string>
+    <string name="stats_rate_many" formatted="false">{count} суммам нужен курс</string>
+    <string name="stats_rate_detail_one" formatted="false">Она хранится в {code} и не входит в итог в {target} выше, пока не сохранён курс.</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes} не входят в итог в {target} выше, пока не сохранены курсы.</string>
+    <string name="stats_set_a_rate" formatted="false">Задать курс</string>
+    <string name="stats_no_recorded_dates" formatted="false">Нет записанных дат</string>
+    <string name="stats_budget_title" formatted="false">Бюджет «{name}»</string>
+    <string name="stats_current_trip" formatted="false">Текущая поездка · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">Потрачено {spent} из {budget}</string>
+    <string name="stats_left" formatted="false">Осталось {amount}</string>
+    <string name="stats_over" formatted="false">Перерасход {amount}</string>
+    <string name="stats_by_category" formatted="false">По категориям</string>
+    <string name="stats_share_of" formatted="false">Доля расходов в {currency} за этот период</string>
+    <string name="stats_categories_await_rate" formatted="false">Итоги по категориям появятся, когда будут сохранены курсы для {count} непересчитанных сумм.</string>
+    <string name="stats_no_expenses_period" formatted="false">В этом периоде ещё нет расходов. Категории появятся здесь, когда расход будет подтверждён.</string>
+    <string name="stats_all_uncategorised" formatted="false">Все суммы этого периода без категории, поэтому сравнивать нечего.</string>
+    <string name="stats_choose_categories" formatted="false">Выбрать категории</string>
+    <string name="stats_uncategorised" formatted="false">Без категории</string>
+    <string name="stats_entry_one" formatted="false">1 запись</string>
+    <string name="stats_entries_many" formatted="false">{count} записей</string>
+    <string name="stats_by_currency" formatted="false">По валютам</string>
+    <string name="stats_original_currencies" formatted="false">Суммы, как они были уплачены в своих валютах</string>
+    <string name="stats_expense_one" formatted="false">1 расход</string>
+    <string name="stats_expenses_many" formatted="false">{count} расходов</string>
+    <string name="stats_day_by_day" formatted="false">День за днём</string>
+    <string name="stats_monthly" formatted="false">По месяцам · последние 12 месяцев · {currency}</string>
+    <string name="stats_daily" formatted="false">По дням · {currency}</string>
+    <string name="more_title" formatted="false">Ещё</string>
+    <string name="more_lede" formatted="false">Всё об этой книге, кроме самой книги.</string>
+    <string name="more_open_settings" formatted="false">Открыть настройки и профиль</string>
+    <string name="more_trips_row" formatted="false">Поездки</string>
+    <string name="more_trips_on_device" formatted="false">{count} на этом устройстве</string>
+    <string name="more_categories_row" formatted="false">Категории</string>
+    <string name="more_categories_caption" formatted="false">Под чем хранятся ваши деньги</string>
+    <string name="more_language_row" formatted="false">Язык и валюта</string>
+    <string name="more_language_caption" formatted="false">Одна валюта для всех итогов</string>
+    <string name="more_reminder_row" formatted="false">Вечернее напоминание</string>
+    <string name="more_reminder_on" formatted="false">Включено в {clock}</string>
+    <string name="more_reminder_off" formatted="false">Выключено — ничего не покидает этот телефон</string>
+    <string name="more_export_row" formatted="false">Экспорт и резервная копия</string>
+    <string name="more_export_caption" formatted="false">Тоже в «Расходах», рядом с итогами</string>
+    <string name="more_how_row" formatted="false">Как устроен Ariadne</string>
+    <string name="more_how_caption" formatted="false">Ритуал, запись и то, чего он не сделает</string>
+    <string name="more_privacy_row" formatted="false">Конфиденциальность</string>
+    <string name="more_privacy_caption" formatted="false">Ничего не покидает этот телефон</string>
+    <string name="more_terms_row" formatted="false">Условия использования</string>
+    <string name="more_terms_caption" formatted="false">Что это приложение есть и чем не является</string>
+    <string name="more_version" formatted="false">Ariadne {version}</string>
+    <string name="more_made_for" formatted="false">Для одной поездки за раз</string>
+    <string name="more_feedback_title" formatted="false">Расскажите, как всё прошло</string>
+    <string name="more_feedback_no_account" formatted="false">без аккаунта</string>
+    <string name="more_feedback_body" formatted="false">У Ariadne нет сервера, поэтому эта заметка копируется, чтобы вы вставили её куда угодно. К ней ничего не приложено: ни поездок, ни сумм, ни фотографий.</string>
+    <string name="more_the_note" formatted="false">Заметка</string>
+    <string name="more_placeholder" formatted="false">Что случилось и чего вы ждали</string>
+    <string name="more_clear" formatted="false">Очистить</string>
+    <string name="more_copy" formatted="false">Скопировать заметку</string>
+    <string name="more_copied" formatted="false">Скопировано</string>
+    <string name="more_copied_thanks" formatted="false">Скопировано. Заметки «{topic}» читаются по мере поступления — спасибо.</string>
+    <string name="feedback_problem" formatted="false">Проблема</string>
+    <string name="feedback_suggestion" formatted="false">Предложение</string>
+    <string name="feedback_question" formatted="false">Вопрос</string>
+    <string name="more_no_trip_open" formatted="false">Открытой поездки нет</string>
+    <string name="more_start_one" formatted="false">Начните одну — и запись начнётся</string>
+    <string name="add_title" formatted="false">Добавить расход</string>
+    <string name="add_day_record" formatted="false">Запись дня</string>
+    <string name="add_your_journey" formatted="false">Ваша поездка</string>
+    <string name="add_no_trip" formatted="false">Создайте или откройте поездку, прежде чем добавлять расход.</string>
+    <string name="add_closed_trip" formatted="false">Эта поездка закрывается или уже закрыта. Откройте её снова или отмените закрытие, прежде чем добавлять расход.</string>
+    <string name="add_open_your_trips" formatted="false">Открыть ваши поездки</string>
+    <string name="add_amount" formatted="false">Сумма</string>
+    <string name="add_currency" formatted="false">Валюта</string>
+    <string name="add_choose_currency" formatted="false">Выбрать валюту расхода</string>
+    <string name="add_voice_hint" formatted="false">Скажите сумму или заметку</string>
+    <string name="add_back" formatted="false">Назад к ручному вводу</string>
+    <string name="add_another_currency" formatted="false">Другая валюта</string>
+    <string name="add_voice_unavailable" formatted="false">Офлайн-голос на английском доступен в версии для Android. Заметку можно напечатать здесь.</string>
+    <string name="add_note_too_long" formatted="false">Заметка длиннее 2 000 знаков. Исправьте её перед сохранением; ни одно слово не отброшено.</string>
+    <string name="add_no_voice" formatted="false">Голосовая заметка не добавлена. Можно попробовать ещё раз или напечатать.</string>
+    <string name="label_merchant" formatted="false">Продавец</string>
+    <string name="label_note" formatted="false">Заметка</string>
+    <string name="label_date" formatted="false">Дата</string>
+    <string name="label_save" formatted="false">Сохранить</string>
+    <string name="label_cancel" formatted="false">Отмена</string>
+    <string name="label_done" formatted="false">Готово</string>
+    <string name="category_food" formatted="false">Еда</string>
+    <string name="category_transport" formatted="false">Транспорт</string>
+    <string name="category_lodging" formatted="false">Жильё</string>
+    <string name="category_shopping" formatted="false">Покупки</string>
+    <string name="category_entertainment" formatted="false">Развлечения</string>
+    <string name="category_other" formatted="false">Другое</string>
+    <string name="category_tickets" formatted="false">Билеты</string>
+    <string name="window_seven" formatted="false">7 дней</string>
+    <string name="window_thirty" formatted="false">30 дней</string>
+    <string name="window_all" formatted="false">Всё время</string>
+    <string name="unit_day" formatted="false">день</string>
+    <string name="unit_days" formatted="false">дней</string>
+    <string name="unit_expense" formatted="false">расход</string>
+    <string name="unit_expenses" formatted="false">расходов</string>
+    <string name="english_only_notice" formatted="false">Этот экран пока на английском. Основной путь — «Главная», «Хронология», «Расходы», «Ещё» и «Добавить расход» — переведён.</string>
+    <string name="settings_title" formatted="false">Настройки</string>
+    <string name="settings_appearance" formatted="false">Внешний вид</string>
+    <string name="settings_theme" formatted="false">Тема</string>
+    <string name="settings_profile" formatted="false">Профиль и настройки</string>
+    <string name="settings_identity_money" formatted="false">Личные данные и деньги</string>
+    <string name="settings_display_name" formatted="false">Отображаемое имя</string>
+    <string name="settings_set_name" formatted="false">Задать имя</string>
+    <string name="settings_your_name" formatted="false">Ваше имя</string>
+    <string name="settings_shared_home" formatted="false">Общие для всех поездок и статистики расходов</string>
+    <string name="settings_trip_base" formatted="false">Базовая валюта поездки</string>
+    <string name="settings_trip_totals" formatted="false">Итоги текущей поездки</string>
+    <string name="settings_evening_reminder" formatted="false">Вечернее напоминание</string>
+    <string name="settings_off" formatted="false">Выкл.</string>
+    <string name="settings_interface" formatted="false">Интерфейс</string>
+    <string name="settings_exchange_rates" formatted="false">Курсы валют</string>
+    <string name="settings_manual_rates" formatted="false">Фиксированные справочные оценки</string>
+    <string name="settings_saved_rates" formatted="false">Доступные курсы</string>
+    <string name="settings_no_foreign_rates" formatted="false">Для этих валют нет фиксированного курса</string>
+    <string name="settings_edit" formatted="false">Изменить</string>
+    <string name="settings_hide" formatted="false">Скрыть</string>
+    <string name="settings_already_base" formatted="false">Пока всё уже указано в базовой валюте.</string>
+    <string name="settings_no_rate_used" formatted="false">Курс не сохранён; эта валюта не пересчитывается</string>
+    <string name="settings_no_rate" formatted="false">Курс не сохранён</string>
+    <string name="settings_rate_dated" formatted="false">Курс на {date}</string>
+    <string name="settings_set_rate" formatted="false">Задать курс</string>
+    <string name="settings_change" formatted="false">Изменить</string>
+    <string name="settings_rate" formatted="false">курс</string>
+    <string name="settings_set" formatted="false">Задать</string>
+    <string name="settings_not_number" formatted="false">не число</string>
+    <string name="settings_local_data" formatted="false">Локальные данные</string>
+    <string name="settings_private_device" formatted="false">Приватно на устройстве</string>
+    <string name="settings_stored_on_device" formatted="false">Хранится на устройстве</string>
+    <string name="settings_export_archive" formatted="false">Экспортировать архив (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">Последняя диагностика</string>
+    <string name="settings_current_trip" formatted="false">Текущая поездка</string>
+    <string name="settings_no_trip" formatted="false">Нет поездок</string>
+    <string name="settings_no_trip_open" formatted="false">Нет открытой поездки</string>
+    <string name="settings_trip_overview" formatted="false">Обзор поездки</string>
+    <string name="settings_settled_card" formatted="false">Карточка завершённой поездки</string>
+    <string name="settings_view" formatted="false">Просмотр</string>
+    <string name="settings_continue_closing" formatted="false">Продолжить завершение поездки</string>
+    <string name="settings_close_trip" formatted="false">Завершить поездку</string>
+    <string name="settings_settle" formatted="false">Сверить</string>
+    <string name="settings_delete_this_trip" formatted="false">Удалить эту поездку</string>
+    <string name="settings_delete_trip" formatted="false">Удалить поездку</string>
+    <string name="settings_delete_description" formatted="false">Безвозвратно удаляет записи и фотографии этой поездки с устройства.</string>
+    <string name="settings_confirm_delete" formatted="false">Подтвердить удаление без возможности восстановления</string>
+    <string name="settings_export_before_delete" formatted="false">Сначала экспортируйте ZIP-архив, если поездку может понадобиться восстановить.</string>
+    <string name="settings_delete_permanently" formatted="false">Удалить навсегда</string>
+    <string name="settings_keep_trip" formatted="false">Оставить поездку</string>
+    <string name="settings_paper" formatted="false">Бумага</string>
+    <string name="settings_night" formatted="false">Ночь</string>
+    <string name="settings_system" formatted="false">Система</string>
+    <string name="settings_paper_note" formatted="false">Тёплая бумага при любом освещении</string>
+    <string name="settings_night_note" formatted="false">Ночной фон для тёмных кабин и вечернего просмотра</string>
+    <string name="settings_system_note" formatted="false">Следует светлой или тёмной теме устройства</string>
+    <string name="settings_back_more" formatted="false">Назад в раздел «Ещё»</string>
+    <string name="settings_lede" formatted="false">Внешний вид, язык, валюты и локальные данные.</string>
+    <string name="settings_on_device" formatted="false">Только на устройстве</string>
+    <string name="settings_no_account" formatted="false">Без аккаунта · без синхронизации</string>
+    <string name="settings_trip_singular" formatted="false">{count} поездка · {entries} текущих записей</string>
+    <string name="settings_trips_plural" formatted="false">{count} поездок · {entries} текущих записей</string>
+    <string name="settings_edit_accessible" formatted="false">Изменить: {label}</string>
+    <string name="settings_currency_choose" formatted="false">Выберите валюту</string>
+    <string name="settings_currency_search" formatted="false">Поиск по коду или названию</string>
+    <string name="settings_currency_search_a11y" formatted="false">Поиск валют</string>
+    <string name="settings_currency_codes" formatted="false">{count} кодов, используемых для расчётов</string>
+    <string name="settings_currency_no_match" formatted="false">По запросу «{query}» ничего не найдено. Валюта на фото по-прежнему считывается с чека.</string>
+    <string name="settings_currency_other_receipt" formatted="false">Чеки в других валютах тоже распознаются, но такую валюту нельзя выбрать валютой поездки.</string>
+    <string name="settings_currency_choose_code" formatted="false">Выбрать {code}</string>
+    <string name="settings_another_currency" formatted="false">Другая валюта</string>
+    <string name="settings_pinned_rate_one" formatted="false">Доступен {count} курс валюты</string>
+    <string name="settings_pinned_rate_many" formatted="false">Доступно курсов валют: {count}</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">Фиксированные оценки на основе INR; без онлайн-обновлений. Можно ввести ручную поправку.</string>
+    <string name="trips_new_button" formatted="false">+ Новая поездка</string>
+    <string name="trips_title" formatted="false">Ваши поездки</string>
+    <string name="trips_lede" formatted="false">Активные и завершённые поездки на этом устройстве.</string>
+    <string name="trips_first_journey" formatted="false">Здесь начинается ваша первая поездка.</string>
+    <string name="trips_past_empty" formatted="false">Завершённые поездки хранятся здесь вместе с итогами расчётов.</string>
+    <string name="trips_other_empty" formatted="false">Укажите название и даты поездки. Чеки и заметки останутся вместе.</string>
+    <string name="trips_start_action" formatted="false">Начать поездку</string>
+    <string name="trips_filter_empty" formatted="false">Поездок со статусом «{filter}» пока нет.</string>
+    <string name="trips_back_action" formatted="false">Назад к поездкам</string>
+    <string name="trips_open_days" formatted="false">Открытые дни</string>
+    <string name="trips_loading_open_days" formatted="false">Загрузка открытых дней</string>
+    <string name="trips_budget_currency" formatted="false">Бюджет · {currency}</string>
+    <string name="trips_not_set" formatted="false">не задано</string>
+    <string name="home_empty_records" formatted="false">Здесь появятся сохранённые фотографии и расходы, добавленные вручную.</string>
+    <string name="timeline_review_today" formatted="false">Проверить сегодня</string>
+    <string name="timeline_upcoming_day" formatted="false">Предстоящий день</string>
+    <string name="timeline_no_expenses" formatted="false">Нет расходов</string>
+    <string name="timeline_waiting_today" formatted="false">ожидают сегодня</string>
+    <string name="timeline_recent_records" formatted="false">Последние записи</string>
+    <string name="timeline_take_photo" formatted="false">Сделать фото</string>
+    <string name="nav_add_voice_expense" formatted="false">Добавить расход голосом</string>
+    <string name="nav_closed_trip_camera" formatted="false">В закрытой поездке нельзя делать новые фото</string>
+    <string name="nav_take_photo" formatted="false">Сделать фото</string>
+    <string name="nav_search" formatted="false">Поиск чеков и расходов</string>
+    <string name="nav_manage_trips" formatted="false">Переключить или настроить поездки</string>
+    <string name="stats_average_pace" formatted="false">за {count} дней</string>
+    <string name="stats_all_time_unconverted" formatted="false">{count} без пересчёта</string>
+    <string name="stats_unconverted_amount_one" formatted="false">Сумма без сохранённого курса ({count}) не включена в итог.</string>
+    <string name="stats_unconverted_amount_many" formatted="false">Суммы без сохранённых курсов ({count}) не включены в итог.</string>
+    <string name="stats_trip_budget" formatted="false">Бюджет поездки «{trip}»</string>
+    <string name="stats_current_trip_currency" formatted="false">Текущая поездка · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">Потрачено {spent} из {budget}</string>
+    <string name="stats_budget_left" formatted="false">Осталось {amount}</string>
+    <string name="stats_budget_over" formatted="false">Превышение: {amount}</string>
+    <string name="stats_share_currency" formatted="false">Доля расходов в {currency} за этот период</string>
+    <string name="stats_category_await_one" formatted="false">Итоги по категориям появятся после сохранения курса для непересчитанной суммы. ({count})</string>
+    <string name="stats_category_await_many" formatted="false">Итоги по категориям появятся после сохранения курсов для непересчитанных сумм ({count}).</string>
+    <string name="stats_no_categories" formatted="false">В этом периоде пока нет расходов. Категории появятся после подтверждения расхода.</string>
+    <string name="nav_shutter_waiting" formatted="false">Сделать фото. В этой поездке ожидают проверки: {count}</string>
+    <string name="nav_waiting_photos" formatted="false">Ожидают обработки фото: {count}</string>
+    <string name="more_journey_prefs" formatted="false">Поездка, настройки и многое другое.</string>
+    <string name="more_quick_access_now" formatted="false">Быстрый доступ</string>
+    <string name="more_jump_right_in" formatted="false">Перейти сразу</string>
+    <string name="more_no_open_trip_now" formatted="false">Нет открытой поездки</string>
+    <string name="more_register_ready" formatted="false">Ваш журнал поездки будет готов, когда будете готовы вы</string>
+    <string name="more_open_trips_now" formatted="false">Открыть поездки</string>
+    <string name="more_open_current_trip" formatted="false">Открыть текущую поездку</string>
+    <string name="more_travel_book" formatted="false">ВАШ ДНЕВНИК ПОЕЗДОК</string>
+    <string name="more_last_journey" formatted="false">ПОСЛЕДНЯЯ ПОЕЗДКА</string>
+    <string name="more_current_journey" formatted="false">ТЕКУЩАЯ ПОЕЗДКА</string>
+    <string name="more_view_details" formatted="false">Подробнее ›</string>
+    <string name="more_view" formatted="false">ОТКРЫТЬ</string>
+    <string name="more_details" formatted="false">Подробнее</string>
+    <string name="more_on_device" formatted="false">На этом устройстве</string>
+    <string name="more_settings_profile_now" formatted="false">Настройки и профиль</string>
+    <string name="more_settings_profile_desc" formatted="false">Валюты, оформление и ваше имя</string>
+    <string name="more_reminders_now" formatted="false">Напоминания</string>
+    <string name="more_reminder_at" formatted="false">Вечернее напоминание · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">Вечернее напоминание выключено</string>
+    <string name="more_export_restore" formatted="false">Экспортировать или восстановить записи</string>
+    <string name="more_export_restore_desc" formatted="false">Сохранить или импортировать локальный ZIP-архив</string>
+    <string name="more_privacy_boundaries_now" formatted="false">В Ariadne нет аккаунта и синхронизации через аккаунт. У дополнительных сервисов и экспорта свои границы конфиденциальности.</string>
+    <string name="more_no_photo_expense" formatted="false">Введите сумму без фотографии</string>
+    <string name="more_no_photo_needed" formatted="false">Фотография не нужна</string>
+    <string name="more_your_journey" formatted="false">Ваша поездка</string>
+    <string name="more_trip_currency" formatted="false">{place} · валюта поездки {currency}</string>
+    <string name="date_jan" formatted="false">янв.</string>
+    <string name="date_feb" formatted="false">февр.</string>
+    <string name="date_mar" formatted="false">марта</string>
+    <string name="date_apr" formatted="false">апр.</string>
+    <string name="date_may" formatted="false">мая</string>
+    <string name="date_jun" formatted="false">июня</string>
+    <string name="date_jul" formatted="false">июля</string>
+    <string name="date_aug" formatted="false">авг.</string>
+    <string name="date_sep" formatted="false">сент.</string>
+    <string name="date_oct" formatted="false">окт.</string>
+    <string name="date_nov" formatted="false">нояб.</string>
+    <string name="date_dec" formatted="false">дек.</string>
+    <string name="date_long_pattern" formatted="false">{day} {month} {year} г.</string>
+    <string name="date_short_pattern" formatted="false">{day} {month}</string>
+    <string name="date_range_pattern" formatted="false">{start} – {end}</string>
+    <string name="date_mon" formatted="false">пн</string>
+    <string name="date_tue" formatted="false">вт</string>
+    <string name="date_wed" formatted="false">ср</string>
+    <string name="date_thu" formatted="false">чт</string>
+    <string name="date_fri" formatted="false">пт</string>
+    <string name="date_sat" formatted="false">сб</string>
+    <string name="date_sun" formatted="false">вс</string>
+    <string name="date_filing_today" formatted="false">Дата записи: сегодня, {date}</string>
+    <string name="date_filing_other" formatted="false">Дата записи: {date}</string>
+    <string name="platform_storage_android" formatted="false">Записи поездок, фотографии и заметки хранятся в закрытом хранилище Ariadne на этом устройстве. Синхронизации нет. При удалении приложения данные исчезнут; заранее экспортируйте ZIP, чтобы сохранить копию.</string>
+    <string name="platform_storage_ios" formatted="false">Записи поездок хранятся в локальной базе приложения. Фотографии находятся в приватной папке Application Support и не входят в резервную копию iCloud. Синхронизации нет. Перед удалением экспортируйте ZIP.</string>
+    <string name="platform_storage_desktop" formatted="false">Поездки и курсы хранятся в локальной папке .ariadne, фотографии — рядом. Синхронизации нет. Папка может остаться после удаления приложения; экспортируйте ZIP для копии или переноса.</string>
+    <string name="platform_storage_browser" formatted="false">Этот браузер хранит данные поездок и фотографии чеков локально. Очистка данных сайта удалит записи; экспортируйте ZIP, чтобы сохранить отдельную копию.</string>
+    <string name="platform_storage_preview" formatted="false">В этом режиме предварительного просмотра данные хранятся в памяти только в течение сеанса.</string>
+    <string name="platform_manual_rates" formatted="false">Курсы валют вводятся вручную и хранятся на этом устройстве. Ariadne не обновляет их автоматически.</string>
+    <string name="feedback_card_title" formatted="false">Помогите сделать приложение лучше</string>
+    <string name="feedback_card_prompt" formatted="false">Что-то непонятно, не работает или отсутствует? Напишите заметку, которую можно проверить перед отправкой.</string>
+    <string name="feedback_something_else" formatted="false">Другое</string>
+    <string name="feedback_your_note" formatted="false">Ваша заметка</string>
+    <string name="feedback_prompt_hint" formatted="false">Что произошло? Что могло бы помочь?</string>
+    <string name="feedback_copied_ready" formatted="false">Скопировано — можно вставить</string>
+    <string name="feedback_copy" formatted="false">Скопировать отзыв</string>
+    <string name="feedback_privacy_note" formatted="false">Ничего не отправляется автоматически. Названия поездок, суммы и фотографии не прикрепляются. Вставьте заметку в выбранный канал.</string>
+    <string name="feedback_topic_accessible" formatted="false">Тема отзыва: {topic}</string>
+    <string name="trips_eyebrow" formatted="false">Реестр</string>
+    <string name="trips_ongoing" formatted="false">Текущая</string>
+    <string name="trips_past" formatted="false">Прошедшая</string>
+    <string name="trips_status_closing" formatted="false">Закрывается</string>
+    <string name="trips_current_trip" formatted="false">текущая поездка</string>
+    <string name="trips_open_days_count" formatted="false">{count} открытых дней</string>
+    <string name="trips_budget_amount" formatted="false">Бюджет · {amount}</string>
+    <string name="open_name" formatted="false">Открыть {name}</string>
+    <string name="trips_filter_empty_all" formatted="false">Поездок пока нет.</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">Текущих поездок пока нет.</string>
+    <string name="trips_filter_empty_past" formatted="false">Прошедших поездок пока нет.</string>
+    <string name="trips_card_description" formatted="false">{name}, {dates}, {status}{current}, {days}, {openDays}, бюджет {budget}</string>
+    <string name="rail_today" formatted="false">сегодня</string>
+    <string name="rail_starts" formatted="false">начало</string>
+    <string name="home_avg_per_day" formatted="false">В среднем {amount} / день</string>
+    <string name="home_average_per_day_none" formatted="false">В среднем в день: —</string>
+    <string name="timeline_closed" formatted="false">закрыто</string>
+    <string name="timeline_progress_short" formatted="false">День {day} из {total} · закрыто {closed}</string>
+    <string name="timeline_settled" formatted="false">Рассчитан</string>
+    <string name="timeline_review_count" formatted="false">Проверить {count}</string>
+    <string name="timeline_add" formatted="false">+ Добавить</string>
+    <string name="settings_home_currency" formatted="false">Основная валюта</string>
+    <string name="settings_language" formatted="false">Язык</string>
+    <string name="settings_clear" formatted="false">Очистить</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">Политика конфиденциальности</string>
+    <string name="more_terms_of_use" formatted="false">Условия использования</string>
+    <string name="add_heard_by_voice" formatted="false">Распознано голосом</string>
+    <string name="add_heard_place" formatted="false">Место или позиция · {place}</string>
+    <string name="add_heard_check" formatted="false">Проверьте распознанное, прежде чем заполнять расход.</string>
+    <string name="add_use_price_place" formatted="false">Использовать цену и место</string>
+    <string name="add_use_this_price" formatted="false">Использовать эту цену</string>
+    <string name="add_keep_as_note" formatted="false">Сохранить как заметку</string>
+    <string name="add_dismiss" formatted="false">Скрыть</string>
+    <string name="add_select_date" formatted="false">Выберите дату</string>
+    <string name="add_today_date" formatted="false">Сегодня, {date}</string>
+    <string name="add_choose_date" formatted="false">Выбрать дату</string>
+    <string name="add_date_field" formatted="false">Дата · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">Категория</string>
+    <string name="add_receipt_required" formatted="false">Для категории «{category}» нужна фотография чека. Сохранение оставит этот расход на проверке, пока не будет добавлена фотография.</string>
+    <string name="add_toggle_merchant" formatted="false">Показать или скрыть продавца и заметку</string>
+    <string name="add_merchant_note" formatted="false">Продавец и заметка (необязательно)</string>
+    <string name="add_merchant_hint" formatted="false">Добавьте название магазина или заметку…</string>
+    <string name="add_merchant_field" formatted="false">Продавец или место</string>
+    <string name="add_merchant_placeholder" formatted="false">Где это было?</string>
+    <string name="add_note_placeholder" formatted="false">Добавьте заметку…</string>
+    <string name="add_note_count" formatted="false">{count} / 2 000 символов</string>
+    <string name="add_possible_duplicate" formatted="false">Возможный дубликат: расход с тем же продавцом, суммой и валютой записан в течение одного дня. Проверьте перед сохранением; оба могут быть верными.</string>
+    <string name="add_view_duplicate" formatted="false">Показать совпадающий расход</string>
+    <string name="add_saving" formatted="false">Сохранение…</string>
+    <string name="add_save_expense" formatted="false">Сохранить расход</string>
+    <string name="export_eyebrow" formatted="false">Ваша копия</string>
+    <string name="export_title" formatted="false">Архивация и восстановление</string>
+    <string name="export_lede" formatted="false">Сохраните полную локальную ZIP-копию записи или восстановите её на этом устройстве.</string>
+    <string name="export_inside_label" formatted="false">ВНУТРИ АРХИВА</string>
+    <string name="export_together_title" formatted="false">Ваша запись целиком.</string>
+    <string name="export_contents_body" formatted="false">Один локальный ZIP с вашими поездками, записями, курсами, попутчиками, строками аудита и фотографиями чеков (`ariadne-export-v1`), а также CSV-сводки, которые можно открыть где угодно.</string>
+    <string name="export_before_label" formatted="false">ПЕРЕД СОХРАНЕНИЕМ ИЛИ ВОССТАНОВЛЕНИЕМ</string>
+    <string name="export_warning" formatted="false">ZIP не зашифрован и содержит конфиденциальные записи и фотографии. Связанное с облаком место сохранения может загрузить его туда. Храните и передавайте его с осторожностью.</string>
+    <string name="export_unavailable" formatted="false">В этой сборке нет доступа к файловой системе, поэтому здесь нельзя сохранить или открыть архив.</string>
+    <string name="export_working" formatted="false">Выполняется…</string>
+    <string name="export_create_zip" formatted="false">Создать ZIP-архив</string>
+    <string name="export_restore_label" formatted="false">ВОССТАНОВИТЬ ИЗ АРХИВА</string>
+    <string name="export_restore_replaces" formatted="false">Восстановление ZIP-архива Ariadne заменит поездки, курсы и фотографии чеков, которые сейчас есть на этом устройстве. Если хотите сохранить и те и другие, сначала экспортируйте свежую копию.</string>
+    <string name="export_restore_choose" formatted="false">Выберите ранее экспортированный ZIP-архив Ariadne, чтобы восстановить на этом устройстве его поездки, курсы, настройки и фотографии чеков.</string>
+    <string name="export_restore_action" formatted="false">Восстановить из ZIP-архива</string>
+    <string name="export_choose_replace" formatted="false">Выбрать ZIP и заменить</string>
+    <string name="legal_about_build" formatted="false">Об этой сборке</string>
+    <string name="legal_updated" formatted="false">Обновлено {revision} · Черновик раскрытия информации о продукте</string>
+    <string name="legal_short_version" formatted="false">Коротко</string>
+    <string name="rule_line" formatted="false">Линия-разделитель</string>
+    <string name="tick_mark" formatted="false">Галочка</string>
+    <string name="show_tab" formatted="false">Показать {tab}</string>
+    <string name="fold_margin" formatted="false">Свернуть поле</string>
+    <string name="unfold_margin" formatted="false">Развернуть поле</string>
+    <string name="plate_study" formatted="false">Этюд {name}</string>
+    <string name="keypad_point" formatted="false">точка</string>
+    <string name="keypad_backspace" formatted="false">Стереть</string>
+    <string name="keypad_type_point" formatted="false">Ввести точку</string>
+    <string name="keypad_type_digit" formatted="false">Ввести {digit}</string>
+    <string name="keypad_delete_digit" formatted="false">Удалить цифру</string>
+    <string name="nav_back_to" formatted="false">Назад: {label}</string>
+    <string name="nav_manual_entry" formatted="false">Ручной ввод</string>
+    <string name="nav_data_export" formatted="false">Экспорт данных</string>
+    <string name="nav_preferences" formatted="false">Настройки</string>
+    <string name="nav_stats" formatted="false">Статистика</string>
+    <string name="nav_search_label" formatted="false">Поиск</string>
+    <string name="nav_the_record" formatted="false">запись</string>
+    <string name="nav_the_photograph" formatted="false">фотография</string>
+    <string name="nav_the_trip_card" formatted="false">карточка путешествия</string>
+    <string name="nav_new_trip" formatted="false">новое путешествие</string>
+    <string name="nav_join_trip" formatted="false">присоединиться к путешествию</string>
+    <string name="nav_the_current_page" formatted="false">текущая страница</string>
+    <string name="nav_stacked_over" formatted="false">{page}, поверх {parent}</string>
+    <string name="nav_privacy" formatted="false">конфиденциальность</string>
+    <string name="nav_terms" formatted="false">условия</string>
+    <string name="nav_the_first_page" formatted="false">первая страница</string>
+    <string name="nav_the_shutter" formatted="false">затвор</string>
+    <string name="nav_the_shutter_short" formatted="false">затвор</string>
+    <string name="startup_tagline" formatted="false">Каждое путешествие оставляет след.</string>
+    <string name="startup_opening" formatted="false">Открываем вашу запись</string>
+    <string name="notice_close" formatted="false">закрыть</string>
+    <string name="trip_spent" formatted="false">Потрачено</string>
+    <string name="trip_days_closed_label" formatted="false">Дней закрыто</string>
+    <string name="trip_since" formatted="false">С</string>
+    <string name="trip_of" formatted="false">{part} из {whole}</string>
+    <string name="trip_label" formatted="false">поездка</string>
+    <string name="trip_no_home_estimate" formatted="false">Оценки в домашней валюте пока нет</string>
+    <string name="trip_home_estimate" formatted="false">≈ {amount} {code} в вашей домашней валюте</string>
+    <string name="trip_unconverted_one" formatted="false">{count} сумма без сохранённого курса и не учтена.</string>
+    <string name="trip_unconverted_many" formatted="false">{count} сумм без сохранённого курса и не учтены.</string>
+    <string name="trip_at_this_pace" formatted="false">В таком темпе · оценка</string>
+    <string name="trip_estimate_one" formatted="false">К концу поездки, по {count} закрытому дню. Это не записанная сумма.</string>
+    <string name="trip_estimate_many" formatted="false">К концу поездки, по {count} закрытым дням. Это не записанная сумма.</string>
+    <string name="trip_estimate_recurring_one" formatted="false">К концу поездки, по {count} закрытому дню и {patterns} сумме, отмеченной как возможная повторяющаяся по последней записанной стоимости. Это не записанная сумма.</string>
+    <string name="trip_estimate_recurring_many" formatted="false">К концу поездки, по {count} закрытым дням и {patterns} суммам, отмеченным как возможные повторяющиеся по последней записанной стоимости. Это не записанная сумма.</string>
+    <string name="trip_within_budget" formatted="false">Около {amount} в пределах бюджета.</string>
+    <string name="trip_above_budget" formatted="false">Около {amount} сверх бюджета.</string>
+    <string name="trip_ahead_of_pace" formatted="false">быстрее собственного темпа поездки</string>
+    <string name="trip_change_budget" formatted="false">изменить бюджет</string>
+    <string name="trip_set_budget" formatted="false">задать бюджет</string>
+    <string name="trip_how_far" formatted="false">пройдено</string>
+    <string name="trip_see_days" formatted="false">посмотреть дни</string>
+    <string name="trip_spent_in" formatted="false">в чём потрачено</string>
+    <string name="trip_nothing_tallied" formatted="false">Пока ничего не подсчитано. Первая запись — это фотография, а не форма.</string>
+    <string name="trip_all_of_it" formatted="false">всего</string>
+    <string name="trip_currency_label" formatted="false">валюта</string>
+    <string name="trip_base_home_note" formatted="false">Базовая {base} · домашняя {home}. Исходная сумма никогда не заменяется конвертацией — она остаётся под той цифрой, в которую превратилась.</string>
+    <string name="trip_the_rates" formatted="false">курсы</string>
+    <string name="trip_two_phones" formatted="false">два телефона</string>
+    <string name="trip_handover_empty" formatted="false">Передайте эту поездку другому человеку кодом — даты, валюту, бюджет. Без аккаунта, без сервера, без какой-либо синхронизации.</string>
+    <string name="trip_handover_names" formatted="false">{names} — переданные суммы показаны рядом с вашими и никогда с ними не суммируются.</string>
+    <string name="trip_the_codes" formatted="false">коды</string>
+    <string name="trip_receipt_policy" formatted="false">Правило о чеках</string>
+    <string name="trip_receipt_policy_note" formatted="false">Обязательное фото не даёт расходу попасть в суммы, пока не будет приложено. Изменение действует и для существующих записей этой поездки.</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}: фото обязательно · нажмите, чтобы изменить</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}: фото необязательно · нажмите, чтобы изменить</string>
+    <string name="trip_receipt_required" formatted="false">{category}: фото обязательно</string>
+    <string name="trip_receipt_optional" formatted="false">{category}: фото необязательно</string>
+    <string name="trip_also_on_device" formatted="false">тоже на этом устройстве</string>
+    <string name="open_trip" formatted="false">Открыть эту поездку</string>
+    <string name="trip_the_card" formatted="false">Карточка</string>
+    <string name="trip_continue_closing" formatted="false">Продолжить закрытие</string>
+    <string name="trip_close_trip" formatted="false">Закрыть поездку</string>
+    <string name="trip_start_another" formatted="false">Начать другую поездку</string>
+    <string name="stats_rail_all_trips" formatted="false">все поездки</string>
+    <string name="stats_rail_entries" formatted="false">записи</string>
+    <string name="stats_higher_day" formatted="false">День с повышенными расходами</string>
+    <string name="stats_higher_day_body" formatted="false">Записанные сегодня {today} как минимум вдвое превышают типичные {typical} по {count} предыдущим дням с расходами в этой поездке.</string>
+    <string name="stats_higher_day_caveat" formatted="false">Это сравнение, а не оценка и не прогноз. Более поздние расходы могут его изменить.</string>
+    <string name="stats_recurring_title" formatted="false">Возможные повторяющиеся расходы</string>
+    <string name="stats_recurring_body" formatted="false">На основе повторно записанных покупок, а не подтверждённых будущих списаний.</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · ежедневно</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · еженедельно</string>
+    <string name="stats_pattern_detail" formatted="false">{count} недавних записей · {currency} · последний {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">Игнорировать шаблон {merchant}</string>
+    <string name="stats_more_patterns_one" formatted="false">ещё {count} возможный шаблон</string>
+    <string name="stats_more_patterns_many" formatted="false">ещё {count} возможных шаблонов</string>
+    <string name="stats_restore_one" formatted="false">Восстановить {count} игнорируемый шаблон</string>
+    <string name="stats_restore_many" formatted="false">Восстановить {count} игнорируемых шаблонов</string>
+    <string name="stats_ignored_note" formatted="false">Игнорируемые шаблоны возвращаются после перезапуска приложения. Прогнозы могут использовать их для будущих списаний; прошлые повторяющиеся расходы исключаются из исторического среднего, чтобы избежать двойного учёта.</string>
+    <string name="stats_at_a_glance" formatted="false">Коротко</string>
+    <string name="stats_snapshot_lede" formatted="false">Завершённые расходы за выбранный период</string>
+    <string name="stats_expenses_label" formatted="false">Расходы</string>
+    <string name="stats_days_with_expenses" formatted="false">Дней с расходами</string>
+    <string name="stats_largest_converted" formatted="false">Крупный сконвертированный расход</string>
+    <string name="stats_no_rate" formatted="false">Недоступно без сохранённого курса</string>
+    <string name="stats_excluded_one" formatted="false">{count} расход исключён из сравнения крупнейших расходов из-за отсутствия сохранённого курса.</string>
+    <string name="stats_excluded_many" formatted="false">{count} расходов исключено из сравнения крупнейших расходов из-за отсутствия сохранённого курса.</string>
+    <string name="stats_guidance_unavailable" formatted="false">Рекомендации по бюджету недоступны, пока у всех расходов не будет сохранённого курса.</string>
+    <string name="stats_already_over" formatted="false">Уже {amount} сверх бюджета.</string>
+    <string name="stats_allowance_one" formatted="false">До {amount} в день на {count} оставшийся день, включая сегодня, если поездка началась.</string>
+    <string name="stats_allowance_many" formatted="false">До {amount} в день на {count} оставшихся дней, включая сегодня, если поездка началась.</string>
+    <string name="stats_estimated_over" formatted="false">Оценка итога: {amount} · в таком темпе сверх бюджета</string>
+    <string name="stats_estimated_within" formatted="false">Оценка итога: {amount} · в таком темпе в пределах бюджета</string>
+    <string name="stats_estimate_one" formatted="false">Оценка по {count} закрытому дню; это не записанный расход.</string>
+    <string name="stats_estimate_many" formatted="false">Оценка по {count} закрытым дням; это не записанный расход.</string>
+    <string name="stats_estimate_recurring_one" formatted="false">Оценка по {count} закрытому дню и {patterns} сумме, отмеченной как возможная повторяющаяся по последней записанной стоимости; это не записанный расход.</string>
+    <string name="stats_estimate_recurring_many" formatted="false">Оценка по {count} закрытым дням и {patterns} суммам, отмеченным как возможные повторяющиеся по последней записанной стоимости; это не записанный расход.</string>
+    <string name="stats_forecast_pending" formatted="false">Прогноз появится, когда накопится достаточно истории расходов по закрытым дням.</string>
+    <string name="back" formatted="false">Назад</string>
+    <string name="new_trip_join_with_code" formatted="false">Присоединиться по коду</string>
+    <string name="new_trip_first_title" formatted="false">Ваша первая поездка</string>
+    <string name="new_trip_next_title" formatted="false">Ваша следующая поездка</string>
+    <string name="new_trip_tagline" formatted="false">Планируйте. Учитывайте. Тратьте.</string>
+    <string name="new_trip_name_label" formatted="false">Название поездки</string>
+    <string name="new_trip_name_placeholder" formatted="false">Выходные в Варшаве</string>
+    <string name="new_trip_destination_label" formatted="false">Место назначения (необязательно)</string>
+    <string name="new_trip_destination_placeholder" formatted="false">Варшава, Польша</string>
+    <string name="new_trip_start_label" formatted="false">Дата начала</string>
+    <string name="new_trip_end_label" formatted="false">Дата окончания</string>
+    <string name="new_trip_hide_durations" formatted="false">Скрыть быстрые сроки</string>
+    <string name="new_trip_quick_durations" formatted="false">Быстрые сроки</string>
+    <string name="new_trip_dates_label" formatted="false">Даты</string>
+    <string name="new_trip_day_one" formatted="false">{count} день</string>
+    <string name="new_trip_span_weekend" formatted="false">Выходные</string>
+    <string name="new_trip_span_one_week" formatted="false">1 неделя</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2 недели</string>
+    <string name="new_trip_trip_currency" formatted="false">Валюта поездки</string>
+    <string name="new_trip_home_currency" formatted="false">Домашняя валюта: {code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">Поиск валюты по коду или стране…</string>
+    <string name="new_trip_no_match" formatted="false">Нет подходящей валюты</string>
+    <string name="new_trip_choose_code" formatted="false">Выбрать {code}</string>
+    <string name="new_trip_budget_label" formatted="false">Бюджет (необязательно)</string>
+    <string name="new_trip_budget_placeholder" formatted="false">напр. 25000</string>
+    <string name="new_trip_creating" formatted="false">Создание…</string>
+    <string name="new_trip_create" formatted="false">Создать поездку</string>
+    <string name="new_trip_explore_sample" formatted="false">Посмотреть на примере поездки</string>
+    <string name="new_trip_use_date" formatted="false">Использовать дату</string>
+    <string name="new_trip_select_date" formatted="false">Выберите дату</string>
+    <string name="ledger_most_one" formatted="false">Большая часть этой поездки пока ушло на {category} — {share}% от всех расходов, в {count} записи. Остальное — в колонке выше.</string>
+    <string name="ledger_most_many" formatted="false">Большая часть этой поездки пока ушло на {category} — {share}% от всех расходов, в {count} записях. Остальное — в колонке выше.</string>
+    <string name="ledger_rate_one" formatted="false">≈ пересчитано по курсу на {date}</string>
+    <string name="ledger_rate_range" formatted="false">≈ пересчитано по курсам, действовавшим {start} – {end}</string>
+    <string name="ledger_not_counted" formatted="false">{amount} не учтено — курса {code} пока нет</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">Фото с очков не получено. Повторите, используйте библиотеку или введите вручную.</string>
+    <string name="cap_glasses_failed" formatted="false">Очки не смогли сделать фото. Повторите или отключите их, чтобы использовать телефон.</string>
+    <string name="cap_camera_not_ready" formatted="false">Камера не готова. Разрешите доступ к камере, используйте библиотеку или введите вручную.</string>
+    <string name="cap_taking_photo" formatted="false">Съёмка…</string>
+    <string name="cap_take_with_glasses" formatted="false">Сделайте фото очками</string>
+    <string name="cap_tap_frame" formatted="false">Нажмите на рамку, чтобы сохранить</string>
+    <string name="cap_use_library_or_manual" formatted="false">Используйте библиотеку или введите вручную</string>
+    <string name="cap_nothing_waiting" formatted="false">Ничего не ждёт</string>
+    <string name="cap_waiting_count" formatted="false">{count} в ожидании</string>
+    <string name="cap_close_camera" formatted="false">Закрыть камеру</string>
+    <string name="cap_open_glasses_status" formatted="false">Открыть статус AI-очков</string>
+    <string name="cap_not_on_this_device" formatted="false">Нет на этом устройстве</string>
+    <string name="cap_close_glasses_panel" formatted="false">Закрыть панель очков</string>
+    <string name="cap_paired" formatted="false">Они сопряжены.</string>
+    <string name="cap_not_paired" formatted="false">Ещё не сопряжены.</string>
+    <string name="cap_no_glasses_here" formatted="false">На этом устройстве нет очков для подключения.</string>
+    <string name="cap_glasses_shutter_body" formatted="false">Затвор снимает то, что видят очки, поэтому телефон может остаться в кармане.</string>
+    <string name="cap_glasses_pair_body" formatted="false">Сопрягите один раз в Meta AI. После этого затвер использует очки, а эта панель показывает только статус.</string>
+    <string name="cap_disconnect" formatted="false">Отключить</string>
+    <string name="cap_cancel_connection" formatted="false">Отменить подключение</string>
+    <string name="cap_connect" formatted="false">Подключить</string>
+    <string name="cap_viewfinder" formatted="false">Видоискатель. Нажмите, чтобы сохранить фото.</string>
+    <string name="cap_keep_photo" formatted="false">Сохранить фото</string>
+    <string name="cap_filing_select_day" formatted="false">Записать на: выберите день</string>
+    <string name="cap_change_filing_day" formatted="false">Изменить день записи</string>
+    <string name="cap_review_waiting" formatted="false">Проверить {waiting}</string>
+    <string name="cap_close_day_sheet" formatted="false">Закрыть панель дня</string>
+    <string name="cap_the_day" formatted="false">день</string>
+    <string name="cap_which_day" formatted="false">Для какого дня это?</string>
+    <string name="cap_day_rule_body" formatted="false">Фотография относится к дню, который уже наступил. Вчерашний чек можно записать на вчера; завтрашный — нельзя вообще.</string>
+    <string name="cap_no_days_yet" formatted="false">Ни один день этой поездки ещё не наступил, поэтому записывать пока некуда.</string>
+    <string name="cap_file_on" formatted="false">Записать на {date}</string>
+    <string name="cap_file_on_that_day" formatted="false">Записать это фото на тот день</string>
+    <string name="cap_library" formatted="false">Библиотека</string>
+    <string name="cap_manual" formatted="false">Вручную</string>
+    <string name="cap_import_receipts" formatted="false">Импортировать фото чеков</string>
+    <string name="cap_import_from_library" formatted="false">Импортировать из библиотеки</string>
+    <string name="cap_add_existing_receipts" formatted="false">Добавить существующие фото чеков</string>
+    <string name="cap_photograph_now" formatted="false">Снять сейчас · сумму определить позже</string>
+    <string name="cap_trip_closed" formatted="false">Эта поездка закрыта.</string>
+    <string name="cap_no_trip_open" formatted="false">Нет открытой поездки.</string>
+    <string name="cap_closed_photos_stay" formatted="false">Его фотографии по-прежнему здесь, и его карточка по-прежнему ваша.</string>
+    <string name="cap_photo_needs_journey" formatted="false">Фотографии нужна поездка, к которой она относится.</string>
+    <string name="cap_open_your_trips" formatted="false">Открыть ваши поездки</string>
+    <string name="cap_journey_not_started" formatted="false">Эта поездка ещё не началась. Добавляйте расходы с первого дня или позже.</string>
+    <string name="cap_home" formatted="false">Главная</string>
+    <string name="cap_no_trip_open_body" formatted="false">Нет открытой поездки. Фотографии нужна поездка, к которой она относится.</string>
+    <string name="cap_trip_closed_body" formatted="false">Эта поездка закрыта. Её фотографии по-прежнему здесь, и её карточка по-прежнему ваша.</string>
+    <string name="cap_no_camera_import" formatted="false">Здесь нет камеры — нажмите, чтобы добавить фото</string>
+    <string name="cap_no_camera_plate" formatted="false">Здесь нет камеры — нажмите, чтобы сделать заготовку</string>
+    <string name="cap_glasses_connected" formatted="false">AI-очки подключены</string>
+    <string name="cap_connect_glasses" formatted="false">Подключить AI-очки</string>
+    <string name="cap_from_the_library" formatted="false">Из библиотеки</string>
+    <string name="cap_no_figure_yet" formatted="false">здесь нет суммы · определить позже</string>
+    <string name="cap_shutter" formatted="false">Затвор</string>
+    <string name="day_close_day" formatted="false">Закрыть день</string>
+    <string name="day_reconcile_preview" formatted="false">Сверить день · предпросмотр всех кадров</string>
+    <string name="day_plate_of" formatted="false">кадр {index} из {count}</string>
+    <string name="day_earlier" formatted="false">Раньше</string>
+    <string name="day_later" formatted="false">Дальше</string>
+    <string name="day_kept_no_amount" formatted="false">сохранено без суммы</string>
+    <string name="day_nothing_read" formatted="false">ничего не распознано — введите или оставьте</string>
+    <string name="day_read_from_photo" formatted="false">прочитано с фотографии</string>
+    <string name="day_is_it_amount" formatted="false">Это {amount}?</string>
+    <string name="day_yes_save_it" formatted="false">Да, сохранить</string>
+    <string name="day_no_let_me_enter" formatted="false">Нет, введу сам</string>
+    <string name="day_confirm" formatted="false">Подтвердить</string>
+    <string name="day_confirm_ready" formatted="false">Подтвердить {count} готовых</string>
+    <string name="day_confirm_ready_note" formatted="false">Сохраняет каждое фото, у которого уже есть сумма; остальные остаются в стопке.</string>
+    <string name="day_keep_without_amount" formatted="false">Оставить без суммы</string>
+    <string name="day_no_amount" formatted="false">Без суммы</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">Остальное — без суммы</string>
+    <string name="day_close_the_day" formatted="false">Закрыть день</string>
+    <string name="day_closing_note" formatted="false">Закрытие записывает день. Любую карточку всё ещё можно изменить в записи.</string>
+    <string name="day_yes_save" formatted="false">Да, сохранить</string>
+    <string name="day_no_enter_it" formatted="false">Нет, ввести</string>
+    <string name="day_next_photograph" formatted="false">Следующее фото</string>
+    <string name="day_nothing_left_to_settle" formatted="false">Ничего не осталось уточнять</string>
+    <string name="day_left_to_settle" formatted="false">{count} осталось уточнить</string>
+    <string name="day_on" formatted="false">{date}</string>
+    <string name="day_photographs" formatted="false">фотографии</string>
+    <string name="day_confirmed" formatted="false">подтверждено</string>
+    <string name="day_still_open" formatted="false">ещё открыто</string>
+    <string name="day_trip_closed_no_day" formatted="false">Поездка закрыта, записывать больше нечего.</string>
+    <string name="day_back_to_day" formatted="false">Назад к дню</string>
+    <string name="detail_delete_title" formatted="false">Удалить это фото?</string>
+    <string name="detail_delete_body" formatted="false">Фото и цифры исчезнут из записи. Пока приложение открыто, их можно вернуть из уведомления в течение 15 секунд.</string>
+    <string name="detail_keep_photo" formatted="false">Сохранить фото</string>
+    <string name="detail_deleting" formatted="false">Удаление…</string>
+    <string name="detail_delete_photo" formatted="false">Удалить фото</string>
+    <string name="detail_photograph" formatted="false">Фотография</string>
+    <string name="detail_the_photograph" formatted="false">Фотография</string>
+    <string name="detail_not_in_record" formatted="false">Этой фотографии больше нет в записи.</string>
+    <string name="detail_back_to_record" formatted="false">Назад к записи</string>
+    <string name="detail_close_photo" formatted="false">Закрыть фото</string>
+    <string name="detail_typing_safe" formatted="false">ввод · фото в безопасности</string>
+    <string name="detail_receipt_date_hint" formatted="false">Чек может показывать {suggested}; записано под {filed}. Проверьте фото: даты OCR — это подсказки, они не меняют запись.</string>
+    <string name="detail_tax_hint" formatted="false">Возможный налог в чеке: {amount}. Проверьте фото; не сохраняется и не добавляется к сумме.</string>
+    <string name="detail_duplicate_hint" formatted="false">Возможный дубликат: другой завершённый расход с тем же продавцом, суммой и валютой в пределах одного дня от даты записи. Оба могут быть законными; проверьте перед подтверждением.</string>
+    <string name="detail_edit_amount" formatted="false">Изменить сумму</string>
+    <string name="detail_done_entering" formatted="false">Сумма введена</string>
+    <string name="detail_where" formatted="false">Где</string>
+    <string name="detail_where_placeholder" formatted="false">магазин, если хотите его назвать</string>
+    <string name="detail_what_it_was" formatted="false">На что</string>
+    <string name="detail_category_hint" formatted="false">необязательно · ничего не сортируется за вас</string>
+    <string name="detail_remember_by" formatted="false">Запомнить по</string>
+    <string name="detail_note_placeholder" formatted="false">строка на потом</string>
+    <string name="detail_closed_body" formatted="false">Эта поездка закрыта. Фото и его цифры остаются как есть; в завершённую поездку ничего нового записать нельзя.</string>
+    <string name="detail_leave_open" formatted="false">Оставить открытым</string>
+    <string name="detail_choose_category" formatted="false">Выбрать {category}</string>
+    <string name="detail_choose_currency" formatted="false">Выбрать валюту {code}</string>
+    <string name="detail_currency_this" formatted="false">Валюта {code}, та, что на этом фото</string>
+    <string name="detail_currency" formatted="false">Валюта {code}</string>
+    <string name="detail_currency_locked" formatted="false">Валюта {code}, в закрытой поездке изменить нельзя</string>
+    <string name="voice_preparing" formatted="false">Подготовка офлайн-голоса…</string>
+    <string name="voice_listening_locally" formatted="false">Слушает локально…</string>
+    <string name="voice_stop_and_insert" formatted="false">Остановить запись и вставить</string>
+    <string name="voice_say_amount" formatted="false">Назовите сумму</string>
+    <string name="voice_say_amount_unavailable" formatted="false">Назовите сумму, в этой сборке недоступно</string>
+    <string name="voice_listening_for_amount" formatted="false">Слушает сумму</string>
+    <string name="voice_no_microphone" formatted="false">В этой сборке нет микрофона</string>
+    <string name="voice_listening" formatted="false">Слушаю…</string>
+    <string name="voice_offline_dictation" formatted="false">Офлайн-голосовой ввод</string>
+    <string name="voice_cancel_dictation" formatted="false">Отменить офлайн-голосовой ввод</string>
+    <string name="voice_on_device_recording" formatted="false">Запись на устройстве · английский</string>
+    <string name="voice_warming_model" formatted="false">Прогрев офлайн-модели</string>
+    <string name="voice_finishing_note" formatted="false">Завершение заметки…</string>
+    <string name="voice_keep_speaking" formatted="false">Продолжайте говорить или вставьте</string>
+    <string name="voice_speak_expense" formatted="false">Назовите свой расход</string>
+    <string name="voice_preparing_short" formatted="false">Подготовка офлайн-голоса</string>
+    <string name="voice_audio_stays" formatted="false">Аудио остаётся в памяти этого устройства и никогда не отправляется.</string>
+    <string name="voice_loading_english_model" formatted="false">Локальная загрузка встроенной английской модели. Первый запуск займёт немного времени.</string>
+    <string name="voice_closing_mic" formatted="false">Закрытие микрофона</string>
+    <string name="voice_tap_mic_when_done" formatted="false">По окончании нажмите на микрофон или вставьте</string>
+    <string name="voice_loading_model" formatted="false">Загрузка локальной модели…</string>
+    <string name="voice_words_heard" formatted="false">Услышанные слова</string>
+    <string name="voice_example_phrases" formatted="false">Примеры фраз</string>
+    <string name="voice_clear_spoken" formatted="false">Очистить произнесённые слова</string>
+    <string name="voice_clear" formatted="false">Очистить</string>
+    <string name="voice_try_phrases" formatted="false">Скажите «coffee twelve fifty», «450 rupees taxi» или продиктуйте короткую заметку.</string>
+    <string name="voice_ready_moment" formatted="false">Через мгновение готово — говорите естественно, когда индикатор станет синим.</string>
+    <string name="voice_detected" formatted="false">Обнаружено</string>
+    <string name="voice_finishing" formatted="false">Завершение…</string>
+    <string name="voice_review" formatted="false">Проверить {amount}</string>
+    <string name="voice_insert_note" formatted="false">Вставить заметку</string>
+    <string name="voice_done_speaking" formatted="false">Закончил говорить</string>
+    <string name="voice_note_unavailable" formatted="false">Голосовая заметка недоступна</string>
+    <string name="voice_dismiss_notice" formatted="false">Закрыть голосовое уведомление</string>
+    <string name="voice_offline_voice" formatted="false">Офлайн-голос</string>
+    <string name="voice_ok" formatted="false">ОК</string>
+    <string name="handoff_no_trip" formatted="false">Нет открытого путешествия для передачи.</string>
+    <string name="handoff_eyebrow" formatted="false">два телефона</string>
+    <string name="handoff_title" formatted="false">Одна книга,\nпередана</string>
+    <string name="handoff_lede" formatted="false">Код уходит вместе с планом. Код возвращается с цифрами. Ни аккаунта, ни сервера.</string>
+    <string name="handoff_the_plan" formatted="false">план</string>
+    <string name="handoff_code_too_long" formatted="false">Это путешествие нельзя записать как код — его даты выходят за пределы того, что несёт код.</string>
+    <string name="handoff_read_it_out" formatted="false">Прочитайте его вслух или отправьте строку. С ней они присоединяются и получают те же даты, валюту и бюджет — название путешествия они выбирают сами.</string>
+    <string name="handoff_budget_dropped" formatted="false">Бюджет слишком велик для кода, поэтому его там нет. Всё остальное — есть.</string>
+    <string name="handoff_copy_trip_code" formatted="false">Скопировать код путешествия</string>
+    <string name="handoff_on_clipboard" formatted="false">в буфере обмена</string>
+    <string name="handoff_day_back" formatted="false">день, переданный обратно</string>
+    <string name="handoff_day_line" formatted="false">Каждая подтверждённая сумма закрытого дня — одной строкой. Ни фото, ни заметки: только та часть записи, где есть сумма.</string>
+    <string name="handoff_no_closed_day" formatted="false">Ни один закрытый день ещё не содержит сумм. Сначала закройте день — для этого и нужен завершённый день.</string>
+    <string name="handoff_copy_day" formatted="false">Скопировать день</string>
+    <string name="handoff_their_figures" formatted="false">их цифры</string>
+    <string name="handoff_paste_line" formatted="false">Вставьте строку, которую они прислали. Она читается здесь до добавления чего-либо, и та же строка, вставленная дважды, отклоняется, а не считается дважды.</string>
+    <string name="handoff_lines_one" formatted="false">{count} строка</string>
+    <string name="handoff_lines_many" formatted="false">{count} строк</string>
+    <string name="handoff_add_their_figures" formatted="false">Добавить их цифры</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} без курса</string>
+    <string name="handoff_remove" formatted="false">Убрать</string>
+    <string name="handoff_footer" formatted="false">Код можно передать дважды; вторая вставка отклоняется. Код можно отредактировать вручную — контрольная сумма ловит случайность, но не обман. И по-прежнему нет синхронизации: здесь ничего не обновляется само.</string>
+    <string name="handoff_back_to_trip" formatted="false">Назад к путешествию</string>
+    <string name="handoff_the_ledger_line" formatted="false">строка книги</string>
+    <string name="record_eyebrow" formatted="false">Запись</string>
+    <string name="record_title" formatted="false">Запись</string>
+    <string name="record_capture" formatted="false">Снять</string>
+    <string name="record_no_day" formatted="false">Дня ещё нет</string>
+    <string name="record_future_day" formatted="false">Этот день ещё не наступил. На нём ничего нет — это та часть пути, что ещё впереди.</string>
+    <string name="record_go_today" formatted="false">Перейти к сегодняшнему</string>
+    <string name="record_empty_day" formatted="false">В этот день ничего не сохранено. Пустой день — всё ещё часть пути — тот, что вы провели в ходьбе.</string>
+    <string name="record_add_photograph" formatted="false">Добавить фото</string>
+    <string name="record_tallied" formatted="false">Итого</string>
+    <string name="record_with_them" formatted="false">С ними</string>
+    <string name="record_their_lines" formatted="false">Их строки пришли кодом: подтверждены тем, кто потратил деньги, и процитированы здесь. О них нет ничего ни в вашей записи, ни на карточке.</string>
+    <string name="record_open_cards_one" formatted="false">{count} карточка всё ещё открыта. В итог ничего не входит, пока вы не закроете день — цифры выше сказали фотографии, а не вы.</string>
+    <string name="record_open_cards_many" formatted="false">{count} карточек всё ещё открыто. В итог ничего не входит, пока вы не закроете день — цифры выше сказали фотографии, а не вы.</string>
+    <string name="record_trip_link" formatted="false">Путешествие</string>
+    <string name="record_trip_closed" formatted="false">Путешествие закрыто. Запись можно читать, и карточка ваша; добавить ничего нельзя.</string>
+    <string name="record_day_closed" formatted="false">День закрыт. Его карточки всё ещё можно редактировать отсюда.</string>
+    <string name="record_close_this_day" formatted="false">Закрыть этот день</string>
+    <string name="record_open_day" formatted="false">Открыть этот день</string>
+    <string name="record_open_photograph" formatted="false">Открыть это фото</string>
+    <string name="frame_not_here" formatted="false">Этой фотографии больше здесь нет.</string>
+    <string name="frame_back_to_today" formatted="false">Назад к сегодняшнему</string>
+    <string name="frame_found" formatted="false">Найдено {amount}.</string>
+    <string name="frame_confirmed" formatted="false">Подтверждено.</string>
+    <string name="frame_kept_no_amount" formatted="false">Сохранено без суммы.</string>
+    <string name="frame_in_record" formatted="false">В записи.</string>
+    <string name="frame_no_amount_needed" formatted="false">Сумма сейчас не нужна.</string>
+    <string name="frame_confirm_at_close_day" formatted="false">Подтвердите при закрытии дня.</string>
+    <string name="frame_already_counted" formatted="false">Уже учтено.</string>
+    <string name="frame_stays_as_is" formatted="false">Оно остаётся в записи как есть.</string>
+    <string name="frame_day_closed" formatted="false">День, к которому оно относится, закрыт.</string>
+    <string name="frame_finish_at_close_day" formatted="false">Можно завершить при закрытии дня.</string>
+    <string name="frame_receipt" formatted="false">Чек</string>
+    <string name="frame_photograph_kept" formatted="false">Фото сохранено</string>
+    <string name="frame_keep_for_later" formatted="false">Оставить на потом</string>
+    <string name="frame_open_editor" formatted="false">Открыть полный редактор</string>
+    <string name="frame_price_heard" formatted="false">Услышанная цена</string>
+    <string name="frame_is_this_the_amount" formatted="false">Это сумма из чека? Ничего не сохраняется, пока вы не подтвердите.</string>
+    <string name="frame_use_this_price" formatted="false">Да, использовать эту цену</string>
+    <string name="frame_no_edit_it" formatted="false">Нет — изменить</string>
+    <string name="frame_go_back_one_page" formatted="false">Назад на одну страницу</string>
+    <string name="budget_back" formatted="false">Назад с бюджета</string>
+    <string name="budget_change" formatted="false">Изменить бюджет</string>
+    <string name="budget_set" formatted="false">Задать бюджет</string>
+    <string name="budget_lede" formatted="false">Ограда, а не замок. Ariadne никогда не отказывает в расходе из-за него; он показывает, где путешествие относительно него, и решение за вами.</string>
+    <string name="budget_no_trip" formatted="false">Путешествия для бюджета ещё нет.</string>
+    <string name="budget_open_register" formatted="false">Открыть реестр</string>
+    <string name="budget_in" formatted="false">В {code}</string>
+    <string name="budget_the_fence_in" formatted="false">Ограда, в {code}</string>
+    <string name="budget_the_budget_in" formatted="false">Бюджет, в {code}</string>
+    <string name="budget_any_point" formatted="false">Ограду можно поставить в любой точке путешествия; она не обязана быть с первого дня.</string>
+    <string name="budget_leave_blank" formatted="false">Оставьте пустым без ограды. Путешествие без неё — всё ещё путешествие — оно просто перестаёт сравнивать себя с линией, которую вы не проводили.</string>
+    <string name="budget_save" formatted="false">Сохранить бюджет</string>
+    <string name="budget_closed" formatted="false">Путешествие закрыто, поэтому ограда зафиксирована вместе с остальной записью.</string>
+    <string name="budget_while_here" formatted="false">Пока вы здесь</string>
+    <string name="budget_daily_pace" formatted="false">Дневной темп</string>
+    <string name="budget_pace_one" formatted="false">Потрачено пока что за {count} день этого путешествия.</string>
+    <string name="budget_pace_many" formatted="false">Потрачено пока что за {count} дней этого путешествия.</string>
+    <string name="search_title" formatted="false">Вспомнить что-то</string>
+    <string name="search_example_query" formatted="false">туфли · 1200 · THB · 21 нояб.</string>
+    <string name="search_the_record" formatted="false">Искать в записи</string>
+    <string name="search_lede" formatted="false">Введите магазин, цену, валюту или день. Всё, что вы сохранили, здесь — включая то, что оставили без суммы. Попробуйте «чеки на такси со вторника» или «еды свыше ₹1000». Дни недели означают последнее вхождение; фильтры сумм используют указанную валюту.</string>
+    <string name="search_how_to_ask" formatted="false">как спросить</string>
+    <string name="search_by_shop" formatted="false">По магазину</string>
+    <string name="search_example_shop" formatted="false">туфли</string>
+    <string name="search_by_figure" formatted="false">По сумме</string>
+    <string name="search_by_currency" formatted="false">По валюте</string>
+    <string name="search_by_day" formatted="false">По дню</string>
+    <string name="search_nothing" formatted="false">Под этим названием ничего нет.</string>
+    <string name="search_nothing_body" formatted="false">Попробуйте цену, магазин или день, когда это было. Поиск читает то, что вы ввели на фото, и то, что распознаватель с него прочитал.</string>
+    <string name="search_kept_one" formatted="false">{count} сохранено</string>
+    <string name="search_kept_many" formatted="false">{count} сохранено</string>
+    <string name="search_open_result" formatted="false">Открыть этот результат</string>
+    <string name="paid_by" formatted="false">Оплачено</string>
+    <string name="payment_cash" formatted="false">Наличные</string>
+    <string name="payment_card" formatted="false">Карта</string>
+    <string name="payment_not_specified" formatted="false">Не указано</string>
+    <string name="integrity_duplicate" formatted="false">Возможный дубликат кадра. Похожие фото, сумма и продавец записаны неподалёку по времени.</string>
+    <string name="integrity_magnitude" formatted="false">{factor}× вашего обычного здесь. Сверьте десятичную точку с чеком.</string>
+    <string name="integrity_receipt_required" formatted="false">Для {category} в этом путешествии нужно фото чека.</string>
+    <string name="integrity_not_counted" formatted="false">Ещё не учтено.</string>
+    <string name="integrity_accept" formatted="false">Я проверил сохранённую сумму — считать этот расход отдельно</string>
+    <string name="integrity_review_note" formatted="false">Проверка относится к сохранённой цифре. Сначала сохраните исправление.</string>
+    <string name="photo_import_unavailable" formatted="false">Импорт фото недоступен на этом устройстве.</string>
+    <string name="attach_receipt_photo" formatted="false">Прикрепить фото чека</string>
+    <string name="reimbursable" formatted="false">Подлежит возмещению</string>
+    <string name="reimbursable_yes" formatted="false">да</string>
+    <string name="reimbursable_no" formatted="false">нет</string>
+    <string name="reimbursable_unspecified" formatted="false">не указано</string>
+    <string name="join_eyebrow" formatted="false">путешествие, общее</string>
+    <string name="join_lede" formatted="false">Введите код, который они прочитали. Шестнадцать символов, по четыре в группе.</string>
+    <string name="join_the_code" formatted="false">код</string>
+    <string name="join_this_is_the_plan" formatted="false">вот план</string>
+    <string name="join_budget_word" formatted="false">бюджет</string>
+    <string name="join_what_to_call_it" formatted="false">как назвать его здесь</string>
+    <string name="join_the_shared_trip" formatted="false">общее путешествие</string>
+    <string name="join_this_trip" formatted="false">Присоединиться к путешествию</string>
+    <string name="join_copy_not_link" formatted="false">Код — это копия, а не ссылка. План попадает на этот телефон и остаётся вашим — здесь ничего не обновляется, когда у них что-то меняется.</string>
+    <string name="join_not_now" formatted="false">Не сейчас</string>
+    <string name="code_problem_too_long" formatted="false">Код слишком длинный.</string>
+    <string name="code_problem_type_first" formatted="false">Сначала введите или вставьте код.</string>
+    <string name="code_problem_trip_prefix" formatted="false">Код путешествия начинается с AR1.</string>
+    <string name="code_problem_trip_length" formatted="false">Код путешествия — шестнадцать символов после AR1 — в этом {count}.</string>
+    <string name="code_problem_unknown_symbol" formatted="false">«{bad}» не входит в символы кода.</string>
+    <string name="code_problem_trip_currency" formatted="false">Код называет валюту не из трёх букв.</string>
+    <string name="code_problem_mismatch" formatted="false">Один символ неверен — проверьте код и попробуйте снова.</string>
+    <string name="code_problem_paste_line" formatted="false">Вставьте строку, которую вам прислали.</string>
+    <string name="code_problem_ledger_prefix" formatted="false">Код книги начинается с AR2.</string>
+    <string name="code_problem_entry_currency" formatted="false">Запись называет валюту не из трёх букв.</string>
+    <string name="code_problem_line_damaged" formatted="false">Строка {line} книги повреждена.</string>
+    <string name="code_problem_stops_early" formatted="false">Строка обрывается до последней записи — вставьте её целиком.</string>
+    <string name="ledger_already_on_trip" formatted="false">Эта книга уже есть в этом путешествии.</string>
+    <string name="batch_title" formatted="false">Сверить день</string>
+    <string name="batch_lede" formatted="false">Проверьте эти предложенные суммы вместе. Одно подтверждение закрывает {count} ясных итогов. Пропущенные, неоднозначные или отмеченные кадры остаются в очереди для отдельной проверки.</string>
+    <string name="batch_frame" formatted="false">Кадр {id}</string>
+    <string name="batch_no_amount" formatted="false">Сумма не распознана</string>
+    <string name="batch_needs_integrity" formatted="false">Нужна проверка целостности · вне этой партии</string>
+    <string name="batch_proposed" formatted="false">Предложено к подтверждению</string>
+    <string name="batch_still_reading" formatted="false">Ещё читается · вне этой партии</string>
+    <string name="batch_needs_check" formatted="false">Нужна отдельная проверка суммы · вне этой партии</string>
+    <string name="batch_review_frame" formatted="false">Проверить этот кадр</string>
+    <string name="batch_confirm_one" formatted="false">Подтвердить {count} предварительный итог</string>
+    <string name="batch_confirm_many" formatted="false">Подтвердить {count} предварительных итогов</string>
+    <string name="batch_return" formatted="false">Вернуться к последовательности проверки</string>
+    <string name="currency_outside_catalogue" formatted="false">код вне каталога</string>
+    <string name="currency_nothing_matches" formatted="false">Ничего не соответствует «{query}». Собственная валюта фото по-прежнему читается с чека, что бы ни содержал этот список.</string>
+    <string name="currency_codes_count" formatted="false">{count} кодов, которые читает арифметика</string>
+    <string name="currency_other_code_note" formatted="false">Чек в любом другом коде по-прежнему читается и показывается как есть; он просто не может быть собственной валютой путешествия.</string>
+    <string name="currency_search_hint" formatted="false">Искать по коду или названию</string>
+    <string name="camera_viewfinder" formatted="false">Видоискатель камеры</string>
+    <string name="camera_ready" formatted="false">Камера готова</string>
+    <string name="camera_unavailable" formatted="false">Камера недоступна</string>
+    <string name="ocr_read_from_photo" formatted="false">Прочитано с фото · сначала самое надёжное</string>
+    <string name="photo_manual_no_photograph" formatted="false">Ручной расход · без фото</string>
+    <string name="illustration_twelfth" formatted="false">12 нояб. · Варшава</string>
+    <string name="illustration_eleventh" formatted="false">11 нояб. · Варшава</string>
+    <string name="card_closed_keepsake" formatted="false">ЗАКРЫТЫЙ СУВЕНИР · ТОЛЬКО ЧТЕНИЕ</string>
+    <string name="card_closing_ritual" formatted="false">РИТУАЛ ЗАКРЫТИЯ НА ЗАКАТЕ</string>
+    <string name="card_live_record" formatted="false">ТЕКУЩАЯ ЗАПИСЬ ПУТЕШЕСТВИЯ</string>
+    <string name="card_close_the_trip" formatted="false">Закрыть путешествие</string>
+    <string name="card_the_trip_card" formatted="false">Карточка путешествия</string>
+    <string name="card_trip_summary" formatted="false">Итоги путешествия</string>
+    <string name="card_lede_closed" formatted="false">Каждая цифра ниже зафиксирована по курсу на момент закрытия путешествия.</string>
+    <string name="card_lede_closing" formatted="false">Затвор приостановлен. Закройте или явно отметьте оставшиеся кадры перед запечатыванием карточки.</string>
+    <string name="card_lede_live" formatted="false">Живое доказательство вашего путешествия. Закройте путешествие, когда последний день урегулирован, чтобы запечатать и экспортировать карточку.</string>
+    <string name="card_settle_one" formatted="false">Закрыть {count} неурегулированный кадр</string>
+    <string name="card_settle_many" formatted="false">Закрыть {count} неурегулированных кадров</string>
+    <string name="card_close_unsettled_one" formatted="false">Закрыть, отметив {count} кадр неурегулированным</string>
+    <string name="card_close_unsettled_many" formatted="false">Закрыть, отметив {count} кадров неурегулированными</string>
+    <string name="card_close_all_settled" formatted="false">Закрыть путешествие · все кадры урегулированы</string>
+    <string name="card_cancel_closing" formatted="false">Отменить закрытие</string>
+    <string name="card_amendments" formatted="false">ПРАВКИ</string>
+    <string name="card_reason_for_reopening" formatted="false">Причина повторного открытия</string>
+    <string name="card_why_change" formatted="false">Почему запись должна измениться?</string>
+    <string name="card_reopen_trip" formatted="false">Открыть путешествие снова и записать причину</string>
+    <string name="card_business_review" formatted="false">ПРОВЕРКА ДЕЛОВЫХ РАСХОДОВ</string>
+    <string name="card_before_you_submit" formatted="false">Перед отправкой</string>
+    <string name="card_review_optional" formatted="false">Проверка необязательна и не определяет, что возместит работодатель. Проверяются только завершённые записи.</string>
+    <string name="card_pending_one" formatted="false">{count} запись всё ещё требует проверки или урегулирования и может не попасть в таблицу расходов.</string>
+    <string name="card_pending_many" formatted="false">{count} записей всё ещё требуют проверки или урегулирования и могут не попасть в таблицу расходов.</string>
+    <string name="card_no_missing" formatted="false">В завершённых расходах нет недостающих сведений.</string>
+    <string name="card_entries_one" formatted="false">{count} запись содержит сведения для проверки:</string>
+    <string name="card_entries_many" formatted="false">{count} записей содержат сведения для проверки:</string>
+    <string name="card_expense" formatted="false">Расход</string>
+    <string name="card_open_entry" formatted="false">Открыть запись</string>
+    <string name="card_save_spreadsheet" formatted="false">Сохранить таблицу расходов (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">Только фактически урегулированные расходы. Фото чеков не встраиваются в таблицу.</string>
+    <string name="card_preparing_pdf" formatted="false">Подготовка PDF…</string>
+    <string name="card_save_pdf" formatted="false">Сохранить PDF с чеками</string>
+    <string name="card_pdf_note" formatted="false">Включает фактически урегулированные расходы и доступные изображения чеков. Нечитаемое фото останавливает экспорт.</string>
+    <string name="card_pdf_android_only" formatted="false">PDF с чеками пока доступен только на Android. Для фото чеков на других устройствах экспортируйте локальный архив.</string>
+    <string name="card_keep_or_share" formatted="false">СОХРАНИТЕ ИЛИ ПОДЕЛИТЕСЬ КОПИЕЙ</string>
+    <string name="card_files_local" formatted="false">Файлы сохраняются локально на вашем устройстве; Ariadne никогда их не загружает. CSV содержит только ваши записи — в таблицах считайте ячейки продавца простым текстом.</string>
+    <string name="card_rendering_png" formatted="false">Рендеринг PNG-сувенира…</string>
+    <string name="card_save_png" formatted="false">Сохранить карточку-сувенир PNG</string>
+    <string name="card_saved" formatted="false">Карточка-сувенир сохранена.</string>
+    <string name="card_save_cancelled" formatted="false">Сохранение отменено.</string>
+    <string name="card_save_failed" formatted="false">Не удалось сохранить карточку.</string>
+    <string name="card_save_csv" formatted="false">Сохранить CSV</string>
+    <string name="card_save_text_ledger" formatted="false">Сохранить текстовую книгу</string>
+    <string name="card_text_copied" formatted="false">Текст скопирован</string>
+    <string name="card_copy_text_ledger" formatted="false">Скопировать текстовую книгу</string>
+    <string name="review_missing_amount" formatted="false">Отсутствует сумма или валюта</string>
+    <string name="review_missing_category" formatted="false">Отсутствует категория</string>
+    <string name="review_no_photo" formatted="false">Фото чека не записано</string>
+    <string name="review_not_settled" formatted="false">Не урегулировано</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE КНИГА</string>
+    <string name="card_closed" formatted="false">ЗАКРЫТО</string>
+    <string name="card_closing" formatted="false">ЗАКРЫТИЕ</string>
+    <string name="card_open" formatted="false">ОТКРЫТО</string>
+    <string name="card_your_settled_total" formatted="false">Ваш урегулированный итог · {code}</string>
+    <string name="card_daily_pace" formatted="false">Дневной темп</string>
+    <string name="card_frames_kept" formatted="false">Сохранённые кадры</string>
+    <string name="card_budget_room" formatted="false">Запас бюджета</string>
+    <string name="card_over_fence" formatted="false">Поверх ограды</string>
+    <string name="card_status" formatted="false">Статус</string>
+    <string name="card_all_settled" formatted="false">Всё урегулировано</string>
+    <string name="card_open_one" formatted="false">{count} открыта</string>
+    <string name="card_open_many" formatted="false">{count} открыто</string>
+    <string name="card_frames_summary" formatted="false">{frames} сохранено · {unsettled} не урегулировано · {deleted} удалено (записано)</string>
+    <string name="card_unconverted" formatted="false">Вне базового итога · не конвертировано</string>
+    <string name="card_daily_rhythm" formatted="false">Дневной ритм · {code}</string>
+    <string name="card_chart_description" formatted="false">График ежедневных трат; точные даты и цифры ниже</string>
+    <string name="card_by_category" formatted="false">По категориям</string>
+    <string name="card_uncategorised" formatted="false">Без категории</string>
+    <string name="card_tender" formatted="false">Способ оплаты · урегулированные суммы</string>
+    <string name="card_unspecified" formatted="false">Не указано</string>
+    <string name="card_unsettled_frames" formatted="false">Неурегулированные кадры · {count}</string>
+    <string name="card_amount_missing" formatted="false">сумма отсутствует</string>
+    <string name="card_integrity_needed" formatted="false">нужна проверка целостности</string>
+    <string name="card_not_settled" formatted="false">не урегулировано</string>
+    <string name="card_companions" formatted="false">Спутники · указаны рядом с вашими, никогда не суммируются</string>
+    <string name="card_solo_ledger" formatted="false">Одиночная книга — коды спутников не вставлялись.</string>
+    <string name="card_audit_trail" formatted="false">Журнал аудита</string>
+    <string name="audit_begin_close" formatted="false">начало закрытия</string>
+    <string name="audit_finish_settled" formatted="false">завершено, урегулировано</string>
+    <string name="audit_finish_unsettled" formatted="false">завершено, не урегулировано</string>
+    <string name="audit_cancel_close" formatted="false">закрытие отменено</string>
+    <string name="audit_reopen" formatted="false">открыто снова</string>
+    <string name="audit_deleted" formatted="false">удалено</string>
+    <string name="card_kept_locally" formatted="false">Хранится локально на устройстве</string>
+</resources>
