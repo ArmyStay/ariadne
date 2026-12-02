@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.categoryKey
+import com.ariadne.app.language
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
 import com.ariadne.design.Paper
@@ -58,6 +60,7 @@ internal fun CategoryChips(
     enabled: Boolean = true,
     onSelect: (Category) -> Unit,
 ) {
+    val t = language()
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -65,7 +68,7 @@ internal fun CategoryChips(
     ) {
         Category.entries.forEach { category ->
             SelectableChip(
-                label = category.label,
+                label = t.text(categoryKey(category)),
                 selected = category == selected,
                 paper = paper,
                 enabled = enabled,

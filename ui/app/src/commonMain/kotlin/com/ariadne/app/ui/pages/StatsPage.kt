@@ -36,6 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.StatsWindow
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.categoryKey
+import com.ariadne.app.language
+import com.ariadne.app.windowKey
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.displayTitle
@@ -83,6 +87,9 @@ import com.ariadne.model.Money as MoneyValue
  */
 @Composable
 public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    // Stats is the densest page in the app: figures, captions, sentences that explain a
+    // missing rate. Every one of them is a key now; amounts and currency codes are not.
+    val t = language()
     val window = rememberSaveable { mutableStateOf(StatsWindow.Default) }
     // Trip scope, not device scope, is the default: Home and the timeline both
     // describe the current trip, and Stats saying "Across all trips" while they did
@@ -185,13 +192,18 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         },
     ) {
         Spacer(Modifier.height(if (wide) 8.dp else 4.dp))
-        Eyebrow("Insights", paper, number = "03")
+        Eyebrow(t.text(AppTextKey.StatsInsights), paper, number = "03")
         Spacer(Modifier.height(12.dp))
-        PageTitle("Spending", paper, size = if (wide) 46.sp else 38.sp)
+        PageTitle(t.text(AppTextKey.StatsSpending), paper, size = if (wide) 46.sp else 38.sp)
         Spacer(Modifier.height(4.dp))
         Body(
-            if (allTrips.value) "Every trip on this device · ${state.spendingHomeCurrency.code}"
-            else "${state.trip?.displayTitle() ?: "This trip"} · ${state.spendingHomeCurrency.code}",
+            if (allTrips.value) t.text(AppTextKey.StatsEveryTripOnDevice, "currency" to state.spendingHomeCurrency.code)
+            else t.text(
+                AppTextKey.StatsScope,
+                // The trip's own name is the person's data: inserted as written.
+                "name" to (state.trip?.displayTitle() ?: t.text(AppTextKey.ThisTrip)),
+                "currency" to state.spendingHomeCurrency.code,
+            ),
             paper,
             color = paper.inkSoft,
             size = 13.sp,
@@ -232,12 +244,16 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             Spacer(Modifier.height(14.dp))
             Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
                 StatsFigureRow(
-                    left = "Busiest day" to (
+                    left = t.text(AppTextKey.StatsBusiestDay) to (
                         busiestDay?.let { (spent, day) ->
-                            "${MoneyValue.ofMinor(spent).formatWithSymbol(state.spendingHomeCurrency)} on ${day.humanShort()}"
-                        } ?: "No day with a figure yet"
+                            t.text(
+                                AppTextKey.StatsOnDay,
+                                "amount" to MoneyValue.ofMinor(spent).formatWithSymbol(state.spendingHomeCurrency),
+                                "day" to day.humanShort(),
+                            )
+                        } ?: t.text(AppTextKey.StatsNoDayWithFigure)
                         ),
-                    right = "Largest expense" to if (largestRow > 0L) {
+                    right = t.text(AppTextKey.StatsLargestExpense) to if (largestRow > 0L) {
                         MoneyValue.ofMinor(largestRow).formatWithSymbol(state.spendingHomeCurrency)
                     } else {
                         "—"
@@ -248,11 +264,14 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 Rule(paper, color = paper.edge.copy(alpha = 0.7f))
                 Spacer(Modifier.height(12.dp))
                 StatsFigureRow(
-                    left = "Days in this view" to "$daysInWindow ${if (daysInWindow == 1) "day" else "days"}",
+                    left = t.text(AppTextKey.StatsDaysInView) to t.count(
+                        daysInWindow, AppTextKey.UnitDay, AppTextKey.UnitDays,
+                    ),
                     right = if (allTrips.value) {
-                        "Trips on device" to "${state.trips.size}"
+                        t.text(AppTextKey.StatsTripsOnDevice) to "${state.trips.size}"
                     } else {
-                        "Days with spending" to "${daysWithSpend.size} of $tripDays"
+                        t.text(AppTextKey.StatsDaysWithSpending) to
+                            t.text(AppTextKey.StatsOfTotalDays, "withSpend" to daysWithSpend.size, "total" to tripDays)
                     },
                     paper = paper,
                 )
@@ -302,17 +321,16 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         // somebody looks at what a trip cost and decides they want a copy. The page it
         // opens has not changed; the shortcut to it now sits where the spending is.
         Spacer(Modifier.height(24.dp))
-        MarkHead("Export", paper, trailing = "a local copy", topGap = 0.dp)
+        MarkHead(t.text(AppTextKey.StatsExport), paper, trailing = t.text(AppTextKey.StatsALocalCopy), topGap = 0.dp)
         Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Glyph.Share, paper, size = 18.dp, color = paper.blue)
                 Spacer(Modifier.width(12.dp))
-                RowTitle("Keep a copy of this record", paper, size = 16.sp)
+                RowTitle(t.text(AppTextKey.StatsKeepACopy), paper, size = 16.sp)
             }
             Spacer(Modifier.height(8.dp))
             Body(
-                "A ZIP archive of every trip, receipt photograph and rate on this device. " +
-                    "It is not encrypted, and it leaves only when you save it somewhere.",
+                t.text(AppTextKey.StatsExportBody),
                 paper,
                 color = paper.inkSoft,
                 size = 12.sp,
@@ -320,8 +338,8 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillButton("Export archive", paper, solid = true) { model.go(Route.DataExport) }
-                PillButton("Restore", paper) { model.go(Route.DataExport) }
+                PillButton(t.text(AppTextKey.StatsExportArchive), paper, solid = true) { model.go(Route.DataExport) }
+                PillButton(t.text(AppTextKey.StatsRestore), paper) { model.go(Route.DataExport) }
             }
         }
 
@@ -329,7 +347,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             Spacer(Modifier.height(16.dp))
             Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
                 Body(
-                    "No finished expenses yet. Confirm an expense on any trip and your spending breakdown will appear here.",
+                    t.text(AppTextKey.StatsNoFinishedBody),
                     paper,
                     color = paper.inkSoft,
                     size = 14.sp,
@@ -351,7 +369,9 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
  */
 @Composable
 private fun ScopeSelector(allTrips: Boolean, label: String, paper: Paper, onChoose: (Boolean) -> Unit) {
-    val options = listOf("This trip", "All trips")
+    // A private composable in this file; it reads the same language the page does.
+    val t = language()
+    val options = listOf(t.text(AppTextKey.ThisTrip), t.text(AppTextKey.AllTrips))
     SegmentedControl(
         options = options,
         selectedIndex = if (allTrips) 1 else 0,
@@ -373,6 +393,7 @@ private fun SpendingSummary(
     paper: Paper,
     wide: Boolean,
 ) {
+    val t = language()
     Leaf(paper = paper, inset = 20.dp, radius = Bone.RadiusMedium) {
         Row(
             Modifier.fillMaxWidth(),
@@ -380,7 +401,7 @@ private fun SpendingSummary(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Label(
-                if (window == StatsWindow.ALL) "All-time total" else "Period total",
+                t.text(if (window == StatsWindow.ALL) AppTextKey.StatsAllTimeTotal else AppTextKey.StatsPeriodTotal),
                 paper,
                 color = paper.inkSoft,
             )
@@ -403,7 +424,7 @@ private fun SpendingSummary(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
-                Label("Daily pace", paper, color = paper.inkFaint)
+                Label(t.text(AppTextKey.StatsDailyPace), paper, color = paper.inkFaint)
                 Spacer(Modifier.height(3.dp))
                 Money(
                     MoneyValue.ofMinor(average).formatWithSymbol(currency),
@@ -411,7 +432,8 @@ private fun SpendingSummary(
                     size = 16.sp,
                 )
                 Body(
-                    if (averageDays == 1) "over 1 day of this period" else "over $averageDays days of this period",
+                    if (averageDays == 1) t.text(AppTextKey.StatsOverOneDay)
+                    else t.text(AppTextKey.StatsOverDays, "count" to averageDays),
                     paper,
                     color = paper.inkFaint,
                     size = 11.sp,
@@ -455,14 +477,14 @@ private fun UnresolvedNotices(
     onSetRate: () -> Unit,
 ) {
     if (waiting.isEmpty() && unconverted.isEmpty()) return
+    val t = language()
     Spacer(Modifier.height(14.dp))
     Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
         if (waiting.isNotEmpty()) {
             NoticeRow(
-                title = if (waiting.size == 1) "1 photograph has no amount yet"
-                        else "${waiting.size} photographs have no amount yet",
-                detail = "Nothing is missing from the record — the figure just has not been written down.",
-                action = "Add amount",
+                title = t.count(waiting.size, AppTextKey.StatsPhotosNoAmountOne, AppTextKey.StatsPhotosNoAmountMany),
+                detail = t.text(AppTextKey.StatsPhotosNoAmountDetail),
+                action = t.text(AppTextKey.StatsAddAmount),
                 paper = paper,
             ) { onAddAmount(waiting.first()) }
         }
@@ -475,14 +497,17 @@ private fun UnresolvedNotices(
             val one = unconverted.size == 1
             val codes = unconverted.map { it.sourceCurrency.code }.distinct()
             NoticeRow(
-                title = if (one) "1 amount needs an exchange rate"
-                        else "${unconverted.size} amounts need an exchange rate",
+                title = t.count(unconverted.size, AppTextKey.StatsRateOne, AppTextKey.StatsRateMany),
                 detail = if (one) {
-                    "It is kept in ${codes.first()} and is not in the ${currency.code} total above until a rate is saved."
+                    t.text(AppTextKey.StatsRateDetailOne, "code" to codes.first(), "target" to currency.code)
                 } else {
-                    "${codes.joinToString(", ")} are not in the ${currency.code} total above until rates are saved."
+                    t.text(
+                        AppTextKey.StatsRateDetailMany,
+                        "codes" to codes.joinToString(", "),
+                        "target" to currency.code,
+                    )
                 },
-                action = "Set a rate",
+                action = t.text(AppTextKey.StatsSetARate),
                 paper = paper,
             ) { onSetRate() }
         }
@@ -555,14 +580,15 @@ private fun chartBuckets(
 @Composable
 private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
     val trip = state.trip ?: return
+    val t = language()
     val spent = state.tripTotalMinor.coerceAtLeast(0L)
     val remaining = budget - spent
     val progress = (spent.toDouble() / budget.coerceAtLeast(1L).toDouble()).toFloat().coerceIn(0f, 1f)
     Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                RowTitle("${trip.displayTitle()} budget", paper, size = 18.sp)
-                Label("Current trip · ${trip.baseCurrency.code}", paper, color = paper.inkFaint)
+                RowTitle(t.text(AppTextKey.StatsBudgetTitle, "name" to trip.displayTitle()), paper, size = 18.sp)
+                Label(t.text(AppTextKey.StatsCurrentTrip, "currency" to trip.baseCurrency.code), paper, color = paper.inkFaint)
             }
             Numeral(
                 if (spent > 0L && progress < 0.01f) "<1%" else "${(progress * 100).toInt()}%",
@@ -589,15 +615,24 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Body(
-                "Spent ${MoneyValue.ofMinor(spent).formatWithSymbol(trip.baseCurrency)} of ${MoneyValue.ofMinor(budget).formatWithSymbol(trip.baseCurrency)}",
+                t.text(
+                    AppTextKey.StatsSpentOfBudget,
+                    "spent" to MoneyValue.ofMinor(spent).formatWithSymbol(trip.baseCurrency),
+                    "budget" to MoneyValue.ofMinor(budget).formatWithSymbol(trip.baseCurrency),
+                ),
                 paper,
                 color = paper.inkSoft,
                 size = 11.sp,
                 tnum = true,
             )
             Body(
-                if (remaining >= 0L) "${MoneyValue.ofMinor(remaining).formatWithSymbol(trip.baseCurrency)} left"
-                else "${MoneyValue.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency)} over",
+                if (remaining >= 0L) t.text(
+                    AppTextKey.StatsLeft,
+                    "amount" to MoneyValue.ofMinor(remaining).formatWithSymbol(trip.baseCurrency),
+                ) else t.text(
+                    AppTextKey.StatsOver,
+                    "amount" to MoneyValue.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency),
+                ),
                 paper,
                 color = paper.inkMid,
                 size = 11.sp,
@@ -617,10 +652,14 @@ private fun WhereMoneyWent(
     wide: Boolean,
     onChooseCategories: () -> Unit = {},
 ) {
+    val t = language()
     Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
-        RowTitle("By category", paper, size = 18.sp)
+        RowTitle(t.text(AppTextKey.StatsByCategory), paper, size = 18.sp)
         Spacer(Modifier.height(3.dp))
-        Body("Share of ${currency.code} spending in this period", paper, color = paper.inkSoft, size = 12.sp)
+        Body(
+            t.text(AppTextKey.StatsShareOf, "currency" to currency.code),
+            paper, color = paper.inkSoft, size = 12.sp,
+        )
         Spacer(Modifier.height(12.dp))
         Rule(paper, color = paper.edge)
         Spacer(Modifier.height(12.dp))
@@ -628,9 +667,9 @@ private fun WhereMoneyWent(
         if (totals.isEmpty() || total <= 0L) {
             Body(
                 if (unconvertedCount > 0) {
-                    "Category totals will appear when the $unconvertedCount unconverted ${if (unconvertedCount == 1) "expense has" else "expenses have"} a saved rate."
+                    t.text(AppTextKey.StatsCategoriesAwaitRate, "count" to unconvertedCount)
                 } else {
-                    "No expenses in this period yet. Categories appear here once an expense is confirmed."
+                    t.text(AppTextKey.StatsNoExpensesPeriod)
                 },
                 paper,
                 color = paper.inkSoft,
@@ -645,7 +684,7 @@ private fun WhereMoneyWent(
         // The empty state offers the thing that would make the chart meaningful.
         if (totals.size == 1 && totals.first().category == null) {
             Body(
-                "Every amount in this period is uncategorised, so there is nothing to compare yet.",
+                t.text(AppTextKey.StatsAllUncategorised),
                 paper,
                 color = paper.inkSoft,
                 size = 13.sp,
@@ -658,7 +697,7 @@ private fun WhereMoneyWent(
                 size = 17.sp,
             )
             Spacer(Modifier.height(10.dp))
-            PillButton("Choose categories", paper, onClick = onChooseCategories)
+            PillButton(t.text(AppTextKey.StatsChooseCategories), paper, onClick = onChooseCategories)
             return@Leaf
         }
 
@@ -668,6 +707,7 @@ private fun WhereMoneyWent(
 
 @Composable
 private fun CategoryRows(totals: List<CategorySpend>, total: Long, currency: CurrencyCode, paper: Paper) {
+    val t = language()
     totals.forEachIndexed { index, row ->
         val fraction = (row.amount.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
         val tint = (index.toFloat() / (totals.lastIndex.coerceAtLeast(1))) * 0.40f
@@ -679,10 +719,15 @@ private fun CategoryRows(totals: List<CategorySpend>, total: Long, currency: Cur
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    RowTitle(row.category?.label ?: "Uncategorised", paper, size = 16.sp)
+                    // A stored category is an identifier; the label is the app's word for
+                    // it. An expense filed with no category at all says so, translated.
+                    RowTitle(
+                        row.category?.let { t.text(categoryKey(it)) } ?: t.text(AppTextKey.StatsUncategorised),
+                        paper, size = 16.sp,
+                    )
                     Spacer(Modifier.width(8.dp))
                     Body(
-                        "${row.entries} ${if (row.entries == 1) "entry" else "entries"}",
+                        t.count(row.entries, AppTextKey.StatsEntryOne, AppTextKey.StatsEntriesMany),
                         paper,
                         color = paper.inkFaint,
                         size = 11.sp,
@@ -735,10 +780,14 @@ private fun CurrencyBreakdown(
     totals: List<Pair<CurrencyCode, Pair<Long, Int>>>,
     paper: Paper,
 ) {
+    val t = language()
     Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
-        RowTitle("By currency", paper, size = 18.sp)
+        RowTitle(t.text(AppTextKey.StatsByCurrency), paper, size = 18.sp)
         Spacer(Modifier.height(3.dp))
-        Body("Amounts as paid in their original currencies", paper, color = paper.inkSoft, size = 12.sp)
+        Body(
+            t.text(AppTextKey.StatsOriginalCurrencies),
+            paper, color = paper.inkSoft, size = 12.sp,
+        )
         Spacer(Modifier.height(12.dp))
         Rule(paper, color = paper.edge)
         totals.forEachIndexed { index, (currency, values) ->
@@ -749,7 +798,7 @@ private fun CurrencyBreakdown(
                 Column(Modifier.weight(1f)) {
                     RowTitle(currency.code, paper, size = 16.sp)
                     Body(
-                        "${values.second} ${if (values.second == 1) "expense" else "expenses"}",
+                        t.count(values.second, AppTextKey.StatsExpenseOne, AppTextKey.StatsExpensesMany),
                         paper,
                         color = paper.inkFaint,
                         size = 11.sp,
@@ -765,13 +814,14 @@ private fun CurrencyBreakdown(
 
 @Composable
 private fun DailySpending(values: List<Pair<String, Long>>, currency: CurrencyCode, window: StatsWindow, paper: Paper) {
+    val t = language()
     Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
-        RowTitle("Day by day", paper, size = 18.sp)
+        RowTitle(t.text(AppTextKey.StatsDayByDay), paper, size = 18.sp)
         Spacer(Modifier.height(3.dp))
         Body(
             when (window) {
-                StatsWindow.ALL -> "Monthly · most recent 12 months · ${currency.code}"
-                else -> "Daily · ${currency.code}"
+                StatsWindow.ALL -> t.text(AppTextKey.StatsMonthly, "currency" to currency.code)
+                else -> t.text(AppTextKey.StatsDaily, "currency" to currency.code)
             },
             paper,
             color = paper.inkSoft,
@@ -787,8 +837,10 @@ private fun DailySpending(values: List<Pair<String, Long>>, currency: CurrencyCo
 @Composable
 private fun WindowSelector(selected: StatsWindow, paper: Paper, onChoose: (StatsWindow) -> Unit) {
     val entries = StatsWindow.entries
+    val t = language()
     SegmentedControl(
-        options = entries.map { it.optionLabel },
+        // The window's own name is a word the page draws, not a value it stores.
+        options = entries.map { t.text(windowKey(it)) },
         selectedIndex = entries.indexOf(selected).coerceAtLeast(0),
         paper = paper,
         onSelect = { index -> entries.getOrNull(index)?.let(onChoose) },

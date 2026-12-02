@@ -21,6 +21,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: python3 tools/source_check.py
       - run: python3 tools/imports.py --verbose
+      # The twelve catalogues and the generated Kotlin they produce.
+      - run: python3 tools/i18n/build.py --check
+      - run: python3 tools/i18n_test.py
       - run: ./tools/bootstrap-toolchain.sh
       - run: bash tools/kotlin-syntax-check.sh
       - run: ./tools/adversarial-check.sh
