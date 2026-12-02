@@ -10,6 +10,77 @@ class LocalIntelligenceTest {
                         merchant: String = "Blue Cafe") =
         Capture(id, "t", day, "$id.jpg", at, state, merchant = merchant, category = category)
 
+    @Test fun budget_guidance_includes_today_and_uses_minor_units_without_rounding_up() {
+        val result = BudgetGuidance.calculate(trip, day.plusDays(1), 3333L, true)!!
+        assertEquals(4, result.daysRemaining)
+        assertEquals(6667L, result.remainingMinor)
+        assertEquals(1666L, result.dailyAllowanceMinor)
+        assertEquals(5, BudgetGuidance.calculate(trip, day.minusDays(1), 0L, true)!!.daysRemaining)
+        assertEquals(1, BudgetGuidance.calculate(trip, day.plusDays(4), 0L, true)!!.daysRemaining)
+    }
+
+    @Test fun budget_guidance_handles_overspending_and_unavailable_data() {
+        val over = BudgetGuidance.calculate(trip, day, 12000L, true)!!
+        assertEquals(-2000L, over.remainingMinor)
+        assertEquals(0L, over.dailyAllowanceMinor)
+        assertNull(BudgetGuidance.calculate(trip, day, 1L, false))
+        assertNull(BudgetGuidance.calculate(trip.copy(budgetMinor = null), day, 1L, true))
+        assertNull(BudgetGuidance.calculate(trip.copy(closedAt = 1), day, 1L, true))
+        assertNull(BudgetGuidance.calculate(trip, day.plusDays(5), 1L, true))
+        assertNull(BudgetGuidance.calculate(trip, day, -1L, true))
+    }
+
+    @Test fun unusual_day_requires_history_and_compares_against_median() {
+        assertNull(unusualSpendingDay(10000, listOf(1000, 1200)))
+        assertNull(unusualSpendingDay(1999, listOf(1000, 1000, 1000)))
+        val alert = unusualSpendingDay(2000, listOf(1000, 500, 3000))!!
+        assertEquals(1000L, alert.typicalMinor)
+        assertEquals(3, alert.sampleDays)
+        assertNull(unusualSpendingDay(1, listOf(0, 0, 0)))
+        assertNull(unusualSpendingDay(Long.MAX_VALUE, listOf(Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE)))
+    }
+
+    @Test fun unusual_day_uses_only_thirty_latest_recorded_days() {
+        val alert = unusualSpendingDay(200L, listOf(99999L) + List(30) { 100L })!!
+        assertEquals(100L, alert.typicalMinor)
+        assertEquals(30, alert.sampleDays)
+    }
+
+    @Test fun recurrence_requires_three_recent_distinct_days_with_same_merchant_and_currency() {
+        fun expense(id: String, offset: Int) = receipt(id, offset.toLong(), Category.Transport).copy(
+            localDate = day.plusDays(offset), amountMinor = 100L, currency = inr)
+        val history = listOf(expense("a", 0), expense("b", 1), expense("c", 2))
+        val result = recurringExpenses(history, day.plusDays(2))
+        assertEquals(1, result.size)
+        assertEquals(1, result.single().intervalDays)
+        assertTrue(recurringExpenses(history.take(2), day.plusDays(2)).isEmpty())
+        assertTrue(recurringExpenses(history.map { if (it.id == "c") it.copy(tripId = "different") else it }, day.plusDays(2)).isEmpty())
+        assertTrue(recurringExpenses(history, day.plusDays(6)).isEmpty())
+        assertTrue(recurringExpenses(history.map { it.copy(currency = if (it.id == "c") CurrencyCode.of("USD") else inr) }, day.plusDays(2)).isEmpty())
+        assertTrue(recurringExpenses(history + expense("d", 1), day.plusDays(2)).isEmpty())
+        assertTrue(recurringExpenses(history.map { it.copy(state = CaptureState.NEEDS_CONFIRMATION) }, day.plusDays(2)).isEmpty())
+    }
+
+    @Test fun recurrence_supports_weekly_but_not_irregular_or_future_entries() {
+        fun expense(id: String, offset: Int) = receipt(id, offset.toLong(), Category.Transport).copy(
+            localDate = day.plusDays(offset), amountMinor = 100L, currency = inr)
+        val weekly = listOf(expense("a", 0), expense("b", 7), expense("c", 14))
+        assertEquals(7, recurringExpenses(weekly, day.plusDays(14)).single().intervalDays)
+        assertTrue(recurringExpenses(weekly, day.plusDays(8)).isEmpty())
+        assertTrue(recurringExpenses(listOf(expense("a", 0), expense("b", 6), expense("c", 14)), day.plusDays(14)).isEmpty())
+    }
+
+    @Test fun recurring_projection_separates_observed_expenses_from_future_occurrences() {
+        val pattern = RecurringProjectionInput(day.plusDays(1), 1, 100L, mapOf(day to 100L, day.plusDays(1) to 100L))
+        val projection = recurringProjection(trip, day.plusDays(1), mapOf(day to 300L, day.plusDays(1) to 300L), 600L, listOf(pattern), true)!!
+        // Actual 600 + 3 future days at 200 non-recurring + 3 future charges at 100.
+        assertEquals(1500L, projection.estimatedMinor)
+        assertEquals(1, projection.recurringPatterns)
+        assertNull(recurringProjection(trip, day.plusDays(1), mapOf(day to 50L), 600L, listOf(pattern), true))
+        assertNull(recurringProjection(trip, day.plusDays(1), mapOf(day to 300L), 600L, listOf(pattern), false))
+        assertNull(recurringProjection(trip, day.plusDays(4), mapOf(day to 300L), 600L, listOf(pattern), true))
+    }
+
     @Test fun merchant_matches_case_and_spacing_but_not_similar_names() {
         val history = listOf(receipt("one", 1, Category.Food))
         assertEquals(Category.Food, MerchantMemory.categoryFor("  BLUE   CAFE  ", history))

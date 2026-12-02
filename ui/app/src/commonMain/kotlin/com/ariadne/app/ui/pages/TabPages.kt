@@ -242,8 +242,8 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         },
     ) {
         HomeHero(
-            title = trip?.name?.lowercase()
-                ?: if (state.trips.isEmpty()) "somewhere new" else "choose a trip",
+            title = trip?.name?.replaceFirstChar { it.titlecase() }
+                ?: if (state.trips.isEmpty()) "Somewhere new" else "Choose a trip",
             paper = paper,
             wide = wide,
             compact = trip != null,
@@ -570,7 +570,7 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
                 size = titleSize,
                 italic = true,
                 lineHeight = titleSize * 0.98f,
-                modifier = Modifier.offset(y = 2.dp),
+                modifier = Modifier.padding(start = 6.dp).offset(y = 2.dp),
             )
             Spacer(Modifier.height(1.dp))
             Label(

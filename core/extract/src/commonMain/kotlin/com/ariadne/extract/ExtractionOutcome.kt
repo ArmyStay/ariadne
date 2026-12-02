@@ -9,9 +9,13 @@ import com.ariadne.model.LocalDay
  * Sealed and exhaustive: there is no "partially succeeded" boolean to misread,
  * and [Failed] is a value the UI renders as a blank field, not as an error.
  */
+/** Unconfirmed OCR reading; it is not a persisted tax field or an added expense. */
+public data class TaxHint(val amountMinor: Long, val currency: CurrencyCode)
+
 public sealed interface ExtractionOutcome {
     public val candidates: List<com.ariadne.model.AmountCandidate> get() = emptyList()
     public val confidence: Double
+    public val taxHint: TaxHint? get() = null
 
     public data class AmountAndMerchant(
         val amountMinor: Long,
@@ -20,6 +24,7 @@ public sealed interface ExtractionOutcome {
         override val confidence: Double,
         val date: LocalDay? = null,
         override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
+        override val taxHint: TaxHint? = null,
     ) : ExtractionOutcome
 
     public data class AmountOnly(
@@ -28,6 +33,7 @@ public sealed interface ExtractionOutcome {
         override val confidence: Double,
         val date: LocalDay? = null,
         override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
+        override val taxHint: TaxHint? = null,
     ) : ExtractionOutcome
 
     /** Text was read but nothing usable came out of it. Not an error. */
@@ -36,6 +42,7 @@ public sealed interface ExtractionOutcome {
         val text: String = "",
         val merchant: String? = null,
         override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
+        override val taxHint: TaxHint? = null,
     ) : ExtractionOutcome
 
     /** OCR itself did not run or threw. The capture stays queued. */

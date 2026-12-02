@@ -160,7 +160,9 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Label("At this pace · estimate", paper, color = paper.inkSoft)
             Title(Money.ofMinor(projection.estimatedMinor).formatWithSymbol(currency), paper, size = 26.sp)
             Body("By the end of the trip, based on ${projection.sampledDays} closed " +
-                "${if (projection.sampledDays == 1) "day" else "days"}. Not a recorded total.",
+                "${if (projection.sampledDays == 1) "day" else "days"}" +
+                (if (projection.recurringPatterns > 0) " and ${projection.recurringPatterns} possible recurring ${if (projection.recurringPatterns == 1) "pattern" else "patterns"} at the latest recorded cost" else "") +
+                ". Not a recorded total.",
                 paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
             projection.remainingAgainstBudget?.let { left ->
                 Body(if (left >= 0) "About ${Money.ofMinor(left).formatWithSymbol(currency)} within your budget."

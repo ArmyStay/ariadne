@@ -684,6 +684,22 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     }
                 }
 
+                val duplicateCurrency = com.ariadne.model.CurrencyCode.parseOrNull(currency)
+                val duplicateDay = com.ariadne.model.LocalDay.parseOrNull(date)
+                val duplicateAmount = duplicateCurrency?.let { com.ariadne.model.Money.parseOrNull(amount, it) }
+                val possibleDuplicate = if (tripId != null && duplicateCurrency != null && duplicateDay != null && duplicateAmount != null) {
+                    com.ariadne.model.CaptureIntegrity.possibleManualDuplicate(tripId, duplicateDay, duplicateAmount.minorUnits,
+                        duplicateCurrency, merchant, state.dayCapturesAll.values.flatten())
+                } else null
+                if (possibleDuplicate != null) {
+                    Spacer(Modifier.height(12.dp))
+                    Body("Possible duplicate: an expense with the same merchant, amount and currency was recorded within one day. Check it before saving; both may be valid.",
+                        paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
+                    QuietAction("View matching expense", paper, {
+                        model.keepManualDraft(com.ariadne.app.ManualExpenseDraft(tripId, amount, currency, date, merchant, note, categoryName))
+                        model.openDetail(possibleDuplicate.id)
+                    })
+                }
                 error?.let {
                     Spacer(Modifier.height(12.dp))
                     Body(it, paper, color = paper.blue, size = 13.sp, lineHeight = 18.sp)
