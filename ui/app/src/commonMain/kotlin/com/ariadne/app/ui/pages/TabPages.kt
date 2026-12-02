@@ -73,6 +73,7 @@ import com.ariadne.app.journeyProgress
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.categoryKey
 import com.ariadne.app.Route
 import com.ariadne.app.displayTitle
 import com.ariadne.app.formatHumanRange
@@ -1468,8 +1469,11 @@ public fun PreferencesPage(
             SettingsRow(
                 glyph = Glyph.Ledger,
                 title = t.text(AppTextKey.SettingsStoredOnDevice),
-                value = t.count(state.trips.size, AppTextKey.SettingsTripSingular, AppTextKey.SettingsTripsPlural,
-                    "count" to state.trips.size, "entries" to totalReceipts),
+                value = t.text(
+                    if (state.trips.size == 1) AppTextKey.SettingsTripSingular else AppTextKey.SettingsTripsPlural,
+                    "count" to state.trips.size,
+                    "entries" to totalReceipts,
+                ),
                 paper = paper,
             )
             Body(

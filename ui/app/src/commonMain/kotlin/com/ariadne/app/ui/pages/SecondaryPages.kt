@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.semantics.selected
 import com.ariadne.app.LegalContent
 import com.ariadne.app.AppTextKey
+import com.ariadne.app.categoryKey
 import com.ariadne.app.language
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.toggleableState
