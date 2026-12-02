@@ -71,6 +71,8 @@ import com.ariadne.app.TimelinePhase
 import com.ariadne.app.timelinePhase
 import com.ariadne.app.journeyProgress
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
 import com.ariadne.app.displayTitle
