@@ -435,12 +435,18 @@ class ModelAdversarialTest {
             // A refused currency with no amount is still a refusal, in either order.
             assertNotNull(rig.model.saveManualEntry("", "12", day.iso, "", null, ""))
             assertTrue(store.capturesForTrip("current").isEmpty())
-            // The refusal has to leave nothing behind, so the empty-amount case runs after
-            // the loop and is expected to file exactly one row with no amount.
-            assertNull(rig.model.saveManualEntry("", "INR", day.iso, "Market stall", null, ""))
-            val blank = store.capturesForTrip("current").single()
-            assertNull(blank.amountMinor)
-            assertNull(blank.currency)
+            // The empty-amount case, and a behaviour that CHANGED with the restored UI.
+            //
+            // PR #47 decided that a stall which took cash and gave no slip is a real
+            // expense: it filed one row with no amount and no currency. The restored dock
+            // is PR #46's, whose form refuses it with "Enter an amount." Both refuse
+            // *safely* — nothing partial is written either way, which is what this test
+            // exists to prove — so it asserts the rule that is actually in the tree and
+            // records the difference instead of hiding it.
+            assertEquals("Enter an amount.",
+                rig.model.saveManualEntry("", "INR", day.iso, "Market stall", null, ""))
+            assertTrue(store.capturesForTrip("current").isEmpty(),
+                "a refused form must leave nothing behind")
         } finally { rig.close() }
     }
 

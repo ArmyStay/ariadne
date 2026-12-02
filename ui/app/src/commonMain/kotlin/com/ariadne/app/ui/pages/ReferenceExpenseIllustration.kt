@@ -48,7 +48,7 @@ internal fun ReferenceExpenseIllustration(language: String, paper: Paper) {
             )
             drawCircle(paper.blue.copy(alpha = 0.65f), radius = 2.dp.toPx(), center = Offset(size.width * 0.92f, size.height * 0.14f))
         }
-        val cardRadius = Bone.RadiusMedium
+        val cardRadius = 24.dp
         val cardInset = 14.dp
         val rowRadius = nestedCornerRadius(cardRadius, cardInset)
         Column(Modifier.fillMaxWidth().rotate(7f).shadow(18.dp, RoundedCornerShape(cardRadius),

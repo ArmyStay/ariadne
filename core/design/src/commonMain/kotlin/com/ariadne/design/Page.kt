@@ -188,14 +188,12 @@ public fun PageAction(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                // Sentence case, 12sp medium: this sits at the top of a page beside a
-                // masthead, where the eyebrow is already the loud voice.
-                text = label,
+                text = label.uppercase(),
                 style = androidx.compose.ui.text.TextStyle(
                     fontFamily = Bone.Sans,
-                    fontSize = 12.sp,
+                    fontSize = 10.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                    letterSpacing = 0.1.sp,
+                    letterSpacing = 1.6.sp,
                 ),
                 color = if (accent) paper.blue else paper.inkMid,
             )

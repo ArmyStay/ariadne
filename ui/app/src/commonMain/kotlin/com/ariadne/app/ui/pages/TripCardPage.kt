@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.roundToIntSize
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
-import com.ariadne.app.displayPlace
 import com.ariadne.app.displayTitle
 import com.ariadne.app.humanDate
 import com.ariadne.app.Route
@@ -54,7 +53,6 @@ import com.ariadne.design.Rule
 import com.ariadne.design.ScrollingMargin
 import com.ariadne.design.SectionBreak
 import com.ariadne.design.Tick
-import com.ariadne.design.PageTitle
 import com.ariadne.design.Title
 import com.ariadne.fx.TripSummary
 import com.ariadne.model.LocalDay
@@ -86,8 +84,6 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
     fun money(minor: Long) = Money.ofMinor(minor).formatWithSymbol(trip.baseCurrency)
 
     ScrollingMargin(paper, wide, margin = if (wide) 72.dp else 20.dp, vertical = 24.dp, ground = paper.tripGround) { _ ->
-        BackButton(paper, "Back from the trip card", onClick = { model.back() })
-        Spacer(Modifier.height(10.dp))
         Label(
             when {
                 trip.isClosed -> "CLOSED KEEPSAKE · READ-ONLY"
@@ -100,14 +96,15 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             tracking = 1.8.sp,
         )
         Spacer(Modifier.height(10.dp))
-        PageTitle(
+        Title(
             when {
                 trip.phase == TripPhase.CLOSING -> "Close the trip"
-                trip.isClosed -> "The trip card"
+                trip.isClosed -> "The Trip Card"
                 else -> "Trip summary"
             },
             paper,
             size = if (wide) 42.sp else 34.sp,
+            italic = trip.isClosed,
         )
         Spacer(Modifier.height(8.dp))
         Body(
@@ -173,20 +170,21 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
         Spacer(Modifier.height(26.dp))
 
         if (trip.isClosed) {
-            SectionBreak("Amendments", paper, top = 4.dp, bottom = 12.dp)
+            SectionBreak("AMENDMENTS", paper, top = 4.dp, bottom = 12.dp)
             LineField(
                 "Reason for reopening",
                 reopenReason,
                 "Why does the record need to change?",
                 paper,
                 onChange = { reopenReason = it.take(500) },
+                serif = false,
             )
             Spacer(Modifier.height(10.dp))
             OutlineAction("Reopen the trip and record the reason", paper, { model.reopenTrip(reopenReason) })
             Spacer(Modifier.height(22.dp))
         }
 
-        SectionBreak("Keep or share your copy", paper, top = 4.dp, bottom = 12.dp)
+        SectionBreak("KEEP OR SHARE YOUR COPY", paper, top = 4.dp, bottom = 12.dp)
         Body(
             "Files are saved locally through your device; Ariadne never uploads them. CSV contains your entries only — treat merchant cells as plain text in spreadsheets.",
             paper,
@@ -248,8 +246,7 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             Body(it, paper, color = paper.blue, size = 13.sp)
         }
         Spacer(Modifier.height(8.dp))
-        // No "back to..." link: the one back control is the circular arrow at the
-        // top left of the page. Leaving is the arrow, and only the arrow.
+        QuietAction("Back to the trip", paper, { model.go(Route.Trip) })
         Spacer(Modifier.height(28.dp))
     }
 }
@@ -287,7 +284,7 @@ private fun KeepsakeSheet(
                 Label(
                     buildString {
                         append("ARIADNE LEDGER")
-                        trip.displayPlace()?.let { append(" · ").append(it) }
+                        trip.place?.takeIf { it.isNotBlank() }?.let { append(" · ").append(it) }
                     },
                     paper,
                     color = paper.blue,
@@ -320,7 +317,7 @@ private fun KeepsakeSheet(
         Spacer(Modifier.height(20.dp))
 
         // Settled headline figure
-        Label("Your settled total · ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
+        Label("YOUR SETTLED TOTAL · ${trip.baseCurrency.code}", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(6.dp))
         Numeral(
             money(summary.total),
@@ -336,10 +333,10 @@ private fun KeepsakeSheet(
         // Three-column ledger summary strip
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Box(Modifier.weight(1f)) {
-                RailFigure("Daily pace", money(dailyAverage), paper, size = 15.sp)
+                RailFigure("DAILY PACE", money(dailyAverage), paper, size = 15.sp)
             }
             Box(Modifier.weight(1f)) {
-                RailFigure("Frames kept", summary.frames.toString(), paper, size = 15.sp)
+                RailFigure("FRAMES KEPT", summary.frames.toString(), paper, size = 15.sp)
             }
             Box(Modifier.weight(1f)) {
                 if (remaining != null) {
@@ -374,7 +371,7 @@ private fun KeepsakeSheet(
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
                 Column {
-                    Label("Outside the base total · not converted", paper, color = paper.inkSoft, size = 9.sp)
+                    Label("OUTSIDE THE BASE TOTAL · UNCONVERTED", paper, color = paper.inkSoft, size = 9.sp)
                     Spacer(Modifier.height(6.dp))
                     summary.unconverted.forEach { row ->
                         val amt = row.amountMinor?.let { row.currency?.let { c -> Money.ofMinor(it).formatWithSymbol(c) } } ?: "—"
@@ -386,7 +383,7 @@ private fun KeepsakeSheet(
 
         // Daily rhythm chart + day-by-day rows
         Spacer(Modifier.height(26.dp))
-        Label("Daily rhythm · ${trip.baseCurrency.code}", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+        Label("DAILY RHYTHM · ${trip.baseCurrency.code}", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(12.dp))
         val maxDay = summary.days.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
         val sunkLine = paper.edge
@@ -420,7 +417,7 @@ private fun KeepsakeSheet(
         // Category breakdown
         if (summary.categories.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Label("By category", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+            Label("BY CATEGORY", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(8.dp))
             val maxCategory = summary.categories.maxOfOrNull { it.baseMinor }?.coerceAtLeast(1L) ?: 1L
             summary.categories.forEach { category ->
@@ -440,7 +437,7 @@ private fun KeepsakeSheet(
 
         // Payment tender split
         Spacer(Modifier.height(20.dp))
-        Label("Tender · settled amounts", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+        Label("TENDER · SETTLED AMOUNTS", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(6.dp))
         listOf(PaymentMethod.CASH, PaymentMethod.CARD, null).forEach { payment ->
             val amount = summary.payments[payment] ?: 0L
@@ -452,7 +449,7 @@ private fun KeepsakeSheet(
         // Unsettled items if any
         if (summary.unsettled.isNotEmpty()) {
             Spacer(Modifier.height(22.dp))
-            Label("Unsettled frames · ${summary.unsettled.size}", paper, color = paper.ink, size = 9.sp, tracking = 1.6.sp)
+            Label("UNSETTLED FRAMES · ${summary.unsettled.size}", paper, color = paper.ink, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(8.dp))
             summary.unsettled.forEach { row ->
                 val figure = row.amountMinor?.let { value ->
@@ -473,7 +470,7 @@ private fun KeepsakeSheet(
         Spacer(Modifier.height(24.dp))
         Rule(paper, color = paper.edgeStrong)
         Spacer(Modifier.height(18.dp))
-        Label("Companions · quoted beside yours, never summed", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+        Label("COMPANIONS · QUOTED BESIDE YOURS, NEVER SUMMED", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
         Spacer(Modifier.height(8.dp))
         if (summary.travellers.isEmpty()) {
             Body("Solo ledger — no companion share codes pasted.", paper, color = paper.inkFaint, size = 13.sp)
@@ -499,7 +496,7 @@ private fun KeepsakeSheet(
             Spacer(Modifier.height(22.dp))
             Rule(paper)
             Spacer(Modifier.height(14.dp))
-            Label("Audit trail", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.5.sp)
+            Label("AUDIT TRAIL", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.5.sp)
             Spacer(Modifier.height(6.dp))
             recordLines.forEach { line ->
                 val date = LocalDay.fromEpochDay(line.at / 86_400_000).humanDate()
@@ -520,8 +517,8 @@ private fun KeepsakeSheet(
         Rule(paper, color = paper.edgeStrong)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Label("Kept locally on device", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
-            Label("Ariadne · ${trip.startDate.year}", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
+            Label("KEPT LOCALLY ON DEVICE", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
+            Label("ARIADNE · ${trip.startDate.year}", paper, color = paper.inkFaint, size = 8.sp, tracking = 1.6.sp)
         }
     }
 }

@@ -60,60 +60,16 @@ public fun Trip.registerDates(today: LocalDay): String {
 private val MinorTitleWords = setOf("a", "an", "and", "at", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "with")
 
 /**
- * The spacing a place name should have had.
- *
- * A destination is typed, pasted and dictated: "Tokyo,Japan" arrives from a receipt,
- * "Kyoto  Japan" from a keyboard with a sticky space, " Kyoto , Japan " copied out of a
- * booking confirmation. Rendered in a heading — where the name is 40sp and set in the
- * display serif — every one of those flaws is the first thing a person sees, and it is
- * not a problem with their trip but with our typesetting.
- *
- * So: runs of whitespace collapse to one, there is never a space before a comma and
- * always one after it, and leading and trailing space goes. Nothing else is touched —
- * hyphens, apostrophes, accents, non-Latin scripts and deliberate capitals all stay
- * exactly as they were typed, because those are the name and this function is only
- * allowed to fix the gaps between its words.
- */
-public fun normalisePlaceSpacing(raw: String): String {
-    val out = StringBuilder(raw.length)
-    var pendingSpace = false
-    for (ch in raw.trim()) {
-        if (ch.isWhitespace()) {
-            pendingSpace = true
-            continue
-        }
-        if (pendingSpace) {
-            // A comma takes no space in front of it; everything else gets one.
-            if (ch != ',' && out.isNotEmpty()) out.append(' ')
-            pendingSpace = false
-        }
-        if (ch == ',') {
-            if (out.endsWith(" ")) out.deleteAt(out.length - 1)
-            out.append(',')
-            pendingSpace = true
-        } else {
-            out.append(ch)
-        }
-    }
-    return out.toString()
-}
-
-/**
  * Display-only title case for trip headings when the stored value is all-lowercase.
  * Preserves deliberate mixed-case or acronym spellings untouched, and never alters stored data.
- *
- * The spacing pass runs first and runs in both branches: a name the person typed in
- * their own capitalisation used to be returned verbatim, so a pasted "Tokyo,  Japan"
- * kept its double space in every heading in the app while "tokyo,  japan" did not.
- * Capitalisation is a preference; spacing is not.
  */
 public fun formatTripDisplayTitle(raw: String): String {
-    val spaced = normalisePlaceSpacing(raw)
-    if (spaced.isEmpty()) return spaced
-    val hasLetter = spaced.any { it.isLetter() }
-    val hasUpper = spaced.any { it.isUpperCase() }
-    if (!hasLetter || hasUpper) return spaced
-    val tokens = spaced.split(Regex("\\s+"))
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return raw
+    val hasLetter = trimmed.any { it.isLetter() }
+    val hasUpper = trimmed.any { it.isUpperCase() }
+    if (!hasLetter || hasUpper) return raw
+    val tokens = trimmed.split(Regex("\\s+"))
     return tokens.mapIndexed { index, word ->
         val lower = word.lowercase()
         if (index > 0 && index < tokens.lastIndex && lower in MinorTitleWords) {
@@ -125,8 +81,4 @@ public fun formatTripDisplayTitle(raw: String): String {
 }
 
 public fun Trip.displayTitle(): String = formatTripDisplayTitle(name)
-
-/** The destination as it should be printed, or null when the trip has none. */
-public fun Trip.displayPlace(): String? =
-    place?.let(::normalisePlaceSpacing)?.takeIf { it.isNotBlank() }
 
