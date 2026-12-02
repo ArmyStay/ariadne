@@ -23,6 +23,7 @@ from more_extra import MORE_EXTRA_KEYS, CATALOGUES as MORE_EXTRA_COPY  # noqa: E
 from dates import DATE_KEYS, CATALOGUES as DATE_COPY  # noqa: E402
 from platform_copy import PLATFORM_KEYS, CATALOGUES as PLATFORM_COPY  # noqa: E402
 from feedback import FEEDBACK_KEYS, CATALOGUES as FEEDBACK_COPY  # noqa: E402
+from screens import SCREEN_KEYS, CATALOGUES as SCREEN_COPY  # noqa: E402
 
 PLACEHOLDER = re.compile(r"\{([A-Za-z][A-Za-z0-9]*)\}")
 
@@ -35,7 +36,7 @@ def keys():
             continue
         key, _, source = line.partition("\t")
         out.append((key.strip(), source))
-    return out + SETTINGS_KEYS + NAVIGATION_KEYS + MORE_FLOW_KEYS + MORE_EXTRA_KEYS + DATE_KEYS + PLATFORM_KEYS + FEEDBACK_KEYS
+    return out + SETTINGS_KEYS + NAVIGATION_KEYS + MORE_FLOW_KEYS + MORE_EXTRA_KEYS + DATE_KEYS + PLATFORM_KEYS + FEEDBACK_KEYS + SCREEN_KEYS
 
 
 def catalogues():
@@ -49,6 +50,7 @@ def catalogues():
         merged[language] = merged[language] + DATE_COPY[language]
         merged[language] = merged[language] + PLATFORM_COPY[language]
         merged[language] = merged[language] + FEEDBACK_COPY[language]
+        merged[language] = merged[language] + SCREEN_COPY[language]
     return merged
 
 
@@ -56,9 +58,15 @@ def problems(pairs, cats):
     """Everything a catalogue can get wrong, as a list of sentences.
 
     Runs in the gate, not just at generation time: the file can be regenerated from a
-    catalogue with a dropped placeholder and still compile.
+    catalogue with a dropped placeholder and still compile. A key declared in two
+    sources is the same kind of wrong: the enum would carry it twice.
     """
     found = []
+    seen = set()
+    for key, _ in pairs:
+        if key in seen:
+            found.append(f"{key}: declared twice; the second declaration would duplicate the enum entry")
+        seen.add(key)
     for language in LANGUAGES:
         values = cats.get(language)
         if values is None:
@@ -87,13 +95,20 @@ def problems(pairs, cats):
 
 def render(pairs, cats):
     members = "\n".join(f"    {key}," for key, _ in pairs)
+    # One `by lazy` block per language. A single property initialiser would put every
+    # string of every language into `<clinit>`, and the JVM caps a method's bytecode at
+    # 64 KiB — a catalogue of this size does not fit (kotlinc: "Method too large").
+    # Each lazy block compiles to its own class, so the initialiser only builds twelve
+    # delegates.
     body = []
     for language in LANGUAGES:
-        body.append(f'        "{language}" to listOf(')
+        body.append(f'    private val {identifier(language)}: List<String> by lazy {{ listOf(')
         for value in cats[language]:
-            body.append(f'            "{escape(value)}",')
-        body.append("        ),")
-    joined = "\n".join(body)
+            body.append(f'        "{escape(value)}",')
+        body.append("    ) }")
+        body.append("")
+    lists = "\n".join(body)
+    entries = ",\n".join(f'        "{language}" to {identifier(language)}' for language in LANGUAGES)
     return f'''package com.ariadne.app
 
 /**
@@ -118,9 +133,10 @@ public enum class AppTextKey {{
 }}
 
 public object AppCopy {{
-    private val catalogues: Map<String, List<String>> = mapOf(
-{joined}
-    )
+{lists}
+    private val catalogues: Map<String, List<String>> by lazy {{ mapOf(
+{entries},
+    ) }}
 
     /** The stored tag, reduced to the twelve this app writes out. */
     public fun language(tag: String): String {{
@@ -141,6 +157,12 @@ public object AppCopy {{
     public fun coverage(language: String): Int = catalogues[language(language)]?.size ?: 0
 }}
 '''
+
+
+def identifier(language: str) -> str:
+    """A Kotlin identifier for a language tag: `zh-Hans` -> `zhHans`, `en` -> `en`."""
+    first, *rest = language.replace("_", "-").split("-")
+    return first.lower() + "".join(part.capitalize() for part in rest)
 
 
 def escape(value: str) -> str:

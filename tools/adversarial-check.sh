@@ -30,6 +30,10 @@ python3 "$ROOT/tools/i18n/build.py" --check
 # A translated string drawn from a function with no language is a compile error
 # only the Compose typecheck would find, and that needs Gradle and a network.
 python3 "$ROOT/tools/i18n/scope_check.py"
+# The other half: a heading handed to `Title` as a literal is English in every
+# language and no catalogue test can see it. Every key a page names must exist,
+# and every literal with an English word in it must be on the allow list.
+python3 "$ROOT/tools/i18n/coverage_check.py"
 # Compile the actual model without Compose. Extract unchanged boundary interfaces
 # instead of replacing application logic or silently substituting a fake clock library.
 python3 - "$ROOT" "$OUT" <<'PY_CONTRACTS'

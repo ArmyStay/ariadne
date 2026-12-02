@@ -23,7 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.formatHumanRange
 import com.ariadne.app.humanDate
 import com.ariadne.design.Action
@@ -60,12 +62,13 @@ public fun HandoffPage(
     paper: Paper,
     wide: Boolean,
 ) {
+    val t = language()
     val trip = state.trip
     if (trip == null) {
         Page(paper = paper, wide = wide) {
-            Body("There is no trip open to hand over.", paper, serif = true, color = paper.inkSoft)
+            Body(t.text(AppTextKey.HandoffNoTrip), paper, serif = true, color = paper.inkSoft)
             Spacer(Modifier.height(16.dp))
-            QuietAction("The register", paper, { model.go(com.ariadne.app.Route.Trips) })
+            QuietAction(t.text(AppTextKey.HomeTheRegister), paper, { model.go(com.ariadne.app.Route.Trips) })
         }
         return
     }
@@ -80,21 +83,21 @@ public fun HandoffPage(
         ) {
             Masthead(
                 number = "09",
-                eyebrow = "two phones",
-                title = "One ledger,\nhanded over",
+                eyebrow = t.text(AppTextKey.HandoffEyebrow),
+                title = t.text(AppTextKey.HandoffTitle),
                 paper = paper,
                 italic = true,
                 wide = wide,
-                lede = "A code goes out with the plan. A code comes back with the figures. No account, no server.",
+                lede = t.text(AppTextKey.HandoffLede),
             )
 
             Spacer(Modifier.height(24.dp))
 
             // ── the plan, going out ──────────────────────────────────────
-            Label("the plan", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
+            Label(t.text(AppTextKey.HandoffThePlan), paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(10.dp))
             Body(
-                code ?: "This trip cannot be written as a code — its dates are outside what a code carries.",
+                code ?: t.text(AppTextKey.HandoffCodeTooLong),
                 paper,
                 serif = false,
                 color = paper.ink,
@@ -102,8 +105,7 @@ public fun HandoffPage(
             )
             Spacer(Modifier.height(8.dp))
             Body(
-                "Read it out, or send the line. They join with it and have the same dates, " +
-                    "currency and budget — the trip's name is theirs to choose.",
+                t.text(AppTextKey.HandoffReadItOut),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -112,8 +114,7 @@ public fun HandoffPage(
             if (model.tripCodeDroppedBudget()) {
                 Spacer(Modifier.height(8.dp))
                 Body(
-                    "The budget is too large for a code to carry, so it is not in it. " +
-                        "Everything else is.",
+                    t.text(AppTextKey.HandoffBudgetDropped),
                     paper,
                     serif = true,
                     color = paper.inkSoft,
@@ -121,20 +122,19 @@ public fun HandoffPage(
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Action("Copy the trip code", paper, { model.copyTripCode() }, accent = !state.codeCopied)
+            Action(t.text(AppTextKey.HandoffCopyTripCode), paper, { model.copyTripCode() }, accent = !state.codeCopied)
             if (state.codeCopied) {
                 Spacer(Modifier.height(10.dp))
-                Label("on the clipboard", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
+                Label(t.text(AppTextKey.HandoffOnClipboard), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
             }
 
             Rule(paper)
 
             // ── the day, coming back ─────────────────────────────────────
-            Label("a day, handed back", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
+            Label(t.text(AppTextKey.HandoffDayBack), paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(10.dp))
             Body(
-                "Every confirmed figure on a closed day, as one line. No photograph, no note: " +
-                    "only the part of the record that has an amount in it.",
+                t.text(AppTextKey.HandoffDayLine),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -147,8 +147,7 @@ public fun HandoffPage(
             }
             if (closedWithFigures.isEmpty()) {
                 Body(
-                    "No day is closed with a figure on it yet. Close a day first — the hand-over " +
-                        "is what a finished day is for.",
+                    t.text(AppTextKey.HandoffNoClosedDay),
                     paper,
                     serif = true,
                     color = paper.inkFaint,
@@ -172,7 +171,7 @@ public fun HandoffPage(
                             )
                         }
                         Spacer(Modifier.width(12.dp))
-                        QuietAction("Copy the day", paper, { model.copyLedgerCode(day.localDate) })
+                        QuietAction(t.text(AppTextKey.HandoffCopyDay), paper, { model.copyLedgerCode(day.localDate) })
                     }
                     Spacer(Modifier.height(6.dp))
                 }
@@ -181,11 +180,10 @@ public fun HandoffPage(
             Rule(paper)
 
             // ── their figures, coming in ─────────────────────────────────
-            Label("their figures", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
+            Label(t.text(AppTextKey.HandoffTheirFigures), paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(10.dp))
             Body(
-                "Paste the line they sent. It is read here before anything is added, and the " +
-                    "same line pasted twice is refused rather than counted twice.",
+                t.text(AppTextKey.HandoffPasteLine),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -200,7 +198,7 @@ public fun HandoffPage(
             val preview = state.ledgerPreview
             val error = state.ledgerError
             if (error != null) {
-                Body(error, paper, serif = true, color = paper.inkSoft, size = 15.sp)
+                Body(t.text(error), paper, serif = true, color = paper.inkSoft, size = 15.sp)
                 Spacer(Modifier.height(10.dp))
             } else if (preview != null) {
                 val first = preview.days.firstOrNull()
@@ -211,14 +209,14 @@ public fun HandoffPage(
                     localizedDateRange(first, last)
                 }
                 Body(
-                    "${preview.traveller} · ${preview.entries.size} lines · $span",
+                    "${preview.traveller} · " + t.count(preview.entries.size, AppTextKey.HandoffLinesOne, AppTextKey.HandoffLinesMany) + " · $span",
                     paper,
                     serif = true,
                     color = paper.ink,
                     size = 16.sp,
                 )
                 Spacer(Modifier.height(12.dp))
-                Action("Add their figures", paper, { model.addPastedLedger() }, accent = true)
+                Action(t.text(AppTextKey.HandoffAddTheirFigures), paper, { model.addPastedLedger() }, accent = true)
                 Spacer(Modifier.height(12.dp))
             }
 
@@ -235,9 +233,9 @@ public fun HandoffPage(
                             Body(
                                 buildString {
                                     append(Money.ofMinor(share?.baseMinor ?: 0L).formatWithSymbol(trip.baseCurrency))
-                                    append(" · ${traveller.entries.size} lines")
+                                    append(" · " + t.count(traveller.entries.size, AppTextKey.HandoffLinesOne, AppTextKey.HandoffLinesMany))
                                     share?.unconverted?.forEach { (code, minor) ->
-                                        append(" · $code ${Money.ofMinor(minor).format(com.ariadne.model.CurrencyCode.of(code))} with no rate")
+                                        append(" · " + t.text(AppTextKey.HandoffNoRate, "code" to code, "amount" to Money.ofMinor(minor).format(com.ariadne.model.CurrencyCode.of(code))))
                                     }
                                 },
                                 paper,
@@ -247,7 +245,7 @@ public fun HandoffPage(
                             )
                         }
                         Spacer(Modifier.width(12.dp))
-                        QuietAction("Remove", paper, { model.removeTraveller(traveller.id) })
+                        QuietAction(t.text(AppTextKey.HandoffRemove), paper, { model.removeTraveller(traveller.id) })
                     }
                     Spacer(Modifier.height(4.dp))
                 }
@@ -256,16 +254,14 @@ public fun HandoffPage(
             Rule(paper)
 
             Body(
-                "A code can be handed over twice; the second paste is refused. A code can be " +
-                    "edited by hand — the checksum catches an accident, not a fraud. And there is " +
-                    "still no sync: nothing here updates on its own.",
+                t.text(AppTextKey.HandoffFooter),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
                 size = 14.sp,
             )
             Spacer(Modifier.height(20.dp))
-            OutlineAction("Back to the trip", paper, { model.back() })
+            OutlineAction(t.text(AppTextKey.HandoffBackToTrip), paper, { model.back() })
         }
     }
 }
@@ -282,6 +278,7 @@ private fun PasteField(
     paper: Paper,
     onChange: (String) -> Unit,
 ) {
+    val t = language()
     Column(Modifier.fillMaxWidth()) {
         BasicTextField(
             value = value,
@@ -297,7 +294,7 @@ private fun PasteField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(84.dp)
-                .semantics { contentDescription = "the ledger line" },
+                .semantics { contentDescription = t.text(AppTextKey.HandoffTheLedgerLine) },
         )
         Spacer(Modifier.height(9.dp))
         Rule(paper)

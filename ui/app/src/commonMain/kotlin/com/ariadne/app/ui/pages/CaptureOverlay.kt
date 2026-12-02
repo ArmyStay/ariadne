@@ -38,7 +38,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.displayTitle
 import com.ariadne.app.humanShort
 import com.ariadne.design.Action
@@ -47,7 +49,6 @@ import com.ariadne.design.Body
 import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
 import com.ariadne.design.Label
-import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.NightBackdrop
 import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
@@ -93,6 +94,7 @@ public fun CaptureOverlay(
     onFrame: (ByteArray) -> Unit,
     onClose: () -> Unit = { model.closeShutter() },
 ) {
+    val t = language()
     val shoot = shutterAction()
     val scope = rememberCoroutineScope()
     val glasses = LocalWearableCapture.current
@@ -109,16 +111,16 @@ public fun CaptureOverlay(
                     try {
                         val frame = withTimeoutOrNull(30_000) { glasses.capture() }
                         if (frame != null && frame.isNotEmpty()) model.capturePhoto(frame)
-                        else model.photoCaptureUnavailable("No photo arrived from the glasses. Try again, use Library, or enter manually.")
+                        else model.photoCaptureUnavailable(t.text(AppTextKey.CapNoPhotoFromGlasses))
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        model.photoCaptureUnavailable("The glasses could not take a photo. Try again or disconnect them to use the phone.")
+                        model.photoCaptureUnavailable(t.text(AppTextKey.CapGlassesFailed))
                     } finally { glassesCapturing = false }
                 }
             }
             camera?.available == true -> shoot()
-            else -> model.photoCaptureUnavailable("Camera not ready. Allow camera access, use Library, or enter manually.")
+            else -> model.photoCaptureUnavailable(t.text(AppTextKey.CapCameraNotReady))
         }
     }
 
@@ -131,15 +133,15 @@ public fun CaptureOverlay(
     )
 
     val hint = when {
-        glassesCapturing || camera?.capturing == true -> "Taking photo…"
-        glassesReady -> "Take a photo with your glasses"
-        camera?.available == true -> camera.status.takeUnless { it == "Camera ready" } ?: "Tap the frame to keep it"
-        else -> camera?.status ?: "Use Library or enter manually"
+        glassesCapturing || camera?.capturing == true -> t.text(AppTextKey.CapTakingPhoto)
+        glassesReady -> t.text(AppTextKey.CapTakeWithGlasses)
+        camera?.available == true -> camera.status.takeUnless { it == "Camera ready" }?.let { t.text(it) } ?: t.text(AppTextKey.CapTapFrame)
+        else -> camera?.status?.let { t.text(it) } ?: t.text(AppTextKey.CapUseLibraryOrManual)
     }
     val waiting = if (state.tripPending.isEmpty()) {
-        "Nothing waiting"
+        t.text(AppTextKey.CapNothingWaiting)
     } else {
-        "${state.tripPending.size} waiting"
+        t.text(AppTextKey.CapWaitingCount, "count" to state.tripPending.size)
     }
     val onWaiting: () -> Unit = { model.closeShutter(); model.openCloseDay(state.today) }
 
@@ -315,6 +317,7 @@ private fun OverlayHead(
     onOpenGlasses: () -> Unit,
     onClose: () -> Unit,
 ) {
+    val t = language()
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -326,7 +329,7 @@ private fun OverlayHead(
                 .clip(CircleShape)
                 .background(camSurface, CircleShape)
                 .border(Bone.Hairline, camEdge, CircleShape)
-                .tap("Close camera") { onClose() },
+                .tap(t.text(AppTextKey.CapCloseCamera)) { onClose() },
             contentAlignment = Alignment.Center,
         ) {
             Body("✕", paper, color = camInk, size = 16.sp, lineHeight = 18.sp)
@@ -360,6 +363,7 @@ private fun GlassesButton(
     camInk: Color,
     onClick: () -> Unit,
 ) {
+    val t = language()
     val active = wearable.connected
     Row(
         Modifier
@@ -368,7 +372,7 @@ private fun GlassesButton(
             .background(if (active) paper.blue else camSurface, CircleShape)
             .border(Bone.Hairline, if (active) paper.blue else camEdge, CircleShape)
             .semantics { contentDescription = "AI Glasses: ${wearable.status}" }
-            .tap("Open AI Glasses status") { onClick() }
+            .tap(t.text(AppTextKey.CapOpenGlassesStatus)) { onClick() }
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -385,8 +389,9 @@ private fun GlassesButton(
  */
 @Composable
 private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -> Unit) {
+    val t = language()
     val connected = wearable?.connected == true
-    val state = wearable?.status ?: "Not on this device"
+    val state = wearable?.status ?: t.text(AppTextKey.CapNotOnThisDevice)
     val sheetRadius = 24.dp
     val sheetInset = 18.dp
     val actionRadius = nestedCornerRadius(sheetRadius, sheetInset)
@@ -395,7 +400,7 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
             Modifier
                 .fillMaxSize()
                 .background(paper.scrim.copy(alpha = 0.45f))
-                .tap("Close the glasses panel") { onClose() },
+                .tap(t.text(AppTextKey.CapCloseGlassesPanel)) { onClose() },
         )
         Column(
             Modifier
@@ -409,7 +414,7 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
             Label("meta ai glasses", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.4.sp)
             Spacer(Modifier.height(10.dp))
             Title(
-                if (connected) "They are paired." else "Not paired yet.",
+                t.text(if (connected) AppTextKey.CapPaired else AppTextKey.CapNotPaired),
                 paper,
                 size = 24.sp,
                 lineHeight = 30.sp,
@@ -417,9 +422,9 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
             Spacer(Modifier.height(8.dp))
             Body(
                 when {
-                    wearable == null -> "This device has no glasses to reach."
-                    connected -> "The shutter takes the picture the glasses see, so the phone can stay in your pocket."
-                    else -> "Pair once in Meta AI. After that the shutter uses the glasses, and this panel is only a status."
+                    wearable == null -> t.text(AppTextKey.CapNoGlassesHere)
+                    connected -> t.text(AppTextKey.CapGlassesShutterBody)
+                    else -> t.text(AppTextKey.CapGlassesPairBody)
                 },
                 paper,
                 serif = true,
@@ -435,7 +440,7 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
             if (wearable?.available == true) {
                 if (connected || wearable.connecting) {
                     Action(
-                        if (connected) "Disconnect" else "Cancel connection",
+                        t.text(if (connected) AppTextKey.CapDisconnect else AppTextKey.CapCancelConnection),
                         paper,
                         { wearable.disconnect() },
                         fill = false,
@@ -443,7 +448,7 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
                     )
                 } else {
                     Action(
-                        "Connect",
+                        t.text(AppTextKey.CapConnect),
                         paper,
                         { wearable.connect() },
                         fill = false,
@@ -452,7 +457,7 @@ private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -
                 }
                 Spacer(Modifier.height(10.dp))
             }
-            QuietAction("Done", paper, onClose, color = paper.inkSoft)
+            QuietAction(t.text(AppTextKey.LabelDone), paper, onClose, color = paper.inkSoft)
         }
     }
 }
@@ -472,14 +477,16 @@ private fun FrameBox(
     onFire: () -> Unit,
     onFrame: (ByteArray) -> Unit,
 ) {
+    val t = language()
     val frameShape = RoundedCornerShape(Bone.RadiusMedium)
+    val viewfinder = t.text(AppTextKey.CapViewfinder)
     Box(
         modifier
             .clip(frameShape)
             .background(Bone.Night)
             .border(Bone.Hairline, Color.White.copy(alpha = 0.14f), frameShape)
-            .semantics { contentDescription = "Viewfinder. Tap to keep the photograph." }
-            .tap("Keep the photograph") { onFire() },
+            .semantics { contentDescription = viewfinder }
+            .tap(t.text(AppTextKey.CapKeepPhoto)) { onFire() },
     ) {
         CameraPlate(paper, Modifier.fillMaxSize(), live = true, onFrame = onFrame)
         PlateMarks(Color.White.copy(alpha = 0.88f), Modifier.fillMaxSize(), inset = 18.dp, arm = 24.dp, thickness = 2.dp)
@@ -514,10 +521,11 @@ private fun DayLine(
     camInk: Color,
     onChange: () -> Unit,
 ) {
+    val t = language()
     val text = when {
-        day == null -> "Filing on: Select day"
-        today != null && day == today -> LocalTextTranslation.current("Filing on: Today, ${day.localizedDate(includeYear = false)}")
-        else -> LocalTextTranslation.current("Filing on: ${day.localizedDate(includeYear = false)}")
+        day == null -> t.text(AppTextKey.CapFilingSelectDay)
+        today != null && day == today -> t.text(AppTextKey.DateFilingToday, "date" to day.localizedDate(includeYear = false))
+        else -> t.text(AppTextKey.DateFilingOther, "date" to day.localizedDate(includeYear = false))
     }
     Row(
         Modifier
@@ -525,7 +533,7 @@ private fun DayLine(
             .clip(CircleShape)
             .background(camSurface, CircleShape)
             .border(Bone.Hairline, camEdge, CircleShape)
-            .tap("Change filing day") { onChange() }
+            .tap(t.text(AppTextKey.CapChangeFilingDay)) { onChange() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -546,13 +554,14 @@ private fun WaitingReviewPill(
     camInk: Color,
     onClick: () -> Unit,
 ) {
+    val t = language()
     Row(
         Modifier
             .heightIn(min = 40.dp)
             .clip(CircleShape)
             .background(camSurface, CircleShape)
             .border(Bone.Hairline, camEdge, CircleShape)
-            .tap("Review $waiting") { onClick() }
+            .tap(t.text(AppTextKey.CapReviewWaiting, "waiting" to waiting)) { onClick() }
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -578,6 +587,7 @@ private fun DaySheet(
     onChoose: (LocalDay) -> Unit,
     onClose: () -> Unit,
 ) {
+    val t = language()
     val sheetRadius = 24.dp
     val sheetInset = 18.dp
     val pipRadius = nestedCornerRadius(sheetRadius, sheetInset)
@@ -586,7 +596,7 @@ private fun DaySheet(
             Modifier
                 .fillMaxSize()
                 .background(paper.scrim.copy(alpha = 0.45f))
-                .tap("Close the day sheet") { onClose() },
+                .tap(t.text(AppTextKey.CapCloseDaySheet)) { onClose() },
         )
         Column(
             Modifier
@@ -597,13 +607,12 @@ private fun DaySheet(
                 .border(Bone.Hairline, paper.edge, RoundedCornerShape(sheetRadius))
                 .padding(sheetInset),
         ) {
-            Label("the day", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.4.sp)
+            Label(t.text(AppTextKey.CapTheDay), paper, color = paper.inkGhost, size = 8.sp, tracking = 1.4.sp)
             Spacer(Modifier.height(10.dp))
-            Title("Which day is this for?", paper, size = 24.sp, lineHeight = 30.sp)
+            Title(t.text(AppTextKey.CapWhichDay), paper, size = 24.sp, lineHeight = 30.sp)
             Spacer(Modifier.height(8.dp))
             Body(
-                "A photograph belongs to a day that has happened. Yesterday's receipt " +
-                    "can be filed on yesterday; tomorrow's cannot be filed at all.",
+                t.text(AppTextKey.CapDayRuleBody),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -613,7 +622,7 @@ private fun DaySheet(
             Spacer(Modifier.height(16.dp))
             if (days.isEmpty()) {
                 Body(
-                    "None of this journey's days has happened yet, so there is nothing here to file into.",
+                    t.text(AppTextKey.CapNoDaysYet),
                     paper,
                     color = paper.inkFaint,
                     size = 13.sp,
@@ -643,7 +652,7 @@ private fun DaySheet(
             Spacer(Modifier.height(8.dp))
             Rule(paper, color = paper.edgeStrong)
             Spacer(Modifier.height(12.dp))
-            QuietAction("Done", paper, onClose, color = paper.inkSoft)
+            QuietAction(t.text(AppTextKey.LabelDone), paper, onClose, color = paper.inkSoft)
         }
     }
 }
@@ -659,8 +668,11 @@ private fun DayPip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val t = language()
     val ink = if (selected) paper.onBlue else paper.inkMid
     val pipShape = RoundedCornerShape(corner)
+    val spoken = day.localizedShortDate()
+    val fileOn = t.text(AppTextKey.CapFileOn, "date" to spoken)
     Column(
         modifier
             .clip(pipShape)
@@ -670,20 +682,20 @@ private fun DayPip(
                 if (selected) paper.blueEdge else paper.edge,
                 pipShape,
             )
-            .semantics { contentDescription = "File on ${spokenDay(day.iso)}" }
-            .tap("File this photograph on that day") { onClick() }
+            .semantics { contentDescription = fileOn }
+            .tap(t.text(AppTextKey.CapFileOnThatDay)) { onClick() }
             .padding(vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Label(
-            if (isToday) LocalTextTranslation.current("today") else day.localizedWeekday(),
+            if (isToday) t.text(AppTextKey.Today) else day.localizedWeekday(),
             paper,
             color = if (selected) ink else paper.inkFaint,
             size = 7.sp,
             tracking = 1.sp,
         )
         Spacer(Modifier.height(3.dp))
-        Label(spokenDay(day.iso), paper, color = ink, size = 10.sp, tracking = 0.6.sp)
+        Label(spoken, paper, color = ink, size = 10.sp, tracking = 0.6.sp)
     }
 }
 
@@ -697,6 +709,7 @@ private fun ShutterRow(
     onImport: () -> Unit,
     onManual: () -> Unit,
 ) {
+    val t = language()
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -704,12 +717,12 @@ private fun ShutterRow(
     ) {
         Box(Modifier.weight(1f)) {
             if (pickerAvailable()) {
-                CaptureSidePill("Library", Glyph.Photograph, paper, camSurface, camEdge, camInk, onImport)
+                CaptureSidePill(t.text(AppTextKey.CapLibrary), Glyph.Photograph, paper, camSurface, camEdge, camInk, onImport)
             }
         }
         Shutter(paper, fire)
         Box(Modifier.weight(1f)) {
-            CaptureSidePill("Manual", Glyph.Edit, paper, camSurface, camEdge, camInk, onManual)
+            CaptureSidePill(t.text(AppTextKey.CapManual), Glyph.Edit, paper, camSurface, camEdge, camInk, onManual)
         }
     }
 }
@@ -761,6 +774,7 @@ private fun ImportPhotoCard(
     onImport: () -> Unit,
 ) {
     if (!pickerAvailable()) return
+    val t = language()
     val cardRadius = Bone.RadiusMedium
     val cardInset = 14.dp
     val thumbRadius = nestedCornerRadius(cardRadius, cardInset)
@@ -774,7 +788,7 @@ private fun ImportPhotoCard(
             .clip(shape)
             .background(camSurface)
             .border(Bone.Hairline, camEdge, shape)
-            .tap("Import receipt photos", onClick = onImport)
+            .tap(t.text(AppTextKey.CapImportReceipts), onClick = onImport)
             .padding(cardInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -790,9 +804,9 @@ private fun ImportPhotoCard(
             TripStockPhoto(7, Modifier.fillMaxSize().clip(RoundedCornerShape(photoRadius)).alpha(0.85f))
         }
         Column(Modifier.weight(1f)) {
-            Body("Import from Library", paper, color = camInk, size = 14.sp, lineHeight = 19.sp)
+            Body(t.text(AppTextKey.CapImportFromLibrary), paper, color = camInk, size = 14.sp, lineHeight = 19.sp)
             Spacer(Modifier.height(2.dp))
-            Body("Add existing receipt photos", paper, color = camSoft, size = 12.sp, lineHeight = 16.sp)
+            Body(t.text(AppTextKey.CapAddExistingReceipts), paper, color = camSoft, size = 12.sp, lineHeight = 16.sp)
         }
         Icon(Glyph.Chevron, paper, size = 15.dp, color = camSoft)
     }
@@ -800,13 +814,14 @@ private fun ImportPhotoCard(
 
 @Composable
 private fun FigureNote(paper: Paper, camSoft: Color, error: String?) {
+    val t = language()
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         error?.let {
             Body(it, paper, color = paper.ink, size = 12.sp, lineHeight = 17.sp, align = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
         }
         Body(
-            "Photograph now · settle the amount later",
+            t.text(AppTextKey.CapPhotographNow),
             paper,
             color = camSoft,
             size = 11.sp,
@@ -825,27 +840,24 @@ private fun FigureNote(paper: Paper, camSoft: Color, error: String?) {
  */
 @Composable
 public fun NoTripForCamera(model: AppModel, paper: Paper, closed: Boolean) {
+    val t = language()
     Column(Modifier.fillMaxSize().background(paper.bg).padding(Bone.Margin)) {
         Spacer(Modifier.height(30.dp))
         Title(
-            if (closed) "This trip is closed." else "No trip is open.",
+            t.text(if (closed) AppTextKey.CapTripClosed else AppTextKey.CapNoTripOpen),
             paper,
             size = 30.sp,
             italic = true,
         )
         Spacer(Modifier.height(12.dp))
         Label(
-            if (closed) {
-                "Its photographs are still here, and its card is still yours."
-            } else {
-                "A photograph needs a journey to belong to."
-            },
+            if (closed) t.text(AppTextKey.CapClosedPhotosStay) else t.text(AppTextKey.CapPhotoNeedsJourney),
             paper,
             color = paper.inkSoft,
             size = 11.sp,
             tracking = 0.4.sp,
         )
         Spacer(Modifier.height(20.dp))
-        com.ariadne.design.PillButton("Open Your Trips", paper) { model.go(com.ariadne.app.Route.Trips) }
+        com.ariadne.design.PillButton(t.text(AppTextKey.CapOpenYourTrips), paper) { model.go(com.ariadne.app.Route.Trips) }
     }
 }

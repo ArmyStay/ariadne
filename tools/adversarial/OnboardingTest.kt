@@ -47,6 +47,7 @@ class OnboardingTest {
         for (language in SetupLanguage.entries) {
             assertTrue(OnboardingCopy.coverage(language.tag) > 0, language.tag)
         }
+        // Twelve: the eleven the picker opened with, and Russian, which the catalogues cover.
         assertEquals(SetupLanguage.entries.size, 12)
         assertTrue(SetupLanguage.of("en") != null, "a stored tag must still resolve")
         assertNull(SetupLanguage.of("th"), "a language the pages cannot draw is not offered")

@@ -26,7 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.Route
 import com.ariadne.app.displayTitle
 import com.ariadne.app.humanDate
@@ -65,6 +67,7 @@ import com.ariadne.design.tap
  */
 @Composable
 public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val days = state.dayCards
     val shown = state.route.let { (it as? Route.Record)?.day } ?: state.today
     val shownCard = days.firstOrNull { it.localDate == shown }
@@ -81,12 +84,12 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         backdrop = { RecordBackdrop(paper) }) { _ ->
         Masthead(
             number = "",
-            eyebrow = state.trip?.displayTitle() ?: "Record",
-            title = "The record",
+            eyebrow = state.trip?.displayTitle() ?: t.text(AppTextKey.RecordEyebrow),
+            title = t.text(AppTextKey.RecordTitle),
             paper = paper,
             // The shutter opened from this day files into this day.
             trailing = if (recordable) {
-                { PageAction("Capture", paper, { model.openCapture(shown) }) }
+                { PageAction(t.text(AppTextKey.RecordCapture), paper, { model.openCapture(shown) }) }
             } else {
                 null
             },
@@ -96,7 +99,7 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
         // The day being read, as type rather than as a label: this is the one
         // place the date needs to be large, because it is what you are looking at.
-        Title(shown?.let { "${it.localizedWeekday()}, ${it.localizedDate()}" } ?: "No day yet", paper, size = 24.sp)
+        Title(shown?.let { "${it.localizedWeekday()}, ${it.localizedDate()}" } ?: t.text(AppTextKey.RecordNoDay), paper, size = 24.sp)
         Spacer(Modifier.height(14.dp))
 
         // The run of days.
@@ -119,25 +122,24 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
             // leaving a control out: the shutter is not offered above, and this
             // page explains why before you go looking for it.
             Body(
-                "This day hasn't happened yet. There is nothing on it — it is the part of " +
-                    "the journey still ahead.",
+                t.text(AppTextKey.RecordFutureDay),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
                 size = 17.sp,
             )
             Spacer(Modifier.height(22.dp))
-            Action("Go to today", paper, { model.openRecord(state.today) })
+            Action(t.text(AppTextKey.RecordGoToday), paper, { model.openRecord(state.today) })
         } else if (captures.isEmpty()) {
             Body(
-                "Nothing kept on this day. An empty day is still part of the trip — it is the one you spent walking.",
+                t.text(AppTextKey.RecordEmptyDay),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
                 size = 17.sp,
             )
             Spacer(Modifier.height(22.dp))
-            Action("Add a photograph", paper, { model.openCapture(shown) })
+            Action(t.text(AppTextKey.RecordAddPhotograph), paper, { model.openCapture(shown) })
         } else {
             captures.forEachIndexed { i, capture ->
                 ReceiptLine(capture, model.titleOf(capture), i, paper) { model.openDetail(capture.id) }
@@ -163,7 +165,7 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
             Rule(paper)
         }
         FigureRow(
-            "Tallied",
+            t.text(AppTextKey.RecordTallied),
             // The "≈" appears exactly when the figure contains money that was
             // converted into it; the note beneath says at which rate's date.
             (if (state.dayRateDates.isEmpty()) "" else "≈ ") +
@@ -188,15 +190,14 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
             }
             val together = state.dayTotalMinor + state.travellerSharesForDay.sumOf { it.baseMinor }
             FigureRow(
-                "With them",
+                t.text(AppTextKey.RecordWithThem),
                 Money.ofMinor(together).formatWithSymbol(CurrencyCode.of(state.dayCurrency)),
                 paper,
                 emphasised = true,
             )
             Spacer(Modifier.height(6.dp))
             Body(
-                "Their lines arrived as a code: confirmed by the person who spent the money, " +
-                    "and quoted here. Nothing about them is in your record or in your card.",
+                t.text(AppTextKey.RecordTheirLines),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
@@ -210,13 +211,7 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         if (waiting > 0) {
             Spacer(Modifier.height(6.dp))
             Body(
-                if (waiting == 1) {
-                    "1 card is still open. Nothing is in the total until you close the day — the " +
-                        "figures above are what the photographs said, not what you have confirmed."
-                } else {
-                    "$waiting cards are still open. Nothing is in the total until you close the day — " +
-                        "the figures above are what the photographs said, not what you have confirmed."
-                },
+                t.count(waiting, AppTextKey.RecordOpenCardsOne, AppTextKey.RecordOpenCardsMany),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
@@ -228,7 +223,7 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         // is the ritual. A closed day has nothing to settle, so the bar goes
         // genuinely inert rather than inviting a tap that leads nowhere.
         Action(
-            "Close day",
+            t.text(AppTextKey.DayCloseDay),
             paper,
             { model.openCloseDay(shown) },
             accent = true,
@@ -236,15 +231,14 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         )
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            QuietAction("Search", paper, { model.go(Route.Search) }, color = paper.inkMid)
-            QuietAction("Trip", paper, { model.go(Route.Trip) }, color = paper.inkMid)
+            QuietAction(t.text(AppTextKey.NavSearchLabel), paper, { model.go(Route.Search) }, color = paper.inkMid)
+            QuietAction(t.text(AppTextKey.RecordTripLink), paper, { model.go(Route.Trip) }, color = paper.inkMid)
         }
 
         Spacer(Modifier.height(20.dp))
         if (tripClosed) {
             Body(
-                "This trip is closed. The record is readable and its card is yours; " +
-                    "nothing can be added to it.",
+                t.text(AppTextKey.RecordTripClosed),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
@@ -253,13 +247,13 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         shownCard?.let { card ->
             if (card.isClosed) {
                 Body(
-                    "This day is closed. Its cards can still be edited from here.",
+                    t.text(AppTextKey.RecordDayClosed),
                     paper,
                     color = paper.inkFaint,
                     size = 12.sp,
                 )
             } else {
-                QuietAction("Close this day", paper, { model.closeDay(shown) }, color = paper.inkMid)
+                QuietAction(t.text(AppTextKey.RecordCloseThisDay), paper, { model.closeDay(shown) }, color = paper.inkMid)
             }
         }
     }
@@ -268,20 +262,21 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 /** One day in the strip: inked when closed, outlined when open. */
 @Composable
 private fun DayTab(card: DayCard, selected: Boolean, paper: Paper, onClick: () -> Unit) {
+    val t = language()
     val border = if (selected) paper.ink else paper.edge
     Column(
         Modifier
             .width(64.dp)
             .border(if (selected) 1.dp else Bone.Hairline, border)
             .background(if (card.isClosed) paper.sunk else paper.bg)
-            .tap("Open this day", onClick = onClick)
+            .tap(t.text(AppTextKey.RecordOpenDay), onClick = onClick)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Numeral(card.localDate.iso.takeLast(2), paper, size = 17.sp, align = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(4.dp))
         Label(
-            monthAbbrev(card.localDate),
+            monthAbbrev(card.localDate.month),
             paper,
             color = if (card.isClosed) paper.inkMid else paper.inkFaint,
         )
@@ -303,7 +298,7 @@ internal fun ReceiptLine(
     onClick: (() -> Unit)?,
 ) {
     Row(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.tap("Open this photograph", onClick = onClick) else Modifier)
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.tap(language().text(AppTextKey.RecordOpenPhotograph), onClick = onClick) else Modifier)
             .padding(vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -352,11 +347,6 @@ internal fun ReceiptLine(
         )
     }
     Rule(paper, color = paper.edge.copy(alpha = 0.7f))
-}
-
-private fun monthAbbrev(day: LocalDay): String = when (day.month) {
-    1 -> "Jan"; 2 -> "Feb"; 3 -> "Mar"; 4 -> "Apr"; 5 -> "May"; 6 -> "Jun"
-    7 -> "Jul"; 8 -> "Aug"; 9 -> "Sep"; 10 -> "Oct"; 11 -> "Nov"; else -> "Dec"
 }
 
 /** Quiet stationery, sized from the viewport; decoration never catches a tap. */

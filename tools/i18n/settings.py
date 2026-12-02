@@ -16,9 +16,9 @@ SETTINGS_KEYS = [
     ("SettingsOff", "Off"),
     ("SettingsInterface", "Interface"),
     ("SettingsExchangeRates", "Exchange Rates"),
-    ("SettingsManualRates", "Manual base rates"),
-    ("SettingsSavedRates", "Saved rates"),
-    ("SettingsNoForeignRates", "No foreign rates pinned yet"),
+    ("SettingsManualRates", "Fixed reference estimates"),
+    ("SettingsSavedRates", "Rates available"),
+    ("SettingsNoForeignRates", "No fixed rate is available for these currencies"),
     ("SettingsEdit", "Edit"),
     ("SettingsHide", "Hide"),
     ("SettingsAlreadyBase", "Everything so far is already in the base currency."),
@@ -72,14 +72,15 @@ SETTINGS_KEYS = [
     ("SettingsCurrencyOtherReceipt", "A receipt in any other code is still read and shown as it is; it simply cannot be a trip's own currency."),
     ("SettingsCurrencyChooseCode", "Choose {code}"),
     ("SettingsAnotherCurrency", "Another currency"),
-    ("SettingsPinnedRateOne", "{count} currency rate pinned locally"),
-    ("SettingsPinnedRateMany", "{count} currency rates pinned locally"),
+    ("SettingsPinnedRateOne", "{count} currency rate available"),
+    ("SettingsPinnedRateMany", "{count} currency rates available"),
     ("SettingsRateNeedTrip", "Open a trip before fetching rates."),
     ("SettingsRateNoForeign", "There are no foreign currencies to fetch rates for."),
     ("SettingsRateFetching", "Fetching rates…"),
     ("SettingsRateFetchFailed", "Rates could not be fetched; saved rates are unchanged."),
     ("SettingsRateSaveFailed", "Rates could not be saved."),
     ("SettingsRatesUpdated", "Rates updated."),
+    ("SettingsRatesFixedEstimates", "Fixed INR-based estimates; no online updates. You can enter a manual correction."),
 ]
 
 LANGUAGES = {
@@ -88,7 +89,7 @@ LANGUAGES = {
         "அமைப்புகள்", "தோற்றம்", "தீம்", "சுயவிவரம் மற்றும் விருப்பங்கள்", "அடையாளம் மற்றும் பணம்",
         "காட்சிப் பெயர்", "பெயரை அமைக்கவும்", "உங்கள் பெயர்", "அனைத்து பயணங்களிலும் செலவுப் புள்ளிவிவரங்களிலும் பகிரப்படும்",
         "பயண அடிப்படை நாணயம்", "தற்போதைய பயணத்தின் மொத்தங்கள்", "மாலை நினைவூட்டல்", "முடக்கு", "இடைமுகம்",
-        "நாணய மாற்று விகிதங்கள்", "கைமுறை அடிப்படை விகிதங்கள்", "சேமித்த விகிதங்கள்", "வெளிநாட்டு விகிதங்கள் எதுவும் சேமிக்கப்படவில்லை",
+        "நாணய மாற்று விகிதங்கள்", "நிலையான குறிப்பு மதிப்பிடல்கள்", "கிடைக்கும் விகிதங்கள்", "இந்த நாணயங்களுக்கு நிலையான விகிதம் கிடைக்கவில்லை",
         "திருத்து", "மறை", "இதுவரை அனைத்தும் அடிப்படை நாணயத்திலேயே உள்ளன.", "இந்த நாணயத்திற்கு விகிதம் இல்லை; மாற்றப்படவில்லை",
         "விகிதம் இல்லை", "{date} தேதியிட்ட விகிதம்", "விகிதத்தை அமை", "மாற்று", "விகிதம்", "அமை", "எண் அல்ல",
         "உள்ளூர் தரவு", "சாதனத்தில் தனிப்பட்டது", "சாதனத்தில் சேமிக்கப்பட்டது", "காப்பகத்தை ஏற்றுமதி செய் (.zip)",
@@ -103,7 +104,7 @@ LANGUAGES = {
     "hi": [
         "सेटिंग्स", "दिखावट", "थीम", "प्रोफ़ाइल और प्राथमिकताएँ", "पहचान और पैसा", "प्रदर्शित नाम", "नाम सेट करें", "आपका नाम",
         "सभी यात्राओं और खर्च के आँकड़ों में साझा", "यात्रा की आधार मुद्रा", "वर्तमान यात्रा के कुल योग", "शाम की याद दिलाना", "बंद",
-        "इंटरफ़ेस", "विनिमय दरें", "मैन्युअल आधार दरें", "सहेजी गई दरें", "कोई विदेशी दर पिन नहीं है", "बदलें", "छिपाएँ",
+        "इंटरफ़ेस", "विनिमय दरें", "निश्चित संदर्भ अनुमान", "उपलब्ध दरें", "इन मुद्राओं के लिए कोई निश्चित दर उपलब्ध नहीं है", "बदलें", "छिपाएँ",
         "अभी तक सब कुछ आधार मुद्रा में है।", "इस मुद्रा की दर उपलब्ध नहीं है; इसे बदला नहीं जा रहा", "दर उपलब्ध नहीं है", "{date} की दर",
         "दर सेट करें", "बदलें", "दर", "सेट करें", "संख्या नहीं", "स्थानीय डेटा", "डिवाइस पर निजी", "डिवाइस पर सहेजा गया",
         "आर्काइव निर्यात करें (.zip)", "अंतिम निदान", "वर्तमान यात्रा", "कोई यात्रा नहीं", "कोई खुली यात्रा नहीं", "यात्रा अवलोकन",
@@ -117,7 +118,7 @@ LANGUAGES = {
     "fr": [
         "Paramètres", "Apparence", "Thème", "Profil et préférences", "Identité et argent", "Nom affiché", "Définir un nom", "Votre nom",
         "Partagé entre tous les voyages et les statistiques de dépenses", "Devise de base du voyage", "Totaux du voyage actuel", "Rappel du soir", "Désactivé",
-        "Interface", "Taux de change", "Taux de base manuels", "Taux enregistrés", "Aucun taux étranger enregistré", "Modifier", "Masquer",
+        "Interface", "Taux de change", "Estimations de référence fixes", "Taux disponibles", "Aucun taux fixe n'est disponible pour ces devises", "Modifier", "Masquer",
         "Tout est déjà dans la devise de base.", "Aucun taux enregistré ; cette devise n'est pas convertie", "Aucun taux enregistré", "Taux du {date}",
         "Définir le taux", "Modifier", "taux", "Définir", "pas un nombre", "Données locales", "Privé sur l'appareil", "Stocké sur l'appareil",
         "Exporter l'archive (.zip)", "Dernier diagnostic", "Voyage actuel", "Aucun voyage", "Aucun voyage ouvert", "Aperçu du voyage",
@@ -131,7 +132,7 @@ LANGUAGES = {
     "de": [
         "Einstellungen", "Erscheinungsbild", "Design", "Profil und Einstellungen", "Identität und Geld", "Anzeigename", "Namen festlegen", "Dein Name",
         "Für alle Reisen und Ausgabenstatistiken gemeinsam genutzt", "Basiswährung der Reise", "Summen der aktuellen Reise", "Abenderinnerung", "Aus",
-        "Oberfläche", "Wechselkurse", "Manuelle Basisraten", "Gespeicherte Kurse", "Noch keine Fremdwährungskurse gespeichert", "Bearbeiten", "Ausblenden",
+        "Oberfläche", "Wechselkurse", "Feste Referenzschätzungen", "Verfügbare Kurse", "Für diese Währungen ist kein fester Kurs verfügbar", "Bearbeiten", "Ausblenden",
         "Bisher ist alles bereits in der Basiswährung.", "Kein Kurs gespeichert; diese Währung wird nicht umgerechnet", "Kein Kurs gespeichert", "Kurs vom {date}",
         "Kurs festlegen", "Ändern", "Kurs", "Festlegen", "keine Zahl", "Lokale Daten", "Privat auf dem Gerät", "Auf dem Gerät gespeichert",
         "Archiv exportieren (.zip)", "Letzte Diagnose", "Aktuelle Reise", "Keine Reise", "Keine offene Reise", "Reiseübersicht", "Abgeschlossene Reisekarte",
@@ -145,7 +146,7 @@ LANGUAGES = {
     "pl": [
         "Ustawienia", "Wygląd", "Motyw", "Profil i preferencje", "Tożsamość i pieniądze", "Wyświetlana nazwa", "Ustaw nazwę", "Twoje imię",
         "Wspólne dla wszystkich podróży i statystyk wydatków", "Waluta bazowa podróży", "Sumy bieżącej podróży", "Wieczorne przypomnienie", "Wył.",
-        "Interfejs", "Kursy walut", "Ręczne kursy bazowe", "Zapisane kursy", "Brak zapisanych kursów walut obcych", "Edytuj", "Ukryj",
+        "Interfejs", "Kursy walut", "Stałe szacunki referencyjne", "Dostępne kursy", "Dla tych walut nie ma dostępnego stałego kursu", "Edytuj", "Ukryj",
         "Dotąd wszystko jest już w walucie bazowej.", "Brak zapisanego kursu; ta waluta nie jest przeliczana", "Brak zapisanego kursu", "Kurs z dnia {date}",
         "Ustaw kurs", "Zmień", "kurs", "Ustaw", "to nie jest liczba", "Dane lokalne", "Prywatne na urządzeniu", "Zapisane na urządzeniu",
         "Eksportuj archiwum (.zip)", "Ostatnia diagnostyka", "Bieżąca podróż", "Brak podróży", "Brak otwartej podróży", "Podgląd podróży",
@@ -159,7 +160,7 @@ LANGUAGES = {
     "es": [
         "Ajustes", "Apariencia", "Tema", "Perfil y preferencias", "Identidad y dinero", "Nombre visible", "Definir nombre", "Tu nombre",
         "Compartido en todos los viajes y estadísticas de gastos", "Moneda base del viaje", "Totales del viaje actual", "Recordatorio nocturno", "Desactivado",
-        "Interfaz", "Tipos de cambio", "Tipos base manuales", "Tipos guardados", "Aún no hay tipos de moneda extranjera guardados", "Editar", "Ocultar",
+        "Interfaz", "Tipos de cambio", "Estimaciones de referencia fijas", "Tipos disponibles", "No hay un tipo fijo disponible para estas monedas", "Editar", "Ocultar",
         "Todo está ya en la moneda base.", "No hay tipo guardado; esta moneda no se convierte", "No hay tipo guardado", "Tipo del {date}",
         "Definir tipo", "Cambiar", "tipo", "Definir", "no es un número", "Datos locales", "Privado en el dispositivo", "Guardado en el dispositivo",
         "Exportar archivo (.zip)", "Último diagnóstico", "Viaje actual", "Sin viajes", "No hay ningún viaje abierto", "Resumen del viaje",
@@ -173,7 +174,7 @@ LANGUAGES = {
     "ko": [
         "설정", "화면", "테마", "프로필 및 환경설정", "신원 및 금액", "표시 이름", "이름 설정", "이름",
         "모든 여행 및 지출 통계에서 공유", "여행 기준 통화", "현재 여행 합계", "저녁 알림", "끔", "인터페이스",
-        "환율", "수동 기준 환율", "저장된 환율", "저장된 외화 환율이 없습니다", "편집", "숨기기", "현재까지 모두 기준 통화입니다.",
+        "환율", "고정 기준 추정치", "제공되는 환율", "이 통화에 사용할 수 있는 고정 환율이 없습니다", "편집", "숨기기", "현재까지 모두 기준 통화입니다.",
         "저장된 환율 없음 · 이 통화는 환산되지 않음", "저장된 환율 없음", "{date} 기준 환율", "환율 설정", "변경", "환율", "설정", "숫자가 아닙니다",
         "로컬 데이터", "기기에 비공개 저장", "기기에 저장됨", "보관 파일 내보내기 (.zip)", "최근 진단", "현재 여행", "여행 없음", "열린 여행 없음",
         "여행 개요", "정산된 여행 카드", "보기", "여행 종료 계속하기", "여행 종료", "정산", "이 여행 삭제", "여행 삭제",
@@ -185,7 +186,7 @@ LANGUAGES = {
     "ja": [
         "設定", "外観", "テーマ", "プロフィールと設定", "プロフィールと通貨", "表示名", "名前を設定", "あなたの名前",
         "すべての旅行と支出統計で共有", "旅行の基準通貨", "現在の旅行の合計", "夜のリマインダー", "オフ", "インターフェース",
-        "為替レート", "手動の基準レート", "保存済みレート", "外貨レートはまだ保存されていません", "編集", "非表示",
+        "為替レート", "固定の参考推定値", "利用可能なレート", "これらの通貨に利用できる固定レートはありません", "編集", "非表示",
         "これまでの金額はすべて基準通貨です。", "レート未登録・この通貨は換算されません", "レート未登録", "{date}時点のレート",
         "レートを設定", "変更", "レート", "設定", "数値ではありません", "ローカルデータ", "端末内で非公開", "端末に保存済み",
         "アーカイブをエクスポート (.zip)", "最後の診断", "現在の旅行", "旅行なし", "開いている旅行はありません", "旅行の概要",
@@ -198,7 +199,7 @@ LANGUAGES = {
     "zh-Hans": [
         "设置", "外观", "主题", "个人资料与偏好", "身份与金额", "显示名称", "设置名称", "你的姓名",
         "在所有行程和支出统计中共享", "行程基准货币", "当前行程总额", "晚间提醒", "关闭", "界面",
-        "汇率", "手动基准汇率", "已保存汇率", "尚未固定外币汇率", "编辑", "隐藏", "目前所有金额均为基准货币。",
+        "汇率", "固定参考估算", "可用汇率", "这些货币没有可用的固定汇率", "编辑", "隐藏", "目前所有金额均为基准货币。",
         "没有已保存汇率；此货币不会换算", "没有已保存汇率", "{date}的汇率", "设置汇率", "更改", "汇率", "设置", "不是数字",
         "本地数据", "仅保存在设备上", "已存储在设备上", "导出档案 (.zip)", "最近诊断", "当前行程", "没有行程", "没有打开的行程",
         "行程概览", "已结算行程卡片", "查看", "继续结束行程", "结束行程", "结算", "删除此行程", "删除行程",
@@ -210,7 +211,7 @@ LANGUAGES = {
     "ar": [
         "الإعدادات", "المظهر", "السمة", "الملف الشخصي والتفضيلات", "الهوية والمال", "اسم العرض", "تعيين الاسم", "اسمك",
         "مشتركة بين كل الرحلات وإحصاءات الإنفاق", "عملة الرحلة الأساسية", "إجماليات الرحلة الحالية", "تذكير المساء", "إيقاف", "الواجهة",
-        "أسعار الصرف", "أسعار أساسية يدوية", "الأسعار المحفوظة", "لم تُثبّت أسعار لعملات أجنبية بعد", "تعديل", "إخفاء",
+        "أسعار الصرف", "تقديرات مرجعية ثابتة", "الأسعار المتاحة", "لا يوجد سعر ثابت متاح لهذه العملات", "تعديل", "إخفاء",
         "كل ما سبق بالعملة الأساسية بالفعل.", "لا يوجد سعر محفوظ؛ لن تُحوّل هذه العملة", "لا يوجد سعر محفوظ", "السعر بتاريخ {date}",
         "تعيين السعر", "تغيير", "السعر", "تعيين", "ليس رقماً", "البيانات المحلية", "خاصة على الجهاز", "مخزّنة على الجهاز",
         "تصدير الأرشيف (.zip)", "آخر تشخيص", "الرحلة الحالية", "لا توجد رحلة", "لا توجد رحلة مفتوحة", "نظرة عامة على الرحلة",
@@ -223,7 +224,7 @@ LANGUAGES = {
     "ru": [
         "Настройки", "Внешний вид", "Тема", "Профиль и настройки", "Личные данные и деньги", "Отображаемое имя", "Задать имя", "Ваше имя",
         "Общие для всех поездок и статистики расходов", "Базовая валюта поездки", "Итоги текущей поездки", "Вечернее напоминание", "Выкл.",
-        "Интерфейс", "Курсы валют", "Ручные базовые курсы", "Сохранённые курсы", "Иностранные курсы ещё не закреплены", "Изменить", "Скрыть",
+        "Интерфейс", "Курсы валют", "Фиксированные справочные оценки", "Доступные курсы", "Для этих валют нет фиксированного курса", "Изменить", "Скрыть",
         "Пока всё уже указано в базовой валюте.", "Курс не сохранён; эта валюта не пересчитывается", "Курс не сохранён", "Курс на {date}",
         "Задать курс", "Изменить", "курс", "Задать", "не число", "Локальные данные", "Приватно на устройстве", "Хранится на устройстве",
         "Экспортировать архив (.zip)", "Последняя диагностика", "Текущая поездка", "Нет поездок", "Нет открытой поездки", "Обзор поездки",
@@ -242,17 +243,17 @@ LANGUAGES["ar"][-2] = "رحلة واحدة ({count}) · {entries} مدخلات �
 
 RATE_STATUS = {
     "en": ["{count} currency rate pinned locally", "{count} currency rates pinned locally", "Open a trip before fetching rates.", "There are no foreign currencies to fetch rates for.", "Fetching rates…", "Rates could not be fetched; saved rates are unchanged.", "Rates could not be saved.", "Rates updated."],
-    "ta": ["{count} நாணய விகிதம் சாதனத்தில் சேமிக்கப்பட்டது", "{count} நாணய விகிதங்கள் சாதனத்தில் சேமிக்கப்பட்டன", "விகிதங்களைப் பெற முதலில் ஒரு பயணத்தைத் திறக்கவும்.", "பெறுவதற்கு வெளிநாட்டு நாணயங்கள் இல்லை.", "விகிதங்கள் பெறப்படுகின்றன…", "விகிதங்களைப் பெற முடியவில்லை; சேமித்தவை மாற்றப்படவில்லை.", "விகிதங்களைச் சேமிக்க முடியவில்லை.", "விகிதங்கள் புதுப்பிக்கப்பட்டன."],
-    "hi": ["{count} मुद्रा दर डिवाइस पर पिन की गई", "{count} मुद्रा दरें डिवाइस पर पिन की गईं", "दरें पाने से पहले कोई यात्रा खोलें।", "दर पाने के लिए कोई विदेशी मुद्रा नहीं है।", "दरें प्राप्त हो रही हैं…", "दरें नहीं मिल सकीं; सहेजी गई दरें वैसी ही हैं।", "दरें सहेजी नहीं जा सकीं।", "दरें अपडेट की गईं."],
-    "fr": ["{count} taux de change enregistré localement", "{count} taux de change enregistrés localement", "Ouvrez un voyage avant de récupérer les taux.", "Aucune devise étrangère à récupérer.", "Récupération des taux…", "Impossible de récupérer les taux ; les taux enregistrés restent inchangés.", "Impossible d'enregistrer les taux.", "Taux mis à jour."],
-    "de": ["{count} Wechselkurs lokal gespeichert", "{count} Wechselkurse lokal gespeichert", "Öffne eine Reise, bevor du Kurse abrufst.", "Es gibt keine Fremdwährungen, für die Kurse abgerufen werden können.", "Kurse werden abgerufen …", "Kurse konnten nicht abgerufen werden; gespeicherte Kurse bleiben unverändert.", "Kurse konnten nicht gespeichert werden.", "Kurse aktualisiert."],
-    "pl": ["{count} kurs zapisany lokalnie", "{count} kursy zapisane lokalnie", "Otwórz podróż przed pobraniem kursów.", "Brak obcych walut do pobrania kursów.", "Pobieranie kursów…", "Nie udało się pobrać kursów; zapisane kursy pozostały bez zmian.", "Nie udało się zapisać kursów.", "Zaktualizowano kursy."],
-    "es": ["{count} tipo de cambio guardado localmente", "{count} tipos de cambio guardados localmente", "Abre un viaje antes de obtener los tipos.", "No hay monedas extranjeras para consultar.", "Obteniendo tipos…", "No se pudieron obtener los tipos; los guardados no han cambiado.", "No se pudieron guardar los tipos.", "Tipos actualizados."],
-    "ko": ["환율 {count}개를 기기에 고정함", "환율 {count}개를 기기에 고정함", "환율을 가져오기 전에 여행을 여세요.", "가져올 외화가 없습니다.", "환율을 가져오는 중…", "환율을 가져오지 못했습니다. 저장된 환율은 그대로입니다.", "환율을 저장하지 못했습니다.", "환율을 업데이트했습니다."],
-    "ja": ["為替レート{count}件を端末に保存", "為替レート{count}件を端末に保存", "レート取得の前に旅行を開いてください。", "取得する外貨がありません。", "レートを取得中…", "レートを取得できませんでした。保存済みのレートは変更されていません。", "レートを保存できませんでした。", "レートを更新しました。"],
-    "zh-Hans": ["已在本地固定 {count} 个汇率", "已在本地固定 {count} 个汇率", "请先打开一个行程再获取汇率。", "没有需要获取汇率的外币。", "正在获取汇率…", "无法获取汇率；已保存的汇率未更改。", "无法保存汇率。", "汇率已更新。"],
-    "ar": ["تم تثبيت سعر عملة واحد محلياً ({count})", "تم تثبيت {count} أسعار عملات محلياً", "افتح رحلة قبل جلب الأسعار.", "لا توجد عملات أجنبية لجلب أسعارها.", "جارٍ جلب الأسعار…", "تعذّر جلب الأسعار؛ لم تتغير الأسعار المحفوظة.", "تعذّر حفظ الأسعار.", "تم تحديث الأسعار."],
-    "ru": ["{count} валютный курс сохранён локально", "{count} валютных курсов сохранено локально", "Откройте поездку, прежде чем загружать курсы.", "Нет иностранных валют для загрузки курсов.", "Загрузка курсов…", "Не удалось получить курсы; сохранённые курсы не изменены.", "Не удалось сохранить курсы.", "Курсы обновлены."],
+    "ta": ["{count} நாணய விகிதம் கிடைக்கிறது", "{count} நாணய விகிதங்கள் கிடைக்கின்றன", "விகிதங்களைப் பெற முதலில் ஒரு பயணத்தைத் திறக்கவும்.", "பெறுவதற்கு வெளிநாட்டு நாணயங்கள் இல்லை.", "விகிதங்கள் பெறப்படுகின்றன…", "விகிதங்களைப் பெற முடியவில்லை; சேமித்தவை மாற்றப்படவில்லை.", "விகிதங்களைச் சேமிக்க முடியவில்லை.", "விகிதங்கள் புதுப்பிக்கப்பட்டன.", "INR அடிப்படையிலான நிலையான மதிப்பிடல்கள்; ஆன்லைன் புதுப்பிப்புகள் இல்லை. நீங்கள் கைமுறைத் திருத்தத்தை உள்ளிடலாம்."],
+    "hi": ["{count} मुद्रा दर उपलब्ध", "{count} मुद्रा दरें उपलब्ध", "दरें पाने से पहले कोई यात्रा खोलें।", "दर पाने के लिए कोई विदेशी मुद्रा नहीं है।", "दरें प्राप्त हो रही हैं…", "दरें नहीं मिल सकीं; सहेजी गई दरें वैसी ही हैं।", "दरें सहेजी नहीं जा सकीं।", "दरें अपडेट की गईं.", "INR-आधारित निश्चित अनुमान; कोई ऑनलाइन अपडेट नहीं। आप मैनुअल सुधार दर्ज कर सकते हैं।"],
+    "fr": ["{count} taux de change disponible", "{count} taux de change disponibles", "Ouvrez un voyage avant de récupérer les taux.", "Aucune devise étrangère à récupérer.", "Récupération des taux…", "Impossible de récupérer les taux ; les taux enregistrés restent inchangés.", "Impossible d'enregistrer les taux.", "Taux mis à jour.", "Estimations fixes basées sur l'INR ; aucune mise à jour en ligne. Vous pouvez saisir une correction manuelle."],
+    "de": ["{count} Wechselkurs verfügbar", "{count} Wechselkurse verfügbar", "Öffne eine Reise, bevor du Kurse abrufst.", "Es gibt keine Fremdwährungen, für die Kurse abgerufen werden können.", "Kurse werden abgerufen …", "Kurse konnten nicht abgerufen werden; gespeicherte Kurse bleiben unverändert.", "Kurse konnten nicht gespeichert werden.", "Kurse aktualisiert.", "Feste, auf INR basierende Schätzungen; keine Online-Updates. Sie können eine manuelle Korrektur eingeben."],
+    "pl": ["{count} kurs waluty dostępny", "{count} kursy walut dostępne", "Otwórz podróż przed pobraniem kursów.", "Brak obcych walut do pobrania kursów.", "Pobieranie kursów…", "Nie udało się pobrać kursów; zapisane kursy pozostały bez zmian.", "Nie udało się zapisać kursów.", "Zaktualizowano kursy.", "Stałe szacunki oparte na INR; bez aktualizacji online. Możesz wprowadzić ręczną korektę."],
+    "es": ["{count} tipo de cambio disponible", "{count} tipos de cambio disponibles", "Abre un viaje antes de obtener los tipos.", "No hay monedas extranjeras para consultar.", "Obteniendo tipos…", "No se pudieron obtener los tipos; los guardados no han cambiado.", "No se pudieron guardar los tipos.", "Tipos actualizados.", "Estimaciones fijas basadas en INR; sin actualizaciones en línea. Puedes introducir una corrección manual."],
+    "ko": ["{count}개 통화 환율 이용 가능", "{count}개 통화 환율 이용 가능", "환율을 가져오기 전에 여행을 여세요.", "가져올 외화가 없습니다.", "환율을 가져오는 중…", "환율을 가져오지 못했습니다. 저장된 환율은 그대로입니다.", "환율을 저장하지 못했습니다.", "환율을 업데이트했습니다.", "INR 기준 고정 추정치이며 온라인 업데이트가 없습니다. 직접 수정값을 입력할 수 있습니다."],
+    "ja": ["{count}件の通貨レートが利用可能", "{count}件の通貨レートが利用可能", "レート取得の前に旅行を開いてください。", "取得する外貨がありません。", "レートを取得中…", "レートを取得できませんでした。保存済みのレートは変更されていません。", "レートを保存できませんでした。", "レートを更新しました。", "INR基準の固定推定値です。オンライン更新はありません。手動で修正値を入力できます。"],
+    "zh-Hans": ["{count} 个货币汇率可用", "{count} 个货币汇率可用", "请先打开一个行程再获取汇率。", "没有需要获取汇率的外币。", "正在获取汇率…", "无法获取汇率；已保存的汇率未更改。", "无法保存汇率。", "汇率已更新。", "基于 INR 的固定估算；不在线更新。你可以输入手动修正值。"],
+    "ar": ["{count} سعر صرف متاح", "{count} أسعار صرف متاحة", "افتح رحلة قبل جلب الأسعار.", "لا توجد عملات أجنبية لجلب أسعارها.", "جارٍ جلب الأسعار…", "تعذّر جلب الأسعار؛ لم تتغير الأسعار المحفوظة.", "تعذّر حفظ الأسعار.", "تم تحديث الأسعار.", "تقديرات ثابتة مبنية على INR؛ لا تحديثات عبر الإنترنت. يمكنك إدخال تصحيح يدوي."],
+    "ru": ["Доступен {count} курс валюты", "Доступно курсов валют: {count}", "Откройте поездку, прежде чем загружать курсы.", "Нет иностранных валют для загрузки курсов.", "Загрузка курсов…", "Не удалось получить курсы; сохранённые курсы не изменены.", "Не удалось сохранить курсы.", "Курсы обновлены.", "Фиксированные оценки на основе INR; без онлайн-обновлений. Можно ввести ручную поправку."],
 }
 CURRENCY_PICKER = {
     "en": [],
