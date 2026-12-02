@@ -133,7 +133,7 @@ internal object BrowserPhotoFiles : PhotoFiles {
 internal object BrowserPhotoImageRenderer : PhotoImageRenderer {
 
     @Composable
-    override fun Render(photoPath: String, modifier: Modifier, onMissing: () -> Unit) {
+    override fun Render(photoPath: String, modifier: Modifier) {
         val rev = BrowserPhotoFiles.revision
         var loadedBytes by remember(photoPath, rev) { mutableStateOf(BrowserPhotoFiles.bytes(photoPath)) }
         LaunchedEffect(photoPath, rev) {
@@ -146,10 +146,6 @@ internal object BrowserPhotoImageRenderer : PhotoImageRenderer {
                 runCatching { bytes.decodeToImageBitmap() }.getOrNull()
             }
         }
-        // IndexedDB can lose a stored photograph (a cleared site, a refused persist()) long
-        // after its row was written. An empty frame would look like a bug in the app; the
-        // callback is what lets the page say "the photograph is missing" instead.
-        LaunchedEffect(photoPath, bitmap) { if (bitmap == null) onMissing() }
         bitmap?.let {
             Image(
                 bitmap = it,
