@@ -63,7 +63,7 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
   "$ROOT"/core/model/src/commonTest/kotlin/com/ariadne/model/{LocalIntelligenceTest,CaptureIntegrityTest,SettlingTest}.kt \
   "$ROOT"/core/fx/src/commonTest/kotlin/com/ariadne/fx/TripSummaryTest.kt \
   "$ROOT"/core/queue/src/commonTest/kotlin/com/ariadne/queue/QueueStateMachineTest.kt \
-  "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/{DesktopOcr,ImageSecurity,DesktopPhotoLoader,DesktopRateSource}.kt \
+  "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/{DesktopOcr,ImageSecurity,DesktopPhotoLoader}.kt \
   "$ROOT"/app/desktop/src/jvmTest/kotlin/com/ariadne/desktop/{DesktopOcrProcessTest,DesktopPhotoImageLoaderTest}.kt \
   -d "$OUT/classes"
 # A hard process deadline catches even a non-cooperative parser/worker hang.

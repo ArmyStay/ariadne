@@ -74,12 +74,6 @@ SETTINGS_KEYS = [
     ("SettingsAnotherCurrency", "Another currency"),
     ("SettingsPinnedRateOne", "{count} currency rate available"),
     ("SettingsPinnedRateMany", "{count} currency rates available"),
-    ("SettingsRateNeedTrip", "Open a trip before fetching rates."),
-    ("SettingsRateNoForeign", "There are no foreign currencies to fetch rates for."),
-    ("SettingsRateFetching", "Fetching rates…"),
-    ("SettingsRateFetchFailed", "Rates could not be fetched; saved rates are unchanged."),
-    ("SettingsRateSaveFailed", "Rates could not be saved."),
-    ("SettingsRatesUpdated", "Rates updated."),
     ("SettingsRatesFixedEstimates", "Fixed INR-based estimates; no online updates. You can enter a manual correction."),
 ]
 
@@ -242,18 +236,18 @@ LANGUAGES = {
 LANGUAGES["ar"][-2] = "رحلة واحدة ({count}) · {entries} مدخلات حالية"
 
 RATE_STATUS = {
-    "en": ["{count} currency rate pinned locally", "{count} currency rates pinned locally", "Open a trip before fetching rates.", "There are no foreign currencies to fetch rates for.", "Fetching rates…", "Rates could not be fetched; saved rates are unchanged.", "Rates could not be saved.", "Rates updated."],
-    "ta": ["{count} நாணய விகிதம் கிடைக்கிறது", "{count} நாணய விகிதங்கள் கிடைக்கின்றன", "விகிதங்களைப் பெற முதலில் ஒரு பயணத்தைத் திறக்கவும்.", "பெறுவதற்கு வெளிநாட்டு நாணயங்கள் இல்லை.", "விகிதங்கள் பெறப்படுகின்றன…", "விகிதங்களைப் பெற முடியவில்லை; சேமித்தவை மாற்றப்படவில்லை.", "விகிதங்களைச் சேமிக்க முடியவில்லை.", "விகிதங்கள் புதுப்பிக்கப்பட்டன.", "INR அடிப்படையிலான நிலையான மதிப்பிடல்கள்; ஆன்லைன் புதுப்பிப்புகள் இல்லை. நீங்கள் கைமுறைத் திருத்தத்தை உள்ளிடலாம்."],
-    "hi": ["{count} मुद्रा दर उपलब्ध", "{count} मुद्रा दरें उपलब्ध", "दरें पाने से पहले कोई यात्रा खोलें।", "दर पाने के लिए कोई विदेशी मुद्रा नहीं है।", "दरें प्राप्त हो रही हैं…", "दरें नहीं मिल सकीं; सहेजी गई दरें वैसी ही हैं।", "दरें सहेजी नहीं जा सकीं।", "दरें अपडेट की गईं.", "INR-आधारित निश्चित अनुमान; कोई ऑनलाइन अपडेट नहीं। आप मैनुअल सुधार दर्ज कर सकते हैं।"],
-    "fr": ["{count} taux de change disponible", "{count} taux de change disponibles", "Ouvrez un voyage avant de récupérer les taux.", "Aucune devise étrangère à récupérer.", "Récupération des taux…", "Impossible de récupérer les taux ; les taux enregistrés restent inchangés.", "Impossible d'enregistrer les taux.", "Taux mis à jour.", "Estimations fixes basées sur l'INR ; aucune mise à jour en ligne. Vous pouvez saisir une correction manuelle."],
-    "de": ["{count} Wechselkurs verfügbar", "{count} Wechselkurse verfügbar", "Öffne eine Reise, bevor du Kurse abrufst.", "Es gibt keine Fremdwährungen, für die Kurse abgerufen werden können.", "Kurse werden abgerufen …", "Kurse konnten nicht abgerufen werden; gespeicherte Kurse bleiben unverändert.", "Kurse konnten nicht gespeichert werden.", "Kurse aktualisiert.", "Feste, auf INR basierende Schätzungen; keine Online-Updates. Sie können eine manuelle Korrektur eingeben."],
-    "pl": ["{count} kurs waluty dostępny", "{count} kursy walut dostępne", "Otwórz podróż przed pobraniem kursów.", "Brak obcych walut do pobrania kursów.", "Pobieranie kursów…", "Nie udało się pobrać kursów; zapisane kursy pozostały bez zmian.", "Nie udało się zapisać kursów.", "Zaktualizowano kursy.", "Stałe szacunki oparte na INR; bez aktualizacji online. Możesz wprowadzić ręczną korektę."],
-    "es": ["{count} tipo de cambio disponible", "{count} tipos de cambio disponibles", "Abre un viaje antes de obtener los tipos.", "No hay monedas extranjeras para consultar.", "Obteniendo tipos…", "No se pudieron obtener los tipos; los guardados no han cambiado.", "No se pudieron guardar los tipos.", "Tipos actualizados.", "Estimaciones fijas basadas en INR; sin actualizaciones en línea. Puedes introducir una corrección manual."],
-    "ko": ["{count}개 통화 환율 이용 가능", "{count}개 통화 환율 이용 가능", "환율을 가져오기 전에 여행을 여세요.", "가져올 외화가 없습니다.", "환율을 가져오는 중…", "환율을 가져오지 못했습니다. 저장된 환율은 그대로입니다.", "환율을 저장하지 못했습니다.", "환율을 업데이트했습니다.", "INR 기준 고정 추정치이며 온라인 업데이트가 없습니다. 직접 수정값을 입력할 수 있습니다."],
-    "ja": ["{count}件の通貨レートが利用可能", "{count}件の通貨レートが利用可能", "レート取得の前に旅行を開いてください。", "取得する外貨がありません。", "レートを取得中…", "レートを取得できませんでした。保存済みのレートは変更されていません。", "レートを保存できませんでした。", "レートを更新しました。", "INR基準の固定推定値です。オンライン更新はありません。手動で修正値を入力できます。"],
-    "zh-Hans": ["{count} 个货币汇率可用", "{count} 个货币汇率可用", "请先打开一个行程再获取汇率。", "没有需要获取汇率的外币。", "正在获取汇率…", "无法获取汇率；已保存的汇率未更改。", "无法保存汇率。", "汇率已更新。", "基于 INR 的固定估算；不在线更新。你可以输入手动修正值。"],
-    "ar": ["{count} سعر صرف متاح", "{count} أسعار صرف متاحة", "افتح رحلة قبل جلب الأسعار.", "لا توجد عملات أجنبية لجلب أسعارها.", "جارٍ جلب الأسعار…", "تعذّر جلب الأسعار؛ لم تتغير الأسعار المحفوظة.", "تعذّر حفظ الأسعار.", "تم تحديث الأسعار.", "تقديرات ثابتة مبنية على INR؛ لا تحديثات عبر الإنترنت. يمكنك إدخال تصحيح يدوي."],
-    "ru": ["Доступен {count} курс валюты", "Доступно курсов валют: {count}", "Откройте поездку, прежде чем загружать курсы.", "Нет иностранных валют для загрузки курсов.", "Загрузка курсов…", "Не удалось получить курсы; сохранённые курсы не изменены.", "Не удалось сохранить курсы.", "Курсы обновлены.", "Фиксированные оценки на основе INR; без онлайн-обновлений. Можно ввести ручную поправку."],
+    "en": ["{count} currency rate pinned locally", "{count} currency rates pinned locally"],
+    "ta": ["{count} நாணய விகிதம் கிடைக்கிறது", "{count} நாணய விகிதங்கள் கிடைக்கின்றன", "INR அடிப்படையிலான நிலையான மதிப்பிடல்கள்; ஆன்லைன் புதுப்பிப்புகள் இல்லை. நீங்கள் கைமுறைத் திருத்தத்தை உள்ளிடலாம்."],
+    "hi": ["{count} मुद्रा दर उपलब्ध", "{count} मुद्रा दरें उपलब्ध", "INR-आधारित निश्चित अनुमान; कोई ऑनलाइन अपडेट नहीं। आप मैनुअल सुधार दर्ज कर सकते हैं।"],
+    "fr": ["{count} taux de change disponible", "{count} taux de change disponibles", "Estimations fixes basées sur l'INR ; aucune mise à jour en ligne. Vous pouvez saisir une correction manuelle."],
+    "de": ["{count} Wechselkurs verfügbar", "{count} Wechselkurse verfügbar", "Feste, auf INR basierende Schätzungen; keine Online-Updates. Sie können eine manuelle Korrektur eingeben."],
+    "pl": ["{count} kurs waluty dostępny", "{count} kursy walut dostępne", "Stałe szacunki oparte na INR; bez aktualizacji online. Możesz wprowadzić ręczną korektę."],
+    "es": ["{count} tipo de cambio disponible", "{count} tipos de cambio disponibles", "Estimaciones fijas basadas en INR; sin actualizaciones en línea. Puedes introducir una corrección manual."],
+    "ko": ["{count}개 통화 환율 이용 가능", "{count}개 통화 환율 이용 가능", "INR 기준 고정 추정치이며 온라인 업데이트가 없습니다. 직접 수정값을 입력할 수 있습니다."],
+    "ja": ["{count}件の通貨レートが利用可能", "{count}件の通貨レートが利用可能", "INR基準の固定推定値です。オンライン更新はありません。手動で修正値を入力できます。"],
+    "zh-Hans": ["{count} 个货币汇率可用", "{count} 个货币汇率可用", "基于 INR 的固定估算；不在线更新。你可以输入手动修正值。"],
+    "ar": ["{count} سعر صرف متاح", "{count} أسعار صرف متاحة", "تقديرات ثابتة مبنية على INR؛ لا تحديثات عبر الإنترنت. يمكنك إدخال تصحيح يدوي."],
+    "ru": ["Доступен {count} курс валюты", "Доступно курсов валют: {count}", "Фиксированные оценки на основе INR; без онлайн-обновлений. Можно ввести ручную поправку."],
 }
 CURRENCY_PICKER = {
     "en": [],

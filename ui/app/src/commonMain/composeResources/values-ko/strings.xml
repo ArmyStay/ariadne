@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">예정</string>
+    <string name="waiting" formatted="false">대기 중</string>
+    <string name="waiting_count" formatted="false">{count}건 대기</string>
+    <string name="kept" formatted="false">보관함</string>
+    <string name="open" formatted="false">진행 중</string>
+    <string name="closed" formatted="false">종료됨</string>
+    <string name="today" formatted="false">오늘</string>
+    <string name="days" formatted="false">일</string>
+    <string name="day_count" formatted="false">{count}일</string>
+    <string name="this_trip" formatted="false">이 여행</string>
+    <string name="all_trips" formatted="false">모든 여행</string>
+    <string name="no_rate_here" formatted="false">아직 집 통화 환산 없음</string>
+    <string name="spent_so_far" formatted="false">지금까지 지출</string>
+    <string name="trip_total" formatted="false">여행 총액</string>
+    <string name="something_went_wrong" formatted="false">문제가 발생했습니다. 다시 시도해 주세요.</string>
+    <string name="nothing_kept_yet" formatted="false">아직 보관한 것이 없음</string>
+    <string name="nothing_kept_today" formatted="false">오늘은 보관한 것 없음</string>
+    <string name="rail_closed_days" formatted="false">{count}일 종료</string>
+    <string name="day_closed_nothing" formatted="false">종료된 날 · 보관 없음</string>
+    <string name="day_closed_kept" formatted="false">종료된 날 · {count}건 보관</string>
+    <string name="day_kept_waiting" formatted="false">{kept}건 보관 · {waiting}건 대기</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept}건 보관 · 대기 없음</string>
+    <string name="home_somewhere_new" formatted="false">어딘가 새로운 곳</string>
+    <string name="home_choose_trip" formatted="false">여행 고르기</string>
+    <string name="home_tagline" formatted="false">계획 · 기록 · 지출</string>
+    <string name="home_create_trip" formatted="false">여행 만들기</string>
+    <string name="home_open_register" formatted="false">여행 목록 열기</string>
+    <string name="home_no_trips_body" formatted="false">첫날부터 마지막 날까지의 여행. 지금은 사진, 저녁에는 숫자.</string>
+    <string name="home_all_trips_closed_body" formatted="false">이 기기의 모든 여행이 종료되었습니다. 목록에서 하나를 열거나 새로 시작하세요.</string>
+    <string name="home_trip_closed_body" formatted="false">이 여행은 종료되었습니다. 새로 기록할 수 없으며 기록과 카드는 그대로 남습니다.</string>
+    <string name="home_see_card" formatted="false">카드 보기</string>
+    <string name="home_the_register" formatted="false">목록</string>
+    <string name="home_trip_not_started" formatted="false">여행이 아직 시작되지 않음</string>
+    <string name="home_day_of_trip" formatted="false">{total}일 중 {day}일</string>
+    <string name="home_trip_days" formatted="false">{count}일</string>
+    <string name="home_add_manually" formatted="false">경비 직접 추가</string>
+    <string name="home_voice_note" formatted="false">음성 메모</string>
+    <string name="home_voice_hint" formatted="false">입력하는 대신 말로 경비를 남기세요</string>
+    <string name="home_the_trip" formatted="false">여행</string>
+    <string name="home_trips_row" formatted="false">여행</string>
+    <string name="home_register_count" formatted="false">목록에 {count}개</string>
+    <string name="home_the_register_lower" formatted="false">목록</string>
+    <string name="home_days_closed" formatted="false">{total}일 중 {closed}일 종료</string>
+    <string name="home_the_record" formatted="false">기록</string>
+    <string name="home_nothing_kept_today" formatted="false">오늘은 보관한 것 없음</string>
+    <string name="home_kept_today" formatted="false">오늘 {count}건 보관</string>
+    <string name="home_search_what_you_kept" formatted="false">보관한 것에서 검색</string>
+    <string name="home_search_caption" formatted="false">가게, 금액, 날짜로</string>
+    <string name="home_recent_entries" formatted="false">최근 기록</string>
+    <string name="home_across_this_trip" formatted="false">이 여행 전체</string>
+    <string name="home_no_entries_body" formatted="false">아직 기록된 경비가 없습니다. 아래 셔터를 눌러 영수증을 찍거나 위에서 경비를 직접 추가하세요.</string>
+    <string name="home_open_this_photograph" formatted="false">이 사진 열기</string>
+    <string name="home_open_photo_named" formatted="false">{title}, {date} 열기</string>
+    <string name="home_privacy_line" formatted="false">계정 없음. 동기화 없음. 기록은 여기에 남습니다.</string>
+    <string name="home_budget_line" formatted="false">{total} 예산 중 · {rest} 남음</string>
+    <string name="home_budget_over" formatted="false">{total} 예산 중 · {over} 초과</string>
+    <string name="home_day_count" formatted="false">이 날 {count}건</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} 기준</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">저장된 환율 없음 {count}건</string>
+    <string name="timeline_title" formatted="false">타임라인</string>
+    <string name="timeline_lede" formatted="false">여행과 그 안의 하루하루.</string>
+    <string name="timeline_run_of_days" formatted="false">날들의 흐름으로 본 여행</string>
+    <string name="timeline_open" formatted="false">진행 중</string>
+    <string name="timeline_no_days_body" formatted="false">날짜가 없는 여행에는 날이 없습니다.</string>
+    <string name="timeline_start_trip" formatted="false">여행 시작</string>
+    <string name="timeline_upcoming" formatted="false">예정 · {count}일</string>
+    <string name="timeline_days_closed" formatted="false">{total}일 중 {closed}일 종료</string>
+    <string name="timeline_progress" formatted="false">{total}일 중 {day}일 · {counted}건 집계 · {closed}일 종료</string>
+    <string name="timeline_calendar" formatted="false">{label}. 달력 진행률.</string>
+    <string name="timeline_days_heading" formatted="false">일</string>
+    <string name="timeline_trip_ended" formatted="false">이 여행은 끝났습니다</string>
+    <string name="stats_insights" formatted="false">인사이트</string>
+    <string name="stats_spending" formatted="false">지출</string>
+    <string name="stats_every_trip_on_device" formatted="false">이 기기의 모든 여행 · {currency}</string>
+    <string name="stats_loading" formatted="false">지출을 불러오는 중…</string>
+    <string name="stats_switch_to_all" formatted="false">모든 여행으로 전환</string>
+    <string name="stats_switch_to_this" formatted="false">이 여행으로 전환</string>
+    <string name="stats_busiest_day" formatted="false">가장 바빴던 날</string>
+    <string name="stats_no_day_with_figure" formatted="false">아직 금액이 있는 날 없음</string>
+    <string name="stats_on_day" formatted="false">{day}에 {amount}</string>
+    <string name="stats_largest_expense" formatted="false">가장 큰 지출</string>
+    <string name="stats_days_in_view" formatted="false">이 보기의 일수</string>
+    <string name="stats_trips_on_device" formatted="false">기기의 여행</string>
+    <string name="stats_days_with_spending" formatted="false">지출이 있는 날</string>
+    <string name="stats_of_total_days" formatted="false">{total}일 중 {withSpend}일</string>
+    <string name="stats_export" formatted="false">내보내기</string>
+    <string name="stats_a_local_copy" formatted="false">로컬 사본</string>
+    <string name="stats_keep_a_copy" formatted="false">이 기록의 사본 보관</string>
+    <string name="stats_export_body" formatted="false">이 기기의 모든 여행, 영수증 사진, 환율의 ZIP 보관 파일입니다. 암호화되지 않으며, 어딘가에 저장할 때만 밖으로 나갑니다.</string>
+    <string name="stats_export_archive" formatted="false">보관 파일 내보내기</string>
+    <string name="stats_restore" formatted="false">복원</string>
+    <string name="stats_no_finished_body" formatted="false">아직 확정된 경비가 없습니다. 아무 여행에서나 경비를 확정하면 지출 내역이 여기에 나타납니다.</string>
+    <string name="stats_all_time_total" formatted="false">전체 기간 총액</string>
+    <string name="stats_period_total" formatted="false">기간 총액</string>
+    <string name="stats_daily_pace" formatted="false">하루 평균</string>
+    <string name="stats_over_one_day" formatted="false">이 기간의 1일 기준</string>
+    <string name="stats_over_days" formatted="false">이 기간 {count}일 기준</string>
+    <string name="stats_photos_no_amount_one" formatted="false">금액이 없는 사진 1장</string>
+    <string name="stats_photos_no_amount_many" formatted="false">금액이 없는 사진 {count}장</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">기록에서 빠진 것은 없습니다. 금액만 아직 적히지 않았습니다.</string>
+    <string name="stats_add_amount" formatted="false">금액 추가</string>
+    <string name="stats_rate_one" formatted="false">환율이 필요한 금액 1건</string>
+    <string name="stats_rate_many" formatted="false">환율이 필요한 금액 {count}건</string>
+    <string name="stats_rate_detail_one" formatted="false">{code}로 기록되어 있으며, 환율이 저장되기 전까지 위의 {target} 총액에 포함되지 않습니다.</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes}은(는) 환율이 저장되기 전까지 위의 {target} 총액에 포함되지 않습니다.</string>
+    <string name="stats_set_a_rate" formatted="false">환율 설정</string>
+    <string name="stats_no_recorded_dates" formatted="false">기록된 날짜 없음</string>
+    <string name="stats_budget_title" formatted="false">{name} 예산</string>
+    <string name="stats_current_trip" formatted="false">현재 여행 · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">{budget} 중 {spent} 지출</string>
+    <string name="stats_left" formatted="false">{amount} 남음</string>
+    <string name="stats_over" formatted="false">{amount} 초과</string>
+    <string name="stats_by_category" formatted="false">분류별</string>
+    <string name="stats_share_of" formatted="false">이 기간 {currency} 지출 비중</string>
+    <string name="stats_categories_await_rate" formatted="false">환산되지 않은 금액 {count}건의 환율이 저장되면 분류 합계가 나타납니다.</string>
+    <string name="stats_no_expenses_period" formatted="false">이 기간에 아직 경비가 없습니다. 경비가 확정되면 분류가 여기에 나타납니다.</string>
+    <string name="stats_all_uncategorised" formatted="false">이 기간의 모든 금액이 분류되지 않아 비교할 것이 없습니다.</string>
+    <string name="stats_choose_categories" formatted="false">분류 고르기</string>
+    <string name="stats_uncategorised" formatted="false">분류 없음</string>
+    <string name="stats_entry_one" formatted="false">기록 1건</string>
+    <string name="stats_entries_many" formatted="false">기록 {count}건</string>
+    <string name="stats_by_currency" formatted="false">통화별</string>
+    <string name="stats_original_currencies" formatted="false">원래 통화로 지불한 그대로</string>
+    <string name="stats_expense_one" formatted="false">경비 1건</string>
+    <string name="stats_expenses_many" formatted="false">경비 {count}건</string>
+    <string name="stats_day_by_day" formatted="false">날짜별</string>
+    <string name="stats_monthly" formatted="false">월간 · 최근 12개월 · {currency}</string>
+    <string name="stats_daily" formatted="false">일간 · {currency}</string>
+    <string name="more_title" formatted="false">더 보기</string>
+    <string name="more_lede" formatted="false">이 책 자체를 뺀, 이 책에 관한 모든 것.</string>
+    <string name="more_open_settings" formatted="false">설정과 프로필 열기</string>
+    <string name="more_trips_row" formatted="false">여행</string>
+    <string name="more_trips_on_device" formatted="false">이 기기에 {count}개</string>
+    <string name="more_categories_row" formatted="false">분류</string>
+    <string name="more_categories_caption" formatted="false">돈이 어떤 항목으로 기록되는지</string>
+    <string name="more_language_row" formatted="false">언어 및 통화</string>
+    <string name="more_language_caption" formatted="false">모든 총액에 하나의 통화</string>
+    <string name="more_reminder_row" formatted="false">저녁 알림</string>
+    <string name="more_reminder_on" formatted="false">{clock}에 켜짐</string>
+    <string name="more_reminder_off" formatted="false">꺼짐 — 이 휴대폰을 떠나는 것은 없습니다</string>
+    <string name="more_export_row" formatted="false">내보내기 및 백업</string>
+    <string name="more_export_caption" formatted="false">총액 옆, 인사이트에도 있음</string>
+    <string name="more_how_row" formatted="false">Ariadne은 어떻게 작동하나</string>
+    <string name="more_how_caption" formatted="false">의식, 기록, 그리고 하지 않을 일</string>
+    <string name="more_privacy_row" formatted="false">개인정보</string>
+    <string name="more_privacy_caption" formatted="false">이 휴대폰을 떠나는 것은 없습니다</string>
+    <string name="more_terms_row" formatted="false">이용 약관</string>
+    <string name="more_terms_caption" formatted="false">이 앱이 무엇이고 무엇이 아닌지</string>
+    <string name="more_version" formatted="false">Ariadne {version}</string>
+    <string name="more_made_for" formatted="false">한 번에 한 여행을 위해</string>
+    <string name="more_feedback_title" formatted="false">어땠는지 알려주세요</string>
+    <string name="more_feedback_no_account" formatted="false">계정 없음</string>
+    <string name="more_feedback_body" formatted="false">Ariadne에는 서버가 없어서 이 메모는 원하는 곳에 붙여넣도록 복사됩니다. 여행, 금액, 사진 어느 것도 함께 전송되지 않습니다.</string>
+    <string name="more_the_note" formatted="false">메모</string>
+    <string name="more_placeholder" formatted="false">무슨 일이 있었고 무엇을 기대했는지</string>
+    <string name="more_clear" formatted="false">지우기</string>
+    <string name="more_copy" formatted="false">메모 복사</string>
+    <string name="more_copied" formatted="false">복사됨</string>
+    <string name="more_copied_thanks" formatted="false">복사되었습니다. {topic} 메모는 도착하는 대로 읽습니다 — 감사합니다.</string>
+    <string name="feedback_problem" formatted="false">문제</string>
+    <string name="feedback_suggestion" formatted="false">제안</string>
+    <string name="feedback_question" formatted="false">질문</string>
+    <string name="more_no_trip_open" formatted="false">열린 여행 없음</string>
+    <string name="more_start_one" formatted="false">하나를 시작하면 기록이 시작됩니다</string>
+    <string name="add_title" formatted="false">경비 추가</string>
+    <string name="add_day_record" formatted="false">그날의 기록</string>
+    <string name="add_your_journey" formatted="false">당신의 여행</string>
+    <string name="add_no_trip" formatted="false">경비를 추가하려면 먼저 여행을 만들거나 여세요.</string>
+    <string name="add_closed_trip" formatted="false">이 여행은 종료 중이거나 종료되었습니다. 경비를 추가하려면 다시 열거나 종료를 취소하세요.</string>
+    <string name="add_open_your_trips" formatted="false">여행 열기</string>
+    <string name="add_amount" formatted="false">금액</string>
+    <string name="add_currency" formatted="false">통화</string>
+    <string name="add_choose_currency" formatted="false">경비 통화 고르기</string>
+    <string name="add_voice_hint" formatted="false">금액이나 메모를 말하세요</string>
+    <string name="add_back" formatted="false">직접 입력으로 돌아가기</string>
+    <string name="add_another_currency" formatted="false">다른 통화</string>
+    <string name="add_voice_unavailable" formatted="false">오프라인 영어 음성은 Android 빌드에서 제공됩니다. 여기에 메모를 입력할 수 있습니다.</string>
+    <string name="add_note_too_long" formatted="false">메모가 2,000자를 넘습니다. 저장하기 전에 고치세요. 지워진 단어는 없습니다.</string>
+    <string name="add_no_voice" formatted="false">음성 메모가 추가되지 않았습니다. 다시 시도하거나 입력하세요.</string>
+    <string name="label_merchant" formatted="false">가게</string>
+    <string name="label_note" formatted="false">메모</string>
+    <string name="label_date" formatted="false">날짜</string>
+    <string name="label_save" formatted="false">저장</string>
+    <string name="label_cancel" formatted="false">취소</string>
+    <string name="label_done" formatted="false">완료</string>
+    <string name="category_food" formatted="false">식비</string>
+    <string name="category_transport" formatted="false">교통</string>
+    <string name="category_lodging" formatted="false">숙박</string>
+    <string name="category_shopping" formatted="false">쇼핑</string>
+    <string name="category_entertainment" formatted="false">여가</string>
+    <string name="category_other" formatted="false">기타</string>
+    <string name="category_tickets" formatted="false">티켓</string>
+    <string name="window_seven" formatted="false">7일</string>
+    <string name="window_thirty" formatted="false">30일</string>
+    <string name="window_all" formatted="false">전체 기간</string>
+    <string name="unit_day" formatted="false">일</string>
+    <string name="unit_days" formatted="false">일</string>
+    <string name="unit_expense" formatted="false">경비</string>
+    <string name="unit_expenses" formatted="false">경비</string>
+    <string name="english_only_notice" formatted="false">이 화면은 아직 영어입니다. 핵심 흐름 — 홈, 타임라인, 인사이트, 더 보기, 경비 추가 — 은 번역되었습니다.</string>
+    <string name="settings_title" formatted="false">설정</string>
+    <string name="settings_appearance" formatted="false">화면</string>
+    <string name="settings_theme" formatted="false">테마</string>
+    <string name="settings_profile" formatted="false">프로필 및 환경설정</string>
+    <string name="settings_identity_money" formatted="false">신원 및 금액</string>
+    <string name="settings_display_name" formatted="false">표시 이름</string>
+    <string name="settings_set_name" formatted="false">이름 설정</string>
+    <string name="settings_your_name" formatted="false">이름</string>
+    <string name="settings_shared_home" formatted="false">모든 여행 및 지출 통계에서 공유</string>
+    <string name="settings_trip_base" formatted="false">여행 기준 통화</string>
+    <string name="settings_trip_totals" formatted="false">현재 여행 합계</string>
+    <string name="settings_evening_reminder" formatted="false">저녁 알림</string>
+    <string name="settings_off" formatted="false">끔</string>
+    <string name="settings_interface" formatted="false">인터페이스</string>
+    <string name="settings_exchange_rates" formatted="false">환율</string>
+    <string name="settings_manual_rates" formatted="false">고정 기준 추정치</string>
+    <string name="settings_saved_rates" formatted="false">제공되는 환율</string>
+    <string name="settings_no_foreign_rates" formatted="false">이 통화에 사용할 수 있는 고정 환율이 없습니다</string>
+    <string name="settings_edit" formatted="false">편집</string>
+    <string name="settings_hide" formatted="false">숨기기</string>
+    <string name="settings_already_base" formatted="false">현재까지 모두 기준 통화입니다.</string>
+    <string name="settings_no_rate_used" formatted="false">저장된 환율 없음 · 이 통화는 환산되지 않음</string>
+    <string name="settings_no_rate" formatted="false">저장된 환율 없음</string>
+    <string name="settings_rate_dated" formatted="false">{date} 기준 환율</string>
+    <string name="settings_set_rate" formatted="false">환율 설정</string>
+    <string name="settings_change" formatted="false">변경</string>
+    <string name="settings_rate" formatted="false">환율</string>
+    <string name="settings_set" formatted="false">설정</string>
+    <string name="settings_not_number" formatted="false">숫자가 아닙니다</string>
+    <string name="settings_local_data" formatted="false">로컬 데이터</string>
+    <string name="settings_private_device" formatted="false">기기에 비공개 저장</string>
+    <string name="settings_stored_on_device" formatted="false">기기에 저장됨</string>
+    <string name="settings_export_archive" formatted="false">보관 파일 내보내기 (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">최근 진단</string>
+    <string name="settings_current_trip" formatted="false">현재 여행</string>
+    <string name="settings_no_trip" formatted="false">여행 없음</string>
+    <string name="settings_no_trip_open" formatted="false">열린 여행 없음</string>
+    <string name="settings_trip_overview" formatted="false">여행 개요</string>
+    <string name="settings_settled_card" formatted="false">정산된 여행 카드</string>
+    <string name="settings_view" formatted="false">보기</string>
+    <string name="settings_continue_closing" formatted="false">여행 종료 계속하기</string>
+    <string name="settings_close_trip" formatted="false">여행 종료</string>
+    <string name="settings_settle" formatted="false">정산</string>
+    <string name="settings_delete_this_trip" formatted="false">이 여행 삭제</string>
+    <string name="settings_delete_trip" formatted="false">여행 삭제</string>
+    <string name="settings_delete_description" formatted="false">이 기기에서 이 여행의 항목과 사진을 영구 삭제합니다.</string>
+    <string name="settings_confirm_delete" formatted="false">영구 삭제 확인</string>
+    <string name="settings_export_before_delete" formatted="false">여행을 복원할 수도 있다면 먼저 ZIP 파일을 내보내세요.</string>
+    <string name="settings_delete_permanently" formatted="false">영구 삭제</string>
+    <string name="settings_keep_trip" formatted="false">여행 보관</string>
+    <string name="settings_paper" formatted="false">페이퍼</string>
+    <string name="settings_night" formatted="false">야간</string>
+    <string name="settings_system" formatted="false">시스템</string>
+    <string name="settings_paper_note" formatted="false">어떤 조명에서도 따뜻한 종이 색상</string>
+    <string name="settings_night_note" formatted="false">어두운 객실과 저녁 검토를 위한 야간 종이</string>
+    <string name="settings_system_note" formatted="false">기기의 라이트 또는 다크 설정을 따릅니다</string>
+    <string name="settings_back_more" formatted="false">더보기로 돌아가기</string>
+    <string name="settings_lede" formatted="false">화면, 언어, 통화 및 로컬 데이터.</string>
+    <string name="settings_on_device" formatted="false">기기에만 저장</string>
+    <string name="settings_no_account" formatted="false">계정 없음 · 동기화 없음</string>
+    <string name="settings_trip_singular" formatted="false">여행 {count}개 · 현재 항목 {entries}개</string>
+    <string name="settings_trips_plural" formatted="false">여행 {count}개 · 현재 항목 {entries}개</string>
+    <string name="settings_edit_accessible" formatted="false">{label} 수정</string>
+    <string name="settings_currency_choose" formatted="false">통화 선택</string>
+    <string name="settings_currency_search" formatted="false">코드 또는 이름으로 검색</string>
+    <string name="settings_currency_search_a11y" formatted="false">통화 검색</string>
+    <string name="settings_currency_codes" formatted="false">계산에 사용하는 코드 {count}개</string>
+    <string name="settings_currency_no_match" formatted="false">“{query}” 검색 결과가 없습니다. 사진에 있는 통화는 영수증에서 계속 읽습니다.</string>
+    <string name="settings_currency_other_receipt" formatted="false">다른 코드의 영수증도 읽지만 여행 기준 통화로는 설정할 수 없습니다.</string>
+    <string name="settings_currency_choose_code" formatted="false">{code} 선택</string>
+    <string name="settings_another_currency" formatted="false">다른 통화</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count}개 통화 환율 이용 가능</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count}개 통화 환율 이용 가능</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">INR 기준 고정 추정치이며 온라인 업데이트가 없습니다. 직접 수정값을 입력할 수 있습니다.</string>
+    <string name="trips_new_button" formatted="false">+ 새 여행</string>
+    <string name="trips_title" formatted="false">내 여행</string>
+    <string name="trips_lede" formatted="false">이 기기의 진행 중 및 정산된 여행입니다.</string>
+    <string name="trips_first_journey" formatted="false">첫 여행이 여기서 시작됩니다.</string>
+    <string name="trips_past_empty" formatted="false">종료된 여행과 정산 합계가 여기에 보관됩니다.</string>
+    <string name="trips_other_empty" formatted="false">여행 이름과 날짜를 입력하세요. 영수증과 메모가 함께 보관됩니다.</string>
+    <string name="trips_start_action" formatted="false">여행 시작</string>
+    <string name="trips_filter_empty" formatted="false">아직 {filter} 여행이 없습니다.</string>
+    <string name="trips_back_action" formatted="false">여행 목록으로</string>
+    <string name="trips_open_days" formatted="false">열린 날짜</string>
+    <string name="trips_loading_open_days" formatted="false">열린 날짜 불러오는 중</string>
+    <string name="trips_budget_currency" formatted="false">예산 · {currency}</string>
+    <string name="trips_not_set" formatted="false">설정 안 됨</string>
+    <string name="home_empty_records" formatted="false">저장한 사진과 수동으로 추가한 지출이 여기에 표시됩니다.</string>
+    <string name="timeline_review_today" formatted="false">오늘 검토</string>
+    <string name="timeline_upcoming_day" formatted="false">예정된 날짜</string>
+    <string name="timeline_no_expenses" formatted="false">지출 없음</string>
+    <string name="timeline_waiting_today" formatted="false">오늘 대기 중</string>
+    <string name="timeline_recent_records" formatted="false">최근 기록</string>
+    <string name="timeline_take_photo" formatted="false">사진 촬영</string>
+    <string name="nav_add_voice_expense" formatted="false">음성으로 지출 추가</string>
+    <string name="nav_closed_trip_camera" formatted="false">종료된 여행에서는 사진을 찍을 수 없습니다</string>
+    <string name="nav_take_photo" formatted="false">사진 촬영</string>
+    <string name="nav_search" formatted="false">영수증 및 지출 검색</string>
+    <string name="nav_manage_trips" formatted="false">여행 전환 또는 관리</string>
+    <string name="stats_average_pace" formatted="false">{count}일 동안</string>
+    <string name="stats_all_time_unconverted" formatted="false">환산되지 않은 금액 {count}개</string>
+    <string name="stats_unconverted_amount_one" formatted="false">저장된 환율이 없는 금액 {count}개는 합계에서 제외됩니다.</string>
+    <string name="stats_unconverted_amount_many" formatted="false">저장된 환율이 없는 금액 {count}개는 합계에서 제외됩니다.</string>
+    <string name="stats_trip_budget" formatted="false">{trip} 예산</string>
+    <string name="stats_current_trip_currency" formatted="false">현재 여행 · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">{spent} / {budget} 사용</string>
+    <string name="stats_budget_left" formatted="false">{amount} 남음</string>
+    <string name="stats_budget_over" formatted="false">{amount} 초과</string>
+    <string name="stats_share_currency" formatted="false">이 기간의 {currency} 지출 비율</string>
+    <string name="stats_category_await_one" formatted="false">환산되지 않은 금액 {count}개의 환율이 저장되면 카테고리 합계가 표시됩니다.</string>
+    <string name="stats_category_await_many" formatted="false">환산되지 않은 금액 {count}개의 환율이 저장되면 카테고리 합계가 표시됩니다.</string>
+    <string name="stats_no_categories" formatted="false">이 기간에는 지출이 없습니다. 지출을 확인하면 카테고리가 표시됩니다.</string>
+    <string name="nav_shutter_waiting" formatted="false">사진을 찍습니다. 이 여행에서 검토 대기 {count}개</string>
+    <string name="nav_waiting_photos" formatted="false">대기 중인 사진 {count}개</string>
+    <string name="more_journey_prefs" formatted="false">여행, 환경설정 등 다양한 항목을 관리하세요.</string>
+    <string name="more_quick_access_now" formatted="false">빠른 이용</string>
+    <string name="more_jump_right_in" formatted="false">바로 시작하기</string>
+    <string name="more_no_open_trip_now" formatted="false">열린 여행이 없습니다</string>
+    <string name="more_register_ready" formatted="false">원할 때 바로 사용할 수 있도록 여행 기록이 준비되어 있어요</string>
+    <string name="more_open_trips_now" formatted="false">여행 열기</string>
+    <string name="more_open_current_trip" formatted="false">현재 여행 열기</string>
+    <string name="more_travel_book" formatted="false">나의 여행 기록</string>
+    <string name="more_last_journey" formatted="false">최근 여행</string>
+    <string name="more_current_journey" formatted="false">현재 여행</string>
+    <string name="more_view_details" formatted="false">세부 정보 보기 ›</string>
+    <string name="more_view" formatted="false">보기</string>
+    <string name="more_details" formatted="false">세부 정보</string>
+    <string name="more_on_device" formatted="false">이 기기에서</string>
+    <string name="more_settings_profile_now" formatted="false">설정 및 프로필</string>
+    <string name="more_settings_profile_desc" formatted="false">통화, 화면 모양, 이름</string>
+    <string name="more_reminders_now" formatted="false">알림</string>
+    <string name="more_reminder_at" formatted="false">저녁 알림 · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">저녁 알림이 꺼져 있습니다</string>
+    <string name="more_export_restore" formatted="false">기록 내보내기 또는 복원</string>
+    <string name="more_export_restore_desc" formatted="false">기기 내 ZIP 보관 파일 저장 또는 가져오기</string>
+    <string name="more_privacy_boundaries_now" formatted="false">Ariadne 계정과 계정 기반 동기화는 없습니다. 선택 서비스와 내보내기에는 각각의 개인정보 보호 범위가 적용됩니다.</string>
+    <string name="more_no_photo_expense" formatted="false">사진 없이 금액 입력</string>
+    <string name="more_no_photo_needed" formatted="false">사진이 필요하지 않음</string>
+    <string name="more_your_journey" formatted="false">나의 여행</string>
+    <string name="more_trip_currency" formatted="false">{place} · 여행 통화 {currency}</string>
+    <string name="date_jan" formatted="false">1월</string>
+    <string name="date_feb" formatted="false">2월</string>
+    <string name="date_mar" formatted="false">3월</string>
+    <string name="date_apr" formatted="false">4월</string>
+    <string name="date_may" formatted="false">5월</string>
+    <string name="date_jun" formatted="false">6월</string>
+    <string name="date_jul" formatted="false">7월</string>
+    <string name="date_aug" formatted="false">8월</string>
+    <string name="date_sep" formatted="false">9월</string>
+    <string name="date_oct" formatted="false">10월</string>
+    <string name="date_nov" formatted="false">11월</string>
+    <string name="date_dec" formatted="false">12월</string>
+    <string name="date_long_pattern" formatted="false">{year}년 {month} {day}일</string>
+    <string name="date_short_pattern" formatted="false">{month} {day}일</string>
+    <string name="date_range_pattern" formatted="false">{start} – {end}</string>
+    <string name="date_mon" formatted="false">월</string>
+    <string name="date_tue" formatted="false">화</string>
+    <string name="date_wed" formatted="false">수</string>
+    <string name="date_thu" formatted="false">목</string>
+    <string name="date_fri" formatted="false">금</string>
+    <string name="date_sat" formatted="false">토</string>
+    <string name="date_sun" formatted="false">일</string>
+    <string name="date_filing_today" formatted="false">기록 날짜: 오늘, {date}</string>
+    <string name="date_filing_other" formatted="false">기록 날짜: {date}</string>
+    <string name="platform_storage_android" formatted="false">여행 기록, 사진, 메모는 이 기기의 Ariadne 비공개 앱 저장 공간에 보관됩니다. 동기화되지 않습니다. 앱을 삭제하면 데이터도 삭제되므로 사본을 보관하려면 먼저 ZIP으로 내보내세요.</string>
+    <string name="platform_storage_ios" formatted="false">여행 기록은 앱의 로컬 데이터베이스에 보관됩니다. 사진은 비공개 Application Support에 저장되며 iCloud 백업에서 제외됩니다. 동기화되지 않습니다. 앱 삭제 전에 ZIP으로 내보내세요.</string>
+    <string name="platform_storage_desktop" formatted="false">여행과 환율은 로컬 .ariadne 폴더에, 사진은 그 옆에 보관됩니다. 동기화되지 않습니다. 앱을 삭제해도 폴더가 남을 수 있습니다. 백업이나 이동을 위해 ZIP으로 내보내세요.</string>
+    <string name="platform_storage_browser" formatted="false">이 브라우저는 여행 데이터와 영수증 사진을 로컬에 저장합니다. 사이트 데이터를 지우면 기록이 삭제되므로 별도 사본을 위해 ZIP으로 내보내세요.</string>
+    <string name="platform_storage_preview" formatted="false">미리보기에서는 이 세션 동안만 데이터를 메모리에 보관합니다.</string>
+    <string name="platform_manual_rates" formatted="false">환율은 직접 입력해 이 기기에 저장합니다. Ariadne가 자동으로 업데이트하지 않습니다.</string>
+    <string name="feedback_card_title" formatted="false">더 나은 앱을 만드는 데 의견을 주세요</string>
+    <string name="feedback_card_prompt" formatted="false">헷갈리거나 작동하지 않거나 빠진 부분이 있나요? 공유 전에 확인할 수 있도록 메모를 남겨 주세요.</string>
+    <string name="feedback_something_else" formatted="false">기타</string>
+    <string name="feedback_your_note" formatted="false">내 메모</string>
+    <string name="feedback_prompt_hint" formatted="false">무슨 일이 있었나요? 어떤 점이 개선되면 좋을까요?</string>
+    <string name="feedback_copied_ready" formatted="false">복사됨 — 붙여넣기 준비 완료</string>
+    <string name="feedback_copy" formatted="false">의견 복사</string>
+    <string name="feedback_privacy_note" formatted="false">아무것도 자동으로 전송되지 않습니다. 여행 이름, 금액, 사진은 첨부되지 않습니다. 원하는 채널에 메모를 붙여 넣으세요.</string>
+    <string name="feedback_topic_accessible" formatted="false">의견 주제: {topic}</string>
+    <string name="trips_eyebrow" formatted="false">기록부</string>
+    <string name="trips_ongoing" formatted="false">진행 중</string>
+    <string name="trips_past" formatted="false">지난</string>
+    <string name="trips_status_closing" formatted="false">마감 중</string>
+    <string name="trips_current_trip" formatted="false">현재 여행</string>
+    <string name="trips_open_days_count" formatted="false">열린 날 {count}일</string>
+    <string name="trips_budget_amount" formatted="false">예산 · {amount}</string>
+    <string name="open_name" formatted="false">{name} 열기</string>
+    <string name="trips_filter_empty_all" formatted="false">아직 여행이 없습니다.</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">아직 진행 중인 여행이 없습니다.</string>
+    <string name="trips_filter_empty_past" formatted="false">아직 지난 여행이 없습니다.</string>
+    <string name="trips_card_description" formatted="false">{name}, {dates}, {status}{current}, {days}, {openDays}, 예산 {budget}</string>
+    <string name="rail_today" formatted="false">오늘</string>
+    <string name="rail_starts" formatted="false">시작</string>
+    <string name="home_avg_per_day" formatted="false">일평균 {amount}</string>
+    <string name="home_average_per_day_none" formatted="false">일평균: —</string>
+    <string name="timeline_closed" formatted="false">마감됨</string>
+    <string name="timeline_progress_short" formatted="false">{total}일 중 {day}일차 · {closed}일 종료</string>
+    <string name="timeline_settled" formatted="false">정산됨</string>
+    <string name="timeline_review_count" formatted="false">{count}건 검토</string>
+    <string name="timeline_add" formatted="false">+ 추가</string>
+    <string name="settings_home_currency" formatted="false">기준 통화</string>
+    <string name="settings_language" formatted="false">언어</string>
+    <string name="settings_clear" formatted="false">지우기</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">개인정보 처리방침</string>
+    <string name="more_terms_of_use" formatted="false">이용약관</string>
+    <string name="add_heard_by_voice" formatted="false">음성으로 인식됨</string>
+    <string name="add_heard_place" formatted="false">장소 또는 품목 · {place}</string>
+    <string name="add_heard_check" formatted="false">경비를 채우기 전에 인식된 내용을 확인하세요.</string>
+    <string name="add_use_price_place" formatted="false">금액과 장소 사용</string>
+    <string name="add_use_this_price" formatted="false">이 금액 사용</string>
+    <string name="add_keep_as_note" formatted="false">대신 메모로 저장</string>
+    <string name="add_dismiss" formatted="false">닫기</string>
+    <string name="add_select_date" formatted="false">날짜 선택</string>
+    <string name="add_today_date" formatted="false">오늘, {date}</string>
+    <string name="add_choose_date" formatted="false">날짜 선택</string>
+    <string name="add_date_field" formatted="false">날짜 · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">카테고リ</string>
+    <string name="add_receipt_required" formatted="false">{category}에는 영수증 사진이 필요합니다. 사진이 첨부될 때까지 저장 시 이 경비는 검토 대기로 유지됩니다.</string>
+    <string name="add_toggle_merchant" formatted="false">가게와 메모 펼치기/접기</string>
+    <string name="add_merchant_note" formatted="false">가게 및 메모 (선택)</string>
+    <string name="add_merchant_hint" formatted="false">가게 이름이나 메모 추가…</string>
+    <string name="add_merchant_field" formatted="false">가게 또는 장소</string>
+    <string name="add_merchant_placeholder" formatted="false">어디서였나요?</string>
+    <string name="add_note_placeholder" formatted="false">메모 추가…</string>
+    <string name="add_note_count" formatted="false">{count} / 2,000자</string>
+    <string name="add_possible_duplicate" formatted="false">중복 가능성: 같은 가게, 금액, 통화의 경비가 하루 이내에 기록되었습니다. 저장하기 전에 확인하세요. 둘 다 유효할 수 있습니다.</string>
+    <string name="add_view_duplicate" formatted="false">일치하는 경비 보기</string>
+    <string name="add_saving" formatted="false">저장 중…</string>
+    <string name="add_save_expense" formatted="false">경비 저장</string>
+    <string name="export_eyebrow" formatted="false">내 사본</string>
+    <string name="export_title" formatted="false">보관 및 복원</string>
+    <string name="export_lede" formatted="false">기록의 전체 로컬 ZIP 사본을 저장하거나 이 기기에 사본을 복원하세요.</string>
+    <string name="export_inside_label" formatted="false">보관 파일 내용</string>
+    <string name="export_together_title" formatted="false">기록을 한곳에.</string>
+    <string name="export_contents_body" formatted="false">여행, 항목, 환율, 동행자, 감사 기록, 영수증 사진(`ariadne-export-v1`)이 담긴 로컬 ZIP 파일과 어디서나 열어볼 수 있는 CSV 요약.</string>
+    <string name="export_before_label" formatted="false">저장 또는 복원 전에</string>
+    <string name="export_warning" formatted="false">ZIP 파일은 암호화되지 않았으며 민감한 기록과 사진을 포함합니다. 클라우드 연동 저장 위치는 이를 업로드할 수 있습니다. 신중하게 보관하고 공유하세요.</string>
+    <string name="export_unavailable" formatted="false">이 빌드에는 파일 접근 기능이 없어 여기서 보관 파일을 저장하거나 열 수 없습니다.</string>
+    <string name="export_working" formatted="false">처리 중…</string>
+    <string name="export_create_zip" formatted="false">ZIP 보관 파일 만들기</string>
+    <string name="export_restore_label" formatted="false">보관 파일에서 복원</string>
+    <string name="export_restore_replaces" formatted="false">Ariadne ZIP 보관 파일을 복원하면 이 기기의 기존 여행, 환율, 영수증 사진이 대체됩니다. 둘 다 유지하려면 먼저 새 사본을 내보내세요.</string>
+    <string name="export_restore_choose" formatted="false">이전에 내보낸 Ariadne ZIP 보관 파일을 선택해 이 기기에 여행, 환율, 설정, 영수증 사진을 복원하세요.</string>
+    <string name="export_restore_action" formatted="false">ZIP 보관 파일에서 복원</string>
+    <string name="export_choose_replace" formatted="false">ZIP 선택 후 바꾸기</string>
+    <string name="legal_about_build" formatted="false">이 빌드 정보</string>
+    <string name="legal_updated" formatted="false">업데이트 {revision} · 제품 고시 초안</string>
+    <string name="legal_short_version" formatted="false">요약</string>
+    <string name="rule_line" formatted="false">구분선</string>
+    <string name="tick_mark" formatted="false">선택 표시</string>
+    <string name="show_tab" formatted="false">{tab} 표시</string>
+    <string name="fold_margin" formatted="false">여백 접기</string>
+    <string name="unfold_margin" formatted="false">여백 펼치기</string>
+    <string name="plate_study" formatted="false">{name} 소묘</string>
+    <string name="keypad_point" formatted="false">점</string>
+    <string name="keypad_backspace" formatted="false">지우기</string>
+    <string name="keypad_type_point" formatted="false">점 입력</string>
+    <string name="keypad_type_digit" formatted="false">{digit} 입력</string>
+    <string name="keypad_delete_digit" formatted="false">숫자 지우기</string>
+    <string name="nav_back_to" formatted="false">{label}(으)로 돌아가기</string>
+    <string name="nav_manual_entry" formatted="false">수동 입력</string>
+    <string name="nav_data_export" formatted="false">데이터 내보내기</string>
+    <string name="nav_preferences" formatted="false">환경설정</string>
+    <string name="nav_stats" formatted="false">통계</string>
+    <string name="nav_search_label" formatted="false">검색</string>
+    <string name="nav_the_record" formatted="false">기록</string>
+    <string name="nav_the_photograph" formatted="false">사진</string>
+    <string name="nav_the_trip_card" formatted="false">여행 카드</string>
+    <string name="nav_new_trip" formatted="false">새 여행</string>
+    <string name="nav_join_trip" formatted="false">여행 참여</string>
+    <string name="nav_the_current_page" formatted="false">현재 페이지</string>
+    <string name="nav_stacked_over" formatted="false">{page}, {parent} 위에 겹침</string>
+    <string name="nav_privacy" formatted="false">개인정보</string>
+    <string name="nav_terms" formatted="false">약관</string>
+    <string name="nav_the_first_page" formatted="false">첫 페이지</string>
+    <string name="nav_the_shutter" formatted="false">셔터</string>
+    <string name="nav_the_shutter_short" formatted="false">셔터</string>
+    <string name="startup_tagline" formatted="false">모든 여행은 흔적을 남깁니다.</string>
+    <string name="startup_opening" formatted="false">기록을 여는 중</string>
+    <string name="notice_close" formatted="false">닫기</string>
+    <string name="trip_spent" formatted="false">지출됨</string>
+    <string name="trip_days_closed_label" formatted="false">마감된 날</string>
+    <string name="trip_since" formatted="false">시작</string>
+    <string name="trip_of" formatted="false">{whole}일 중 {part}일</string>
+    <string name="trip_label" formatted="false">여행</string>
+    <string name="trip_no_home_estimate" formatted="false">아직 자국 통화 환산 없음</string>
+    <string name="trip_home_estimate" formatted="false">자국 통화 기준 ≈ {amount} {code}</string>
+    <string name="trip_unconverted_one" formatted="false">{count}건은 저장된 환율이 없어 제외되었습니다.</string>
+    <string name="trip_unconverted_many" formatted="false">{count}건은 저장된 환율이 없어 제외되었습니다.</string>
+    <string name="trip_at_this_pace" formatted="false">현재 속도 기준 · 추정</string>
+    <string name="trip_estimate_one" formatted="false">여행 종료 시점까지, 마감된 {count}일 기준. 기록된 총액이 아닙니다.</string>
+    <string name="trip_estimate_many" formatted="false">여행 종료 시점까지, 마감된 {count}일 기준. 기록된 총액이 아닙니다.</string>
+    <string name="trip_estimate_recurring_one" formatted="false">여행 종료 시점까지, 마감된 {count}일과 최근 기록 금액 기준 반복 가능성으로 표시된 {patterns}건을 바탕으로 추정. 기록된 총액이 아닙니다.</string>
+    <string name="trip_estimate_recurring_many" formatted="false">여행 종료 시점까지, 마감된 {count}일과 최근 기록 금액 기준 반복 가능성으로 표시된 {patterns}건을 바탕으로 추정. 기록된 총액이 아닙니다.</string>
+    <string name="trip_within_budget" formatted="false">예산 내 약 {amount}.</string>
+    <string name="trip_above_budget" formatted="false">예산 초과 약 {amount}.</string>
+    <string name="trip_ahead_of_pace" formatted="false">여행 자체 속도보다 앞서 있음</string>
+    <string name="trip_change_budget" formatted="false">예산 변경</string>
+    <string name="trip_set_budget" formatted="false">예산 설정</string>
+    <string name="trip_how_far" formatted="false">진행 정도</string>
+    <string name="trip_see_days" formatted="false">날짜 보기</string>
+    <string name="trip_spent_in" formatted="false">어떤 통화로 지출했는지</string>
+    <string name="trip_nothing_tallied" formatted="false">아직 집계된 항목이 없습니다. 첫 기록은 양식이 아니라 사진입니다.</string>
+    <string name="trip_all_of_it" formatted="false">전체</string>
+    <string name="trip_currency_label" formatted="false">통화</string>
+    <string name="trip_base_home_note" formatted="false">기준 {base} · 자국 {home}. 원래 금액은 환전해도 지워지지 않고, 환전된 금액 아래에 그대로 남습니다.</string>
+    <string name="trip_the_rates" formatted="false">환율</string>
+    <string name="trip_two_phones" formatted="false">두 대의 휴대폰</string>
+    <string name="trip_handover_empty" formatted="false">코드로 이 여행을 누군가에게 건네세요 — 날짜, 통화, 예산. 계정도, 서버도, 동기화도 없습니다.</string>
+    <string name="trip_handover_names" formatted="false">{names} — 건네받은 금액은 내 금액 옆에 표시되며 절대 합산되지 않습니다.</string>
+    <string name="trip_the_codes" formatted="false">코드</string>
+    <string name="trip_receipt_policy" formatted="false">영수증 규칙</string>
+    <string name="trip_receipt_policy_note" formatted="false">필수 사진은 첨부될 때까지 지출을 합계에서 제외합니다. 변경 시 이 여행의 기존 기록에도 적용됩니다.</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}: 사진 필수 · 탭하여 변경</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}: 사진 선택 · 탭하여 변경</string>
+    <string name="trip_receipt_required" formatted="false">{category}: 사진 필수</string>
+    <string name="trip_receipt_optional" formatted="false">{category}: 사진 선택</string>
+    <string name="trip_also_on_device" formatted="false">이 기기에도</string>
+    <string name="open_trip" formatted="false">이 여행 열기</string>
+    <string name="trip_the_card" formatted="false">카ード</string>
+    <string name="trip_continue_closing" formatted="false">마감 계속</string>
+    <string name="trip_close_trip" formatted="false">여행 마감</string>
+    <string name="trip_start_another" formatted="false">다른 여행 시작</string>
+    <string name="stats_rail_all_trips" formatted="false">모든 여행</string>
+    <string name="stats_rail_entries" formatted="false">기록</string>
+    <string name="stats_higher_day" formatted="false">지출이 많았던 날</string>
+    <string name="stats_higher_day_body" formatted="false">오늘 기록된 {today}은(는) 이 여행에서 지출이 있었던 이전 {count}일의 일반적인 {typical}의 두 배 이상입니다.</string>
+    <string name="stats_higher_day_caveat" formatted="false">비교일 뿐, 판단이나 예측이 아닙니다. 이후 지출에 따라 달라질 수 있습니다.</string>
+    <string name="stats_recurring_title" formatted="false">반복될 가능성이 있는 지출</string>
+    <string name="stats_recurring_body" formatted="false">확인된 향후 청구가 아닌, 반복 기록된 구매를 바탕으로 합니다.</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · 매일</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · 매주</string>
+    <string name="stats_pattern_detail" formatted="false">최근 {count}건 · {currency} · 마지막 {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">{merchant} 패턴 무시</string>
+    <string name="stats_more_patterns_one" formatted="false">가능한 패턴 {count}개 더</string>
+    <string name="stats_more_patterns_many" formatted="false">가능한 패턴 {count}개 더</string>
+    <string name="stats_restore_one" formatted="false">무시한 패턴 {count}개 복원</string>
+    <string name="stats_restore_many" formatted="false">무시한 패턴 {count}개 복원</string>
+    <string name="stats_ignored_note" formatted="false">무시한 패턴은 앱을 다시 시작하면 돌아옵니다. 예측은 이 패턴을 향후 청구에 사용할 수 있으며, 이중 집계를 피하기 위해 과거 반복 지출은 과거 평균에서 제외됩니다.</string>
+    <string name="stats_at_a_glance" formatted="false">한눈에</string>
+    <string name="stats_snapshot_lede" formatted="false">선택한 기간의 확정 지출</string>
+    <string name="stats_expenses_label" formatted="false">지출</string>
+    <string name="stats_days_with_expenses" formatted="false">지출이 있었던 날</string>
+    <string name="stats_largest_converted" formatted="false">가장 큰 환산 지출</string>
+    <string name="stats_no_rate" formatted="false">저장된 환율 없이는 확인할 수 없음</string>
+    <string name="stats_excluded_one" formatted="false">저장된 환율이 없어 {count}건의 지출이 최대 지출 비교에서 제외되었습니다.</string>
+    <string name="stats_excluded_many" formatted="false">저장된 환율이 없어 {count}건의 지출이 최대 지출 비교에서 제외되었습니다.</string>
+    <string name="stats_guidance_unavailable" formatted="false">모든 지출에 저장된 환율이 있을 때까지 예산 안내를 볼 수 없습니다.</string>
+    <string name="stats_already_over" formatted="false">이미 예산 초과 {amount}.</string>
+    <string name="stats_allowance_one" formatted="false">여행이 시작된 경우 오늘을 포함해 남은 {count}일 동안 하루 최대 {amount}.</string>
+    <string name="stats_allowance_many" formatted="false">여행이 시작된 경우 오늘을 포함해 남은 {count}일 동안 하루 최대 {amount}.</string>
+    <string name="stats_estimated_over" formatted="false">추정 총액: {amount} · 현재 속도로는 예산 초과</string>
+    <string name="stats_estimated_within" formatted="false">추정 총액: {amount} · 현재 속도로는 예산 내</string>
+    <string name="stats_estimate_one" formatted="false">마감된 {count}일 기준 추정치이며, 기록된 지출이 아닙니다.</string>
+    <string name="stats_estimate_many" formatted="false">마감된 {count}일 기준 추정치이며, 기록된 지출이 아닙니다.</string>
+    <string name="stats_estimate_recurring_one" formatted="false">마감된 {count}일과 최근 기록 금액 기준 반복 가능성으로 표시된 {patterns}건을 바탕으로 한 추정치이며, 기록된 지출이 아닙니다.</string>
+    <string name="stats_estimate_recurring_many" formatted="false">마감된 {count}일과 최근 기록 금액 기준 반복 가능성으로 표시된 {patterns}건을 바탕으로 한 추정치이며, 기록된 지출이 아닙니다.</string>
+    <string name="stats_forecast_pending" formatted="false">마감된 날의 지출 기록이 충분해지면 예측이 표시됩니다.</string>
+    <string name="back" formatted="false">뒤로</string>
+    <string name="new_trip_join_with_code" formatted="false">코드로 참여</string>
+    <string name="new_trip_first_title" formatted="false">첫 여행</string>
+    <string name="new_trip_next_title" formatted="false">다음 여행</string>
+    <string name="new_trip_tagline" formatted="false">계획하고, 기록하고, 쓰세요.</string>
+    <string name="new_trip_name_label" formatted="false">여행 이름</string>
+    <string name="new_trip_name_placeholder" formatted="false">바르샤바 주말 여행</string>
+    <string name="new_trip_destination_label" formatted="false">목적지 (선택)</string>
+    <string name="new_trip_destination_placeholder" formatted="false">바르샤바, 폴란드</string>
+    <string name="new_trip_start_label" formatted="false">시작일</string>
+    <string name="new_trip_end_label" formatted="false">종료일</string>
+    <string name="new_trip_hide_durations" formatted="false">빠른 기간 숨기기</string>
+    <string name="new_trip_quick_durations" formatted="false">빠른 기간</string>
+    <string name="new_trip_dates_label" formatted="false">날짜</string>
+    <string name="new_trip_day_one" formatted="false">{count}일</string>
+    <string name="new_trip_span_weekend" formatted="false">주말</string>
+    <string name="new_trip_span_one_week" formatted="false">1주</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2주</string>
+    <string name="new_trip_trip_currency" formatted="false">여행 통화</string>
+    <string name="new_trip_home_currency" formatted="false">자국 통화: {code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">코드 또는 국가로 통화 검색…</string>
+    <string name="new_trip_no_match" formatted="false">일치하는 통화 없음</string>
+    <string name="new_trip_choose_code" formatted="false">{code} 선택</string>
+    <string name="new_trip_budget_label" formatted="false">예산 (선택)</string>
+    <string name="new_trip_budget_placeholder" formatted="false">예: 25000</string>
+    <string name="new_trip_creating" formatted="false">만드는 중…</string>
+    <string name="new_trip_create" formatted="false">여행 만들기</string>
+    <string name="new_trip_explore_sample" formatted="false">예시 여행으로 둘러보기</string>
+    <string name="new_trip_use_date" formatted="false">이 날짜 사용</string>
+    <string name="new_trip_select_date" formatted="false">날짜 선택</string>
+    <string name="ledger_most_one" formatted="false">지금까지 이 여행 지출의 대부분이 {category}에 사용되었습니다 — 전체의 {share}%, {count}건. 나머지는 위 표에 있습니다.</string>
+    <string name="ledger_most_many" formatted="false">지금까지 이 여행 지출의 대부분이 {category}에 사용되었습니다 — 전체의 {share}%, {count}건. 나머지는 위 표에 있습니다.</string>
+    <string name="ledger_rate_one" formatted="false">≈ {date} 환율로 환산</string>
+    <string name="ledger_rate_range" formatted="false">≈ {start} – {end} 기간의 환율로 환산</string>
+    <string name="ledger_not_counted" formatted="false">{amount} 미포함 — 아직 {code} 환율 없음</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">안경에서 사진이 전송되지 않았습니다. 다시 시도하거나, 라이브러리를 사용하거나, 직접 입력하세요.</string>
+    <string name="cap_glasses_failed" formatted="false">안경에서 사진을 찍을 수 없습니다. 다시 시도하거나 안경을 연결 해제하고 휴대폰을 사용하세요.</string>
+    <string name="cap_camera_not_ready" formatted="false">카메라가 준비되지 않았습니다. 카메라 접근을 허용하거나, 라이브러리를 사용하거나, 직접 입력하세요.</string>
+    <string name="cap_taking_photo" formatted="false">사진 촬영 중…</string>
+    <string name="cap_take_with_glasses" formatted="false">안경으로 사진 찍기</string>
+    <string name="cap_tap_frame" formatted="false">프레임을 탭하여 보관</string>
+    <string name="cap_use_library_or_manual" formatted="false">라이브러리를 사용하거나 직접 입력</string>
+    <string name="cap_nothing_waiting" formatted="false">대기 중인 항목 없음</string>
+    <string name="cap_waiting_count" formatted="false">{count}건 대기 중</string>
+    <string name="cap_close_camera" formatted="false">카메라 닫기</string>
+    <string name="cap_open_glasses_status" formatted="false">AI 글래스스 상태 열기</string>
+    <string name="cap_not_on_this_device" formatted="false">이 기기에서 사용 불가</string>
+    <string name="cap_close_glasses_panel" formatted="false">안경 패널 닫기</string>
+    <string name="cap_paired" formatted="false">페어링되었습니다.</string>
+    <string name="cap_not_paired" formatted="false">아직 페어링되지 않았습니다.</string>
+    <string name="cap_no_glasses_here" formatted="false">이 기기에 연결할 안경이 없습니다.</string>
+    <string name="cap_glasses_shutter_body" formatted="false">셔터가 안경이 보는 사진을 찍으므로 휴대폰은 주머니에 둬도 됩니다.</string>
+    <string name="cap_glasses_pair_body" formatted="false">Meta AI에서 한 번 페어링하세요. 이후에는 셔터가 안경을 사용하며, 이 패널은 상태만 표시합니다.</string>
+    <string name="cap_disconnect" formatted="false">연결 해제</string>
+    <string name="cap_cancel_connection" formatted="false">연결 취소</string>
+    <string name="cap_connect" formatted="false">연결</string>
+    <string name="cap_viewfinder" formatted="false">뷰파인더. 탭하여 사진을 보관하세요.</string>
+    <string name="cap_keep_photo" formatted="false">사진 보관</string>
+    <string name="cap_filing_select_day" formatted="false">저장일: 날짜 선택</string>
+    <string name="cap_change_filing_day" formatted="false">저장일 변경</string>
+    <string name="cap_review_waiting" formatted="false">{waiting} 검토</string>
+    <string name="cap_close_day_sheet" formatted="false">날짜 시트 닫기</string>
+    <string name="cap_the_day" formatted="false">날</string>
+    <string name="cap_which_day" formatted="false">어느 날짜용인가요?</string>
+    <string name="cap_day_rule_body" formatted="false">사진은 이미 지나간 날에 속합니다. 어제 영수증은 어제 날짜로 저장할 수 있지만, 내일 것은 저장할 수 없습니다.</string>
+    <string name="cap_no_days_yet" formatted="false">이 여행의 어떤 날도 아직 지나가지 않아 여기에 저장할 날이 없습니다.</string>
+    <string name="cap_file_on" formatted="false">{date}에 저장</string>
+    <string name="cap_file_on_that_day" formatted="false">이 사진을 그 날짜에 저장</string>
+    <string name="cap_library" formatted="false">라이브러리</string>
+    <string name="cap_manual" formatted="false">직접 입력</string>
+    <string name="cap_import_receipts" formatted="false">영수증 사진 가져오기</string>
+    <string name="cap_import_from_library" formatted="false">라이브러리에서 가져오기</string>
+    <string name="cap_add_existing_receipts" formatted="false">기존 영수증 사진 추가</string>
+    <string name="cap_photograph_now" formatted="false">지금 촬영 · 금액은 나중에 정산</string>
+    <string name="cap_trip_closed" formatted="false">이 여행은 마감되었습니다.</string>
+    <string name="cap_no_trip_open" formatted="false">열린 여행이 없습니다.</string>
+    <string name="cap_closed_photos_stay" formatted="false">사진은 그대로 여기에 있고, 카드도 여전히 당신의 것입니다.</string>
+    <string name="cap_photo_needs_journey" formatted="false">사진은 속할 여행이 필요합니다.</string>
+    <string name="cap_open_your_trips" formatted="false">내 여행 열기</string>
+    <string name="cap_journey_not_started" formatted="false">이 여행은 아직 시작되지 않았습니다. 첫날 이후부터 지출을 추가하세요.</string>
+    <string name="cap_home" formatted="false">홈</string>
+    <string name="cap_no_trip_open_body" formatted="false">열린 여행이 없습니다. 사진은 속할 여행이 필요합니다.</string>
+    <string name="cap_trip_closed_body" formatted="false">이 여행은 마감되었습니다. 사진은 그대로 여기에 있고, 카드도 여전히 당신의 것입니다.</string>
+    <string name="cap_no_camera_import" formatted="false">여기에는 카메라가 없습니다 — 탭하여 사진 가져오기</string>
+    <string name="cap_no_camera_plate" formatted="false">여기에는 카메라가 없습니다 — 탭하여 판 기록</string>
+    <string name="cap_glasses_connected" formatted="false">AI 글래스스 연결됨</string>
+    <string name="cap_connect_glasses" formatted="false">AI 글래스스 연결</string>
+    <string name="cap_from_the_library" formatted="false">라이브러리에서</string>
+    <string name="cap_no_figure_yet" formatted="false">금액 없음 · 나중에 정산</string>
+    <string name="cap_shutter" formatted="false">셔터</string>
+    <string name="day_close_day" formatted="false">하루 마감</string>
+    <string name="day_reconcile_preview" formatted="false">하루 대조 · 모든 사진 미리보기</string>
+    <string name="day_plate_of" formatted="false">판 {index} / {count}</string>
+    <string name="day_earlier" formatted="false">이전</string>
+    <string name="day_later" formatted="false">다음</string>
+    <string name="day_kept_no_amount" formatted="false">금액 없이 보관됨</string>
+    <string name="day_nothing_read" formatted="false">읽은 내용 없음 — 입력하거나 그대로 두세요</string>
+    <string name="day_read_from_photo" formatted="false">사진에서 읽음</string>
+    <string name="day_is_it_amount" formatted="false">{amount}인가요?</string>
+    <string name="day_yes_save_it" formatted="false">예, 저장</string>
+    <string name="day_no_let_me_enter" formatted="false">아니요, 직접 입력</string>
+    <string name="day_confirm" formatted="false">확인</string>
+    <string name="day_confirm_ready" formatted="false">준비된 {count}건 확인</string>
+    <string name="day_confirm_ready_note" formatted="false">금액이 있는 사진은 모두 보관하고, 나머지는 스택에 남깁니다.</string>
+    <string name="day_keep_without_amount" formatted="false">금액 없이 보관</string>
+    <string name="day_no_amount" formatted="false">금액 없음</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">나머지를 금액 없음으로 확인</string>
+    <string name="day_close_the_day" formatted="false">하루 마감</string>
+    <string name="day_closing_note" formatted="false">마감하면 하루가 기록됩니다. 모든 카드는 기록에서 다시 편집할 수 있습니다.</string>
+    <string name="day_yes_save" formatted="false">예, 저장</string>
+    <string name="day_no_enter_it" formatted="false">아니요, 입력</string>
+    <string name="day_next_photograph" formatted="false">다음 사진</string>
+    <string name="day_nothing_left_to_settle" formatted="false">정산할 항목 없음</string>
+    <string name="day_left_to_settle" formatted="false">정산할 {count}건 남음</string>
+    <string name="day_on" formatted="false">{date}</string>
+    <string name="day_photographs" formatted="false">사진</string>
+    <string name="day_confirmed" formatted="false">확인됨</string>
+    <string name="day_still_open" formatted="false">아직 미정</string>
+    <string name="day_trip_closed_no_day" formatted="false">이 여행은 마감되어 기록할 날이 없습니다.</string>
+    <string name="day_back_to_day" formatted="false">날짜로 돌아가기</string>
+    <string name="detail_delete_title" formatted="false">이 사진을 삭제할까요?</string>
+    <string name="detail_delete_body" formatted="false">사진과 금액이 기록에서 제거됩니다. 앱이 열려 있는 동안 알림에서 15초 안에 복원할 수 있습니다.</string>
+    <string name="detail_keep_photo" formatted="false">사진 보관</string>
+    <string name="detail_deleting" formatted="false">삭제 중…</string>
+    <string name="detail_delete_photo" formatted="false">사진 삭제</string>
+    <string name="detail_photograph" formatted="false">사진</string>
+    <string name="detail_the_photograph" formatted="false">사진</string>
+    <string name="detail_not_in_record" formatted="false">그 사진은 더 이상 기록에 없습니다.</string>
+    <string name="detail_back_to_record" formatted="false">기록으로 돌아가기</string>
+    <string name="detail_close_photo" formatted="false">사진 닫기</string>
+    <string name="detail_typing_safe" formatted="false">입력 중 · 사진은 안전합니다</string>
+    <string name="detail_receipt_date_hint" formatted="false">영수증에 {suggested}이(가) 표시될 수 있으며, {filed}(으)로 저장했습니다. 사진을 확인하세요: OCR 날짜는 제안일 뿐이며 기록을 바꾸지 않습니다.</string>
+    <string name="detail_tax_hint" formatted="false">영수증에 세금이 있을 수 있음: {amount}. 사진을 확인하세요. 저장되거나 합계에 포함되지 않습니다.</string>
+    <string name="detail_duplicate_hint" formatted="false">중복 가능성: 같은 가맹점, 금액, 통화의 다른 확정 지출이 저장일 하루 이내에 있습니다. 둘 다 정당할 수 있으니 확인 전에 검토하세요.</string>
+    <string name="detail_edit_amount" formatted="false">금액 편집</string>
+    <string name="detail_done_entering" formatted="false">금액 입력 완료</string>
+    <string name="detail_where" formatted="false">어디</string>
+    <string name="detail_where_placeholder" formatted="false">원하면 가게 이름</string>
+    <string name="detail_what_it_was" formatted="false">용도</string>
+    <string name="detail_category_hint" formatted="false">선택 사항 · 자동으로 분류되지 않음</string>
+    <string name="detail_remember_by" formatted="false">이것으로 기억</string>
+    <string name="detail_note_placeholder" formatted="false">나중을 위한 한 줄</string>
+    <string name="detail_closed_body" formatted="false">이 여행은 마감되었습니다. 사진과 금액은 그대로 유지되며, 종료된 여행에는 새로운 항목을 추가할 수 없습니다.</string>
+    <string name="detail_leave_open" formatted="false">그대로 열어 두기</string>
+    <string name="detail_choose_category" formatted="false">{category} 선택</string>
+    <string name="detail_choose_currency" formatted="false">통화 {code} 선택</string>
+    <string name="detail_currency_this" formatted="false">통화 {code}, 이 사진의 통화</string>
+    <string name="detail_currency" formatted="false">통화 {code}</string>
+    <string name="detail_currency_locked" formatted="false">통화 {code}, 마감된 여행에서는 변경 불가</string>
+    <string name="voice_preparing" formatted="false">오프라인 음성 준비 중…</string>
+    <string name="voice_listening_locally" formatted="false">기기에서 듣는 중…</string>
+    <string name="voice_stop_and_insert" formatted="false">녹음 중지 후 삽입</string>
+    <string name="voice_say_amount" formatted="false">금액을 말하세요</string>
+    <string name="voice_say_amount_unavailable" formatted="false">금액을 말하세요. 이 빌드에서는 사용할 수 없음</string>
+    <string name="voice_listening_for_amount" formatted="false">금액을 듣는 중</string>
+    <string name="voice_no_microphone" formatted="false">이 빌드에는 마이크가 없음</string>
+    <string name="voice_listening" formatted="false">듣는 중…</string>
+    <string name="voice_offline_dictation" formatted="false">오프라인 음성 받아쓰기</string>
+    <string name="voice_cancel_dictation" formatted="false">오프라인 받아쓰기 취소</string>
+    <string name="voice_on_device_recording" formatted="false">기기 내 녹음 · 영어</string>
+    <string name="voice_warming_model" formatted="false">오프라인 모델 준비 중</string>
+    <string name="voice_finishing_note" formatted="false">메모 마무리 중…</string>
+    <string name="voice_keep_speaking" formatted="false">계속 말하거나 삽입</string>
+    <string name="voice_speak_expense" formatted="false">지출을 말하세요</string>
+    <string name="voice_preparing_short" formatted="false">오프라인 음성 준비 중</string>
+    <string name="voice_audio_stays" formatted="false">오디오는 이 기기 메모리에만 남으며 절대 업로드되지 않습니다.</string>
+    <string name="voice_loading_english_model" formatted="false">내장된 영어 모델을 기기에 불러오는 중입니다. 처음에는 시간이 좀 걸립니다.</string>
+    <string name="voice_closing_mic" formatted="false">마이크를 닫는 중</string>
+    <string name="voice_tap_mic_when_done" formatted="false">완료되면 마이크를 탭하거나 삽入</string>
+    <string name="voice_loading_model" formatted="false">로컬 모델 불러오는 중…</string>
+    <string name="voice_words_heard" formatted="false">인식된 단어</string>
+    <string name="voice_example_phrases" formatted="false">예시 문구</string>
+    <string name="voice_clear_spoken" formatted="false">말한 단어 지우기</string>
+    <string name="voice_clear" formatted="false">지우기</string>
+    <string name="voice_try_phrases" formatted="false">“coffee twelve fifty”, “450 rupees taxi”처럼 말하거나 짧은 메모를 받아쓰세요.</string>
+    <string name="voice_ready_moment" formatted="false">곧 준비됩니다 — 표시등이 파란색으로 바뀌면 자연스럽게 말하세요.</string>
+    <string name="voice_detected" formatted="false">감지됨</string>
+    <string name="voice_finishing" formatted="false">마무리 중…</string>
+    <string name="voice_review" formatted="false">{amount} 검토</string>
+    <string name="voice_insert_note" formatted="false">메모 삽입</string>
+    <string name="voice_done_speaking" formatted="false">말하기 완료</string>
+    <string name="voice_note_unavailable" formatted="false">음성 메모를 사용할 수 없음</string>
+    <string name="voice_dismiss_notice" formatted="false">음성 알림 닫기</string>
+    <string name="voice_offline_voice" formatted="false">오프라인 음성</string>
+    <string name="voice_ok" formatted="false">확인</string>
+    <string name="handoff_no_trip" formatted="false">넘겨줄 열린 여행이 없습니다.</string>
+    <string name="handoff_eyebrow" formatted="false">두 전화</string>
+    <string name="handoff_title" formatted="false">하나의 장부,\n건너감</string>
+    <string name="handoff_lede" formatted="false">코드 한 개는 계획과 함께 나가고, 코드 한 개는 숫자와 함께 돌아옵니다. 계정도 서버도 없습니다.</string>
+    <string name="handoff_the_plan" formatted="false">계획</string>
+    <string name="handoff_code_too_long" formatted="false">이 여행은 코드로 적을 수 없습니다 — 날짜가 코드에 담을 수 있는 범위를 벗어납니다.</string>
+    <string name="handoff_read_it_out" formatted="false">코드를 읽어 주거나 줄을 보내세요. 상대는 그것으로 참여해 같은 날짜, 통화, 예산을 갖게 됩니다 — 여행 이름은 상대가 정합니다.</string>
+    <string name="handoff_budget_dropped" formatted="false">예산이 너무 커서 코드에 담기지 않아 빠져 있습니다. 나머지는 모두 담겨 있습니다.</string>
+    <string name="handoff_copy_trip_code" formatted="false">여행 코드 복사</string>
+    <string name="handoff_on_clipboard" formatted="false">클립보드에</string>
+    <string name="handoff_day_back" formatted="false">하루, 다시 건넨옴</string>
+    <string name="handoff_day_line" formatted="false">닫힌 날의 확정된 모든 금액을 한 줄로. 사진도 메모도 없이: 금액이 있는 기록 부분만.</string>
+    <string name="handoff_no_closed_day" formatted="false">아직 금액이 담겨 닫힌 날이 없습니다. 먼저 하루를 닫으세요 — 마무리된 날은 그것을 위해 있습니다.</string>
+    <string name="handoff_copy_day" formatted="false">그날 복사</string>
+    <string name="handoff_their_figures" formatted="false">상대의 숫자</string>
+    <string name="handoff_paste_line" formatted="false">상대가 보낸 줄을 붙여넣으세요. 추가되기 전에 여기서 읽히며, 같은 줄을 두 번 붙여넣으면 두 번 계산되지 않고 거절됩니다.</string>
+    <string name="handoff_lines_one" formatted="false">{count}줄</string>
+    <string name="handoff_lines_many" formatted="false">{count}줄</string>
+    <string name="handoff_add_their_figures" formatted="false">상대의 숫자 추가</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} 환율 없음</string>
+    <string name="handoff_remove" formatted="false">제거</string>
+    <string name="handoff_footer" formatted="false">코드는 두 번 건널 수 있고, 두 번째 붙여넣기는 거절됩니다. 코드는 직접 고칠 수 있고 — 체크섬은 실수를 잡아내지 사기를 잡지는 못합니다. 그리고 여전히 동기화는 없습니다: 여기서는 무엇도 스스로 갱신되지 않습니다.</string>
+    <string name="handoff_back_to_trip" formatted="false">여행으로 돌아가기</string>
+    <string name="handoff_the_ledger_line" formatted="false">장부 줄</string>
+    <string name="record_eyebrow" formatted="false">기록</string>
+    <string name="record_title" formatted="false">기록</string>
+    <string name="record_capture" formatted="false">촬영</string>
+    <string name="record_no_day" formatted="false">아직 날짜 없음</string>
+    <string name="record_future_day" formatted="false">이 날은 아직 오지 않았습니다. 아무것도 없습니다 — 아직 앞에 있는 여행의 한 부분입니다.</string>
+    <string name="record_go_today" formatted="false">오늘로 이동</string>
+    <string name="record_empty_day" formatted="false">이날 보관된 것이 없습니다. 빈 날도 여행의 일부입니다 — 걸어 다닌 날이죠.</string>
+    <string name="record_add_photograph" formatted="false">사진 추가</string>
+    <string name="record_tallied" formatted="false">합계</string>
+    <string name="record_with_them" formatted="false">함께</string>
+    <string name="record_their_lines" formatted="false">상대의 줄은 코드로 도착했습니다: 돈을 쓴 사람이 확인했고 여기에 인용됩니다. 이에 관한 것은 내 기록이나 카드에 없습니다.</string>
+    <string name="record_open_cards_one" formatted="false">{count}장의 카드가 아직 열려 있습니다. 날짜를 닫기 전까지는 합계에 아무것도 들어가지 않습니다 — 위 숫자는 사진이 말한 것이지, 당신이 확인한 것이 아닙니다.</string>
+    <string name="record_open_cards_many" formatted="false">{count}장의 카드가 아직 열려 있습니다. 날짜를 닫기 전까지는 합계에 아무것도 들어가지 않습니다 — 위 숫자는 사진이 말한 것이지, 당신이 확인한 것이 아닙니다.</string>
+    <string name="record_trip_link" formatted="false">여행</string>
+    <string name="record_trip_closed" formatted="false">이 여행은 닫혔습니다. 기록은 읽을 수 있고 카드는 당신 것이지만, 아무것도 추가할 수 없습니다.</string>
+    <string name="record_day_closed" formatted="false">이 날은 닫혔습니다. 이 날의 카드는 여기서 계속 편집할 수 있습니다.</string>
+    <string name="record_close_this_day" formatted="false">이 날 닫기</string>
+    <string name="record_open_day" formatted="false">이 날 열기</string>
+    <string name="record_open_photograph" formatted="false">이 사진 열기</string>
+    <string name="frame_not_here" formatted="false">그 사진은 더 이상 여기에 없습니다.</string>
+    <string name="frame_back_to_today" formatted="false">오늘로 돌아가기</string>
+    <string name="frame_found" formatted="false">{amount}을(를) 찾았습니다.</string>
+    <string name="frame_confirmed" formatted="false">확인됨.</string>
+    <string name="frame_kept_no_amount" formatted="false">금액 없이 보관됨.</string>
+    <string name="frame_in_record" formatted="false">기록에 있음.</string>
+    <string name="frame_no_amount_needed" formatted="false">지금은 금액이 필요 없습니다.</string>
+    <string name="frame_confirm_at_close_day" formatted="false">마감 때 확인하세요.</string>
+    <string name="frame_already_counted" formatted="false">이미 계산되었습니다.</string>
+    <string name="frame_stays_as_is" formatted="false">기록에 그대로 남습니다.</string>
+    <string name="frame_day_closed" formatted="false">속한 날이 닫혀 있습니다.</string>
+    <string name="frame_finish_at_close_day" formatted="false">마감 때 완료할 수 있습니다.</string>
+    <string name="frame_receipt" formatted="false">영수증</string>
+    <string name="frame_photograph_kept" formatted="false">사진 보관됨</string>
+    <string name="frame_keep_for_later" formatted="false">나중을 위해 보관</string>
+    <string name="frame_open_editor" formatted="false">전체 편집기 열기</string>
+    <string name="frame_price_heard" formatted="false">들은 가격</string>
+    <string name="frame_is_this_the_amount" formatted="false">영수증의 금액이 맞나요? 확인하기 전까지는 아무것도 저장되지 않습니다.</string>
+    <string name="frame_use_this_price" formatted="false">네, 이 가격 사용</string>
+    <string name="frame_no_edit_it" formatted="false">아니요 — 직접 수정</string>
+    <string name="frame_go_back_one_page" formatted="false">한 페이지 뒤로</string>
+    <string name="budget_back" formatted="false">예산에서 돌아가기</string>
+    <string name="budget_change" formatted="false">예산 변경</string>
+    <string name="budget_set" formatted="false">예산 설정</string>
+    <string name="budget_lede" formatted="false">울타리일 뿐, 자물쇠가 아닙니다. Ariadne는 이것 때문에 지출을 거절하지 않습니다. 여행이 이에 비해 어디에 서 있는지 보여주고 결정은 당신에게 맡깁니다.</string>
+    <string name="budget_no_trip" formatted="false">아직 예산을 정할 여행이 없습니다.</string>
+    <string name="budget_open_register" formatted="false">기록 열기</string>
+    <string name="budget_in" formatted="false">{code} 기준</string>
+    <string name="budget_the_fence_in" formatted="false">울타리, {code} 기준</string>
+    <string name="budget_the_budget_in" formatted="false">예산, {code} 기준</string>
+    <string name="budget_any_point" formatted="false">울타리는 여행 중 언제든 설정할 수 있습니다. 첫날부터 있어야 하는 것은 아닙니다.</string>
+    <string name="budget_leave_blank" formatted="false">울타리를 원하지 않으면 비워 두세요. 없는 여행도 여행입니다 — 그저 한 번도 긋지 않은 선과 자신을 비교하지 않을 뿐입니다.</string>
+    <string name="budget_save" formatted="false">예산 저장</string>
+    <string name="budget_closed" formatted="false">이 여행은 닫혔으므로 울타리는 나머지 기록과 함께 고정됩니다.</string>
+    <string name="budget_while_here" formatted="false">여기 계신 동안</string>
+    <string name="budget_daily_pace" formatted="false">하루 지출 속도</string>
+    <string name="budget_pace_one" formatted="false">지금까지 쓴 금액, 이 여행이 진행된 {count}일 동안.</string>
+    <string name="budget_pace_many" formatted="false">지금까지 쓴 금액, 이 여행이 진행된 {count}일 동안.</string>
+    <string name="search_title" formatted="false">무언가를 떠올리기</string>
+    <string name="search_example_query" formatted="false">구두 · 1200 · THB · 11월 21일</string>
+    <string name="search_the_record" formatted="false">기록에서 검색</string>
+    <string name="search_lede" formatted="false">가게, 가격, 통화 또는 날짜를 입력하세요. 보관한 모든 것이 여기 있습니다 — 금액 없이 남긴 것도요. “화요일 택시 영수증”이나 “₹1000 이상 식사”를 시도해 보세요. 요일은 가장 최근을 뜻하며, 금액 필터는 명시된 통화를 사용합니다.</string>
+    <string name="search_how_to_ask" formatted="false">이렇게 검색할 수 있어요</string>
+    <string name="search_by_shop" formatted="false">가게로</string>
+    <string name="search_example_shop" formatted="false">구두</string>
+    <string name="search_by_figure" formatted="false">금액으로</string>
+    <string name="search_by_currency" formatted="false">통화로</string>
+    <string name="search_by_day" formatted="false">날짜로</string>
+    <string name="search_nothing" formatted="false">그 이름으로는 아무것도 없습니다.</string>
+    <string name="search_nothing_body" formatted="false">가격, 가게 또는 그날 날짜를 시도해 보세요. 검색은 사진에 직접 쓴 내용과 인식기가 읽은 내용을 모두 봅니다.</string>
+    <string name="search_kept_one" formatted="false">{count}개 보관됨</string>
+    <string name="search_kept_many" formatted="false">{count}개 보관됨</string>
+    <string name="search_open_result" formatted="false">이 결과 열기</string>
+    <string name="paid_by" formatted="false">결제 수단</string>
+    <string name="payment_cash" formatted="false">현금</string>
+    <string name="payment_card" formatted="false">카드</string>
+    <string name="payment_not_specified" formatted="false">지정되지 않음</string>
+    <string name="integrity_duplicate" formatted="false">중복 가능성이 있는 사진입니다. 비슷한 사진, 금액, 가게가 비슷한 시기에 기록되었습니다.</string>
+    <string name="integrity_magnitude" formatted="false">여기서 평소의 {factor}×입니다. 영수증과 소수점을 확인하세요.</string>
+    <string name="integrity_receipt_required" formatted="false">이 여행에서 {category}에는 영수증 사진이 필요합니다.</string>
+    <string name="integrity_not_counted" formatted="false">아직 계산되지 않았습니다.</string>
+    <string name="integrity_accept" formatted="false">저장된 금액을 확인했습니다 — 이 지출은 별도로 계산하세요</string>
+    <string name="integrity_review_note" formatted="false">검토는 저장된 숫자에 적용됩니다. 수정 사항이 있다면 먼저 저장하세요.</string>
+    <string name="photo_import_unavailable" formatted="false">이 기기에서는 사진 가져오기를 사용할 수 없습니다.</string>
+    <string name="attach_receipt_photo" formatted="false">영수증 사진 첨부</string>
+    <string name="reimbursable" formatted="false">환급 가능</string>
+    <string name="reimbursable_yes" formatted="false">예</string>
+    <string name="reimbursable_no" formatted="false">아니요</string>
+    <string name="reimbursable_unspecified" formatted="false">미지정</string>
+    <string name="join_eyebrow" formatted="false">여행, 공유됨</string>
+    <string name="join_lede" formatted="false">상대가 읽어 준 코드를 입력하세요. 열여섯 글자, 네 글자씩 묶여 있습니다.</string>
+    <string name="join_the_code" formatted="false">코드</string>
+    <string name="join_this_is_the_plan" formatted="false">이것이 계획입니다</string>
+    <string name="join_budget_word" formatted="false">예산</string>
+    <string name="join_what_to_call_it" formatted="false">여기서 뭐라고 부를까요</string>
+    <string name="join_the_shared_trip" formatted="false">공유된 여행</string>
+    <string name="join_this_trip" formatted="false">이 여행에 참여</string>
+    <string name="join_copy_not_link" formatted="false">코드는 사본이지 링크가 아닙니다. 계획은 이 휴대폰에 내려와 당신 것이 됩니다 — 상대가 바뀌어도 여기서는 아무것도 갱신되지 않습니다.</string>
+    <string name="join_not_now" formatted="false">나중에</string>
+    <string name="code_problem_too_long" formatted="false">코드가 너무 깁니다.</string>
+    <string name="code_problem_type_first" formatted="false">먼저 코드를 입력하거나 붙여넣으세요.</string>
+    <string name="code_problem_trip_prefix" formatted="false">여행 코드는 AR1로 시작합니다.</string>
+    <string name="code_problem_trip_length" formatted="false">여행 코드는 AR1 뒤에 열여섯 글자입니다 — 이 코드는 {count}글자입니다.</string>
+    <string name="code_problem_unknown_symbol" formatted="false">'{bad}'은(는) 코드 문자 중 하나가 아닙니다.</string>
+    <string name="code_problem_trip_currency" formatted="false">코드가 세 글자가 아닌 통화를 가리킵니다.</string>
+    <string name="code_problem_mismatch" formatted="false">한 글자가 틀렸습니다 — 코드를 확인하고 다시 시도하세요.</string>
+    <string name="code_problem_paste_line" formatted="false">상대가 보낸 줄을 붙여넣으세요.</string>
+    <string name="code_problem_ledger_prefix" formatted="false">장부 코드는 AR2로 시작합니다.</string>
+    <string name="code_problem_entry_currency" formatted="false">한 항목이 세 글자가 아닌 통화를 가리킵니다.</string>
+    <string name="code_problem_line_damaged" formatted="false">장부의 {line}번째 줄이 손상되었습니다.</string>
+    <string name="code_problem_stops_early" formatted="false">줄이 마지막 항목 전에 끊어졌습니다 — 전체를 붙여넣으세요.</string>
+    <string name="ledger_already_on_trip" formatted="false">그 장부는 이미 이 여행에 있습니다.</string>
+    <string name="batch_title" formatted="false">하루 대조</string>
+    <string name="batch_lede" formatted="false">제안된 금액을 한데 모아 검토하세요. 확인 한 번으로 명확한 합계 {count}건이 정산됩니다. 누락되었거나 모호하거나 표시된 사진은 개별 검토를 위해 순서대로 남습니다.</string>
+    <string name="batch_frame" formatted="false">사진 {id}</string>
+    <string name="batch_no_amount" formatted="false">금액을 읽지 못함</string>
+    <string name="batch_needs_integrity" formatted="false">무결성 검토 필요 · 이 묶음에 없음</string>
+    <string name="batch_proposed" formatted="false">확인 제안됨</string>
+    <string name="batch_still_reading" formatted="false">아직 읽는 중 · 이 묶음에 없음</string>
+    <string name="batch_needs_check" formatted="false">개별 금액 확인 필요 · 이 묶음에 없음</string>
+    <string name="batch_review_frame" formatted="false">이 사진 검토</string>
+    <string name="batch_confirm_one" formatted="false">미리 본 합계 {count}건 확인</string>
+    <string name="batch_confirm_many" formatted="false">미리 본 합계 {count}건 확인</string>
+    <string name="batch_return" formatted="false">검토 순서로 돌아가기</string>
+    <string name="currency_outside_catalogue" formatted="false">목록 밖의 코드</string>
+    <string name="currency_nothing_matches" formatted="false">“{query}”와 일치하는 항목이 없습니다. 이 목록에 무엇이 있든 사진 고유의 통화는 여전히 영수증에서 읽습니다.</string>
+    <string name="currency_codes_count" formatted="false">계산이 읽는 {count}개 코드</string>
+    <string name="currency_other_code_note" formatted="false">다른 코드의 영수증도 그대로 읽혀 표시됩니다. 다만 여행 자체의 통화는 될 수 없을 뿐입니다.</string>
+    <string name="currency_search_hint" formatted="false">코드나 이름으로 검색</string>
+    <string name="camera_viewfinder" formatted="false">카메라 뷰파인더</string>
+    <string name="camera_ready" formatted="false">카메라 준비됨</string>
+    <string name="camera_unavailable" formatted="false">카메라를 사용할 수 없음</string>
+    <string name="ocr_read_from_photo" formatted="false">사진에서 읽음 · 가장 확실한 것부터</string>
+    <string name="photo_manual_no_photograph" formatted="false">수동 지출 · 사진 없음</string>
+    <string name="illustration_twelfth" formatted="false">11월 12일 · 바르샤바</string>
+    <string name="illustration_eleventh" formatted="false">11월 11일 · 바르샤바</string>
+    <string name="card_closed_keepsake" formatted="false">닫힌 기념품 · 읽기 전용</string>
+    <string name="card_closing_ritual" formatted="false">해질녘 마감 의식</string>
+    <string name="card_live_record" formatted="false">진행 중인 여행 기록</string>
+    <string name="card_close_the_trip" formatted="false">여행 마감</string>
+    <string name="card_the_trip_card" formatted="false">여행 카드</string>
+    <string name="card_trip_summary" formatted="false">여행 요약</string>
+    <string name="card_lede_closed" formatted="false">아래 모든 금액은 여행이 닫힐 때의 환율로 고정되어 있습니다.</string>
+    <string name="card_lede_closing" formatted="false">셔터가 일시 정지되었습니다. 카드를 봉인하기 전에 남은 사진을 정산하거나 명시적으로 표시하세요.</string>
+    <string name="card_lede_live" formatted="false">지금까지 여행의 살아있는 증명입니다. 마지막 날이 정산되면 여행을 마감해 카드를 봉인하고 내보내세요.</string>
+    <string name="card_settle_one" formatted="false">미정산 사진 {count}장 정산</string>
+    <string name="card_settle_many" formatted="false">미정산 사진 {count}장 정산</string>
+    <string name="card_close_unsettled_one" formatted="false">{count}장 미정산으로 표시하고 마감</string>
+    <string name="card_close_unsettled_many" formatted="false">{count}장 미정산으로 표시하고 마감</string>
+    <string name="card_close_all_settled" formatted="false">여행 마감 · 모든 사진 정산됨</string>
+    <string name="card_cancel_closing" formatted="false">마감 취소</string>
+    <string name="card_amendments" formatted="false">수정 사항</string>
+    <string name="card_reason_for_reopening" formatted="false">다시 여는 이유</string>
+    <string name="card_why_change" formatted="false">기록은 왜 바뀌어야 하나요?</string>
+    <string name="card_reopen_trip" formatted="false">여행을 다시 열고 이유를 기록</string>
+    <string name="card_business_review" formatted="false">업무 지출 검토</string>
+    <string name="card_before_you_submit" formatted="false">제출 전에</string>
+    <string name="card_review_optional" formatted="false">검토는 선택 사항이며 고용주가 환급할 금액을 정하지 않습니다. 완료된 항목만 확인합니다.</string>
+    <string name="card_pending_one" formatted="false">{count}개 항목이 아직 검토 또는 정산이 필요하며 지출 시트에 나오지 않을 수 있습니다.</string>
+    <string name="card_pending_many" formatted="false">{count}개 항목이 아직 검토 또는 정산이 필요하며 지출 시트에 나오지 않을 수 있습니다.</string>
+    <string name="card_no_missing" formatted="false">완료된 지출에서 빠진 세부 정보가 없습니다.</string>
+    <string name="card_entries_one" formatted="false">{count}개 항목에 확인할 세부 정보가 있습니다:</string>
+    <string name="card_entries_many" formatted="false">{count}개 항목에 확인할 세부 정보가 있습니다:</string>
+    <string name="card_expense" formatted="false">지출</string>
+    <string name="card_open_entry" formatted="false">항목 열기</string>
+    <string name="card_save_spreadsheet" formatted="false">지출 시트 저장 (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">실제 정산된 지출만 포함됩니다. 영수증 사진은 시트에 포함되지 않습니다.</string>
+    <string name="card_preparing_pdf" formatted="false">PDF 준비 중…</string>
+    <string name="card_save_pdf" formatted="false">영수증 포함 PDF 저장</string>
+    <string name="card_pdf_note" formatted="false">실제 정산된 지출과 사용 가능한 영수증 이미지가 포함됩니다. 읽을 수 없는 사진이 있으면 내보내기가 중단됩니다.</string>
+    <string name="card_pdf_android_only" formatted="false">영수증 포함 PDF는 현재 Android에서만 사용할 수 있습니다. 다른 기기에서 영수증 사진을 보려면 로컬 보관 파일을 내보내세요.</string>
+    <string name="card_keep_or_share" formatted="false">사본을 보관하거나 공유하세요</string>
+    <string name="card_files_local" formatted="false">파일은 기기에 로컬로 저장되며 Ariadne는 절대 업로드하지 않습니다. CSV에는 내 항목만 들어 있으며 — 스프레드시트에서 가게 셀은 일반 텍스트로 취급하세요.</string>
+    <string name="card_rendering_png" formatted="false">기념 PNG 렌더링 중…</string>
+    <string name="card_save_png" formatted="false">기념 카드 PNG 저장</string>
+    <string name="card_saved" formatted="false">기념 카드가 저장되었습니다.</string>
+    <string name="card_save_cancelled" formatted="false">저장이 취소되었습니다.</string>
+    <string name="card_save_failed" formatted="false">카드를 저장할 수 없습니다.</string>
+    <string name="card_save_csv" formatted="false">CSV 저장</string>
+    <string name="card_save_text_ledger" formatted="false">텍스트 장부 저장</string>
+    <string name="card_text_copied" formatted="false">텍스트 복사됨</string>
+    <string name="card_copy_text_ledger" formatted="false">텍스트 장부 복사</string>
+    <string name="review_missing_amount" formatted="false">금액 또는 통화 누락</string>
+    <string name="review_missing_category" formatted="false">카테고리 누락</string>
+    <string name="review_no_photo" formatted="false">영수증 사진 없음</string>
+    <string name="review_not_settled" formatted="false">미정산</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE 장부</string>
+    <string name="card_closed" formatted="false">닫힘</string>
+    <string name="card_closing" formatted="false">마감 중</string>
+    <string name="card_open" formatted="false">열림</string>
+    <string name="card_your_settled_total" formatted="false">정산된 합계 · {code}</string>
+    <string name="card_daily_pace" formatted="false">하루 지출 속도</string>
+    <string name="card_frames_kept" formatted="false">보관된 사진</string>
+    <string name="card_budget_room" formatted="false">예산 여유</string>
+    <string name="card_over_fence" formatted="false">울타리 초과</string>
+    <string name="card_status" formatted="false">상태</string>
+    <string name="card_all_settled" formatted="false">모두 정산됨</string>
+    <string name="card_open_one" formatted="false">{count}개 열림</string>
+    <string name="card_open_many" formatted="false">{count}개 열림</string>
+    <string name="card_frames_summary" formatted="false">{frames}장 보관 · {unsettled}장 미정산 · {deleted}장 삭제(기록됨)</string>
+    <string name="card_unconverted" formatted="false">기준 합계 외 · 환전 안 됨</string>
+    <string name="card_daily_rhythm" formatted="false">일별 리듬 · {code}</string>
+    <string name="card_chart_description" formatted="false">일별 지출 차트; 정확한 날짜와 금액은 아래에</string>
+    <string name="card_by_category" formatted="false">카테고리별</string>
+    <string name="card_uncategorised" formatted="false">카테고리 없음</string>
+    <string name="card_tender" formatted="false">결제 수단 · 정산 금액</string>
+    <string name="card_unspecified" formatted="false">미지정</string>
+    <string name="card_unsettled_frames" formatted="false">미정산 사진 · {count}</string>
+    <string name="card_amount_missing" formatted="false">금액 없음</string>
+    <string name="card_integrity_needed" formatted="false">무결성 검토 필요</string>
+    <string name="card_not_settled" formatted="false">미정산</string>
+    <string name="card_companions" formatted="false">동행자 · 내 금액 옆에 인용, 합산 안 함</string>
+    <string name="card_solo_ledger" formatted="false">혼자 쓴 장부 — 동행자 공유 코드가 없습니다.</string>
+    <string name="card_audit_trail" formatted="false">감사 기록</string>
+    <string name="audit_begin_close" formatted="false">마감 시작</string>
+    <string name="audit_finish_settled" formatted="false">정산 후 마감</string>
+    <string name="audit_finish_unsettled" formatted="false">미정산으로 마감</string>
+    <string name="audit_cancel_close" formatted="false">마감 취소</string>
+    <string name="audit_reopen" formatted="false">다시 열기</string>
+    <string name="audit_deleted" formatted="false">삭제됨</string>
+    <string name="card_kept_locally" formatted="false">기기에 로컬로 보관됨</string>
+</resources>

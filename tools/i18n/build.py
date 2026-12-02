@@ -8,11 +8,13 @@ can never be two different things.
 """
 import re
 import sys
+from html import escape as xml_escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 KEY_FILE = ROOT / "tools/i18n/keys.txt"
 TARGET = ROOT / "ui/app/src/commonMain/kotlin/com/ariadne/app/AppCopy.kt"
+RESOURCE_ROOT = ROOT / "ui/app/src/commonMain/composeResources"
 
 sys.path.insert(0, str(ROOT / "tools/i18n"))
 from catalogues import CATALOGUES, LANGUAGES, MORE  # noqa: E402
@@ -159,6 +161,34 @@ public object AppCopy {{
 '''
 
 
+def resource_name(key: str) -> str:
+    """Compose resources use Android-compatible lowercase underscore names."""
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", key).lower()
+
+
+def render_resources(pairs, cats):
+    """Render the same checked catalogues as Compose Multiplatform string resources."""
+    files = {}
+    for language in LANGUAGES:
+        # Compose resources use standard Android locale qualifiers. Simplified Chinese
+        # is the only catalogue whose language tag includes a script subtag.
+        folder = "values" if language == "en" else (
+            "values-zh-rCN" if language == "zh-Hans" else f"values-{language}"
+        )
+        rows = ['<?xml version="1.0" encoding="UTF-8"?>', '<resources>']
+        for (key, _), value in zip(pairs, cats[language]):
+            # Keep the named {placeholder} contract intact. `formatted=false` prevents
+            # Android/Compose's positional formatter from interpreting percent signs
+            # in ordinary copy; AppCopy remains the synchronous named-argument bridge.
+            rows.append(
+                f'    <string name="{resource_name(key)}" formatted="false">'
+                f'{xml_escape(value, quote=False)}</string>'
+            )
+        rows.append('</resources>')
+        files[f"{folder}/strings.xml"] = "\n".join(rows) + "\n"
+    return files
+
+
 def identifier(language: str) -> str:
     """A Kotlin identifier for a language tag: `zh-Hans` -> `zhHans`, `en` -> `en`."""
     first, *rest = language.replace("_", "-").split("-")
@@ -177,16 +207,27 @@ def main(argv):
         print(f"{len(found)} problems; nothing written")
         return 1
     rendered = render(pairs, cats)
+    resources = render_resources(pairs, cats)
     if "--check" in argv:
         current = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
         if current != rendered:
             print(f"{TARGET.relative_to(ROOT)} is stale; run tools/i18n/build.py")
             return 1
+        stale = [path for path, content in resources.items()
+                 if not (RESOURCE_ROOT / path).exists()
+                 or (RESOURCE_ROOT / path).read_text(encoding="utf-8") != content]
+        if stale:
+            print(f"Compose resources are stale ({', '.join(stale[:3])}); run tools/i18n/build.py")
+            return 1
         print(f"i18n: {len(pairs)} keys × {len(LANGUAGES)} languages, generated file current")
         return 0
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(rendered, encoding="utf-8")
-    print(f"wrote {TARGET.relative_to(ROOT)}: {len(pairs)} keys × {len(LANGUAGES)} languages")
+    for path, content in resources.items():
+        target = RESOURCE_ROOT / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    print(f"wrote {TARGET.relative_to(ROOT)} and {len(resources)} Compose resource files: {len(pairs)} keys × {len(LANGUAGES)} languages")
     return 0
 
 

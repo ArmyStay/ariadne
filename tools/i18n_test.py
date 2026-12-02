@@ -38,6 +38,13 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(rendered, build.TARGET.read_text(encoding="utf-8"),
                          "ui/app/.../AppCopy.kt is stale; run tools/i18n/build.py")
 
+    def test_compose_resources_are_current_and_cover_every_key(self):
+        for path, expected in build.render_resources(self.pairs, self.cats).items():
+            target = build.RESOURCE_ROOT / path
+            self.assertTrue(target.exists(), f"missing Compose resource file: {path}")
+            self.assertEqual(expected, target.read_text(encoding="utf-8"),
+                             f"{path} is stale; run tools/i18n/build.py")
+
     def test_no_catalogue_has_a_blank_or_todo(self):
         for language in LANGUAGES:
             for (key, _), value in zip(self.pairs, self.cats[language]):

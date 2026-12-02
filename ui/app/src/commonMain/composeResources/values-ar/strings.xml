@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">قادمة</string>
+    <string name="waiting" formatted="false">قيد الانتظار</string>
+    <string name="waiting_count" formatted="false">{count} قيد الانتظار</string>
+    <string name="kept" formatted="false">محفوظ</string>
+    <string name="open" formatted="false">مفتوحة</string>
+    <string name="closed" formatted="false">مغلقة</string>
+    <string name="today" formatted="false">اليوم</string>
+    <string name="days" formatted="false">أيام</string>
+    <string name="day_count" formatted="false">{count} أيام</string>
+    <string name="this_trip" formatted="false">هذه الرحلة</string>
+    <string name="all_trips" formatted="false">كل الرحلات</string>
+    <string name="no_rate_here" formatted="false">لا تقدير بالعملة المحلية بعد</string>
+    <string name="spent_so_far" formatted="false">المنفق حتى الآن</string>
+    <string name="trip_total" formatted="false">إجمالي الرحلة</string>
+    <string name="something_went_wrong" formatted="false">حدث خطأ ما. حاول مرة أخرى.</string>
+    <string name="nothing_kept_yet" formatted="false">لم يُحفظ شيء بعد</string>
+    <string name="nothing_kept_today" formatted="false">لم يُحفظ شيء اليوم</string>
+    <string name="rail_closed_days" formatted="false">{count} مغلقة</string>
+    <string name="day_closed_nothing" formatted="false">يوم مغلق · لا شيء محفوظ</string>
+    <string name="day_closed_kept" formatted="false">يوم مغلق · {count} محفوظة</string>
+    <string name="day_kept_waiting" formatted="false">{kept} محفوظة · {waiting} قيد الانتظار</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept} محفوظة · لا شيء قيد الانتظار</string>
+    <string name="home_somewhere_new" formatted="false">مكان جديد</string>
+    <string name="home_choose_trip" formatted="false">اختر رحلة</string>
+    <string name="home_tagline" formatted="false">خطّط · تابع · أنفق</string>
+    <string name="home_create_trip" formatted="false">أنشئ رحلة</string>
+    <string name="home_open_register" formatted="false">افتح سجل الرحلات</string>
+    <string name="home_no_trips_body" formatted="false">رحلة من يومها الأول إلى الأخير. صور الآن، وأرقام عند المساء.</string>
+    <string name="home_all_trips_closed_body" formatted="false">كل الرحلات على هذا الجهاز مغلقة. افتح واحدة من السجل أو ابدأ أخرى.</string>
+    <string name="home_trip_closed_body" formatted="false">هذه الرحلة مغلقة. لا يمكن تسجيل أي شيء جديد فيها؛ يبقى السجل والبطاقة كما هما.</string>
+    <string name="home_see_card" formatted="false">اعرض البطاقة</string>
+    <string name="home_the_register" formatted="false">السجل</string>
+    <string name="home_trip_not_started" formatted="false">لم تبدأ الرحلة بعد</string>
+    <string name="home_day_of_trip" formatted="false">اليوم {day} من {total}</string>
+    <string name="home_trip_days" formatted="false">{count} أيام</string>
+    <string name="home_add_manually" formatted="false">أضف مصروفًا يدويًا</string>
+    <string name="home_voice_note" formatted="false">ملاحظة صوتية</string>
+    <string name="home_voice_hint" formatted="false">انطق المصروف بدل كتابته</string>
+    <string name="home_the_trip" formatted="false">الرحلة</string>
+    <string name="home_trips_row" formatted="false">الرحلات</string>
+    <string name="home_register_count" formatted="false">{count} في السجل</string>
+    <string name="home_the_register_lower" formatted="false">السجل</string>
+    <string name="home_days_closed" formatted="false">{closed} من {total} أيام مغلقة</string>
+    <string name="home_the_record" formatted="false">السجل</string>
+    <string name="home_nothing_kept_today" formatted="false">لم يُحفظ شيء اليوم</string>
+    <string name="home_kept_today" formatted="false">حُفظ {count} اليوم</string>
+    <string name="home_search_what_you_kept" formatted="false">ابحث فيما حفظته</string>
+    <string name="home_search_caption" formatted="false">بحسب المتجر والسعر واليوم</string>
+    <string name="home_recent_entries" formatted="false">أحدث المدخلات</string>
+    <string name="home_across_this_trip" formatted="false">طوال هذه الرحلة</string>
+    <string name="home_no_entries_body" formatted="false">لم تُسجَّل مصروفات بعد. اضغط زر التصوير أدناه لتصوير إيصال، أو أضف مصروفًا يدويًا في الأعلى.</string>
+    <string name="home_open_this_photograph" formatted="false">افتح هذه الصورة</string>
+    <string name="home_open_photo_named" formatted="false">افتح {title}، {date}</string>
+    <string name="home_privacy_line" formatted="false">بلا حساب. بلا مزامنة. يبقى السجل هنا.</string>
+    <string name="home_budget_line" formatted="false">من ميزانية {total} · تبقّى {rest}</string>
+    <string name="home_budget_over" formatted="false">من ميزانية {total} · تجاوز {over}</string>
+    <string name="home_day_count" formatted="false">{count} في هذا اليوم</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} بالعملة المحلية</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">{count} بلا سعر محفوظ</string>
+    <string name="timeline_title" formatted="false">الخط الزمني</string>
+    <string name="timeline_lede" formatted="false">الرحلة وكل يوم فيها.</string>
+    <string name="timeline_run_of_days" formatted="false">الرحلة كسلسلة أيام</string>
+    <string name="timeline_open" formatted="false">مفتوحة</string>
+    <string name="timeline_no_days_body" formatted="false">رحلة بلا تواريخ لا أيام لها.</string>
+    <string name="timeline_start_trip" formatted="false">ابدأ رحلة</string>
+    <string name="timeline_upcoming" formatted="false">قادمة · {count} أيام</string>
+    <string name="timeline_days_closed" formatted="false">{closed} من {total} أيام مغلقة</string>
+    <string name="timeline_progress" formatted="false">اليوم {day} من {total} · {counted} محسوبة · {closed} مغلقة</string>
+    <string name="timeline_calendar" formatted="false">{label}. تقدّم التقويم.</string>
+    <string name="timeline_days_heading" formatted="false">أيام</string>
+    <string name="timeline_trip_ended" formatted="false">انتهت هذه الرحلة</string>
+    <string name="stats_insights" formatted="false">رؤى</string>
+    <string name="stats_spending" formatted="false">الإنفاق</string>
+    <string name="stats_every_trip_on_device" formatted="false">كل رحلة على هذا الجهاز · {currency}</string>
+    <string name="stats_loading" formatted="false">جارٍ تحميل إنفاقك…</string>
+    <string name="stats_switch_to_all" formatted="false">التبديل إلى كل الرحلات</string>
+    <string name="stats_switch_to_this" formatted="false">التبديل إلى هذه الرحلة</string>
+    <string name="stats_busiest_day" formatted="false">أكثر يوم انشغالًا</string>
+    <string name="stats_no_day_with_figure" formatted="false">لا يوم له رقم بعد</string>
+    <string name="stats_on_day" formatted="false">{amount} في {day}</string>
+    <string name="stats_largest_expense" formatted="false">أكبر مصروف</string>
+    <string name="stats_days_in_view" formatted="false">أيام هذه النافذة</string>
+    <string name="stats_trips_on_device" formatted="false">رحلات على الجهاز</string>
+    <string name="stats_days_with_spending" formatted="false">أيام فيها إنفاق</string>
+    <string name="stats_of_total_days" formatted="false">{withSpend} من {total} أيام</string>
+    <string name="stats_export" formatted="false">تصدير</string>
+    <string name="stats_a_local_copy" formatted="false">نسخة محلية</string>
+    <string name="stats_keep_a_copy" formatted="false">احتفظ بنسخة من هذا السجل</string>
+    <string name="stats_export_body" formatted="false">أرشيف ZIP لكل رحلة وصورة إيصال وسعر على هذا الجهاز. غير مشفّر، ولا يخرج إلا حين تحفظه في مكان ما.</string>
+    <string name="stats_export_archive" formatted="false">صدّر الأرشيف</string>
+    <string name="stats_restore" formatted="false">استعادة</string>
+    <string name="stats_no_finished_body" formatted="false">لا مصروفات مكتملة بعد. أكّد مصروفًا في أي رحلة وسيظهر تفصيل إنفاقك هنا.</string>
+    <string name="stats_all_time_total" formatted="false">الإجمالي لكل الوقت</string>
+    <string name="stats_period_total" formatted="false">إجمالي الفترة</string>
+    <string name="stats_daily_pace" formatted="false">الإيقاع اليومي</string>
+    <string name="stats_over_one_day" formatted="false">على مدى يوم واحد من هذه الفترة</string>
+    <string name="stats_over_days" formatted="false">على مدى {count} أيام من هذه الفترة</string>
+    <string name="stats_photos_no_amount_one" formatted="false">صورة واحدة بلا مبلغ بعد</string>
+    <string name="stats_photos_no_amount_many" formatted="false">{count} صور بلا مبلغ بعد</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">لا شيء ناقص في السجل — المبلغ فقط لم يُكتب بعد.</string>
+    <string name="stats_add_amount" formatted="false">أضف المبلغ</string>
+    <string name="stats_rate_one" formatted="false">مبلغ واحد يحتاج سعر صرف</string>
+    <string name="stats_rate_many" formatted="false">{count} مبالغ تحتاج سعر صرف</string>
+    <string name="stats_rate_detail_one" formatted="false">محفوظ بـ {code} ولا يدخل في إجمالي {target} أعلاه حتى يُحفظ سعر.</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes} لا تدخل في إجمالي {target} أعلاه حتى تُحفظ الأسعار.</string>
+    <string name="stats_set_a_rate" formatted="false">عيّن سعرًا</string>
+    <string name="stats_no_recorded_dates" formatted="false">لا تواريخ مسجّلة</string>
+    <string name="stats_budget_title" formatted="false">ميزانية {name}</string>
+    <string name="stats_current_trip" formatted="false">الرحلة الحالية · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">أُنفق {spent} من {budget}</string>
+    <string name="stats_left" formatted="false">تبقّى {amount}</string>
+    <string name="stats_over" formatted="false">تجاوز {amount}</string>
+    <string name="stats_by_category" formatted="false">بحسب الفئة</string>
+    <string name="stats_share_of" formatted="false">نصيب إنفاق {currency} في هذه الفترة</string>
+    <string name="stats_categories_await_rate" formatted="false">ستظهر إجماليات الفئات عندما تُحفظ أسعار لـ {count} مبالغ غير محوّلة.</string>
+    <string name="stats_no_expenses_period" formatted="false">لا مصروفات في هذه الفترة بعد. تظهر الفئات هنا بعد تأكيد مصروف.</string>
+    <string name="stats_all_uncategorised" formatted="false">كل مبلغ في هذه الفترة بلا فئة، فليس هناك ما يُقارن.</string>
+    <string name="stats_choose_categories" formatted="false">اختر الفئات</string>
+    <string name="stats_uncategorised" formatted="false">بلا فئة</string>
+    <string name="stats_entry_one" formatted="false">مدخل واحد</string>
+    <string name="stats_entries_many" formatted="false">{count} مدخلات</string>
+    <string name="stats_by_currency" formatted="false">بحسب العملة</string>
+    <string name="stats_original_currencies" formatted="false">المبالغ كما دُفعت بعملاتها الأصلية</string>
+    <string name="stats_expense_one" formatted="false">مصروف واحد</string>
+    <string name="stats_expenses_many" formatted="false">{count} مصروفات</string>
+    <string name="stats_day_by_day" formatted="false">يومًا بيوم</string>
+    <string name="stats_monthly" formatted="false">شهريًا · آخر 12 شهرًا · {currency}</string>
+    <string name="stats_daily" formatted="false">يوميًا · {currency}</string>
+    <string name="more_title" formatted="false">المزيد</string>
+    <string name="more_lede" formatted="false">كل شيء عن هذا الدفتر عدا الدفتر نفسه.</string>
+    <string name="more_open_settings" formatted="false">افتح الإعدادات والملف الشخصي</string>
+    <string name="more_trips_row" formatted="false">الرحلات</string>
+    <string name="more_trips_on_device" formatted="false">{count} على هذا الجهاز</string>
+    <string name="more_categories_row" formatted="false">الفئات</string>
+    <string name="more_categories_caption" formatted="false">تحت أي اسم يُحفظ مالك</string>
+    <string name="more_language_row" formatted="false">اللغة والعملة</string>
+    <string name="more_language_caption" formatted="false">عملة واحدة لكل الإجماليات</string>
+    <string name="more_reminder_row" formatted="false">تذكير المساء</string>
+    <string name="more_reminder_on" formatted="false">مفعّل عند {clock}</string>
+    <string name="more_reminder_off" formatted="false">متوقف — لا شيء يغادر هذا الهاتف</string>
+    <string name="more_export_row" formatted="false">التصدير والنسخ الاحتياطي</string>
+    <string name="more_export_caption" formatted="false">أيضًا في الرؤى، بجوار الإجماليات</string>
+    <string name="more_how_row" formatted="false">كيف يعمل Ariadne</string>
+    <string name="more_how_caption" formatted="false">الطقس والسجل وما لن يفعله</string>
+    <string name="more_privacy_row" formatted="false">الخصوصية</string>
+    <string name="more_privacy_caption" formatted="false">لا شيء يغادر هذا الهاتف</string>
+    <string name="more_terms_row" formatted="false">شروط الاستخدام</string>
+    <string name="more_terms_caption" formatted="false">ما هذا التطبيق، وما ليس هو</string>
+    <string name="more_version" formatted="false">Ariadne {version}</string>
+    <string name="more_made_for" formatted="false">مصمّم لرحلة واحدة في كل مرة</string>
+    <string name="more_feedback_title" formatted="false">أخبرنا كيف كانت</string>
+    <string name="more_feedback_no_account" formatted="false">بلا حساب</string>
+    <string name="more_feedback_body" formatted="false">لا خادم لـ Ariadne، لذا تُنسخ هذه الملاحظة لتلصقها حيث تشاء. لا شيء مرفق بها: لا رحلاتك ولا مبالغك ولا صورك.</string>
+    <string name="more_the_note" formatted="false">الملاحظة</string>
+    <string name="more_placeholder" formatted="false">ما حدث، وما كنت تتوقعه</string>
+    <string name="more_clear" formatted="false">امسح</string>
+    <string name="more_copy" formatted="false">انسخ الملاحظة</string>
+    <string name="more_copied" formatted="false">نُسخت</string>
+    <string name="more_copied_thanks" formatted="false">نُسخت. تُقرأ ملاحظات «{topic}» فور وصولها — شكرًا.</string>
+    <string name="feedback_problem" formatted="false">مشكلة</string>
+    <string name="feedback_suggestion" formatted="false">اقتراح</string>
+    <string name="feedback_question" formatted="false">سؤال</string>
+    <string name="more_no_trip_open" formatted="false">لا رحلة مفتوحة</string>
+    <string name="more_start_one" formatted="false">ابدأ واحدة، فيبدأ السجل</string>
+    <string name="add_title" formatted="false">أضف مصروفًا</string>
+    <string name="add_day_record" formatted="false">سجل اليوم</string>
+    <string name="add_your_journey" formatted="false">رحلتك</string>
+    <string name="add_no_trip" formatted="false">أنشئ رحلة أو افتحها قبل إضافة مصروف.</string>
+    <string name="add_closed_trip" formatted="false">هذه الرحلة قيد الإغلاق أو مغلقة. أعد فتحها أو ألغِ الإغلاق قبل إضافة مصروف.</string>
+    <string name="add_open_your_trips" formatted="false">افتح رحلاتك</string>
+    <string name="add_amount" formatted="false">المبلغ</string>
+    <string name="add_currency" formatted="false">العملة</string>
+    <string name="add_choose_currency" formatted="false">اختر عملة المصروف</string>
+    <string name="add_voice_hint" formatted="false">انطق المبلغ أو ملاحظة</string>
+    <string name="add_back" formatted="false">رجوع إلى الإدخال اليدوي</string>
+    <string name="add_another_currency" formatted="false">عملة أخرى</string>
+    <string name="add_voice_unavailable" formatted="false">الصوت الإنجليزي دون اتصال متاح في إصدار Android. يمكنك كتابة ملاحظتك هنا.</string>
+    <string name="add_note_too_long" formatted="false">ملاحظتك تتجاوز 2,000 حرف. عدّلها قبل الحفظ؛ لم تُحذف أي كلمة.</string>
+    <string name="add_no_voice" formatted="false">لم تُضف ملاحظة صوتية. يمكنك المحاولة مجددًا أو الكتابة.</string>
+    <string name="label_merchant" formatted="false">التاجر</string>
+    <string name="label_note" formatted="false">ملاحظة</string>
+    <string name="label_date" formatted="false">التاريخ</string>
+    <string name="label_save" formatted="false">حفظ</string>
+    <string name="label_cancel" formatted="false">إلغاء</string>
+    <string name="label_done" formatted="false">تم</string>
+    <string name="category_food" formatted="false">طعام</string>
+    <string name="category_transport" formatted="false">تنقّل</string>
+    <string name="category_lodging" formatted="false">إقامة</string>
+    <string name="category_shopping" formatted="false">تسوّق</string>
+    <string name="category_entertainment" formatted="false">ترفيه</string>
+    <string name="category_other" formatted="false">أخرى</string>
+    <string name="category_tickets" formatted="false">تذاكر</string>
+    <string name="window_seven" formatted="false">7 أيام</string>
+    <string name="window_thirty" formatted="false">30 يومًا</string>
+    <string name="window_all" formatted="false">كل الوقت</string>
+    <string name="unit_day" formatted="false">يوم</string>
+    <string name="unit_days" formatted="false">أيام</string>
+    <string name="unit_expense" formatted="false">مصروف</string>
+    <string name="unit_expenses" formatted="false">مصروفات</string>
+    <string name="english_only_notice" formatted="false">هذه الشاشة لا تزال بالإنجليزية. المسار الأساسي — الرئيسية والخط الزمني والرؤى والمزيد وإضافة مصروف — مترجم.</string>
+    <string name="settings_title" formatted="false">الإعدادات</string>
+    <string name="settings_appearance" formatted="false">المظهر</string>
+    <string name="settings_theme" formatted="false">السمة</string>
+    <string name="settings_profile" formatted="false">الملف الشخصي والتفضيلات</string>
+    <string name="settings_identity_money" formatted="false">الهوية والمال</string>
+    <string name="settings_display_name" formatted="false">اسم العرض</string>
+    <string name="settings_set_name" formatted="false">تعيين الاسم</string>
+    <string name="settings_your_name" formatted="false">اسمك</string>
+    <string name="settings_shared_home" formatted="false">مشتركة بين كل الرحلات وإحصاءات الإنفاق</string>
+    <string name="settings_trip_base" formatted="false">عملة الرحلة الأساسية</string>
+    <string name="settings_trip_totals" formatted="false">إجماليات الرحلة الحالية</string>
+    <string name="settings_evening_reminder" formatted="false">تذكير المساء</string>
+    <string name="settings_off" formatted="false">إيقاف</string>
+    <string name="settings_interface" formatted="false">الواجهة</string>
+    <string name="settings_exchange_rates" formatted="false">أسعار الصرف</string>
+    <string name="settings_manual_rates" formatted="false">تقديرات مرجعية ثابتة</string>
+    <string name="settings_saved_rates" formatted="false">الأسعار المتاحة</string>
+    <string name="settings_no_foreign_rates" formatted="false">لا يوجد سعر ثابت متاح لهذه العملات</string>
+    <string name="settings_edit" formatted="false">تعديل</string>
+    <string name="settings_hide" formatted="false">إخفاء</string>
+    <string name="settings_already_base" formatted="false">كل ما سبق بالعملة الأساسية بالفعل.</string>
+    <string name="settings_no_rate_used" formatted="false">لا يوجد سعر محفوظ؛ لن تُحوّل هذه العملة</string>
+    <string name="settings_no_rate" formatted="false">لا يوجد سعر محفوظ</string>
+    <string name="settings_rate_dated" formatted="false">السعر بتاريخ {date}</string>
+    <string name="settings_set_rate" formatted="false">تعيين السعر</string>
+    <string name="settings_change" formatted="false">تغيير</string>
+    <string name="settings_rate" formatted="false">السعر</string>
+    <string name="settings_set" formatted="false">تعيين</string>
+    <string name="settings_not_number" formatted="false">ليس رقماً</string>
+    <string name="settings_local_data" formatted="false">البيانات المحلية</string>
+    <string name="settings_private_device" formatted="false">خاصة على الجهاز</string>
+    <string name="settings_stored_on_device" formatted="false">مخزّنة على الجهاز</string>
+    <string name="settings_export_archive" formatted="false">تصدير الأرشيف (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">آخر تشخيص</string>
+    <string name="settings_current_trip" formatted="false">الرحلة الحالية</string>
+    <string name="settings_no_trip" formatted="false">لا توجد رحلة</string>
+    <string name="settings_no_trip_open" formatted="false">لا توجد رحلة مفتوحة</string>
+    <string name="settings_trip_overview" formatted="false">نظرة عامة على الرحلة</string>
+    <string name="settings_settled_card" formatted="false">بطاقة الرحلة المسوّاة</string>
+    <string name="settings_view" formatted="false">عرض</string>
+    <string name="settings_continue_closing" formatted="false">متابعة إغلاق الرحلة</string>
+    <string name="settings_close_trip" formatted="false">إغلاق الرحلة</string>
+    <string name="settings_settle" formatted="false">تسوية</string>
+    <string name="settings_delete_this_trip" formatted="false">حذف هذه الرحلة</string>
+    <string name="settings_delete_trip" formatted="false">حذف الرحلة</string>
+    <string name="settings_delete_description" formatted="false">يحذف نهائياً سجلات الرحلة وصورها من هذا الجهاز.</string>
+    <string name="settings_confirm_delete" formatted="false">تأكيد الحذف النهائي</string>
+    <string name="settings_export_before_delete" formatted="false">صدّر أرشيف ZIP أولاً إن كنت قد تحتاج إلى استعادة الرحلة.</string>
+    <string name="settings_delete_permanently" formatted="false">حذف نهائياً</string>
+    <string name="settings_keep_trip" formatted="false">الاحتفاظ بالرحلة</string>
+    <string name="settings_paper" formatted="false">ورق</string>
+    <string name="settings_night" formatted="false">ليلي</string>
+    <string name="settings_system" formatted="false">النظام</string>
+    <string name="settings_paper_note" formatted="false">ورق دافئ في كل إضاءة</string>
+    <string name="settings_night_note" formatted="false">ورق ليلي للمقصورات المعتمة والمراجعة المسائية</string>
+    <string name="settings_system_note" formatted="false">يتبع إعداد الإضاءة أو الوضع الداكن في جهازك</string>
+    <string name="settings_back_more" formatted="false">العودة إلى المزيد</string>
+    <string name="settings_lede" formatted="false">المظهر واللغة والعملات والبيانات المحلية.</string>
+    <string name="settings_on_device" formatted="false">على الجهاز فقط</string>
+    <string name="settings_no_account" formatted="false">بلا حساب · بلا مزامنة</string>
+    <string name="settings_trip_singular" formatted="false">رحلة واحدة ({count}) · {entries} مدخلات حالية</string>
+    <string name="settings_trips_plural" formatted="false">{count} رحلات · {entries} مدخلات حالية</string>
+    <string name="settings_edit_accessible" formatted="false">تعديل {label}</string>
+    <string name="settings_currency_choose" formatted="false">اختر عملة</string>
+    <string name="settings_currency_search" formatted="false">ابحث بالرمز أو الاسم</string>
+    <string name="settings_currency_search_a11y" formatted="false">ابحث عن العملات</string>
+    <string name="settings_currency_codes" formatted="false">الرموز الـ{count} التي تقرؤها الحسابات</string>
+    <string name="settings_currency_no_match" formatted="false">لا توجد نتائج لـ«{query}». ستظل العملة في الصورة تُقرأ من الإيصال.</string>
+    <string name="settings_currency_other_receipt" formatted="false">تُقرأ الإيصالات بالرموز الأخرى أيضاً، لكن لا يمكن اختيارها عملةً للرحلة.</string>
+    <string name="settings_currency_choose_code" formatted="false">اختر {code}</string>
+    <string name="settings_another_currency" formatted="false">عملة أخرى</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count} سعر صرف متاح</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count} أسعار صرف متاحة</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">تقديرات ثابتة مبنية على INR؛ لا تحديثات عبر الإنترنت. يمكنك إدخال تصحيح يدوي.</string>
+    <string name="trips_new_button" formatted="false">+ رحلة جديدة</string>
+    <string name="trips_title" formatted="false">رحلاتك</string>
+    <string name="trips_lede" formatted="false">الرحلات النشطة والمسوّاة على هذا الجهاز.</string>
+    <string name="trips_first_journey" formatted="false">تبدأ رحلتك الأولى هنا.</string>
+    <string name="trips_past_empty" formatted="false">تُؤرشف الرحلات المغلقة هنا مع إجمالياتها المسوّاة.</string>
+    <string name="trips_other_empty" formatted="false">أضف اسماً وتواريخ للرحلة. ستبقى الإيصالات والملاحظات معاً.</string>
+    <string name="trips_start_action" formatted="false">ابدأ رحلة</string>
+    <string name="trips_filter_empty" formatted="false">لا توجد رحلات {filter} بعد.</string>
+    <string name="trips_back_action" formatted="false">العودة إلى الرحلات</string>
+    <string name="trips_open_days" formatted="false">أيام مفتوحة</string>
+    <string name="trips_loading_open_days" formatted="false">جارٍ تحميل الأيام المفتوحة</string>
+    <string name="trips_budget_currency" formatted="false">الميزانية · {currency}</string>
+    <string name="trips_not_set" formatted="false">غير محدد</string>
+    <string name="home_empty_records" formatted="false">ستظهر الصور والمصروفات اليدوية التي تحفظها هنا.</string>
+    <string name="timeline_review_today" formatted="false">راجع اليوم</string>
+    <string name="timeline_upcoming_day" formatted="false">يوم قادم</string>
+    <string name="timeline_no_expenses" formatted="false">لا مصروفات</string>
+    <string name="timeline_waiting_today" formatted="false">بانتظار اليوم</string>
+    <string name="timeline_recent_records" formatted="false">السجلات الأخيرة</string>
+    <string name="timeline_take_photo" formatted="false">التقط صورة</string>
+    <string name="nav_add_voice_expense" formatted="false">أضف مصروفاً بالصوت</string>
+    <string name="nav_closed_trip_camera" formatted="false">لا يمكن التقاط صور في رحلة مغلقة</string>
+    <string name="nav_take_photo" formatted="false">التقط صورة</string>
+    <string name="nav_search" formatted="false">ابحث في الإيصالات والمصروفات</string>
+    <string name="nav_manage_trips" formatted="false">بدّل الرحلات أو أدرها</string>
+    <string name="stats_average_pace" formatted="false">على مدى {count} أيام</string>
+    <string name="stats_all_time_unconverted" formatted="false">{count} غير محوّل</string>
+    <string name="stats_unconverted_amount_one" formatted="false">استُبعد مبلغ واحد بلا سعر محفوظ من هذا الإجمالي ({count}).</string>
+    <string name="stats_unconverted_amount_many" formatted="false">استُبعدت مبالغ بلا أسعار محفوظة من هذا الإجمالي ({count}).</string>
+    <string name="stats_trip_budget" formatted="false">ميزانية {trip}</string>
+    <string name="stats_current_trip_currency" formatted="false">الرحلة الحالية · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">المصروف {spent} من {budget}</string>
+    <string name="stats_budget_left" formatted="false">المتبقي {amount}</string>
+    <string name="stats_budget_over" formatted="false">تجاوز بمقدار {amount}</string>
+    <string name="stats_share_currency" formatted="false">حصة الإنفاق بـ{currency} في هذه الفترة</string>
+    <string name="stats_category_await_one" formatted="false">ستظهر إجماليات الفئات بعد حفظ سعر للمبلغ غير المحوّل ({count}).</string>
+    <string name="stats_category_await_many" formatted="false">ستظهر إجماليات الفئات بعد حفظ أسعار المبالغ غير المحوّلة ({count}).</string>
+    <string name="stats_no_categories" formatted="false">لا مصروفات في هذه الفترة. ستظهر الفئات هنا بعد تأكيد مصروف.</string>
+    <string name="nav_shutter_waiting" formatted="false">التقط صورة. هناك {count} بانتظار المراجعة في هذه الرحلة</string>
+    <string name="nav_waiting_photos" formatted="false">{count} صور بانتظار المراجعة</string>
+    <string name="more_journey_prefs" formatted="false">رحلتك وتفضيلاتك والمزيد.</string>
+    <string name="more_quick_access_now" formatted="false">وصول سريع</string>
+    <string name="more_jump_right_in" formatted="false">ابدأ مباشرة</string>
+    <string name="more_no_open_trip_now" formatted="false">لا توجد رحلة مفتوحة</string>
+    <string name="more_register_ready" formatted="false">سجل رحلتك جاهز عندما تكون مستعدًا</string>
+    <string name="more_open_trips_now" formatted="false">افتح الرحلات</string>
+    <string name="more_open_current_trip" formatted="false">افتح الرحلة الحالية</string>
+    <string name="more_travel_book" formatted="false">سجل رحلاتك</string>
+    <string name="more_last_journey" formatted="false">الرحلة الأخيرة</string>
+    <string name="more_current_journey" formatted="false">الرحلة الحالية</string>
+    <string name="more_view_details" formatted="false">عرض التفاصيل ›</string>
+    <string name="more_view" formatted="false">عرض</string>
+    <string name="more_details" formatted="false">التفاصيل</string>
+    <string name="more_on_device" formatted="false">على هذا الجهاز</string>
+    <string name="more_settings_profile_now" formatted="false">الإعدادات والملف الشخصي</string>
+    <string name="more_settings_profile_desc" formatted="false">العملات والمظهر واسمك</string>
+    <string name="more_reminders_now" formatted="false">التذكيرات</string>
+    <string name="more_reminder_at" formatted="false">تذكير المساء · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">تذكير المساء متوقف</string>
+    <string name="more_export_restore" formatted="false">تصدير السجل أو استعادته</string>
+    <string name="more_export_restore_desc" formatted="false">حفظ أرشيف ZIP محلي أو استيراده</string>
+    <string name="more_privacy_boundaries_now" formatted="false">لا يتطلب Ariadne حسابًا ولا يزامن البيانات عبر حساب. للخدمات الاختيارية والتصدير حدود خصوصية خاصة بها.</string>
+    <string name="more_no_photo_expense" formatted="false">أدخل مبلغًا دون صورة</string>
+    <string name="more_no_photo_needed" formatted="false">لا حاجة إلى صورة</string>
+    <string name="more_your_journey" formatted="false">رحلتك</string>
+    <string name="more_trip_currency" formatted="false">{place} · عملة الرحلة {currency}</string>
+    <string name="date_jan" formatted="false">يناير</string>
+    <string name="date_feb" formatted="false">فبراير</string>
+    <string name="date_mar" formatted="false">مارس</string>
+    <string name="date_apr" formatted="false">أبريل</string>
+    <string name="date_may" formatted="false">مايو</string>
+    <string name="date_jun" formatted="false">يونيو</string>
+    <string name="date_jul" formatted="false">يوليو</string>
+    <string name="date_aug" formatted="false">أغسطس</string>
+    <string name="date_sep" formatted="false">سبتمبر</string>
+    <string name="date_oct" formatted="false">أكتوبر</string>
+    <string name="date_nov" formatted="false">نوفمبر</string>
+    <string name="date_dec" formatted="false">ديسمبر</string>
+    <string name="date_long_pattern" formatted="false">{day} {month} {year}</string>
+    <string name="date_short_pattern" formatted="false">{day} {month}</string>
+    <string name="date_range_pattern" formatted="false">{start} – {end}</string>
+    <string name="date_mon" formatted="false">الاثنين</string>
+    <string name="date_tue" formatted="false">الثلاثاء</string>
+    <string name="date_wed" formatted="false">الأربعاء</string>
+    <string name="date_thu" formatted="false">الخميس</string>
+    <string name="date_fri" formatted="false">الجمعة</string>
+    <string name="date_sat" formatted="false">السبت</string>
+    <string name="date_sun" formatted="false">الأحد</string>
+    <string name="date_filing_today" formatted="false">تاريخ الحفظ: اليوم، {date}</string>
+    <string name="date_filing_other" formatted="false">تاريخ الحفظ: {date}</string>
+    <string name="platform_storage_android" formatted="false">تبقى سجلات الرحلات والصور والملاحظات في مساحة Ariadne الخاصة على هذا الجهاز. لا تتم مزامنة أي بيانات. يؤدي حذف التطبيق إلى حذفها؛ صدّر ملف ZIP أولًا للاحتفاظ بنسخة.</string>
+    <string name="platform_storage_ios" formatted="false">تبقى سجلات الرحلات في قاعدة بيانات التطبيق المحلية. تُحفظ الصور في Application Support الخاص ولا تُضمّن في نسخة iCloud الاحتياطية. لا تتم المزامنة. صدّر ZIP قبل حذف التطبيق.</string>
+    <string name="platform_storage_desktop" formatted="false">تُحفظ الرحلات والأسعار في مجلد .ariadne المحلي، والصور بجواره. لا تتم المزامنة. قد يبقى المجلد بعد حذف التطبيق؛ صدّر ZIP للنسخ الاحتياطي أو نقل السجل.</string>
+    <string name="platform_storage_browser" formatted="false">يحفظ هذا المتصفح بيانات الرحلات وصور الإيصالات محليًا. يؤدي مسح بيانات الموقع إلى حذف السجل؛ صدّر ZIP للاحتفاظ بنسخة منفصلة.</string>
+    <string name="platform_storage_preview" formatted="false">تحتفظ هذه المعاينة بالبيانات في الذاكرة خلال هذه الجلسة فقط.</string>
+    <string name="platform_manual_rates" formatted="false">تُدخل أسعار الصرف يدويًا وتُحفظ على هذا الجهاز. لا يحدّثها Ariadne تلقائيًا.</string>
+    <string name="feedback_card_title" formatted="false">ساعدنا على تحسين التطبيق</string>
+    <string name="feedback_card_prompt" formatted="false">هل هناك شيء مربك أو معطّل أو ناقص؟ اكتب ملاحظة يمكنك مراجعتها قبل مشاركتها.</string>
+    <string name="feedback_something_else" formatted="false">شيء آخر</string>
+    <string name="feedback_your_note" formatted="false">ملاحظتك</string>
+    <string name="feedback_prompt_hint" formatted="false">ماذا حدث؟ ما الذي قد يساعد؟</string>
+    <string name="feedback_copied_ready" formatted="false">تم النسخ — جاهز للصق</string>
+    <string name="feedback_copy" formatted="false">نسخ الملاحظات</string>
+    <string name="feedback_privacy_note" formatted="false">لا يُرسل شيء تلقائيًا. لا تُرفق أسماء الرحلات أو المبالغ أو الصور. الصق ملاحظتك في القناة التي تختارها.</string>
+    <string name="feedback_topic_accessible" formatted="false">موضوع الملاحظة: {topic}</string>
+    <string name="trips_eyebrow" formatted="false">السجل</string>
+    <string name="trips_ongoing" formatted="false">جارية</string>
+    <string name="trips_past" formatted="false">سابقة</string>
+    <string name="trips_status_closing" formatted="false">قيد الإغلاق</string>
+    <string name="trips_current_trip" formatted="false">الرحلة الحالية</string>
+    <string name="trips_open_days_count" formatted="false">{count} أيام مفتوحة</string>
+    <string name="trips_budget_amount" formatted="false">الميزانية · {amount}</string>
+    <string name="open_name" formatted="false">افتح {name}</string>
+    <string name="trips_filter_empty_all" formatted="false">لا توجد رحلات بعد.</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">لا توجد رحلات جارية بعد.</string>
+    <string name="trips_filter_empty_past" formatted="false">لا توجد رحلات سابقة بعد.</string>
+    <string name="trips_card_description" formatted="false">{name}، {dates}، {status}{current}، {days}، {openDays}، الميزانية {budget}</string>
+    <string name="rail_today" formatted="false">اليوم</string>
+    <string name="rail_starts" formatted="false">البدء</string>
+    <string name="home_avg_per_day" formatted="false">المتوسط {amount} / يوم</string>
+    <string name="home_average_per_day_none" formatted="false">المتوسط اليومي: —</string>
+    <string name="timeline_closed" formatted="false">مغلقة</string>
+    <string name="timeline_progress_short" formatted="false">اليوم {day} من {total} · {closed} مغلقة</string>
+    <string name="timeline_settled" formatted="false">تم التسوية</string>
+    <string name="timeline_review_count" formatted="false">مراجعة {count}</string>
+    <string name="timeline_add" formatted="false">+ إضافة</string>
+    <string name="settings_home_currency" formatted="false">العملة الأساسية</string>
+    <string name="settings_language" formatted="false">اللغة</string>
+    <string name="settings_clear" formatted="false">مسح</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">سياسة الخصوصية</string>
+    <string name="more_terms_of_use" formatted="false">شروط الاستخدام</string>
+    <string name="add_heard_by_voice" formatted="false">ما سمعه الصوت</string>
+    <string name="add_heard_place" formatted="false">المكان أو الصنف · {place}</string>
+    <string name="add_heard_check" formatted="false">تحقق مما سُمع قبل تعبئة المصروف.</string>
+    <string name="add_use_price_place" formatted="false">استخدام السعر والمكان</string>
+    <string name="add_use_this_price" formatted="false">استخدام هذا السعر</string>
+    <string name="add_keep_as_note" formatted="false">احفظ كملاحظة بدلاً من ذلك</string>
+    <string name="add_dismiss" formatted="false">تجاهل</string>
+    <string name="add_select_date" formatted="false">اختر التاريخ</string>
+    <string name="add_today_date" formatted="false">اليوم، {date}</string>
+    <string name="add_choose_date" formatted="false">اختر التاريخ</string>
+    <string name="add_date_field" formatted="false">التاريخ · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">الفئة</string>
+    <string name="add_receipt_required" formatted="false">تحتاج {category} إلى صورة إيصال. يحفظ الإجراء هذا المصروف للمراجعة إلى أن تُرفق صورة.</string>
+    <string name="add_toggle_merchant" formatted="false">إظهار أو إخفاء التاجر والملاحظة</string>
+    <string name="add_merchant_note" formatted="false">التاجر والملاحظة (اختياري)</string>
+    <string name="add_merchant_hint" formatted="false">أضف اسم المتجر أو ملاحظة…</string>
+    <string name="add_merchant_field" formatted="false">التاجر أو المكان</string>
+    <string name="add_merchant_placeholder" formatted="false">أين كان ذلك؟</string>
+    <string name="add_note_placeholder" formatted="false">أضف ملاحظة…</string>
+    <string name="add_note_count" formatted="false">{count} / 2,000 حرف</string>
+    <string name="add_possible_duplicate" formatted="false">احتمال تكرار: سُجّل مصروف بنفس التاجر والمبلغ والعملة خلال يوم واحد. تحقق منه قبل الحفظ؛ قد يكون كلاهما صحيحًا.</string>
+    <string name="add_view_duplicate" formatted="false">عرض المصروف المطابق</string>
+    <string name="add_saving" formatted="false">جارٍ الحفظ…</string>
+    <string name="add_save_expense" formatted="false">حفظ المصروف</string>
+    <string name="export_eyebrow" formatted="false">نسختك</string>
+    <string name="export_title" formatted="false">أرشفة واستعادة</string>
+    <string name="export_lede" formatted="false">احفظ نسخة ZIP محلية كاملة من سجلك، أو استعد نسخة على هذا الجهاز.</string>
+    <string name="export_inside_label" formatted="false">داخل الأرشيف</string>
+    <string name="export_together_title" formatted="false">سجلك، في مكان واحد.</string>
+    <string name="export_contents_body" formatted="false">ملف ZIP محلي واحد يحتوي على رحلاتك وقيودك وأسعار الصرف والمسافرين وسجلات التدقيق وصور الإيصالات (`ariadne-export-v1`)، إلى جانب ملخصات CSV يمكنك فحصها في أي مكان.</string>
+    <string name="export_before_label" formatted="false">قبل الحفظ أو الاستعادة</string>
+    <string name="export_warning" formatted="false">ملف ZIP غير مشفّر ويحتوي على سجلات وصور حساسة. قد يرفعه موقع الحفظ المرتبط بالسحابة. احفظه وشاركه بحذر.</string>
+    <string name="export_unavailable" formatted="false">لا يوفر هذا الإصدار واجهة ملفات، لذا لا يمكن حفظ أرشيف أو فتحه هنا.</string>
+    <string name="export_working" formatted="false">جارٍ العمل…</string>
+    <string name="export_create_zip" formatted="false">إنشاء أرشيف ZIP</string>
+    <string name="export_restore_label" formatted="false">استعادة من الأرشيف</string>
+    <string name="export_restore_replaces" formatted="false">استعادة أرشيف ZIP من Ariadne تستبدل الرحلات والأسعار وصور الإيصالات الموجودة حاليًا على هذا الجهاز. صدّر نسخة جديدة أولًا إذا أردت الاحتفاظ بالاثنين.</string>
+    <string name="export_restore_choose" formatted="false">اختر أرشيف ZIP من Ariadne تم تصديره سابقًا لاستعادة رحلاته وأسعاره وتفضيلاته وصور إيصالاته على هذا الجهاز.</string>
+    <string name="export_restore_action" formatted="false">استعادة من أرشيف ZIP</string>
+    <string name="export_choose_replace" formatted="false">اختر ZIP واستبدل</string>
+    <string name="legal_about_build" formatted="false">عن هذا الإصدار</string>
+    <string name="legal_updated" formatted="false">محدّث {revision} · مسودة إفصاح المنتج</string>
+    <string name="legal_short_version" formatted="false">النسخة المختصرة</string>
+    <string name="rule_line" formatted="false">خط الفاصل</string>
+    <string name="tick_mark" formatted="false">علامة صح</string>
+    <string name="show_tab" formatted="false">إظهار {tab}</string>
+    <string name="fold_margin" formatted="false">طي الهامش</string>
+    <string name="unfold_margin" formatted="false">فتح الهامش</string>
+    <string name="plate_study" formatted="false">دراسة {name}</string>
+    <string name="keypad_point" formatted="false">نقطة</string>
+    <string name="keypad_backspace" formatted="false">حذف للخلف</string>
+    <string name="keypad_type_point" formatted="false">أدخل النقطة</string>
+    <string name="keypad_type_digit" formatted="false">أدخل {digit}</string>
+    <string name="keypad_delete_digit" formatted="false">حذف رقم</string>
+    <string name="nav_back_to" formatted="false">العودة إلى {label}</string>
+    <string name="nav_manual_entry" formatted="false">إدخال يدوي</string>
+    <string name="nav_data_export" formatted="false">تصدير البيانات</string>
+    <string name="nav_preferences" formatted="false">التفضيلات</string>
+    <string name="nav_stats" formatted="false">الإحصاءات</string>
+    <string name="nav_search_label" formatted="false">بحث</string>
+    <string name="nav_the_record" formatted="false">السجل</string>
+    <string name="nav_the_photograph" formatted="false">الصورة</string>
+    <string name="nav_the_trip_card" formatted="false">بطاقة الرحلة</string>
+    <string name="nav_new_trip" formatted="false">رحلة جديدة</string>
+    <string name="nav_join_trip" formatted="false">الانضمام إلى رحلة</string>
+    <string name="nav_the_current_page" formatted="false">الصفحة الحالية</string>
+    <string name="nav_stacked_over" formatted="false">{page}، فوق {parent}</string>
+    <string name="nav_privacy" formatted="false">الخصوصية</string>
+    <string name="nav_terms" formatted="false">الشروط</string>
+    <string name="nav_the_first_page" formatted="false">الصفحة الأولى</string>
+    <string name="nav_the_shutter" formatted="false">الغالق</string>
+    <string name="nav_the_shutter_short" formatted="false">غالق</string>
+    <string name="startup_tagline" formatted="false">كل رحلة تترك أثرًا.</string>
+    <string name="startup_opening" formatted="false">جارٍ فتح سجلك</string>
+    <string name="notice_close" formatted="false">إغلاق</string>
+    <string name="trip_spent" formatted="false">أُنفق</string>
+    <string name="trip_days_closed_label" formatted="false">الأيام المغلقة</string>
+    <string name="trip_since" formatted="false">منذ</string>
+    <string name="trip_of" formatted="false">{part} من {whole}</string>
+    <string name="trip_label" formatted="false">الرحلة</string>
+    <string name="trip_no_home_estimate" formatted="false">لا يوجد تقدير بعملتك بعد</string>
+    <string name="trip_home_estimate" formatted="false">≈ {amount} {code} بعملتك الأساسية</string>
+    <string name="trip_unconverted_one" formatted="false">{count} مبلغ بدون سعر صرف محفوظ وتم استبعاده.</string>
+    <string name="trip_unconverted_many" formatted="false">{count} مبالغ بدون أسعار صرف محفوظة وتم استبعادها.</string>
+    <string name="trip_at_this_pace" formatted="false">بهذه الوتيرة · تقدير</string>
+    <string name="trip_estimate_one" formatted="false">بحلول نهاية الرحلة، بناءً على {count} يوم مغلق. ليس مجموعًا مسجلاً.</string>
+    <string name="trip_estimate_many" formatted="false">بحلول نهاية الرحلة، بناءً على {count} أيام مغلقة. ليس مجموعًا مسجلاً.</string>
+    <string name="trip_estimate_recurring_one" formatted="false">بحلول نهاية الرحلة، بناءً على {count} يوم مغلق و{patterns} بند محتمل التكرار بحسب آخر تكلفة مسجلة. ليس مجموعًا مسجلاً.</string>
+    <string name="trip_estimate_recurring_many" formatted="false">بحلول نهاية الرحلة، بناءً على {count} أيام مغلقة و{patterns} بنود محتملة التكرار بحسب آخر تكلفة مسجلة. ليس مجموعًا مسجلاً.</string>
+    <string name="trip_within_budget" formatted="false">حوالي {amount} ضمن ميزانيتك.</string>
+    <string name="trip_above_budget" formatted="false">حوالي {amount} فوق ميزانيتك.</string>
+    <string name="trip_ahead_of_pace" formatted="false">أسرع من إيقاع الرحلة نفسها</string>
+    <string name="trip_change_budget" formatted="false">تغيير الميزانية</string>
+    <string name="trip_set_budget" formatted="false">تحديد ميزانية</string>
+    <string name="trip_how_far" formatted="false">مدى التقدم</string>
+    <string name="trip_see_days" formatted="false">عرض الأيام</string>
+    <string name="trip_spent_in" formatted="false">بماذا أُنفق</string>
+    <string name="trip_nothing_tallied" formatted="false">لم يُحسب شيء بعد. أول تسجيل هو صورة فوتوغرافية، ليس نموذجًا.</string>
+    <string name="trip_all_of_it" formatted="false">المجموع</string>
+    <string name="trip_currency_label" formatted="false">العملة</string>
+    <string name="trip_base_home_note" formatted="false">الأساس {base} · عملتك {home}. لا يُستبدل المبلغ الأصلي أبدًا عند التحويل — يبقى تحت الرقم الذي أصبح عليه.</string>
+    <string name="trip_the_rates" formatted="false">أسعار الصرف</string>
+    <string name="trip_two_phones" formatted="false">هاتفان</string>
+    <string name="trip_handover_empty" formatted="false">سلّم هذه الرحلة لشخص برمز — التواريخ والعملة والميزانية. لا حساب، لا خادم، ولا شيء يتزامن.</string>
+    <string name="trip_handover_names" formatted="false">{names} — المبالغ المسلّمة تُعرض بجانب مبالغك ولا تُدمج معها أبدًا.</string>
+    <string name="trip_the_codes" formatted="false">الرموز</string>
+    <string name="trip_receipt_policy" formatted="false">سياسة الإيصالات</string>
+    <string name="trip_receipt_policy_note" formatted="false">الصور الإلزامية تُبقي المصروف خارج المجاميع حتى إرفاقه. ينطبق التغيير أيضًا على الإدخالات الحالية في هذه الرحلة.</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}: الصورة مطلوبة · انقر للتغيير</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}: الصورة اختيارية · انقر للتغيير</string>
+    <string name="trip_receipt_required" formatted="false">{category}: الصورة مطلوبة</string>
+    <string name="trip_receipt_optional" formatted="false">{category}: الصورة اختيارية</string>
+    <string name="trip_also_on_device" formatted="false">أيضًا على هذا الجهاز</string>
+    <string name="open_trip" formatted="false">افتح هذه الرحلة</string>
+    <string name="trip_the_card" formatted="false">البطاقة</string>
+    <string name="trip_continue_closing" formatted="false">متابعة الإغلاق</string>
+    <string name="trip_close_trip" formatted="false">إغلاق الرحلة</string>
+    <string name="trip_start_another" formatted="false">بدء رحلة أخرى</string>
+    <string name="stats_rail_all_trips" formatted="false">كل الرحلات</string>
+    <string name="stats_rail_entries" formatted="false">الإدخالات</string>
+    <string name="stats_higher_day" formatted="false">يوم إنفاق أعلى</string>
+    <string name="stats_higher_day_body" formatted="false">المبلغ المسجل اليوم {today} يساوي ضعف المعتاد {typical} على الأقل، مقارنةً بـ{count} أيام سابقة فيها إنفاق في هذه الرحلة.</string>
+    <string name="stats_higher_day_caveat" formatted="false">مقارنة، لا حكم ولا توقع. قد تغيّرها المصروفات اللاحقة.</string>
+    <string name="stats_recurring_title" formatted="false">مصروفات محتملة التكرار</string>
+    <string name="stats_recurring_body" formatted="false">استنادًا إلى مشتريات مسجلة متكررة، لا إلى رسوم مستقبلية مؤكدة.</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · يوميًا</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · أسبوعيًا</string>
+    <string name="stats_pattern_detail" formatted="false">{count} إدخالات حديثة · {currency} · آخر {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">تجاهل نمط {merchant}</string>
+    <string name="stats_more_patterns_one" formatted="false">{count} نمط محتمل آخر</string>
+    <string name="stats_more_patterns_many" formatted="false">{count} أنماط محتملة أخرى</string>
+    <string name="stats_restore_one" formatted="false">استعادة {count} نمط تم تجاهله</string>
+    <string name="stats_restore_many" formatted="false">استعادة {count} أنماط تم تجاهلها</string>
+    <string name="stats_ignored_note" formatted="false">تعود الأنماط المتجاهلة عند إعادة تشغيل التطبيق. يمكن للتوقعات استخدام هذه الأنماط للرسوم المستقبلية؛ وتُزال المصروفات المتكررة السابقة من المتوسط التاريخي لتجنب العد المزدوج.</string>
+    <string name="stats_at_a_glance" formatted="false">نظرة سريعة</string>
+    <string name="stats_snapshot_lede" formatted="false">المصروفات المكتملة في الفترة المحددة</string>
+    <string name="stats_expenses_label" formatted="false">المصروفات</string>
+    <string name="stats_days_with_expenses" formatted="false">أيام بها مصروفات</string>
+    <string name="stats_largest_converted" formatted="false">أكبر مصروف محوَّل</string>
+    <string name="stats_no_rate" formatted="false">غير متاح بدون سعر صرف محفوظ</string>
+    <string name="stats_excluded_one" formatted="false">تم استبعاد {count} مصروف من مقارنة أكبر مصروف لعدم وجود سعر صرف محفوظ.</string>
+    <string name="stats_excluded_many" formatted="false">تم استبعاد {count} مصروفات من مقارنة أكبر مصروف لعدم وجود سعر صرف محفوظ.</string>
+    <string name="stats_guidance_unavailable" formatted="false">لا يتوفر إرشاد الميزانية حتى يكون لكل المصروفات سعر صرف محفوظ.</string>
+    <string name="stats_already_over" formatted="false">تجاوزت الميزانية بالفعل بمقدار {amount}.</string>
+    <string name="stats_allowance_one" formatted="false">حتى {amount} يوميًا على مدار {count} يوم متبقٍ، بما في ذلك اليوم إذا بدأت الرحلة.</string>
+    <string name="stats_allowance_many" formatted="false">حتى {amount} يوميًا على مدار {count} أيام متبقية، بما في ذلك اليوم إذا بدأت الرحلة.</string>
+    <string name="stats_estimated_over" formatted="false">المجموع التقديري: {amount} · فوق الميزانية بهذه الوتيرة</string>
+    <string name="stats_estimated_within" formatted="false">المجموع التقديري: {amount} · ضمن الميزانية بهذه الوتيرة</string>
+    <string name="stats_estimate_one" formatted="false">تقدير بناءً على {count} يوم مغلق؛ ليس مصروفًا مسجلاً.</string>
+    <string name="stats_estimate_many" formatted="false">تقدير بناءً على {count} أيام مغلقة؛ ليس مصروفًا مسجلاً.</string>
+    <string name="stats_estimate_recurring_one" formatted="false">تقدير بناءً على {count} يوم مغلق و{patterns} بند محتمل التكرار بحسب آخر تكلفة مسجلة؛ ليس مصروفًا مسجلاً.</string>
+    <string name="stats_estimate_recurring_many" formatted="false">تقدير بناءً على {count} أيام مغلقة و{patterns} بنود محتملة التكرار بحسب آخر تكلفة مسجلة؛ ليس مصروفًا مسجلاً.</string>
+    <string name="stats_forecast_pending" formatted="false">سيظهر توقع عند توفر سجل كافٍ لمصروفات الأيام المغلقة.</string>
+    <string name="back" formatted="false">رجوع</string>
+    <string name="new_trip_join_with_code" formatted="false">الانضمام برمز</string>
+    <string name="new_trip_first_title" formatted="false">رحلتك الأولى</string>
+    <string name="new_trip_next_title" formatted="false">رحلتك التالية</string>
+    <string name="new_trip_tagline" formatted="false">خطّط. تتبّع. أنفق.</string>
+    <string name="new_trip_name_label" formatted="false">اسم الرحلة</string>
+    <string name="new_trip_name_placeholder" formatted="false">عطلة نهاية الأسبوع في وارسو</string>
+    <string name="new_trip_destination_label" formatted="false">الوجهة (اختياري)</string>
+    <string name="new_trip_destination_placeholder" formatted="false">وارسو، بولندا</string>
+    <string name="new_trip_start_label" formatted="false">تاريخ البدء</string>
+    <string name="new_trip_end_label" formatted="false">تاريخ الانتهاء</string>
+    <string name="new_trip_hide_durations" formatted="false">إخفاء المدد السريعة</string>
+    <string name="new_trip_quick_durations" formatted="false">المدد السريعة</string>
+    <string name="new_trip_dates_label" formatted="false">التواريخ</string>
+    <string name="new_trip_day_one" formatted="false">{count} يوم</string>
+    <string name="new_trip_span_weekend" formatted="false">عطلة نهاية الأسبوع</string>
+    <string name="new_trip_span_one_week" formatted="false">أسبوع واحد</string>
+    <string name="new_trip_span_two_weeks" formatted="false">أسبوعان</string>
+    <string name="new_trip_trip_currency" formatted="false">عملة الرحلة</string>
+    <string name="new_trip_home_currency" formatted="false">عملتك الأساسية: {code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">ابحث عن عملة بالرمز أو الدولة…</string>
+    <string name="new_trip_no_match" formatted="false">لا توجد عملة مطابقة</string>
+    <string name="new_trip_choose_code" formatted="false">اختر {code}</string>
+    <string name="new_trip_budget_label" formatted="false">الميزانية (اختياري)</string>
+    <string name="new_trip_budget_placeholder" formatted="false">مثال 25000</string>
+    <string name="new_trip_creating" formatted="false">جارٍ الإنشاء…</string>
+    <string name="new_trip_create" formatted="false">إنشاء رحلة</string>
+    <string name="new_trip_explore_sample" formatted="false">استكشف برحلة تجريبية</string>
+    <string name="new_trip_use_date" formatted="false">استخدم هذا التاريخ</string>
+    <string name="new_trip_select_date" formatted="false">اختر تاريخًا</string>
+    <string name="ledger_most_one" formatted="false">ذهب معظم هذه الرحلة حتى الآن على {category} — {share}% منه، عبر {count} إدخال. كل الباقي في العمود أعلاه.</string>
+    <string name="ledger_most_many" formatted="false">ذهب معظم هذه الرحلة حتى الآن على {category} — {share}% منه، عبر {count} إدخالات. كل الباقي في العمود أعلاه.</string>
+    <string name="ledger_rate_one" formatted="false">≈ محوَّل بسعر {date}</string>
+    <string name="ledger_rate_range" formatted="false">≈ محوَّل بأسعار الصرف السارية {start} – {end}</string>
+    <string name="ledger_not_counted" formatted="false">{amount} غير محسوب — لا يوجد سعر {code} بعد</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">لم تصل أي صورة من النظارة. أعد المحاولة أو استخدم المكتبة أو أدخل يدويًا.</string>
+    <string name="cap_glasses_failed" formatted="false">تعذر على النظارة التقاط صورة. أعد المحاولة أو افصلها لاستخدام الهاتف.</string>
+    <string name="cap_camera_not_ready" formatted="false">الكاميرا غير جاهزة. اسمح بالوصول إلى الكاميرا أو استخدم المكتبة أو أدخل يدويًا.</string>
+    <string name="cap_taking_photo" formatted="false">جارٍ التقاط الصورة…</string>
+    <string name="cap_take_with_glasses" formatted="false">التقط صورة بنظارتك</string>
+    <string name="cap_tap_frame" formatted="false">انقر على الإطار للاحتفاظ به</string>
+    <string name="cap_use_library_or_manual" formatted="false">استخدم المكتبة أو أدخل يدويًا</string>
+    <string name="cap_nothing_waiting" formatted="false">لا شيء قيد الانتظار</string>
+    <string name="cap_waiting_count" formatted="false">{count} قيد الانتظار</string>
+    <string name="cap_close_camera" formatted="false">إغلاق الكاميرا</string>
+    <string name="cap_open_glasses_status" formatted="false">افتح حالة النظارة الذكية</string>
+    <string name="cap_not_on_this_device" formatted="false">غير متوفر على هذا الجهاز</string>
+    <string name="cap_close_glasses_panel" formatted="false">إغلاق لوحة النظارة</string>
+    <string name="cap_paired" formatted="false">تم إقرانها.</string>
+    <string name="cap_not_paired" formatted="false">لم تُقرن بعد.</string>
+    <string name="cap_no_glasses_here" formatted="false">لا توجد نظارة يمكن الوصول إليها على هذا الجهاز.</string>
+    <string name="cap_glasses_shutter_body" formatted="false">يلتقط الغالق الصورة التي تراها النظارة، لذا يمكن أن يبقى الهاتف في جيبك.</string>
+    <string name="cap_glasses_pair_body" formatted="false">أقرن مرة واحدة في Meta AI. بعد ذلك يستخدم الغالق النظارة، وهذه اللوحة تعرض الحالة فقط.</string>
+    <string name="cap_disconnect" formatted="false">قطع الاتصال</string>
+    <string name="cap_cancel_connection" formatted="false">إلغاء الاتصال</string>
+    <string name="cap_connect" formatted="false">اتصال</string>
+    <string name="cap_viewfinder" formatted="false">عدسة الكاميرا. انقر للاحتفاظ بالصورة.</string>
+    <string name="cap_keep_photo" formatted="false">الاحتفاظ بالصورة</string>
+    <string name="cap_filing_select_day" formatted="false">الأرشفة في: اختر اليوم</string>
+    <string name="cap_change_filing_day" formatted="false">تغيير يوم الأرشفة</string>
+    <string name="cap_review_waiting" formatted="false">مراجعة {waiting}</string>
+    <string name="cap_close_day_sheet" formatted="false">إغلاق لوحة اليوم</string>
+    <string name="cap_the_day" formatted="false">اليوم</string>
+    <string name="cap_which_day" formatted="false">لأي يوم هذا؟</string>
+    <string name="cap_day_rule_body" formatted="false">تنتمي الصورة إلى يوم قد وقع بالفعل. يمكن أرشفة إيصال الأمس على الأمس؛ أما إيصال الغد فلا يمكن أرشفته إطلاقًا.</string>
+    <string name="cap_no_days_yet" formatted="false">لم يقع أي يوم من أيام هذه الرحلة بعد، لذا لا يوجد ما يمكن أرشفته هنا.</string>
+    <string name="cap_file_on" formatted="false">الأرشفة في {date}</string>
+    <string name="cap_file_on_that_day" formatted="false">أرشف هذه الصورة في ذلك اليوم</string>
+    <string name="cap_library" formatted="false">المكتبة</string>
+    <string name="cap_manual" formatted="false">يدوي</string>
+    <string name="cap_import_receipts" formatted="false">استيراد صور الإيصالات</string>
+    <string name="cap_import_from_library" formatted="false">استيراد من المكتبة</string>
+    <string name="cap_add_existing_receipts" formatted="false">إضافة صور إيصالات موجودة</string>
+    <string name="cap_photograph_now" formatted="false">صوّر الآن · حدّد المبلغ لاحقًا</string>
+    <string name="cap_trip_closed" formatted="false">هذه الرحلة مغلقة.</string>
+    <string name="cap_no_trip_open" formatted="false">لا توجد رحلة مفتوحة.</string>
+    <string name="cap_closed_photos_stay" formatted="false">صوره لا تزال هنا، وبطاقته لا تزال لك.</string>
+    <string name="cap_photo_needs_journey" formatted="false">تحتاج الصورة إلى رحلة تنتمي إليها.</string>
+    <string name="cap_open_your_trips" formatted="false">افتح رحلاتك</string>
+    <string name="cap_journey_not_started" formatted="false">لم تبدأ هذه الرحلة بعد. أضف المصروفات في يومها الأول أو بعده.</string>
+    <string name="cap_home" formatted="false">الرئيسية</string>
+    <string name="cap_no_trip_open_body" formatted="false">لا توجد رحلة مفتوحة. تحتاج الصورة إلى رحلة تنتمي إليها.</string>
+    <string name="cap_trip_closed_body" formatted="false">هذه الرحلة مغلقة. صوره لا تزال هنا، وبطاقته لا تزال لك.</string>
+    <string name="cap_no_camera_import" formatted="false">لا كاميرا هنا — انقر لإدخال صورة</string>
+    <string name="cap_no_camera_plate" formatted="false">لا كاميرا هنا — انقر للحصول على لوحة</string>
+    <string name="cap_glasses_connected" formatted="false">النظارة الذكية متصلة</string>
+    <string name="cap_connect_glasses" formatted="false">توصيل النظارة الذكية</string>
+    <string name="cap_from_the_library" formatted="false">من المكتبة</string>
+    <string name="cap_no_figure_yet" formatted="false">لا مبلغ هنا · حدّده لاحقًا</string>
+    <string name="cap_shutter" formatted="false">الغالق</string>
+    <string name="day_close_day" formatted="false">إغلاق اليوم</string>
+    <string name="day_reconcile_preview" formatted="false">تسوية اليوم · معاينة كل الإطارات</string>
+    <string name="day_plate_of" formatted="false">لوحة {index} من {count}</string>
+    <string name="day_earlier" formatted="false">السابق</string>
+    <string name="day_later" formatted="false">لاحقًا</string>
+    <string name="day_kept_no_amount" formatted="false">محفوظ بدون مبلغ</string>
+    <string name="day_nothing_read" formatted="false">لم يُقرأ شيء — اكتبه أو اتركه</string>
+    <string name="day_read_from_photo" formatted="false">قُرئ من الصورة</string>
+    <string name="day_is_it_amount" formatted="false">هل هو {amount}؟</string>
+    <string name="day_yes_save_it" formatted="false">نعم، احفظه</string>
+    <string name="day_no_let_me_enter" formatted="false">لا، سأدخله</string>
+    <string name="day_confirm" formatted="false">تأكيد</string>
+    <string name="day_confirm_ready" formatted="false">تأكيد {count} جاهزة</string>
+    <string name="day_confirm_ready_note" formatted="false">يحتفظ بكل صورة لها مبلغ بالفعل؛ وتبقى البقية في المكدس.</string>
+    <string name="day_keep_without_amount" formatted="false">احفظه بدون مبلغ</string>
+    <string name="day_no_amount" formatted="false">بدون مبلغ</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">تأكيد الباقي بدون مبلغ</string>
+    <string name="day_close_the_day" formatted="false">إغلاق اليوم</string>
+    <string name="day_closing_note" formatted="false">الإغلاق يؤرشف اليوم. يمكن تعديل أي بطاقة من السجل.</string>
+    <string name="day_yes_save" formatted="false">نعم، احفظ</string>
+    <string name="day_no_enter_it" formatted="false">لا، أدخله</string>
+    <string name="day_next_photograph" formatted="false">الصورة التالية</string>
+    <string name="day_nothing_left_to_settle" formatted="false">لا شيء متبقٍ للتسوية</string>
+    <string name="day_left_to_settle" formatted="false">{count} متبقية للتسوية</string>
+    <string name="day_on" formatted="false">في {date}</string>
+    <string name="day_photographs" formatted="false">الصور</string>
+    <string name="day_confirmed" formatted="false">مؤكدة</string>
+    <string name="day_still_open" formatted="false">لا تزال مفتوحة</string>
+    <string name="day_trip_closed_no_day" formatted="false">هذه الرحلة مغلقة، فلا يوجد يوم متبقٍ للأرشفة.</string>
+    <string name="day_back_to_day" formatted="false">العودة إلى اليوم</string>
+    <string name="detail_delete_title" formatted="false">حذف هذه الصورة؟</string>
+    <string name="detail_delete_body" formatted="false">ستغادر صورتها وأرقامها السجل. يمكنك استعادتها من الإشعار خلال 15 ثانية ما دام التطبيق مفتوحًا.</string>
+    <string name="detail_keep_photo" formatted="false">الاحتفاظ بالصورة</string>
+    <string name="detail_deleting" formatted="false">جارٍ الحذف…</string>
+    <string name="detail_delete_photo" formatted="false">حذف الصورة</string>
+    <string name="detail_photograph" formatted="false">صورة</string>
+    <string name="detail_the_photograph" formatted="false">الصورة</string>
+    <string name="detail_not_in_record" formatted="false">لم تعد تلك الصورة في السجل.</string>
+    <string name="detail_back_to_record" formatted="false">العودة إلى السجل</string>
+    <string name="detail_close_photo" formatted="false">إغلاق الصورة</string>
+    <string name="detail_typing_safe" formatted="false">كتابة · الصورة آمنة</string>
+    <string name="detail_receipt_date_hint" formatted="false">قد يُظهر الإيصال {suggested}؛ أُرشف تحت {filed}. تحقق من الصورة: تواريخ OCR اقتراحات ولا تغيّر السجل.</string>
+    <string name="detail_tax_hint" formatted="false">ضريبة محتملة على الإيصال: {amount}. تحقق من الصورة؛ لا تُحفظ ولا تُضاف إلى المجموع.</string>
+    <string name="detail_duplicate_hint" formatted="false">ازدواج محتمل: مصروف مكتمل آخر له نفس التاجر والمبلغ والعملة خلال يوم من تاريخ الأرشفة. قد يكون كلاهما صحيحًا؛ تحقق قبل التأكيد.</string>
+    <string name="detail_edit_amount" formatted="false">تعديل المبلغ</string>
+    <string name="detail_done_entering" formatted="false">انتهى إدخال المبلغ</string>
+    <string name="detail_where" formatted="false">أين</string>
+    <string name="detail_where_placeholder" formatted="false">المتجر، إن أردت تسميته</string>
+    <string name="detail_what_it_was" formatted="false">ماذا كان</string>
+    <string name="detail_category_hint" formatted="false">اختياري · لا يُصنَّف شيء لك</string>
+    <string name="detail_remember_by" formatted="false">تذكره بـ</string>
+    <string name="detail_note_placeholder" formatted="false">سطر لوقت لاحق</string>
+    <string name="detail_closed_body" formatted="false">هذه الرحلة مغلقة. تبقى الصورة وأرقامها كما هي؛ لا يمكن أرشفة أي جديد في رحلة منتهية.</string>
+    <string name="detail_leave_open" formatted="false">اتركه مفتوحًا</string>
+    <string name="detail_choose_category" formatted="false">اختر {category}</string>
+    <string name="detail_choose_currency" formatted="false">اختر العملة {code}</string>
+    <string name="detail_currency_this" formatted="false">العملة {code}، العملة في هذه الصورة</string>
+    <string name="detail_currency" formatted="false">العملة {code}</string>
+    <string name="detail_currency_locked" formatted="false">العملة {code}، لا يمكن تغييرها في رحلة مغلقة</string>
+    <string name="voice_preparing" formatted="false">جارٍ تحضير الصوت دون اتصال…</string>
+    <string name="voice_listening_locally" formatted="false">يستمع محليًا…</string>
+    <string name="voice_stop_and_insert" formatted="false">إيقاف التسجيل وإدراج</string>
+    <string name="voice_say_amount" formatted="false">قل المبلغ</string>
+    <string name="voice_say_amount_unavailable" formatted="false">قل المبلغ، غير متاح في هذا الإصدار</string>
+    <string name="voice_listening_for_amount" formatted="false">يستمع للمبلغ</string>
+    <string name="voice_no_microphone" formatted="false">لا ميكروفون في هذا الإصدار</string>
+    <string name="voice_listening" formatted="false">يستمع…</string>
+    <string name="voice_offline_dictation" formatted="false">إملاء صوتي دون اتصال</string>
+    <string name="voice_cancel_dictation" formatted="false">إلغاء الإملاء دون اتصال</string>
+    <string name="voice_on_device_recording" formatted="false">تسجيل على الجهاز · الإنجليزية</string>
+    <string name="voice_warming_model" formatted="false">تجهيز النموذج دون اتصال</string>
+    <string name="voice_finishing_note" formatted="false">جارٍ إنهاء الملاحظة…</string>
+    <string name="voice_keep_speaking" formatted="false">استمر في الكلام أو أدرج</string>
+    <string name="voice_speak_expense" formatted="false">قل مصروفك</string>
+    <string name="voice_preparing_short" formatted="false">تحضير الصوت دون اتصال</string>
+    <string name="voice_audio_stays" formatted="false">يبقى الصوت في ذاكرة هذا الجهاز ولا يُرفع أبدًا.</string>
+    <string name="voice_loading_english_model" formatted="false">جارٍ تحميل نموذج الإنجليزية المضمّن محليًا. يستغرق الاستخدام الأول لحظة.</string>
+    <string name="voice_closing_mic" formatted="false">إغلاق الميكروفون</string>
+    <string name="voice_tap_mic_when_done" formatted="false">انقر على الميكروفون أو أدرج عند الانتهاء</string>
+    <string name="voice_loading_model" formatted="false">جارٍ تحميل النموذج المحلي…</string>
+    <string name="voice_words_heard" formatted="false">الكلمات المسموعة</string>
+    <string name="voice_example_phrases" formatted="false">عبارات مثال</string>
+    <string name="voice_clear_spoken" formatted="false">مسح الكلمات المنطوقة</string>
+    <string name="voice_clear" formatted="false">مسح</string>
+    <string name="voice_try_phrases" formatted="false">جرّب «coffee twelve fifty»، «450 rupees taxi»، أو املا ملاحظة قصيرة.</string>
+    <string name="voice_ready_moment" formatted="false">جاهز بعد لحظة — تحدث بشكل طبيعي عندما يتحول المؤشر إلى الأزرق.</string>
+    <string name="voice_detected" formatted="false">تم اكتشافه</string>
+    <string name="voice_finishing" formatted="false">جارٍ الإنهاء…</string>
+    <string name="voice_review" formatted="false">مراجعة {amount}</string>
+    <string name="voice_insert_note" formatted="false">إدراج ملاحظة</string>
+    <string name="voice_done_speaking" formatted="false">انتهيت من الكلام</string>
+    <string name="voice_note_unavailable" formatted="false">الملاحظة الصوتية غير متاحة</string>
+    <string name="voice_dismiss_notice" formatted="false">إغلاق إشعار الصوت</string>
+    <string name="voice_offline_voice" formatted="false">صوت دون اتصال</string>
+    <string name="voice_ok" formatted="false">حسنًا</string>
+    <string name="handoff_no_trip" formatted="false">لا توجد رحلة مفتوحة لتسليمها.</string>
+    <string name="handoff_eyebrow" formatted="false">هاتفان</string>
+    <string name="handoff_title" formatted="false">دفتر واحد،\nتم تسليمه</string>
+    <string name="handoff_lede" formatted="false">يخرج رمز مع الخطة، ويعود رمز مع الأرقام. لا حساب ولا خادم.</string>
+    <string name="handoff_the_plan" formatted="false">الخطة</string>
+    <string name="handoff_code_too_long" formatted="false">لا يمكن كتابة هذه الرحلة كرمز — تواريخها خارج ما يحمله الرمز.</string>
+    <string name="handoff_read_it_out" formatted="false">اقرأه بصوت عالٍ أو أرسل السطر. ينضمون به وتكون لهم التواريخ والعملة والميزانية نفسها — واسم الرحلة خيارهم.</string>
+    <string name="handoff_budget_dropped" formatted="false">الميزانية أكبر من أن يحملها الرمز، فهي ليست فيه. كل شيء آخر موجود.</string>
+    <string name="handoff_copy_trip_code" formatted="false">نسخ رمز الرحلة</string>
+    <string name="handoff_on_clipboard" formatted="false">في الحافظة</string>
+    <string name="handoff_day_back" formatted="false">يوم، أعيد تسليمه</string>
+    <string name="handoff_day_line" formatted="false">كل رقم مؤكد في يوم مغلق، في سطر واحد. لا صورة ولا ملاحظة: فقط الجزء الذي يحتوي على مبلغ.</string>
+    <string name="handoff_no_closed_day" formatted="false">لا يوم مغلقًا برقم بعد. أغلق يومًا أولًا — اليوم المنتهي موجود لهذا.</string>
+    <string name="handoff_copy_day" formatted="false">نسخ اليوم</string>
+    <string name="handoff_their_figures" formatted="false">أرقامهم</string>
+    <string name="handoff_paste_line" formatted="false">الصق السطر الذي أرسلوه. يُقرأ هنا قبل إضافة أي شيء، والسطر نفسه الملصق مرتين يُرفض بدل أن يُحسب مرتين.</string>
+    <string name="handoff_lines_one" formatted="false">{count} سطر</string>
+    <string name="handoff_lines_many" formatted="false">{count} سطر</string>
+    <string name="handoff_add_their_figures" formatted="false">إضافة أرقامهم</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount} بدون سعر صرف</string>
+    <string name="handoff_remove" formatted="false">إزالة</string>
+    <string name="handoff_footer" formatted="false">يمكن تسليم الرمز مرتين؛ اللصق الثاني يُرفض. يمكن تعديل الرمز يدويًا — المجموع الاختباري يكشف الخطأ لا الاحتيال. ولا تزال المزامنة معدومة: لا شيء هنا يتحدث تلقائيًا.</string>
+    <string name="handoff_back_to_trip" formatted="false">العودة إلى الرحلة</string>
+    <string name="handoff_the_ledger_line" formatted="false">سطر الدفتر</string>
+    <string name="record_eyebrow" formatted="false">السجل</string>
+    <string name="record_title" formatted="false">السجل</string>
+    <string name="record_capture" formatted="false">التقاط</string>
+    <string name="record_no_day" formatted="false">لا يوم بعد</string>
+    <string name="record_future_day" formatted="false">هذا اليوم لم يحن بعد. لا شيء فيه — إنه الجزء من الرحلة الذي لا يزال أمامك.</string>
+    <string name="record_go_today" formatted="false">الانتقال إلى اليوم</string>
+    <string name="record_empty_day" formatted="false">لم يُحفظ شيء في هذا اليوم. اليوم الفارغ ما زال جزءًا من الرحلة — إنه اليوم الذي قضيته بالمشي.</string>
+    <string name="record_add_photograph" formatted="false">إضافة صورة</string>
+    <string name="record_tallied" formatted="false">المجموع</string>
+    <string name="record_with_them" formatted="false">معهم</string>
+    <string name="record_their_lines" formatted="false">وصلت سطورهم كرمز: أكدها من أنفق المال، وهي مقتبسة هنا. لا شيء عنها في سجلك أو بطاقتك.</string>
+    <string name="record_open_cards_one" formatted="false">{count} بطاقة ما زالت مفتوحة. لا شيء يدخل المجموع حتى تغلق اليوم — الأرقام أعلاه ما قالته الصور، لا ما أكدته.</string>
+    <string name="record_open_cards_many" formatted="false">{count} بطاقات ما زالت مفتوحة. لا شيء يدخل المجموع حتى تغلق اليوم — الأرقام أعلاه ما قالته الصور، لا ما أكدته.</string>
+    <string name="record_trip_link" formatted="false">الرحلة</string>
+    <string name="record_trip_closed" formatted="false">هذه الرحلة مغلقة. السجل قابل للقراءة وبطاقتك لك؛ لا يمكن إضافة شيء إليه.</string>
+    <string name="record_day_closed" formatted="false">هذا اليوم مغلق. ما زالت بطاقاته قابلة للتحرير من هنا.</string>
+    <string name="record_close_this_day" formatted="false">إغلاق هذا اليوم</string>
+    <string name="record_open_day" formatted="false">فتح هذا اليوم</string>
+    <string name="record_open_photograph" formatted="false">فتح هذه الصورة</string>
+    <string name="frame_not_here" formatted="false">هذه الصورة لم تعد هنا.</string>
+    <string name="frame_back_to_today" formatted="false">العودة إلى اليوم</string>
+    <string name="frame_found" formatted="false">تم العثور على {amount}.</string>
+    <string name="frame_confirmed" formatted="false">مؤكد.</string>
+    <string name="frame_kept_no_amount" formatted="false">حُفظ بدون مبلغ.</string>
+    <string name="frame_in_record" formatted="false">في السجل.</string>
+    <string name="frame_no_amount_needed" formatted="false">لا حاجة لمبلغ الآن.</string>
+    <string name="frame_confirm_at_close_day" formatted="false">أكده عند إغلاق اليوم.</string>
+    <string name="frame_already_counted" formatted="false">محسوب بالفعل.</string>
+    <string name="frame_stays_as_is" formatted="false">يبقى في السجل كما هو.</string>
+    <string name="frame_day_closed" formatted="false">اليوم الذي ينتمي إليه مغلق.</string>
+    <string name="frame_finish_at_close_day" formatted="false">يمكنك إنهاؤه عند إغلاق اليوم.</string>
+    <string name="frame_receipt" formatted="false">إيصال</string>
+    <string name="frame_photograph_kept" formatted="false">صورة محفوظة</string>
+    <string name="frame_keep_for_later" formatted="false">حفظ لوقت لاحق</string>
+    <string name="frame_open_editor" formatted="false">فتح المحرر الكامل</string>
+    <string name="frame_price_heard" formatted="false">السعر المسموع</string>
+    <string name="frame_is_this_the_amount" formatted="false">هل هذا المبلغ في الإيصال؟ لا يُحفظ شيء حتى تؤكد.</string>
+    <string name="frame_use_this_price" formatted="false">نعم، استخدم هذا السعر</string>
+    <string name="frame_no_edit_it" formatted="false">لا — عدّله</string>
+    <string name="frame_go_back_one_page" formatted="false">الرجوع صفحة واحدة</string>
+    <string name="budget_back" formatted="false">العودة من الميزانية</string>
+    <string name="budget_change" formatted="false">تغيير الميزانية</string>
+    <string name="budget_set" formatted="false">تحديد ميزانية</string>
+    <string name="budget_lede" formatted="false">سياج لا قفل. لا ترفض Ariadne أي مصروف بسببه؛ بل يريك أين تقف الرحلة منه ويترك القرار لك.</string>
+    <string name="budget_no_trip" formatted="false">لا توجد رحلة لتحديد ميزانيتها بعد.</string>
+    <string name="budget_open_register" formatted="false">فتح السجل</string>
+    <string name="budget_in" formatted="false">بـ {code}</string>
+    <string name="budget_the_fence_in" formatted="false">السياج، بـ {code}</string>
+    <string name="budget_the_budget_in" formatted="false">الميزانية، بـ {code}</string>
+    <string name="budget_any_point" formatted="false">يمكن وضع السياج في أي نقطة من الرحلة؛ ليس ضروريًا أن يكون في اليوم الأول.</string>
+    <string name="budget_leave_blank" formatted="false">اتركه فارغًا لعدم وضع سياج. الرحلة بدونه تبقى رحلة — فقط تتوقف عن مقارنة نفسها بخط لم ترسمه قط.</string>
+    <string name="budget_save" formatted="false">حفظ الميزانية</string>
+    <string name="budget_closed" formatted="false">هذه الرحلة مغلقة، لذا سياجها ثابت مع بقية السجل.</string>
+    <string name="budget_while_here" formatted="false">ما دمت هنا</string>
+    <string name="budget_daily_pace" formatted="false">الوتيرة اليومية</string>
+    <string name="budget_pace_one" formatted="false">المصروف حتى الآن، على مدى {count} يوم من هذه الرحلة.</string>
+    <string name="budget_pace_many" formatted="false">المصروف حتى الآن، على مدى {count} أيام من هذه الرحلة.</string>
+    <string name="search_title" formatted="false">تذكّر شيئًا</string>
+    <string name="search_example_query" formatted="false">حذاء · 1200 · THB · 21 نوفمبر</string>
+    <string name="search_the_record" formatted="false">ابحث في السجل</string>
+    <string name="search_lede" formatted="false">اكتب متجرًا أو سعرًا أو عملة أو يومًا. كل ما حفظته هنا — بما فيه ما تركته بدون مبلغ. جرّب «إيصالات سيارة الأجرة من الثلاثاء» أو «وجبات فوق ₹1000». أيام الأسبوع تعني أحدث مرة؛ ومرشحات المبلغ تستخدم العملة المذكورة.</string>
+    <string name="search_how_to_ask" formatted="false">كيف يمكنك السؤال</string>
+    <string name="search_by_shop" formatted="false">حسب المتجر</string>
+    <string name="search_example_shop" formatted="false">حذاء</string>
+    <string name="search_by_figure" formatted="false">حسب الرقم</string>
+    <string name="search_by_currency" formatted="false">حسب العملة</string>
+    <string name="search_by_day" formatted="false">حسب اليوم</string>
+    <string name="search_nothing" formatted="false">لا شيء بهذا الاسم.</string>
+    <string name="search_nothing_body" formatted="false">جرّب سعرًا أو المتجر أو اليوم الذي حدث. تقرأ البحثية ما كتبته على الصورة وما قرأه المتعرف منها.</string>
+    <string name="search_kept_one" formatted="false">{count} محفوظ</string>
+    <string name="search_kept_many" formatted="false">{count} محفوظة</string>
+    <string name="search_open_result" formatted="false">فتح هذه النتيجة</string>
+    <string name="paid_by" formatted="false">الدفع بواسطة</string>
+    <string name="payment_cash" formatted="false">نقدًا</string>
+    <string name="payment_card" formatted="false">بطاقة</string>
+    <string name="payment_not_specified" formatted="false">غير محدد</string>
+    <string name="integrity_duplicate" formatted="false">إطار مكرر محتمل. سُجلت صورة ومبلغ وتاجر مشابهان قريبًا في الوقت.</string>
+    <string name="integrity_magnitude" formatted="false">{factor}× المعتاد هنا. تحقق من الفاصلة العشرية مقابل الإيصال.</string>
+    <string name="integrity_receipt_required" formatted="false">{category} يتطلب صورة إيصال في هذه الرحلة.</string>
+    <string name="integrity_not_counted" formatted="false">لم يُحسب بعد.</string>
+    <string name="integrity_accept" formatted="false">راجعت المبلغ المحفوظ — احسب هذا المصروف على حدة</string>
+    <string name="integrity_review_note" formatted="false">تنطبق المراجعة على الرقم المحفوظ. احفظ أي تصحيح أولًا.</string>
+    <string name="photo_import_unavailable" formatted="false">استيراد الصور غير متاح على هذا الجهاز.</string>
+    <string name="attach_receipt_photo" formatted="false">إرفاق صورة الإيصال</string>
+    <string name="reimbursable" formatted="false">قابل للاسترداد</string>
+    <string name="reimbursable_yes" formatted="false">نعم</string>
+    <string name="reimbursable_no" formatted="false">لا</string>
+    <string name="reimbursable_unspecified" formatted="false">غير محدد</string>
+    <string name="join_eyebrow" formatted="false">رحلة، مشتركة</string>
+    <string name="join_lede" formatted="false">اكتب الرمز الذي قرأوه. ستة عشر حرفًا، في مجموعات من أربعة.</string>
+    <string name="join_the_code" formatted="false">الرمز</string>
+    <string name="join_this_is_the_plan" formatted="false">هذه هي الخطة</string>
+    <string name="join_budget_word" formatted="false">ميزانية</string>
+    <string name="join_what_to_call_it" formatted="false">كيف تسميه هنا</string>
+    <string name="join_the_shared_trip" formatted="false">الرحلة المشتركة</string>
+    <string name="join_this_trip" formatted="false">الانضمام إلى هذه الرحلة</string>
+    <string name="join_copy_not_link" formatted="false">الرمز نسخة لا رابط. تصل الخطة إلى هذا الهاتف وتبقى لك — لا يتحدث شيء هنا عندما يتحدث رمزهم.</string>
+    <string name="join_not_now" formatted="false">ليس الآن</string>
+    <string name="code_problem_too_long" formatted="false">الرمز طويل جدًا.</string>
+    <string name="code_problem_type_first" formatted="false">اكتب رمزًا أو ألصقه أولًا.</string>
+    <string name="code_problem_trip_prefix" formatted="false">رمز الرحلة يبدأ بـ AR1.</string>
+    <string name="code_problem_trip_length" formatted="false">رمز الرحلة ستة عشر حرفًا بعد AR1 — هذا فيه {count}.</string>
+    <string name="code_problem_unknown_symbol" formatted="false">'{bad}' ليس من حروف الرمز.</string>
+    <string name="code_problem_trip_currency" formatted="false">الرمز يسمي عملة ليست ثلاثة أحرف.</string>
+    <string name="code_problem_mismatch" formatted="false">حرف واحد خاطئ — تحقق من الرمز وحاول مجددًا.</string>
+    <string name="code_problem_paste_line" formatted="false">الصق السطر الذي أرسلوه إليك.</string>
+    <string name="code_problem_ledger_prefix" formatted="false">رمز الدفتر يبدأ بـ AR2.</string>
+    <string name="code_problem_entry_currency" formatted="false">أحد الإدخالات يسمي عملة ليست ثلاثة أحرف.</string>
+    <string name="code_problem_line_damaged" formatted="false">السطر {line} من الدفتر تالف.</string>
+    <string name="code_problem_stops_early" formatted="false">يتوقف السطر قبل إدخاله الأخير — ألصقه كاملًا.</string>
+    <string name="ledger_already_on_trip" formatted="false">هذا الدف موجود بالفعل في هذه الرحلة.</string>
+    <string name="batch_title" formatted="false">تسوية اليوم</string>
+    <string name="batch_lede" formatted="false">راجع هذه الأرقام المقترحة معًا. تأكيد واحد يسوّي {count} مجموعات واضحة. الإطارات المفقودة أو الغامضة أو المعلّمة تبقى بالتسلسل للمراجعة الفردية.</string>
+    <string name="batch_frame" formatted="false">إطار {id}</string>
+    <string name="batch_no_amount" formatted="false">لم يُقرأ مبلغ</string>
+    <string name="batch_needs_integrity" formatted="false">يحتاج مراجعة سلامة · خارج هذه الدفعة</string>
+    <string name="batch_proposed" formatted="false">مقترح للتأكيد</string>
+    <string name="batch_still_reading" formatted="false">ما زال يقرأ · خارج هذه الدفعة</string>
+    <string name="batch_needs_check" formatted="false">يحتاج فحصًا فرديًا للمبلغ · خارج هذه الدفعة</string>
+    <string name="batch_review_frame" formatted="false">مراجعة هذا الإطار</string>
+    <string name="batch_confirm_one" formatted="false">تأكيد {count} مجموعات معاينة</string>
+    <string name="batch_confirm_many" formatted="false">تأكيد {count} مجموعات معاينة</string>
+    <string name="batch_return" formatted="false">العودة إلى تسلسل المراجعة</string>
+    <string name="currency_outside_catalogue" formatted="false">رمز خارج الفهرس</string>
+    <string name="currency_nothing_matches" formatted="false">لا شيء يطابق “{query}”. عملة الصورة نفسها تُقرأ دائمًا من الإيصال، مهما احتوت هذه القائمة.</string>
+    <string name="currency_codes_count" formatted="false">رموز {count} التي يقرأها الحساب</string>
+    <string name="currency_other_code_note" formatted="false">الإيصال بأي رمز آخر يُقرأ ويُعرض كما هو؛ ببساطة لا يمكن أن يكون عملة الرحلة.</string>
+    <string name="currency_search_hint" formatted="false">ابحث بالرمز أو الاسم</string>
+    <string name="camera_viewfinder" formatted="false">عدسة الكاميرا</string>
+    <string name="camera_ready" formatted="false">الكاميرا جاهزة</string>
+    <string name="camera_unavailable" formatted="false">الكاميرا غير متاحة</string>
+    <string name="ocr_read_from_photo" formatted="false">مقروء من الصورة · الأقوى أولًا</string>
+    <string name="photo_manual_no_photograph" formatted="false">مصروف يدوي · لا صورة</string>
+    <string name="illustration_twelfth" formatted="false">12 نوفمبر · وارسو</string>
+    <string name="illustration_eleventh" formatted="false">11 نوفمبر · وارسو</string>
+    <string name="card_closed_keepsake" formatted="false">تذكار مغلق · للقراءة فقط</string>
+    <string name="card_closing_ritual" formatted="false">طقس الإغلاق عند الغروب</string>
+    <string name="card_live_record" formatted="false">سجل الرحلة الجاري</string>
+    <string name="card_close_the_trip" formatted="false">إغلاق الرحلة</string>
+    <string name="card_the_trip_card" formatted="false">بطاقة الرحلة</string>
+    <string name="card_trip_summary" formatted="false">ملخص الرحلة</string>
+    <string name="card_lede_closed" formatted="false">كل رقم أدناه مجمّد على السعر الذي حملته عند إغلاق الرحلة.</string>
+    <string name="card_lede_closing" formatted="false">الغالق متوقف. سوِّ الإطارات المتبقية أو علّمها صراحةً قبل ختم البطاقة.</string>
+    <string name="card_lede_live" formatted="false">دليل حي لرحلتك حتى الآن. أغلق الرحلة عندما تُسوّى الأيام الأخيرة لختم البطاقة وتصديرها.</string>
+    <string name="card_settle_one" formatted="false">تسوية {count} إطار معلق</string>
+    <string name="card_settle_many" formatted="false">تسوية {count} إطار معلق</string>
+    <string name="card_close_unsettled_one" formatted="false">الإغلاق مع {count} إطار معلّم كغير مسوّى</string>
+    <string name="card_close_unsettled_many" formatted="false">الإغلاق مع {count} إطار معلّمة كغير مسوّاة</string>
+    <string name="card_close_all_settled" formatted="false">إغلاق الرحلة · جميع الإطارات مسوّاة</string>
+    <string name="card_cancel_closing" formatted="false">إلغاء الإغلاق</string>
+    <string name="card_amendments" formatted="false">تعديلات</string>
+    <string name="card_reason_for_reopening" formatted="false">سبب إعادة الفتح</string>
+    <string name="card_why_change" formatted="false">لماذا يحتاج السجل إلى التغيير؟</string>
+    <string name="card_reopen_trip" formatted="false">إعادة فتح الرحلة وتسجيل السبب</string>
+    <string name="card_business_review" formatted="false">مراجعة مصروفات العمل</string>
+    <string name="card_before_you_submit" formatted="false">قبل أن تقدم</string>
+    <string name="card_review_optional" formatted="false">المراجعة اختيارية ولا تحدد ما سيسدده صاحب العمل. تُفحص الإدخالات المكتملة فقط.</string>
+    <string name="card_pending_one" formatted="false">{count} إدخال ما زال يحتاج مراجعة أو تسوية وقد لا يظهر في جدول المصروفات.</string>
+    <string name="card_pending_many" formatted="false">{count} إدخالات ما زالت تحتاج مراجعة أو تسوية وقد لا تظهر في جدول المصروفات.</string>
+    <string name="card_no_missing" formatted="false">لا تفاصيل ناقصة في المصروفات المكتملة.</string>
+    <string name="card_entries_one" formatted="false">{count} إدخال فيه تفاصيل للتحقق:</string>
+    <string name="card_entries_many" formatted="false">{count} إدخالات فيها تفاصيل للتحقق:</string>
+    <string name="card_expense" formatted="false">مصروف</string>
+    <string name="card_open_entry" formatted="false">فتح الإدخال</string>
+    <string name="card_save_spreadsheet" formatted="false">حفظ جدول المصروفات (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">المصروفات المسوّاة فعليًا فقط. لا تُضمَّن صور الإيصالات في الجدول.</string>
+    <string name="card_preparing_pdf" formatted="false">جارٍ تحضير PDF…</string>
+    <string name="card_save_pdf" formatted="false">حفظ PDF مع الإيصالات</string>
+    <string name="card_pdf_note" formatted="false">يشمل المصروفات المسوّاة فعليًا وصور إيصالاتها المتاحة. صورة غير مقروءة توقف التصدير.</string>
+    <string name="card_pdf_android_only" formatted="false">PDF مع الإيصالات متاح حاليًا على Android فقط. صدّر الأرشيف المحلي لصور الإيصالات على الأجهزة الأخرى.</string>
+    <string name="card_keep_or_share" formatted="false">احتفظ بنسختك أو شاركها</string>
+    <string name="card_files_local" formatted="false">تُحفظ الملفات محليًا عبر جهازك؛ لا يرفعها Ariadne أبدًا. يحتوي CSV على إدخالاتك فقط — عامل خلايا التاجر كنص عادي في الجداول.</string>
+    <string name="card_rendering_png" formatted="false">جارٍ عرض صورة PNG تذكارية…</string>
+    <string name="card_save_png" formatted="false">حفظ بطاقة تذكارية PNG</string>
+    <string name="card_saved" formatted="false">حُفظت البطاقة التذكارية.</string>
+    <string name="card_save_cancelled" formatted="false">أُلغي الحفظ.</string>
+    <string name="card_save_failed" formatted="false">تعذّر حفظ البطاقة.</string>
+    <string name="card_save_csv" formatted="false">حفظ CSV</string>
+    <string name="card_save_text_ledger" formatted="false">حفظ الدفتر النصي</string>
+    <string name="card_text_copied" formatted="false">تم نسخ النص</string>
+    <string name="card_copy_text_ledger" formatted="false">نسخ الدفتر النصي</string>
+    <string name="review_missing_amount" formatted="false">مبلغ أو عملة مفقودة</string>
+    <string name="review_missing_category" formatted="false">فئة مفقودة</string>
+    <string name="review_no_photo" formatted="false">لا صورة إيصال مسجلة</string>
+    <string name="review_not_settled" formatted="false">غير مسوّى</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE الدفتر</string>
+    <string name="card_closed" formatted="false">مغلق</string>
+    <string name="card_closing" formatted="false">جارٍ الإغلاق</string>
+    <string name="card_open" formatted="false">مفتوح</string>
+    <string name="card_your_settled_total" formatted="false">مجموعك المسوّى · {code}</string>
+    <string name="card_daily_pace" formatted="false">الوتيرة اليومية</string>
+    <string name="card_frames_kept" formatted="false">الإطارات المحفوظة</string>
+    <string name="card_budget_room" formatted="false">هامش الميزانية</string>
+    <string name="card_over_fence" formatted="false">فوق السياج</string>
+    <string name="card_status" formatted="false">الحالة</string>
+    <string name="card_all_settled" formatted="false">كل شيء مسوّى</string>
+    <string name="card_open_one" formatted="false">{count} مفتوح</string>
+    <string name="card_open_many" formatted="false">{count} مفتوحة</string>
+    <string name="card_frames_summary" formatted="false">{frames} إطار محفوظ · {unsettled} غير مسوّى · {deleted} محذوف (مدوّن)</string>
+    <string name="card_unconverted" formatted="false">خارج المجموع الأساسي · غير محوّل</string>
+    <string name="card_daily_rhythm" formatted="false">الإيقاع اليومي · {code}</string>
+    <string name="card_chart_description" formatted="false">مخطط الإنفاق اليومي؛ التواريخ والأرقام الدقيقة أدناه</string>
+    <string name="card_by_category" formatted="false">حسب الفئة</string>
+    <string name="card_uncategorised" formatted="false">بدون فئة</string>
+    <string name="card_tender" formatted="false">وسيلة الدفع · المبالغ المسوّاة</string>
+    <string name="card_unspecified" formatted="false">غير محدد</string>
+    <string name="card_unsettled_frames" formatted="false">إطارات غير مسوّاة · {count}</string>
+    <string name="card_amount_missing" formatted="false">مبلغ مفقود</string>
+    <string name="card_integrity_needed" formatted="false">يحتاج مراجعة سلامة</string>
+    <string name="card_not_settled" formatted="false">غير مسوّى</string>
+    <string name="card_companions" formatted="false">الرفاق · مذكورون بجانب أرقامك، لا يُجمعون أبدًا</string>
+    <string name="card_solo_ledger" formatted="false">دفتر فردي — لا رموز مشاركة رفاق ملصقة.</string>
+    <string name="card_audit_trail" formatted="false">سجل التدقيق</string>
+    <string name="audit_begin_close" formatted="false">بدء الإغلاق</string>
+    <string name="audit_finish_settled" formatted="false">إنهاء مسوّى</string>
+    <string name="audit_finish_unsettled" formatted="false">إنهاء غير مسوّى</string>
+    <string name="audit_cancel_close" formatted="false">إلغاء الإغلاق</string>
+    <string name="audit_reopen" formatted="false">إعادة فتح</string>
+    <string name="audit_deleted" formatted="false">حُذف</string>
+    <string name="card_kept_locally" formatted="false">محفوظ محليًا على الجهاز</string>
+</resources>

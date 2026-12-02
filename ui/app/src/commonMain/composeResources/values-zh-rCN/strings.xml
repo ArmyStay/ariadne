@@ -1,0 +1,992 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="upcoming" formatted="false">即将开始</string>
+    <string name="waiting" formatted="false">待处理</string>
+    <string name="waiting_count" formatted="false">{count} 条待处理</string>
+    <string name="kept" formatted="false">已留存</string>
+    <string name="open" formatted="false">进行中</string>
+    <string name="closed" formatted="false">已结束</string>
+    <string name="today" formatted="false">今天</string>
+    <string name="days" formatted="false">天</string>
+    <string name="day_count" formatted="false">{count} 天</string>
+    <string name="this_trip" formatted="false">本次旅行</string>
+    <string name="all_trips" formatted="false">全部旅行</string>
+    <string name="no_rate_here" formatted="false">还没有本币估算</string>
+    <string name="spent_so_far" formatted="false">目前花费</string>
+    <string name="trip_total" formatted="false">旅行合计</string>
+    <string name="something_went_wrong" formatted="false">出了点问题。请再试一次。</string>
+    <string name="nothing_kept_yet" formatted="false">还没有留存任何内容</string>
+    <string name="nothing_kept_today" formatted="false">今天没有留存</string>
+    <string name="rail_closed_days" formatted="false">{count} 天已结束</string>
+    <string name="day_closed_nothing" formatted="false">这一天已结束 · 没有留存</string>
+    <string name="day_closed_kept" formatted="false">这一天已结束 · 留存 {count} 条</string>
+    <string name="day_kept_waiting" formatted="false">{kept} 条留存 · {waiting} 条待处理</string>
+    <string name="day_kept_nothing_waiting" formatted="false">{kept} 条留存 · 没有待处理</string>
+    <string name="home_somewhere_new" formatted="false">某个新地方</string>
+    <string name="home_choose_trip" formatted="false">选择一次旅行</string>
+    <string name="home_tagline" formatted="false">计划 · 记录 · 花费</string>
+    <string name="home_create_trip" formatted="false">创建旅行</string>
+    <string name="home_open_register" formatted="false">打开旅行列表</string>
+    <string name="home_no_trips_body" formatted="false">一次旅行，从第一天到最后一天。现在是照片，入夜后是数字。</string>
+    <string name="home_all_trips_closed_body" formatted="false">这台设备上的旅行都已结束。从列表里打开一个，或开始新的旅行。</string>
+    <string name="home_trip_closed_body" formatted="false">这次旅行已结束。不能再记录任何内容；记录和卡片保持原样。</string>
+    <string name="home_see_card" formatted="false">查看卡片</string>
+    <string name="home_the_register" formatted="false">列表</string>
+    <string name="home_trip_not_started" formatted="false">旅行还没开始</string>
+    <string name="home_day_of_trip" formatted="false">第 {day} 天，共 {total} 天</string>
+    <string name="home_trip_days" formatted="false">{count} 天</string>
+    <string name="home_add_manually" formatted="false">手动添加一笔开销</string>
+    <string name="home_voice_note" formatted="false">语音备注</string>
+    <string name="home_voice_hint" formatted="false">说出来，不用输入</string>
+    <string name="home_the_trip" formatted="false">旅行</string>
+    <string name="home_trips_row" formatted="false">旅行</string>
+    <string name="home_register_count" formatted="false">列表中有 {count} 个</string>
+    <string name="home_the_register_lower" formatted="false">列表</string>
+    <string name="home_days_closed" formatted="false">{total} 天中已结束 {closed} 天</string>
+    <string name="home_the_record" formatted="false">记录</string>
+    <string name="home_nothing_kept_today" formatted="false">今天没有留存</string>
+    <string name="home_kept_today" formatted="false">今天留存 {count} 条</string>
+    <string name="home_search_what_you_kept" formatted="false">搜索你留存的内容</string>
+    <string name="home_search_caption" formatted="false">按商店、金额、日期</string>
+    <string name="home_recent_entries" formatted="false">最近的记录</string>
+    <string name="home_across_this_trip" formatted="false">本次旅行全程</string>
+    <string name="home_no_entries_body" formatted="false">还没有记录任何开销。点下面的快门拍下收据，或在上面手动添加一笔。</string>
+    <string name="home_open_this_photograph" formatted="false">打开这张照片</string>
+    <string name="home_open_photo_named" formatted="false">打开 {title}，{date}</string>
+    <string name="home_privacy_line" formatted="false">没有账号。没有同步。记录留在这里。</string>
+    <string name="home_budget_line" formatted="false">预算 {total} 中 · 剩余 {rest}</string>
+    <string name="home_budget_over" formatted="false">预算 {total} 中 · 超出 {over}</string>
+    <string name="home_day_count" formatted="false">这一天 {count} 条</string>
+    <string name="home_home_estimate" formatted="false">≈ {amount} {code} 本币</string>
+    <string name="home_estimate_short" formatted="false">≈ {amount}</string>
+    <string name="home_without_rate" formatted="false">{count} 条没有已保存的汇率</string>
+    <string name="timeline_title" formatted="false">时间线</string>
+    <string name="timeline_lede" formatted="false">这次旅行和其中的每一天。</string>
+    <string name="timeline_run_of_days" formatted="false">把旅行看作一串日子</string>
+    <string name="timeline_open" formatted="false">进行中</string>
+    <string name="timeline_no_days_body" formatted="false">没有日期的旅行没有天数。</string>
+    <string name="timeline_start_trip" formatted="false">开始一次旅行</string>
+    <string name="timeline_upcoming" formatted="false">即将开始 · {count} 天</string>
+    <string name="timeline_days_closed" formatted="false">{total} 天中已结束 {closed} 天</string>
+    <string name="timeline_progress" formatted="false">第 {day} 天，共 {total} 天 · 已计 {counted} 条 · 已结束 {closed} 天</string>
+    <string name="timeline_calendar" formatted="false">{label}。日历进度。</string>
+    <string name="timeline_days_heading" formatted="false">天</string>
+    <string name="timeline_trip_ended" formatted="false">这次旅行已经结束</string>
+    <string name="stats_insights" formatted="false">洞察</string>
+    <string name="stats_spending" formatted="false">开销</string>
+    <string name="stats_every_trip_on_device" formatted="false">这台设备上的每一次旅行 · {currency}</string>
+    <string name="stats_loading" formatted="false">正在加载你的开销…</string>
+    <string name="stats_switch_to_all" formatted="false">切换到全部旅行</string>
+    <string name="stats_switch_to_this" formatted="false">切换到本次旅行</string>
+    <string name="stats_busiest_day" formatted="false">最忙的一天</string>
+    <string name="stats_no_day_with_figure" formatted="false">还没有带金额的日子</string>
+    <string name="stats_on_day" formatted="false">{day} 花费 {amount}</string>
+    <string name="stats_largest_expense" formatted="false">最大一笔开销</string>
+    <string name="stats_days_in_view" formatted="false">此视图中的天数</string>
+    <string name="stats_trips_on_device" formatted="false">设备上的旅行</string>
+    <string name="stats_days_with_spending" formatted="false">有开销的天数</string>
+    <string name="stats_of_total_days" formatted="false">{total} 天中的 {withSpend} 天</string>
+    <string name="stats_export" formatted="false">导出</string>
+    <string name="stats_a_local_copy" formatted="false">本地副本</string>
+    <string name="stats_keep_a_copy" formatted="false">保留这份记录的副本</string>
+    <string name="stats_export_body" formatted="false">包含这台设备上每次旅行、每张收据照片和每个汇率的 ZIP 包。它未加密，只有当你保存到某个地方时才会离开。</string>
+    <string name="stats_export_archive" formatted="false">导出归档</string>
+    <string name="stats_restore" formatted="false">恢复</string>
+    <string name="stats_no_finished_body" formatted="false">还没有已完成的开销。在任意旅行中确认一笔开销，支出构成就会显示在这里。</string>
+    <string name="stats_all_time_total" formatted="false">全部时间合计</string>
+    <string name="stats_period_total" formatted="false">本期合计</string>
+    <string name="stats_daily_pace" formatted="false">每日速度</string>
+    <string name="stats_over_one_day" formatted="false">本期共 1 天</string>
+    <string name="stats_over_days" formatted="false">本期共 {count} 天</string>
+    <string name="stats_photos_no_amount_one" formatted="false">1 张照片还没有金额</string>
+    <string name="stats_photos_no_amount_many" formatted="false">{count} 张照片还没有金额</string>
+    <string name="stats_photos_no_amount_detail" formatted="false">记录里什么也没少——只是金额还没有写下来。</string>
+    <string name="stats_add_amount" formatted="false">添加金额</string>
+    <string name="stats_rate_one" formatted="false">1 笔金额需要汇率</string>
+    <string name="stats_rate_many" formatted="false">{count} 笔金额需要汇率</string>
+    <string name="stats_rate_detail_one" formatted="false">它以 {code} 记录，在保存汇率之前不计入上面的 {target} 合计。</string>
+    <string name="stats_rate_detail_many" formatted="false">{codes} 在保存汇率之前不计入上面的 {target} 合计。</string>
+    <string name="stats_set_a_rate" formatted="false">设置汇率</string>
+    <string name="stats_no_recorded_dates" formatted="false">没有已记录的日期</string>
+    <string name="stats_budget_title" formatted="false">{name} 预算</string>
+    <string name="stats_current_trip" formatted="false">当前旅行 · {currency}</string>
+    <string name="stats_spent_of_budget" formatted="false">已花费 {spent}，预算 {budget}</string>
+    <string name="stats_left" formatted="false">剩余 {amount}</string>
+    <string name="stats_over" formatted="false">超出 {amount}</string>
+    <string name="stats_by_category" formatted="false">按类别</string>
+    <string name="stats_share_of" formatted="false">本期 {currency} 开销的占比</string>
+    <string name="stats_categories_await_rate" formatted="false">为 {count} 笔未换算的金额保存汇率后，类别合计就会显示。</string>
+    <string name="stats_no_expenses_period" formatted="false">本期还没有开销。确认一笔开销后，类别会显示在这里。</string>
+    <string name="stats_all_uncategorised" formatted="false">本期每一笔金额都没有类别，因此暂无可比较的内容。</string>
+    <string name="stats_choose_categories" formatted="false">选择类别</string>
+    <string name="stats_uncategorised" formatted="false">未分类</string>
+    <string name="stats_entry_one" formatted="false">1 条</string>
+    <string name="stats_entries_many" formatted="false">{count} 条</string>
+    <string name="stats_by_currency" formatted="false">按货币</string>
+    <string name="stats_original_currencies" formatted="false">按原支付货币的金额</string>
+    <string name="stats_expense_one" formatted="false">1 笔开销</string>
+    <string name="stats_expenses_many" formatted="false">{count} 笔开销</string>
+    <string name="stats_day_by_day" formatted="false">逐日</string>
+    <string name="stats_monthly" formatted="false">按月 · 最近 12 个月 · {currency}</string>
+    <string name="stats_daily" formatted="false">按日 · {currency}</string>
+    <string name="more_title" formatted="false">更多</string>
+    <string name="more_lede" formatted="false">关于这本册子的一切，除了册子本身。</string>
+    <string name="more_open_settings" formatted="false">打开设置和个人资料</string>
+    <string name="more_trips_row" formatted="false">旅行</string>
+    <string name="more_trips_on_device" formatted="false">这台设备上 {count} 个</string>
+    <string name="more_categories_row" formatted="false">类别</string>
+    <string name="more_categories_caption" formatted="false">你的钱归在什么名下</string>
+    <string name="more_language_row" formatted="false">语言和货币</string>
+    <string name="more_language_caption" formatted="false">所有合计用一种货币</string>
+    <string name="more_reminder_row" formatted="false">晚间提醒</string>
+    <string name="more_reminder_on" formatted="false">{clock} 开启</string>
+    <string name="more_reminder_off" formatted="false">关闭——什么都不会离开这部手机</string>
+    <string name="more_export_row" formatted="false">导出与备份</string>
+    <string name="more_export_caption" formatted="false">也在洞察里，紧挨着合计</string>
+    <string name="more_how_row" formatted="false">Ariadne 如何运作</string>
+    <string name="more_how_caption" formatted="false">仪式、记录，以及它不会做的事</string>
+    <string name="more_privacy_row" formatted="false">隐私</string>
+    <string name="more_privacy_caption" formatted="false">什么都不会离开这部手机</string>
+    <string name="more_terms_row" formatted="false">使用条款</string>
+    <string name="more_terms_caption" formatted="false">这个应用是什么，不是什么</string>
+    <string name="more_version" formatted="false">Ariadne {version}</string>
+    <string name="more_made_for" formatted="false">一次只为一趟旅行</string>
+    <string name="more_feedback_title" formatted="false">告诉我们体验如何</string>
+    <string name="more_feedback_no_account" formatted="false">没有账号</string>
+    <string name="more_feedback_body" formatted="false">Ariadne 没有服务器，所以这条备注会复制给你，让你粘贴到任何地方。它不附带任何东西：没有你的旅行、金额或照片。</string>
+    <string name="more_the_note" formatted="false">备注</string>
+    <string name="more_placeholder" formatted="false">发生了什么，你原本期待什么</string>
+    <string name="more_clear" formatted="false">清除</string>
+    <string name="more_copy" formatted="false">复制备注</string>
+    <string name="more_copied" formatted="false">已复制</string>
+    <string name="more_copied_thanks" formatted="false">已复制。“{topic}”的备注一到达就会被阅读——谢谢。</string>
+    <string name="feedback_problem" formatted="false">问题</string>
+    <string name="feedback_suggestion" formatted="false">建议</string>
+    <string name="feedback_question" formatted="false">疑问</string>
+    <string name="more_no_trip_open" formatted="false">没有打开的旅行</string>
+    <string name="more_start_one" formatted="false">开始一个，记录就开始了</string>
+    <string name="add_title" formatted="false">添加开销</string>
+    <string name="add_day_record" formatted="false">这一天的记录</string>
+    <string name="add_your_journey" formatted="false">你的旅行</string>
+    <string name="add_no_trip" formatted="false">添加开销前，请先创建或打开一次旅行。</string>
+    <string name="add_closed_trip" formatted="false">这次旅行正在结束或已结束。添加开销前，请重新打开或取消结束。</string>
+    <string name="add_open_your_trips" formatted="false">打开你的旅行</string>
+    <string name="add_amount" formatted="false">金额</string>
+    <string name="add_currency" formatted="false">货币</string>
+    <string name="add_choose_currency" formatted="false">选择开销的货币</string>
+    <string name="add_voice_hint" formatted="false">说出金额或备注</string>
+    <string name="add_back" formatted="false">返回手动输入</string>
+    <string name="add_another_currency" formatted="false">另一种货币</string>
+    <string name="add_voice_unavailable" formatted="false">离线英语语音在 Android 版本中提供。你可以在这里输入备注。</string>
+    <string name="add_note_too_long" formatted="false">你的备注超过 2,000 个字符。保存前请先修改；没有丢弃任何文字。</string>
+    <string name="add_no_voice" formatted="false">没有添加语音备注。你可以重试或直接输入。</string>
+    <string name="label_merchant" formatted="false">商家</string>
+    <string name="label_note" formatted="false">备注</string>
+    <string name="label_date" formatted="false">日期</string>
+    <string name="label_save" formatted="false">保存</string>
+    <string name="label_cancel" formatted="false">取消</string>
+    <string name="label_done" formatted="false">完成</string>
+    <string name="category_food" formatted="false">餐饮</string>
+    <string name="category_transport" formatted="false">交通</string>
+    <string name="category_lodging" formatted="false">住宿</string>
+    <string name="category_shopping" formatted="false">购物</string>
+    <string name="category_entertainment" formatted="false">娱乐</string>
+    <string name="category_other" formatted="false">其他</string>
+    <string name="category_tickets" formatted="false">票券</string>
+    <string name="window_seven" formatted="false">7 天</string>
+    <string name="window_thirty" formatted="false">30 天</string>
+    <string name="window_all" formatted="false">全部时间</string>
+    <string name="unit_day" formatted="false">天</string>
+    <string name="unit_days" formatted="false">天</string>
+    <string name="unit_expense" formatted="false">开销</string>
+    <string name="unit_expenses" formatted="false">开销</string>
+    <string name="english_only_notice" formatted="false">这个屏幕仍是英文。核心流程——首页、时间线、洞察、更多和添加开销——已经翻译。</string>
+    <string name="settings_title" formatted="false">设置</string>
+    <string name="settings_appearance" formatted="false">外观</string>
+    <string name="settings_theme" formatted="false">主题</string>
+    <string name="settings_profile" formatted="false">个人资料与偏好</string>
+    <string name="settings_identity_money" formatted="false">身份与金额</string>
+    <string name="settings_display_name" formatted="false">显示名称</string>
+    <string name="settings_set_name" formatted="false">设置名称</string>
+    <string name="settings_your_name" formatted="false">你的姓名</string>
+    <string name="settings_shared_home" formatted="false">在所有行程和支出统计中共享</string>
+    <string name="settings_trip_base" formatted="false">行程基准货币</string>
+    <string name="settings_trip_totals" formatted="false">当前行程总额</string>
+    <string name="settings_evening_reminder" formatted="false">晚间提醒</string>
+    <string name="settings_off" formatted="false">关闭</string>
+    <string name="settings_interface" formatted="false">界面</string>
+    <string name="settings_exchange_rates" formatted="false">汇率</string>
+    <string name="settings_manual_rates" formatted="false">固定参考估算</string>
+    <string name="settings_saved_rates" formatted="false">可用汇率</string>
+    <string name="settings_no_foreign_rates" formatted="false">这些货币没有可用的固定汇率</string>
+    <string name="settings_edit" formatted="false">编辑</string>
+    <string name="settings_hide" formatted="false">隐藏</string>
+    <string name="settings_already_base" formatted="false">目前所有金额均为基准货币。</string>
+    <string name="settings_no_rate_used" formatted="false">没有已保存汇率；此货币不会换算</string>
+    <string name="settings_no_rate" formatted="false">没有已保存汇率</string>
+    <string name="settings_rate_dated" formatted="false">{date}的汇率</string>
+    <string name="settings_set_rate" formatted="false">设置汇率</string>
+    <string name="settings_change" formatted="false">更改</string>
+    <string name="settings_rate" formatted="false">汇率</string>
+    <string name="settings_set" formatted="false">设置</string>
+    <string name="settings_not_number" formatted="false">不是数字</string>
+    <string name="settings_local_data" formatted="false">本地数据</string>
+    <string name="settings_private_device" formatted="false">仅保存在设备上</string>
+    <string name="settings_stored_on_device" formatted="false">已存储在设备上</string>
+    <string name="settings_export_archive" formatted="false">导出档案 (.zip)</string>
+    <string name="settings_last_diagnostic" formatted="false">最近诊断</string>
+    <string name="settings_current_trip" formatted="false">当前行程</string>
+    <string name="settings_no_trip" formatted="false">没有行程</string>
+    <string name="settings_no_trip_open" formatted="false">没有打开的行程</string>
+    <string name="settings_trip_overview" formatted="false">行程概览</string>
+    <string name="settings_settled_card" formatted="false">已结算行程卡片</string>
+    <string name="settings_view" formatted="false">查看</string>
+    <string name="settings_continue_closing" formatted="false">继续结束行程</string>
+    <string name="settings_close_trip" formatted="false">结束行程</string>
+    <string name="settings_settle" formatted="false">结算</string>
+    <string name="settings_delete_this_trip" formatted="false">删除此行程</string>
+    <string name="settings_delete_trip" formatted="false">删除行程</string>
+    <string name="settings_delete_description" formatted="false">从此设备永久删除此行程的记录和照片。</string>
+    <string name="settings_confirm_delete" formatted="false">确认永久删除</string>
+    <string name="settings_export_before_delete" formatted="false">如果以后可能需要恢复此行程，请先导出 ZIP 档案。</string>
+    <string name="settings_delete_permanently" formatted="false">永久删除</string>
+    <string name="settings_keep_trip" formatted="false">保留行程</string>
+    <string name="settings_paper" formatted="false">纸张</string>
+    <string name="settings_night" formatted="false">夜间</string>
+    <string name="settings_system" formatted="false">系统</string>
+    <string name="settings_paper_note" formatted="false">任何光线下都呈现温暖纸色</string>
+    <string name="settings_night_note" formatted="false">适合昏暗机舱和夜间查看的夜间纸色</string>
+    <string name="settings_system_note" formatted="false">跟随设备的浅色或深色设置</string>
+    <string name="settings_back_more" formatted="false">返回更多</string>
+    <string name="settings_lede" formatted="false">外观、语言、货币和本地数据。</string>
+    <string name="settings_on_device" formatted="false">仅在设备上</string>
+    <string name="settings_no_account" formatted="false">无账户 · 不同步</string>
+    <string name="settings_trip_singular" formatted="false">{count} 个行程 · {entries} 条当前记录</string>
+    <string name="settings_trips_plural" formatted="false">{count} 个行程 · {entries} 条当前记录</string>
+    <string name="settings_edit_accessible" formatted="false">编辑{label}</string>
+    <string name="settings_currency_choose" formatted="false">选择货币</string>
+    <string name="settings_currency_search" formatted="false">按代码或名称搜索</string>
+    <string name="settings_currency_search_a11y" formatted="false">搜索货币</string>
+    <string name="settings_currency_codes" formatted="false">计算所读取的 {count} 个代码</string>
+    <string name="settings_currency_no_match" formatted="false">没有与“{query}”匹配的项目。照片中的货币仍会从收据读取。</string>
+    <string name="settings_currency_other_receipt" formatted="false">其他代码的收据仍可读取，但不能将该货币设为行程货币。</string>
+    <string name="settings_currency_choose_code" formatted="false">选择 {code}</string>
+    <string name="settings_another_currency" formatted="false">其他货币</string>
+    <string name="settings_pinned_rate_one" formatted="false">{count} 个货币汇率可用</string>
+    <string name="settings_pinned_rate_many" formatted="false">{count} 个货币汇率可用</string>
+    <string name="settings_rates_fixed_estimates" formatted="false">基于 INR 的固定估算；不在线更新。你可以输入手动修正值。</string>
+    <string name="trips_new_button" formatted="false">+ 新行程</string>
+    <string name="trips_title" formatted="false">你的行程</string>
+    <string name="trips_lede" formatted="false">此设备上的进行中和已结算行程。</string>
+    <string name="trips_first_journey" formatted="false">你的第一次旅行从这里开始。</string>
+    <string name="trips_past_empty" formatted="false">已结束的行程及其结算总额会归档在这里。</string>
+    <string name="trips_other_empty" formatted="false">为行程填写名称和日期，收据与备注会保存在一起。</string>
+    <string name="trips_start_action" formatted="false">开始行程</string>
+    <string name="trips_filter_empty" formatted="false">暂无{filter}行程。</string>
+    <string name="trips_back_action" formatted="false">返回行程列表</string>
+    <string name="trips_open_days" formatted="false">未完成的天数</string>
+    <string name="trips_loading_open_days" formatted="false">正在加载未完成的天数</string>
+    <string name="trips_budget_currency" formatted="false">预算 · {currency}</string>
+    <string name="trips_not_set" formatted="false">未设置</string>
+    <string name="home_empty_records" formatted="false">已保存的照片和手动添加的支出会显示在这里。</string>
+    <string name="timeline_review_today" formatted="false">查看今天</string>
+    <string name="timeline_upcoming_day" formatted="false">即将到来的一天</string>
+    <string name="timeline_no_expenses" formatted="false">没有支出</string>
+    <string name="timeline_waiting_today" formatted="false">今日待处理</string>
+    <string name="timeline_recent_records" formatted="false">最近记录</string>
+    <string name="timeline_take_photo" formatted="false">拍照</string>
+    <string name="nav_add_voice_expense" formatted="false">通过语音添加支出</string>
+    <string name="nav_closed_trip_camera" formatted="false">行程结束后无法继续拍照</string>
+    <string name="nav_take_photo" formatted="false">拍照</string>
+    <string name="nav_search" formatted="false">搜索收据和支出</string>
+    <string name="nav_manage_trips" formatted="false">切换或管理行程</string>
+    <string name="stats_average_pace" formatted="false">共 {count} 天</string>
+    <string name="stats_all_time_unconverted" formatted="false">{count} 项未换算</string>
+    <string name="stats_unconverted_amount_one" formatted="false">有 {count} 笔金额没有已保存汇率，因此未计入总额。</string>
+    <string name="stats_unconverted_amount_many" formatted="false">有 {count} 笔金额没有已保存汇率，因此未计入总额。</string>
+    <string name="stats_trip_budget" formatted="false">{trip}预算</string>
+    <string name="stats_current_trip_currency" formatted="false">当前行程 · {currency}</string>
+    <string name="stats_spent_budget_phrase" formatted="false">已支出 {spent}，预算 {budget}</string>
+    <string name="stats_budget_left" formatted="false">剩余 {amount}</string>
+    <string name="stats_budget_over" formatted="false">超出 {amount}</string>
+    <string name="stats_share_currency" formatted="false">此期间 {currency} 支出占比</string>
+    <string name="stats_category_await_one" formatted="false">未换算金额（{count}笔）的汇率保存后，将显示分类总额。</string>
+    <string name="stats_category_await_many" formatted="false">{count} 笔未换算金额的汇率保存后，将显示分类总额。</string>
+    <string name="stats_no_categories" formatted="false">此期间还没有支出。确认支出后，分类会显示在这里。</string>
+    <string name="nav_shutter_waiting" formatted="false">拍照。此行程有 {count} 项待查看</string>
+    <string name="nav_waiting_photos" formatted="false">{count} 张照片待处理</string>
+    <string name="more_journey_prefs" formatted="false">旅程、偏好设置及更多内容。</string>
+    <string name="more_quick_access_now" formatted="false">快捷访问</string>
+    <string name="more_jump_right_in" formatted="false">立即开始</string>
+    <string name="more_no_open_trip_now" formatted="false">没有进行中的旅程</string>
+    <string name="more_register_ready" formatted="false">随时为你的旅程记录做好准备</string>
+    <string name="more_open_trips_now" formatted="false">打开旅程</string>
+    <string name="more_open_current_trip" formatted="false">打开当前旅程</string>
+    <string name="more_travel_book" formatted="false">你的旅行记录</string>
+    <string name="more_last_journey" formatted="false">最近旅程</string>
+    <string name="more_current_journey" formatted="false">当前旅程</string>
+    <string name="more_view_details" formatted="false">查看详情 ›</string>
+    <string name="more_view" formatted="false">查看</string>
+    <string name="more_details" formatted="false">详情</string>
+    <string name="more_on_device" formatted="false">此设备上</string>
+    <string name="more_settings_profile_now" formatted="false">设置与个人资料</string>
+    <string name="more_settings_profile_desc" formatted="false">货币、外观和姓名</string>
+    <string name="more_reminders_now" formatted="false">提醒</string>
+    <string name="more_reminder_at" formatted="false">晚间提醒 · {clock}</string>
+    <string name="more_reminder_off_now" formatted="false">晚间提醒已关闭</string>
+    <string name="more_export_restore" formatted="false">导出或恢复记录</string>
+    <string name="more_export_restore_desc" formatted="false">保存或导入本地 ZIP 存档</string>
+    <string name="more_privacy_boundaries_now" formatted="false">Ariadne 不提供账户或基于账户的同步。可选服务和导出内容有各自的隐私范围。</string>
+    <string name="more_no_photo_expense" formatted="false">无需照片，直接输入金额</string>
+    <string name="more_no_photo_needed" formatted="false">无需照片</string>
+    <string name="more_your_journey" formatted="false">你的旅程</string>
+    <string name="more_trip_currency" formatted="false">{place} · 旅程货币 {currency}</string>
+    <string name="date_jan" formatted="false">1月</string>
+    <string name="date_feb" formatted="false">2月</string>
+    <string name="date_mar" formatted="false">3月</string>
+    <string name="date_apr" formatted="false">4月</string>
+    <string name="date_may" formatted="false">5月</string>
+    <string name="date_jun" formatted="false">6月</string>
+    <string name="date_jul" formatted="false">7月</string>
+    <string name="date_aug" formatted="false">8月</string>
+    <string name="date_sep" formatted="false">9月</string>
+    <string name="date_oct" formatted="false">10月</string>
+    <string name="date_nov" formatted="false">11月</string>
+    <string name="date_dec" formatted="false">12月</string>
+    <string name="date_long_pattern" formatted="false">{year}年{month}{day}日</string>
+    <string name="date_short_pattern" formatted="false">{month}{day}日</string>
+    <string name="date_range_pattern" formatted="false">{start}至{end}</string>
+    <string name="date_mon" formatted="false">周一</string>
+    <string name="date_tue" formatted="false">周二</string>
+    <string name="date_wed" formatted="false">周三</string>
+    <string name="date_thu" formatted="false">周四</string>
+    <string name="date_fri" formatted="false">周五</string>
+    <string name="date_sat" formatted="false">周六</string>
+    <string name="date_sun" formatted="false">周日</string>
+    <string name="date_filing_today" formatted="false">归档日期：今天，{date}</string>
+    <string name="date_filing_other" formatted="false">归档日期：{date}</string>
+    <string name="platform_storage_android" formatted="false">旅程记录、照片和备注保存在此设备上 Ariadne 的私有应用存储中，不会同步。卸载应用会删除这些数据；如需保留副本，请先导出 ZIP。</string>
+    <string name="platform_storage_ios" formatted="false">旅程记录保存在应用本地数据库中。照片存放于私有 Application Support，且不纳入 iCloud 备份。数据不会同步。卸载前请导出 ZIP 以保留副本。</string>
+    <string name="platform_storage_desktop" formatted="false">旅程和汇率保存在本地 .ariadne 文件夹中，照片存放在旁边。数据不会同步。卸载后文件夹可能仍保留；请导出 ZIP 以备份或迁移记录。</string>
+    <string name="platform_storage_browser" formatted="false">此浏览器会在本地保存旅程数据和收据照片。清除网站数据会删除记录；请导出 ZIP 以保留单独副本。</string>
+    <string name="platform_storage_preview" formatted="false">此预览仅在本次会话期间将数据保存在内存中。</string>
+    <string name="platform_manual_rates" formatted="false">汇率由你手动输入并保存在此设备上。Ariadne 不会自动更新汇率。</string>
+    <string name="feedback_card_title" formatted="false">帮助我们改进</string>
+    <string name="feedback_card_prompt" formatted="false">有令人困惑、无法使用或缺少的内容吗？写下备注，可在分享前检查。</string>
+    <string name="feedback_something_else" formatted="false">其他</string>
+    <string name="feedback_your_note" formatted="false">你的备注</string>
+    <string name="feedback_prompt_hint" formatted="false">发生了什么？怎样改进会有帮助？</string>
+    <string name="feedback_copied_ready" formatted="false">已复制，可粘贴</string>
+    <string name="feedback_copy" formatted="false">复制反馈</string>
+    <string name="feedback_privacy_note" formatted="false">内容不会自动发送。不会附带旅程名称、金额或照片。请将备注粘贴到你选择的渠道。</string>
+    <string name="feedback_topic_accessible" formatted="false">反馈主题：{topic}</string>
+    <string name="trips_eyebrow" formatted="false">登记簿</string>
+    <string name="trips_ongoing" formatted="false">进行中</string>
+    <string name="trips_past" formatted="false">已过去</string>
+    <string name="trips_status_closing" formatted="false">结算中</string>
+    <string name="trips_current_trip" formatted="false">当前行程</string>
+    <string name="trips_open_days_count" formatted="false">{count} 天未完成</string>
+    <string name="trips_budget_amount" formatted="false">预算 · {amount}</string>
+    <string name="open_name" formatted="false">打开{name}</string>
+    <string name="trips_filter_empty_all" formatted="false">暂无行程。</string>
+    <string name="trips_filter_empty_ongoing" formatted="false">暂无进行中的行程。</string>
+    <string name="trips_filter_empty_past" formatted="false">暂无已过去的行程。</string>
+    <string name="trips_card_description" formatted="false">{name}，{dates}，{status}{current}，{days}，{openDays}，预算 {budget}</string>
+    <string name="rail_today" formatted="false">今天</string>
+    <string name="rail_starts" formatted="false">开始</string>
+    <string name="home_avg_per_day" formatted="false">日均 {amount}</string>
+    <string name="home_average_per_day_none" formatted="false">日均：—</string>
+    <string name="timeline_closed" formatted="false">已结算</string>
+    <string name="timeline_progress_short" formatted="false">第 {day} 天，共 {total} 天 · 已结算 {closed} 天</string>
+    <string name="timeline_settled" formatted="false">已结算</string>
+    <string name="timeline_review_count" formatted="false">查看 {count}</string>
+    <string name="timeline_add" formatted="false">+ 添加</string>
+    <string name="settings_home_currency" formatted="false">本币</string>
+    <string name="settings_language" formatted="false">语言</string>
+    <string name="settings_clear" formatted="false">清除</string>
+    <string name="settings_rate_sentence" formatted="false">1 {code} =</string>
+    <string name="more_privacy_policy" formatted="false">隐私政策</string>
+    <string name="more_terms_of_use" formatted="false">使用条款</string>
+    <string name="add_heard_by_voice" formatted="false">语音识别结果</string>
+    <string name="add_heard_place" formatted="false">地点或物品 · {place}</string>
+    <string name="add_heard_check" formatted="false">填写开销前，请核对识别到的内容。</string>
+    <string name="add_use_price_place" formatted="false">使用金额和地点</string>
+    <string name="add_use_this_price" formatted="false">使用此金额</string>
+    <string name="add_keep_as_note" formatted="false">改为保存为备注</string>
+    <string name="add_dismiss" formatted="false">关闭</string>
+    <string name="add_select_date" formatted="false">选择日期</string>
+    <string name="add_today_date" formatted="false">今天，{date}</string>
+    <string name="add_choose_date" formatted="false">选择日期</string>
+    <string name="add_date_field" formatted="false">日期 · YYYY-MM-DD</string>
+    <string name="add_category" formatted="false">类别</string>
+    <string name="add_receipt_required" formatted="false">{category}需要收据照片。在附上照片之前，保存会将这笔开销保留待查看。</string>
+    <string name="add_toggle_merchant" formatted="false">展开或收起商家和备注</string>
+    <string name="add_merchant_note" formatted="false">商家和备注（可选）</string>
+    <string name="add_merchant_hint" formatted="false">添加店名或备注…</string>
+    <string name="add_merchant_field" formatted="false">商家或地点</string>
+    <string name="add_merchant_placeholder" formatted="false">在哪里？</string>
+    <string name="add_note_placeholder" formatted="false">添加备注…</string>
+    <string name="add_note_count" formatted="false">{count} / 2,000 个字符</string>
+    <string name="add_possible_duplicate" formatted="false">可能重复：同一天内已记录了一笔商家、金额和货币都相同的开销。保存前请核对；两笔可能都有效。</string>
+    <string name="add_view_duplicate" formatted="false">查看匹配的开销</string>
+    <string name="add_saving" formatted="false">保存中…</string>
+    <string name="add_save_expense" formatted="false">保存开销</string>
+    <string name="export_eyebrow" formatted="false">你的副本</string>
+    <string name="export_title" formatted="false">归档与恢复</string>
+    <string name="export_lede" formatted="false">保存记录的完整本地 ZIP 副本，或在此设备上恢复一份。</string>
+    <string name="export_inside_label" formatted="false">归档内容</string>
+    <string name="export_together_title" formatted="false">你的记录，完整无缺。</string>
+    <string name="export_contents_body" formatted="false">一个本地 ZIP，包含你的行程、条目、汇率、同行者、审计记录和收据照片（`ariadne-export-v1`），并附有可在任何地方查看的 CSV 摘要。</string>
+    <string name="export_before_label" formatted="false">保存或恢复之前</string>
+    <string name="export_warning" formatted="false">该 ZIP 未加密，包含敏感记录和照片。云端同步的保存位置可能会将其上传。请妥善保管并谨慎分享。</string>
+    <string name="export_unavailable" formatted="false">此版本未提供文件接口，因此无法在此保存或打开归档。</string>
+    <string name="export_working" formatted="false">处理中…</string>
+    <string name="export_create_zip" formatted="false">创建 ZIP 归档</string>
+    <string name="export_restore_label" formatted="false">从归档恢复</string>
+    <string name="export_restore_replaces" formatted="false">恢复 Ariadne ZIP 归档会替换此设备上现有的行程、汇率和收据照片。如需两者都保留，请先导出一份新副本。</string>
+    <string name="export_restore_choose" formatted="false">选择先前导出的 Ariadne ZIP 归档，将其行程、汇率、偏好设置和收据照片恢复到此设备。</string>
+    <string name="export_restore_action" formatted="false">从 ZIP 归档恢复</string>
+    <string name="export_choose_replace" formatted="false">选择 ZIP 并替换</string>
+    <string name="legal_about_build" formatted="false">关于此版本</string>
+    <string name="legal_updated" formatted="false">更新于 {revision} · 产品披露草案</string>
+    <string name="legal_short_version" formatted="false">简版说明</string>
+    <string name="rule_line" formatted="false">分隔线</string>
+    <string name="tick_mark" formatted="false">勾选标记</string>
+    <string name="show_tab" formatted="false">显示{tab}</string>
+    <string name="fold_margin" formatted="false">折叠边栏</string>
+    <string name="unfold_margin" formatted="false">展开边栏</string>
+    <string name="plate_study" formatted="false">{name}速写</string>
+    <string name="keypad_point" formatted="false">点</string>
+    <string name="keypad_backspace" formatted="false">退格</string>
+    <string name="keypad_type_point" formatted="false">输入点号</string>
+    <string name="keypad_type_digit" formatted="false">输入 {digit}</string>
+    <string name="keypad_delete_digit" formatted="false">删除一个数字</string>
+    <string name="nav_back_to" formatted="false">返回{label}</string>
+    <string name="nav_manual_entry" formatted="false">手动录入</string>
+    <string name="nav_data_export" formatted="false">数据导出</string>
+    <string name="nav_preferences" formatted="false">偏好设置</string>
+    <string name="nav_stats" formatted="false">统计</string>
+    <string name="nav_search_label" formatted="false">搜索</string>
+    <string name="nav_the_record" formatted="false">记录</string>
+    <string name="nav_the_photograph" formatted="false">照片</string>
+    <string name="nav_the_trip_card" formatted="false">旅行卡片</string>
+    <string name="nav_new_trip" formatted="false">新旅行</string>
+    <string name="nav_join_trip" formatted="false">加入旅行</string>
+    <string name="nav_the_current_page" formatted="false">当前页面</string>
+    <string name="nav_stacked_over" formatted="false">{page}，叠在{parent}之上</string>
+    <string name="nav_privacy" formatted="false">隐私</string>
+    <string name="nav_terms" formatted="false">条款</string>
+    <string name="nav_the_first_page" formatted="false">第一页</string>
+    <string name="nav_the_shutter" formatted="false">快门</string>
+    <string name="nav_the_shutter_short" formatted="false">快门</string>
+    <string name="startup_tagline" formatted="false">每段旅程都会留下痕迹。</string>
+    <string name="startup_opening" formatted="false">正在打开你的记录</string>
+    <string name="notice_close" formatted="false">关闭</string>
+    <string name="trip_spent" formatted="false">已花费</string>
+    <string name="trip_days_closed_label" formatted="false">已完成天数</string>
+    <string name="trip_since" formatted="false">自</string>
+    <string name="trip_of" formatted="false">{part}/{whole}</string>
+    <string name="trip_label" formatted="false">行程</string>
+    <string name="trip_no_home_estimate" formatted="false">暂无本币估算</string>
+    <string name="trip_home_estimate" formatted="false">约合本币 {amount} {code}</string>
+    <string name="trip_unconverted_one" formatted="false">{count} 笔金额没有保存的汇率，已排除。</string>
+    <string name="trip_unconverted_many" formatted="false">{count} 笔金额没有保存的汇率，已排除。</string>
+    <string name="trip_at_this_pace" formatted="false">按此节奏 · 估算</string>
+    <string name="trip_estimate_one" formatted="false">按已完成的 {count} 天估算到行程结束。这不是已记录的总额。</string>
+    <string name="trip_estimate_many" formatted="false">按已完成的 {count} 天估算到行程结束。这不是已记录的总额。</string>
+    <string name="trip_estimate_recurring_one" formatted="false">按已完成的 {count} 天和按最近一笔记录金额标为可能重复的 {patterns} 项估算到行程结束。这不是已记录的总额。</string>
+    <string name="trip_estimate_recurring_many" formatted="false">按已完成的 {count} 天和按最近记录金额标为可能重复的 {patterns} 项估算到行程结束。这不是已记录的总额。</string>
+    <string name="trip_within_budget" formatted="false">预算内约 {amount}。</string>
+    <string name="trip_above_budget" formatted="false">超出预算约 {amount}。</string>
+    <string name="trip_ahead_of_pace" formatted="false">快于行程自身进度</string>
+    <string name="trip_change_budget" formatted="false">更改预算</string>
+    <string name="trip_set_budget" formatted="false">设置预算</string>
+    <string name="trip_how_far" formatted="false">进度</string>
+    <string name="trip_see_days" formatted="false">查看各天</string>
+    <string name="trip_spent_in" formatted="false">支出所用币种</string>
+    <string name="trip_nothing_tallied" formatted="false">暂无汇总。第一笔记录是一张照片，而不是表格。</string>
+    <string name="trip_all_of_it" formatted="false">全部</string>
+    <string name="trip_currency_label" formatted="false">货币</string>
+    <string name="trip_base_home_note" formatted="false">基准 {base} · 本币 {home}。原始金额永远不会被换算掉——它会保留在换算后的数字之下。</string>
+    <string name="trip_the_rates" formatted="false">汇率</string>
+    <string name="trip_two_phones" formatted="false">两部手机</string>
+    <string name="trip_handover_empty" formatted="false">用一个代码把这次行程交给别人——日期、货币、预算。没有账户，没有服务器，也没有任何同步。</string>
+    <string name="trip_handover_names" formatted="false">{names}——移交的金额会显示在你的金额旁边，绝不会合并进去。</string>
+    <string name="trip_the_codes" formatted="false">代码</string>
+    <string name="trip_receipt_policy" formatted="false">收据规则</string>
+    <string name="trip_receipt_policy_note" formatted="false">必填照片在附加之前会让该笔支出不计入合计。更改后同样适用于此行程的现有记录。</string>
+    <string name="trip_receipt_required_tap" formatted="false">{category}：必须附照片 · 点按可更改</string>
+    <string name="trip_receipt_optional_tap" formatted="false">{category}：照片可选 · 点按可更改</string>
+    <string name="trip_receipt_required" formatted="false">{category}：必须附照片</string>
+    <string name="trip_receipt_optional" formatted="false">{category}：照片可选</string>
+    <string name="trip_also_on_device" formatted="false">也在此设备上</string>
+    <string name="open_trip" formatted="false">打开此行程</string>
+    <string name="trip_the_card" formatted="false">卡片</string>
+    <string name="trip_continue_closing" formatted="false">继续结算</string>
+    <string name="trip_close_trip" formatted="false">结算行程</string>
+    <string name="trip_start_another" formatted="false">开始另一段行程</string>
+    <string name="stats_rail_all_trips" formatted="false">所有行程</string>
+    <string name="stats_rail_entries" formatted="false">记录</string>
+    <string name="stats_higher_day" formatted="false">支出较高的一天</string>
+    <string name="stats_higher_day_body" formatted="false">今日记录的 {today} 至少是此行程中此前 {count} 个有支出的日子里典型 {typical} 的两倍。</string>
+    <string name="stats_higher_day_caveat" formatted="false">这是比较，不是评判或预测。后续支出可能会改变它。</string>
+    <string name="stats_recurring_title" formatted="false">可能重复的支出</string>
+    <string name="stats_recurring_body" formatted="false">基于重复记录的购买，而非已确认的未来扣款。</string>
+    <string name="stats_pattern_daily" formatted="false">{merchant} · 每天</string>
+    <string name="stats_pattern_weekly" formatted="false">{merchant} · 每周</string>
+    <string name="stats_pattern_detail" formatted="false">最近 {count} 笔 · {currency} · 最后 {date}</string>
+    <string name="stats_ignore_pattern" formatted="false">忽略 {merchant} 模式</string>
+    <string name="stats_more_patterns_one" formatted="false">还有 {count} 个可能模式</string>
+    <string name="stats_more_patterns_many" formatted="false">还有 {count} 个可能模式</string>
+    <string name="stats_restore_one" formatted="false">恢复 {count} 个已忽略的模式</string>
+    <string name="stats_restore_many" formatted="false">恢复 {count} 个已忽略的模式</string>
+    <string name="stats_ignored_note" formatted="false">已忽略的模式会在应用重启后恢复。预测可将这些模式用于未来扣款；为避免重复计算，过去的重复性支出会从历史平均值中剔除。</string>
+    <string name="stats_at_a_glance" formatted="false">概览</string>
+    <string name="stats_snapshot_lede" formatted="false">所选期间内已完成的支出</string>
+    <string name="stats_expenses_label" formatted="false">支出</string>
+    <string name="stats_days_with_expenses" formatted="false">有支出的天数</string>
+    <string name="stats_largest_converted" formatted="false">最大的已换算支出</string>
+    <string name="stats_no_rate" formatted="false">无保存的汇率时不可用</string>
+    <string name="stats_excluded_one" formatted="false">{count} 笔支出因缺少保存的汇率而未纳入最大支出比较。</string>
+    <string name="stats_excluded_many" formatted="false">{count} 笔支出因缺少保存的汇率而未纳入最大支出比较。</string>
+    <string name="stats_guidance_unavailable" formatted="false">在所有支出都有保存的汇率之前，无法提供预算指导。</string>
+    <string name="stats_already_over" formatted="false">已超出预算 {amount}。</string>
+    <string name="stats_allowance_one" formatted="false">若行程已开始（含今天），在剩余的 {count} 天内每天最多 {amount}。</string>
+    <string name="stats_allowance_many" formatted="false">若行程已开始（含今天），在剩余的 {count} 天内每天最多 {amount}。</string>
+    <string name="stats_estimated_over" formatted="false">预计总额：{amount} · 按此节奏将超支</string>
+    <string name="stats_estimated_within" formatted="false">预计总额：{amount} · 按此节奏在预算内</string>
+    <string name="stats_estimate_one" formatted="false">基于 {count} 个已完成日的估算；并非已记录的支出。</string>
+    <string name="stats_estimate_many" formatted="false">基于 {count} 个已完成日的估算；并非已记录的支出。</string>
+    <string name="stats_estimate_recurring_one" formatted="false">基于 {count} 个已完成日和按最近一笔记录金额标为可能重复的 {patterns} 项的估算；并非已记录的支出。</string>
+    <string name="stats_estimate_recurring_many" formatted="false">基于 {count} 个已完成日和按最近记录金额标为可能重复的 {patterns} 项的估算；并非已记录的支出。</string>
+    <string name="stats_forecast_pending" formatted="false">当已有多天的支出历史后，将显示预测。</string>
+    <string name="back" formatted="false">返回</string>
+    <string name="new_trip_join_with_code" formatted="false">用代码加入</string>
+    <string name="new_trip_first_title" formatted="false">你的第一段行程</string>
+    <string name="new_trip_next_title" formatted="false">你的下一段行程</string>
+    <string name="new_trip_tagline" formatted="false">计划。记录。花费。</string>
+    <string name="new_trip_name_label" formatted="false">行程名称</string>
+    <string name="new_trip_name_placeholder" formatted="false">华沙周末</string>
+    <string name="new_trip_destination_label" formatted="false">目的地（可选）</string>
+    <string name="new_trip_destination_placeholder" formatted="false">波兰华沙</string>
+    <string name="new_trip_start_label" formatted="false">开始日期</string>
+    <string name="new_trip_end_label" formatted="false">结束日期</string>
+    <string name="new_trip_hide_durations" formatted="false">隐藏快捷时长</string>
+    <string name="new_trip_quick_durations" formatted="false">快捷时长</string>
+    <string name="new_trip_dates_label" formatted="false">日期</string>
+    <string name="new_trip_day_one" formatted="false">{count} 天</string>
+    <string name="new_trip_span_weekend" formatted="false">周末</string>
+    <string name="new_trip_span_one_week" formatted="false">1 周</string>
+    <string name="new_trip_span_two_weeks" formatted="false">2 周</string>
+    <string name="new_trip_trip_currency" formatted="false">行程货币</string>
+    <string name="new_trip_home_currency" formatted="false">本币：{code}</string>
+    <string name="new_trip_search_placeholder" formatted="false">按代码或国家搜索货币…</string>
+    <string name="new_trip_no_match" formatted="false">没有匹配的货币</string>
+    <string name="new_trip_choose_code" formatted="false">选择 {code}</string>
+    <string name="new_trip_budget_label" formatted="false">预算（可选）</string>
+    <string name="new_trip_budget_placeholder" formatted="false">例如 25000</string>
+    <string name="new_trip_creating" formatted="false">正在创建…</string>
+    <string name="new_trip_create" formatted="false">创建行程</string>
+    <string name="new_trip_explore_sample" formatted="false">用示例行程体验</string>
+    <string name="new_trip_use_date" formatted="false">使用此日期</string>
+    <string name="new_trip_select_date" formatted="false">选择日期</string>
+    <string name="ledger_most_one" formatted="false">这次行程到目前为止大部分花在了{category}上——占 {share}%，共 {count} 笔。其余都在上方的栏中。</string>
+    <string name="ledger_most_many" formatted="false">这次行程到目前为止大部分花在了{category}上——占 {share}%，共 {count} 笔。其余都在上方的栏中。</string>
+    <string name="ledger_rate_one" formatted="false">≈ 按 {date} 的汇率换算</string>
+    <string name="ledger_rate_range" formatted="false">≈ 按 {start} – {end} 期间适用的汇率换算</string>
+    <string name="ledger_not_counted" formatted="false">{amount} 未计入——尚无 {code} 汇率</string>
+    <string name="cap_no_photo_from_glasses" formatted="false">没有从眼镜收到照片。请重试、使用图库，或手动输入。</string>
+    <string name="cap_glasses_failed" formatted="false">眼镜无法拍照。请重试，或断开连接以使用手机。</string>
+    <string name="cap_camera_not_ready" formatted="false">相机未就绪。请允许访问相机、使用图库，或手动输入。</string>
+    <string name="cap_taking_photo" formatted="false">正在拍照…</string>
+    <string name="cap_take_with_glasses" formatted="false">用眼镜拍照</string>
+    <string name="cap_tap_frame" formatted="false">点按取景框保留</string>
+    <string name="cap_use_library_or_manual" formatted="false">使用图库或手动输入</string>
+    <string name="cap_nothing_waiting" formatted="false">无待处理</string>
+    <string name="cap_waiting_count" formatted="false">{count} 项待处理</string>
+    <string name="cap_close_camera" formatted="false">关闭相机</string>
+    <string name="cap_open_glasses_status" formatted="false">打开 AI 眼镜状态</string>
+    <string name="cap_not_on_this_device" formatted="false">不在此设备上</string>
+    <string name="cap_close_glasses_panel" formatted="false">关闭眼镜面板</string>
+    <string name="cap_paired" formatted="false">已配对。</string>
+    <string name="cap_not_paired" formatted="false">尚未配对。</string>
+    <string name="cap_no_glasses_here" formatted="false">此设备没有可连接的眼镜。</string>
+    <string name="cap_glasses_shutter_body" formatted="false">快门拍下眼镜所见的画面，手机可以留在口袋里。</string>
+    <string name="cap_glasses_pair_body" formatted="false">在 Meta AI 中配对一次。之后快门会使用眼镜，此面板仅显示状态。</string>
+    <string name="cap_disconnect" formatted="false">断开连接</string>
+    <string name="cap_cancel_connection" formatted="false">取消连接</string>
+    <string name="cap_connect" formatted="false">连接</string>
+    <string name="cap_viewfinder" formatted="false">取景器。点按保留照片。</string>
+    <string name="cap_keep_photo" formatted="false">保留照片</string>
+    <string name="cap_filing_select_day" formatted="false">归档到：选择日期</string>
+    <string name="cap_change_filing_day" formatted="false">更改归档日期</string>
+    <string name="cap_review_waiting" formatted="false">查看 {waiting}</string>
+    <string name="cap_close_day_sheet" formatted="false">关闭日期面板</string>
+    <string name="cap_the_day" formatted="false">日期</string>
+    <string name="cap_which_day" formatted="false">这是哪一天的？</string>
+    <string name="cap_day_rule_body" formatted="false">照片属于已经发生的一天。昨天的收据可以归到昨天；明天的则完全不能归档。</string>
+    <string name="cap_no_days_yet" formatted="false">这次行程还没有任何一天到来，因此这里没有可归档的日期。</string>
+    <string name="cap_file_on" formatted="false">归档到 {date}</string>
+    <string name="cap_file_on_that_day" formatted="false">将这张照片归到那一天</string>
+    <string name="cap_library" formatted="false">图库</string>
+    <string name="cap_manual" formatted="false">手动</string>
+    <string name="cap_import_receipts" formatted="false">导入收据照片</string>
+    <string name="cap_import_from_library" formatted="false">从图库导入</string>
+    <string name="cap_add_existing_receipts" formatted="false">添加现有的收据照片</string>
+    <string name="cap_photograph_now" formatted="false">现在拍照 · 金额稍后确定</string>
+    <string name="cap_trip_closed" formatted="false">这次行程已结算。</string>
+    <string name="cap_no_trip_open" formatted="false">没有打开的行程。</string>
+    <string name="cap_closed_photos_stay" formatted="false">它的照片仍在这里，卡片也仍属于你。</string>
+    <string name="cap_photo_needs_journey" formatted="false">照片需要归属于一次行程。</string>
+    <string name="cap_open_your_trips" formatted="false">打开你的行程</string>
+    <string name="cap_journey_not_started" formatted="false">这次行程尚未开始。请从第一天起添加支出。</string>
+    <string name="cap_home" formatted="false">首页</string>
+    <string name="cap_no_trip_open_body" formatted="false">没有打开的行程。照片需要归属于一次行程。</string>
+    <string name="cap_trip_closed_body" formatted="false">这次行程已结算。它的照片仍在这里，卡片也仍属于你。</string>
+    <string name="cap_no_camera_import" formatted="false">此处没有相机——点按以导入照片</string>
+    <string name="cap_no_camera_plate" formatted="false">此处没有相机——点按以记录一张底片</string>
+    <string name="cap_glasses_connected" formatted="false">AI 眼镜已连接</string>
+    <string name="cap_connect_glasses" formatted="false">连接 AI 眼镜</string>
+    <string name="cap_from_the_library" formatted="false">从图库</string>
+    <string name="cap_no_figure_yet" formatted="false">此处无金额 · 稍后确定</string>
+    <string name="cap_shutter" formatted="false">快门</string>
+    <string name="day_close_day" formatted="false">结算这一天</string>
+    <string name="day_reconcile_preview" formatted="false">核对这一天 · 预览所有记录</string>
+    <string name="day_plate_of" formatted="false">底片 {index}/{count}</string>
+    <string name="day_earlier" formatted="false">上一张</string>
+    <string name="day_later" formatted="false">下一张</string>
+    <string name="day_kept_no_amount" formatted="false">未填金额即保留</string>
+    <string name="day_nothing_read" formatted="false">未识别到内容——输入或留空</string>
+    <string name="day_read_from_photo" formatted="false">从照片识别</string>
+    <string name="day_is_it_amount" formatted="false">是 {amount} 吗？</string>
+    <string name="day_yes_save_it" formatted="false">是，保存</string>
+    <string name="day_no_let_me_enter" formatted="false">不，我自己输入</string>
+    <string name="day_confirm" formatted="false">确认</string>
+    <string name="day_confirm_ready" formatted="false">确认 {count} 项已就绪</string>
+    <string name="day_confirm_ready_note" formatted="false">保留所有已有金额的照片；其余留在堆栈中。</string>
+    <string name="day_keep_without_amount" formatted="false">不填金额保留</string>
+    <string name="day_no_amount" formatted="false">无金额</string>
+    <string name="day_confirm_rest_no_amount" formatted="false">其余确认为无金额</string>
+    <string name="day_close_the_day" formatted="false">结算这一天</string>
+    <string name="day_closing_note" formatted="false">结算会归档这一天。任何卡片仍可在记录中编辑。</string>
+    <string name="day_yes_save" formatted="false">是，保存</string>
+    <string name="day_no_enter_it" formatted="false">不，输入</string>
+    <string name="day_next_photograph" formatted="false">下一张照片</string>
+    <string name="day_nothing_left_to_settle" formatted="false">没有待结算项</string>
+    <string name="day_left_to_settle" formatted="false">还剩 {count} 项待结算</string>
+    <string name="day_on" formatted="false">{date}</string>
+    <string name="day_photographs" formatted="false">照片</string>
+    <string name="day_confirmed" formatted="false">已确认</string>
+    <string name="day_still_open" formatted="false">仍未处理</string>
+    <string name="day_trip_closed_no_day" formatted="false">这次行程已结算，没有可归档的日子了。</string>
+    <string name="day_back_to_day" formatted="false">返回这一天</string>
+    <string name="detail_delete_title" formatted="false">删除这张照片？</string>
+    <string name="detail_delete_body" formatted="false">它的照片和金额将从记录中移除。应用保持打开时，你可以在 15 秒内从通知中恢复。</string>
+    <string name="detail_keep_photo" formatted="false">保留照片</string>
+    <string name="detail_deleting" formatted="false">正在删除…</string>
+    <string name="detail_delete_photo" formatted="false">删除照片</string>
+    <string name="detail_photograph" formatted="false">照片</string>
+    <string name="detail_the_photograph" formatted="false">照片</string>
+    <string name="detail_not_in_record" formatted="false">那张照片已不在记录中。</string>
+    <string name="detail_back_to_record" formatted="false">返回记录</string>
+    <string name="detail_close_photo" formatted="false">关闭照片</string>
+    <string name="detail_typing_safe" formatted="false">输入中 · 照片已安全保存</string>
+    <string name="detail_receipt_date_hint" formatted="false">收据上可能是 {suggested}；已归到 {filed}。请核对照片：OCR 日期只是建议，不会更改记录。</string>
+    <string name="detail_tax_hint" formatted="false">收据上可能的税款：{amount}。请核对照片；它不会被保存，也不会计入合计。</string>
+    <string name="detail_duplicate_hint" formatted="false">可能重复：另一笔已完成的支出在归档日期一天内具有相同的商家、金额和货币。两者可能都合法；确认前请核对。</string>
+    <string name="detail_edit_amount" formatted="false">编辑金额</string>
+    <string name="detail_done_entering" formatted="false">金额输入完成</string>
+    <string name="detail_where" formatted="false">哪里</string>
+    <string name="detail_where_placeholder" formatted="false">商店名称（可选）</string>
+    <string name="detail_what_it_was" formatted="false">用途</string>
+    <string name="detail_category_hint" formatted="false">可选 · 不会自动分类</string>
+    <string name="detail_remember_by" formatted="false">备注</string>
+    <string name="detail_note_placeholder" formatted="false">留待日后的一行</string>
+    <string name="detail_closed_body" formatted="false">这次行程已结算。照片及其金额保持原样；已结束的行程不能再归档新内容。</string>
+    <string name="detail_leave_open" formatted="false">保持未处理</string>
+    <string name="detail_choose_category" formatted="false">选择{category}</string>
+    <string name="detail_choose_currency" formatted="false">选择货币 {code}</string>
+    <string name="detail_currency_this" formatted="false">货币 {code}，即这张照片上的</string>
+    <string name="detail_currency" formatted="false">货币 {code}</string>
+    <string name="detail_currency_locked" formatted="false">货币 {code}，已结算行程中不可更改</string>
+    <string name="voice_preparing" formatted="false">正在准备离线语音…</string>
+    <string name="voice_listening_locally" formatted="false">正在本机聆听…</string>
+    <string name="voice_stop_and_insert" formatted="false">停止录音并插入</string>
+    <string name="voice_say_amount" formatted="false">说出金额</string>
+    <string name="voice_say_amount_unavailable" formatted="false">说出金额，此版本不可用</string>
+    <string name="voice_listening_for_amount" formatted="false">正在聆听金额</string>
+    <string name="voice_no_microphone" formatted="false">此版本无麦克风</string>
+    <string name="voice_listening" formatted="false">正在聆听…</string>
+    <string name="voice_offline_dictation" formatted="false">离线语音听写</string>
+    <string name="voice_cancel_dictation" formatted="false">取消离线语音听写</string>
+    <string name="voice_on_device_recording" formatted="false">本机录音 · 英语</string>
+    <string name="voice_warming_model" formatted="false">正在预热离线模型</string>
+    <string name="voice_finishing_note" formatted="false">正在完成备注…</string>
+    <string name="voice_keep_speaking" formatted="false">继续说话，或插入</string>
+    <string name="voice_speak_expense" formatted="false">说出你的支出</string>
+    <string name="voice_preparing_short" formatted="false">正在准备离线语音</string>
+    <string name="voice_audio_stays" formatted="false">音频保留在此设备的内存中，绝不上传。</string>
+    <string name="voice_loading_english_model" formatted="false">正在本机加载内置的英语模型。首次使用需要一点时间。</string>
+    <string name="voice_closing_mic" formatted="false">正在关闭麦克风</string>
+    <string name="voice_tap_mic_when_done" formatted="false">完成后点按麦克风或插入</string>
+    <string name="voice_loading_model" formatted="false">正在加载本机模型…</string>
+    <string name="voice_words_heard" formatted="false">识别到的文字</string>
+    <string name="voice_example_phrases" formatted="false">示例短语</string>
+    <string name="voice_clear_spoken" formatted="false">清除说出的话</string>
+    <string name="voice_clear" formatted="false">清除</string>
+    <string name="voice_try_phrases" formatted="false">试试说“coffee twelve fifty”、“450 rupees taxi”，或口述一条简短备注。</string>
+    <string name="voice_ready_moment" formatted="false">即将就绪——指示灯变蓝后即可自然说话。</string>
+    <string name="voice_detected" formatted="false">已检测</string>
+    <string name="voice_finishing" formatted="false">正在完成…</string>
+    <string name="voice_review" formatted="false">查看 {amount}</string>
+    <string name="voice_insert_note" formatted="false">插入备注</string>
+    <string name="voice_done_speaking" formatted="false">说完了</string>
+    <string name="voice_note_unavailable" formatted="false">语音备注不可用</string>
+    <string name="voice_dismiss_notice" formatted="false">关闭语音提示</string>
+    <string name="voice_offline_voice" formatted="false">离线语音</string>
+    <string name="voice_ok" formatted="false">好</string>
+    <string name="handoff_no_trip" formatted="false">没有打开的旅行可供交接。</string>
+    <string name="handoff_eyebrow" formatted="false">两部手机</string>
+    <string name="handoff_title" formatted="false">一本账，\n交出去了</string>
+    <string name="handoff_lede" formatted="false">一个代码随计划发出，一个代码随数字回来。没有账户，没有服务器。</string>
+    <string name="handoff_the_plan" formatted="false">计划</string>
+    <string name="handoff_code_too_long" formatted="false">这趟旅行无法写成代码——它的日期超出了代码所能承载的范围。</string>
+    <string name="handoff_read_it_out" formatted="false">把它读出来，或把这一行发过去。对方凭它加入，拥有相同的日期、货币和预算——旅行名称由他们自己决定。</string>
+    <string name="handoff_budget_dropped" formatted="false">预算太大，代码装不下，所以没写进去。其他内容都在。</string>
+    <string name="handoff_copy_trip_code" formatted="false">复制旅行代码</string>
+    <string name="handoff_on_clipboard" formatted="false">已在剪贴板</string>
+    <string name="handoff_day_back" formatted="false">一天，交回来了</string>
+    <string name="handoff_day_line" formatted="false">已结束的一天里每个确认的金额，合成一行。没有照片，没有备注：只有带金额的那部分记录。</string>
+    <string name="handoff_no_closed_day" formatted="false">还没有带金额的已结束的一天。请先结束一天——结束了一天，才能交接。</string>
+    <string name="handoff_copy_day" formatted="false">复制这一天</string>
+    <string name="handoff_their_figures" formatted="false">他们的数字</string>
+    <string name="handoff_paste_line" formatted="false">粘贴对方发来的那一行。任何内容添加前都会先在这里读取；同一行粘贴两次会被拒绝，而不会算作两次。</string>
+    <string name="handoff_lines_one" formatted="false">{count} 行</string>
+    <string name="handoff_lines_many" formatted="false">{count} 行</string>
+    <string name="handoff_add_their_figures" formatted="false">添加他们的数字</string>
+    <string name="handoff_no_rate" formatted="false">{code} {amount}，无汇率</string>
+    <string name="handoff_remove" formatted="false">移除</string>
+    <string name="handoff_footer" formatted="false">一个代码可以交接两次；第二次粘贴会被拒绝。代码可以手动编辑——校验和能抓住意外，但抓不住故意篡改。而且依然没有同步：这里没有什么会自行更新。</string>
+    <string name="handoff_back_to_trip" formatted="false">返回旅行</string>
+    <string name="handoff_the_ledger_line" formatted="false">账本行</string>
+    <string name="record_eyebrow" formatted="false">记录</string>
+    <string name="record_title" formatted="false">记录</string>
+    <string name="record_capture" formatted="false">拍摄</string>
+    <string name="record_no_day" formatted="false">尚无日期</string>
+    <string name="record_future_day" formatted="false">这一天还没到来。上面什么都没有——它是旅程中还在前方的部分。</string>
+    <string name="record_go_today" formatted="false">前往今天</string>
+    <string name="record_empty_day" formatted="false">这一天没有留下任何记录。空白的一天仍是旅程的一部分——那是你走过的一天。</string>
+    <string name="record_add_photograph" formatted="false">添加一张照片</string>
+    <string name="record_tallied" formatted="false">合计</string>
+    <string name="record_with_them" formatted="false">与他们一起</string>
+    <string name="record_their_lines" formatted="false">他们的行以代码形式到达：由花钱的人确认，并在此引用。你的记录和卡片里没有任何关于他们的内容。</string>
+    <string name="record_open_cards_one" formatted="false">{count} 张卡片仍未结清。在你结束这一天之前，合计里什么都没有——上面的数字是照片所说的，不是你确认的。</string>
+    <string name="record_open_cards_many" formatted="false">{count} 张卡片仍未结清。在你结束这一天之前，合计里什么都没有——上面的数字是照片所说的，不是你确认的。</string>
+    <string name="record_trip_link" formatted="false">旅行</string>
+    <string name="record_trip_closed" formatted="false">这趟旅行已结束。记录可读，卡片归你；不能再添加任何内容。</string>
+    <string name="record_day_closed" formatted="false">这一天已结束。它的卡片仍可从这里编辑。</string>
+    <string name="record_close_this_day" formatted="false">结束这一天</string>
+    <string name="record_open_day" formatted="false">打开这一天</string>
+    <string name="record_open_photograph" formatted="false">打开这张照片</string>
+    <string name="frame_not_here" formatted="false">那张照片已不在这里。</string>
+    <string name="frame_back_to_today" formatted="false">返回今天</string>
+    <string name="frame_found" formatted="false">找到 {amount}。</string>
+    <string name="frame_confirmed" formatted="false">已确认。</string>
+    <string name="frame_kept_no_amount" formatted="false">未填金额，已保留。</string>
+    <string name="frame_in_record" formatted="false">已在记录中。</string>
+    <string name="frame_no_amount_needed" formatted="false">现在不需要金额。</string>
+    <string name="frame_confirm_at_close_day" formatted="false">在结束一天时确认。</string>
+    <string name="frame_already_counted" formatted="false">已经计入。</string>
+    <string name="frame_stays_as_is" formatted="false">它原样留在记录中。</string>
+    <string name="frame_day_closed" formatted="false">它所属的那一天已结束。</string>
+    <string name="frame_finish_at_close_day" formatted="false">你可以在结束一天时完成它。</string>
+    <string name="frame_receipt" formatted="false">收据</string>
+    <string name="frame_photograph_kept" formatted="false">照片已保留</string>
+    <string name="frame_keep_for_later" formatted="false">留待以后</string>
+    <string name="frame_open_editor" formatted="false">打开完整编辑器</string>
+    <string name="frame_price_heard" formatted="false">听到的价格</string>
+    <string name="frame_is_this_the_amount" formatted="false">这是收据上的金额吗？确认之前不会保存任何内容。</string>
+    <string name="frame_use_this_price" formatted="false">是，使用这个价格</string>
+    <string name="frame_no_edit_it" formatted="false">不——修改它</string>
+    <string name="frame_go_back_one_page" formatted="false">返回上一页</string>
+    <string name="budget_back" formatted="false">从预算页返回</string>
+    <string name="budget_change" formatted="false">更改预算</string>
+    <string name="budget_set" formatted="false">设置预算</string>
+    <string name="budget_lede" formatted="false">这是一道围栏，不是一把锁。Ariadne 绝不会因为它而拒绝一笔支出；它只是告诉你旅程相对它的位置，由你决定。</string>
+    <string name="budget_no_trip" formatted="false">还没有可供编制预算的旅行。</string>
+    <string name="budget_open_register" formatted="false">打开记录簿</string>
+    <string name="budget_in" formatted="false">以{code}计</string>
+    <string name="budget_the_fence_in" formatted="false">围栏，以{code}计</string>
+    <string name="budget_the_budget_in" formatted="false">预算，以{code}计</string>
+    <string name="budget_any_point" formatted="false">围栏可以在旅程的任何时点设置；不必在第一天就有。</string>
+    <string name="budget_leave_blank" formatted="false">不要围栏就留空。没有围栏的旅程依然是旅程——它只是不再与你从未画过的那条线比较。</string>
+    <string name="budget_save" formatted="false">保存预算</string>
+    <string name="budget_closed" formatted="false">这趟旅行已结束，所以围栏也随其余记录一起固定了。</string>
+    <string name="budget_while_here" formatted="false">既然来了</string>
+    <string name="budget_daily_pace" formatted="false">每日进度</string>
+    <string name="budget_pace_one" formatted="false">到目前为止的支出，按这趟旅行已进行的 {count} 天计算。</string>
+    <string name="budget_pace_many" formatted="false">到目前为止的支出，按这趟旅行已进行的 {count} 天计算。</string>
+    <string name="search_title" formatted="false">想起一件事</string>
+    <string name="search_example_query" formatted="false">鞋子 · 1200 · THB · 11月21日</string>
+    <string name="search_the_record" formatted="false">搜索记录</string>
+    <string name="search_lede" formatted="false">输入商店、价格、货币或日期。你保存的一切都在这里——包括没填金额的那些。试试“周二的出租车收据”或“超过 ₹1000 的餐食”。星期几指最近一次；金额筛选使用所标货币。</string>
+    <string name="search_how_to_ask" formatted="false">如何提问</string>
+    <string name="search_by_shop" formatted="false">按商店</string>
+    <string name="search_example_shop" formatted="false">鞋子</string>
+    <string name="search_by_figure" formatted="false">按金额</string>
+    <string name="search_by_currency" formatted="false">按货币</string>
+    <string name="search_by_day" formatted="false">按日期</string>
+    <string name="search_nothing" formatted="false">没有叫这个名字的。</string>
+    <string name="search_nothing_body" formatted="false">试试价格、商店或发生的日期。搜索会读取你在照片上输入的内容，以及识别器从上面读出的内容。</string>
+    <string name="search_kept_one" formatted="false">已保存 {count} 条</string>
+    <string name="search_kept_many" formatted="false">已保存 {count} 条</string>
+    <string name="search_open_result" formatted="false">打开此结果</string>
+    <string name="paid_by" formatted="false">支付方式</string>
+    <string name="payment_cash" formatted="false">现金</string>
+    <string name="payment_card" formatted="false">银行卡</string>
+    <string name="payment_not_specified" formatted="false">未指定</string>
+    <string name="integrity_duplicate" formatted="false">可能是重复的照片。相似的照片、金额和商家在相近时间被记录。</string>
+    <string name="integrity_magnitude" formatted="false">是你在此处平常的 {factor}×。请对照收据核对小数点。</string>
+    <string name="integrity_receipt_required" formatted="false">此旅行中{category}需要收据照片。</string>
+    <string name="integrity_not_counted" formatted="false">尚未计入。</string>
+    <string name="integrity_accept" formatted="false">我已核对保存的金额——将这笔支出单独计入</string>
+    <string name="integrity_review_note" formatted="false">审核针对已保存的数字。请先保存任何更正。</string>
+    <string name="photo_import_unavailable" formatted="false">此设备无法导入照片。</string>
+    <string name="attach_receipt_photo" formatted="false">附加收据照片</string>
+    <string name="reimbursable" formatted="false">可报销</string>
+    <string name="reimbursable_yes" formatted="false">是</string>
+    <string name="reimbursable_no" formatted="false">否</string>
+    <string name="reimbursable_unspecified" formatted="false">未指定</string>
+    <string name="join_eyebrow" formatted="false">一场旅行，共享</string>
+    <string name="join_lede" formatted="false">输入对方读出的代码。十六个字符，四个一组。</string>
+    <string name="join_the_code" formatted="false">代码</string>
+    <string name="join_this_is_the_plan" formatted="false">这就是计划</string>
+    <string name="join_budget_word" formatted="false">预算</string>
+    <string name="join_what_to_call_it" formatted="false">在这里叫它什么</string>
+    <string name="join_the_shared_trip" formatted="false">共享的旅行</string>
+    <string name="join_this_trip" formatted="false">加入这趟旅行</string>
+    <string name="join_copy_not_link" formatted="false">代码是一份副本，不是链接。计划落到这部手机上，归你所有——对方的变了，这里也不会更新。</string>
+    <string name="join_not_now" formatted="false">暂不</string>
+    <string name="code_problem_too_long" formatted="false">代码太长。</string>
+    <string name="code_problem_type_first" formatted="false">请先输入或粘贴一个代码。</string>
+    <string name="code_problem_trip_prefix" formatted="false">旅行代码以 AR1 开头。</string>
+    <string name="code_problem_trip_length" formatted="false">旅行代码在 AR1 后有十六个字符——这个有 {count} 个。</string>
+    <string name="code_problem_unknown_symbol" formatted="false">“{bad}”不是代码的字符之一。</string>
+    <string name="code_problem_trip_currency" formatted="false">代码指定的货币不是三个字母。</string>
+    <string name="code_problem_mismatch" formatted="false">有一个字符不对——请检查代码后重试。</string>
+    <string name="code_problem_paste_line" formatted="false">粘贴对方发给你的那一行。</string>
+    <string name="code_problem_ledger_prefix" formatted="false">账本代码以 AR2 开头。</string>
+    <string name="code_problem_entry_currency" formatted="false">某条目指定的货币不是三个字母。</string>
+    <string name="code_problem_line_damaged" formatted="false">账本第 {line} 行已损坏。</string>
+    <string name="code_problem_stops_early" formatted="false">这一行在最后一条之前就断了——请粘贴完整。</string>
+    <string name="ledger_already_on_trip" formatted="false">那本账已经在这趟旅行里了。</string>
+    <string name="batch_title" formatted="false">核对一天</string>
+    <string name="batch_lede" formatted="false">一并核对这些拟定的金额。一次确认即可结清 {count} 笔明确的合计。缺失、含糊或被标记的照片仍按顺序留待单独审核。</string>
+    <string name="batch_frame" formatted="false">照片 {id}</string>
+    <string name="batch_no_amount" formatted="false">未识别到金额</string>
+    <string name="batch_needs_integrity" formatted="false">需要完整性审核 · 不在此批次</string>
+    <string name="batch_proposed" formatted="false">已提议确认</string>
+    <string name="batch_still_reading" formatted="false">仍在识别 · 不在此批次</string>
+    <string name="batch_needs_check" formatted="false">需要单独核对金额 · 不在此批次</string>
+    <string name="batch_review_frame" formatted="false">审核这张照片</string>
+    <string name="batch_confirm_one" formatted="false">确认 {count} 笔预览合计</string>
+    <string name="batch_confirm_many" formatted="false">确认 {count} 笔预览合计</string>
+    <string name="batch_return" formatted="false">返回审核顺序</string>
+    <string name="currency_outside_catalogue" formatted="false">目录外的代码</string>
+    <string name="currency_nothing_matches" formatted="false">没有与“{query}”匹配的项。无论此列表包含什么，照片自身的货币仍从收据读取。</string>
+    <string name="currency_codes_count" formatted="false">算术读取的 {count} 个代码</string>
+    <string name="currency_other_code_note" formatted="false">任何其他代码的收据仍会被读取并原样显示；它只是不能成为旅行自身的货币。</string>
+    <string name="currency_search_hint" formatted="false">按代码或名称搜索</string>
+    <string name="camera_viewfinder" formatted="false">相机取景器</string>
+    <string name="camera_ready" formatted="false">相机就绪</string>
+    <string name="camera_unavailable" formatted="false">相机不可用</string>
+    <string name="ocr_read_from_photo" formatted="false">从照片识别 · 最可信的在前</string>
+    <string name="photo_manual_no_photograph" formatted="false">手动支出 · 无照片</string>
+    <string name="illustration_twelfth" formatted="false">11月12日 · 华沙</string>
+    <string name="illustration_eleventh" formatted="false">11月11日 · 华沙</string>
+    <string name="card_closed_keepsake" formatted="false">已封存的纪念 · 只读</string>
+    <string name="card_closing_ritual" formatted="false">黄昏封存仪式</string>
+    <string name="card_live_record" formatted="false">进行中的旅程记录</string>
+    <string name="card_close_the_trip" formatted="false">结束旅行</string>
+    <string name="card_the_trip_card" formatted="false">旅行卡片</string>
+    <string name="card_trip_summary" formatted="false">旅行摘要</string>
+    <string name="card_lede_closed" formatted="false">下方每个数字都固定在旅程结束时的汇率。</string>
+    <string name="card_lede_closing" formatted="false">快门已暂停。请在封存卡片前结清或明确标记剩余的照片。</string>
+    <string name="card_lede_live" formatted="false">你至今旅程的活证明。最后一天结清后结束旅行，即可封存并导出卡片。</string>
+    <string name="card_settle_one" formatted="false">结清 {count} 张待处理照片</string>
+    <string name="card_settle_many" formatted="false">结清 {count} 张待处理照片</string>
+    <string name="card_close_unsettled_one" formatted="false">标记 {count} 张照片为未结清并结束</string>
+    <string name="card_close_unsettled_many" formatted="false">标记 {count} 张照片为未结清并结束</string>
+    <string name="card_close_all_settled" formatted="false">结束旅行 · 所有照片已结清</string>
+    <string name="card_cancel_closing" formatted="false">取消结束</string>
+    <string name="card_amendments" formatted="false">修订</string>
+    <string name="card_reason_for_reopening" formatted="false">重新打开的原因</string>
+    <string name="card_why_change" formatted="false">记录为何需要更改？</string>
+    <string name="card_reopen_trip" formatted="false">重新打开旅行并记录原因</string>
+    <string name="card_business_review" formatted="false">商务支出审核</string>
+    <string name="card_before_you_submit" formatted="false">提交之前</string>
+    <string name="card_review_optional" formatted="false">审核是可选的，不代表雇主会报销什么。只检查已完成的条目。</string>
+    <string name="card_pending_one" formatted="false">{count} 条记录仍需审核或结清，可能不会出现在支出表格中。</string>
+    <string name="card_pending_many" formatted="false">{count} 条记录仍需审核或结清，可能不会出现在支出表格中。</string>
+    <string name="card_no_missing" formatted="false">已完成的支出中没有发现缺失的细节。</string>
+    <string name="card_entries_one" formatted="false">{count} 条记录有需要核对的细节：</string>
+    <string name="card_entries_many" formatted="false">{count} 条记录有需要核对的细节：</string>
+    <string name="card_expense" formatted="false">支出</string>
+    <string name="card_open_entry" formatted="false">打开条目</string>
+    <string name="card_save_spreadsheet" formatted="false">保存支出表格 (CSV)</string>
+    <string name="card_spreadsheet_note" formatted="false">仅含实际结清的支出。收据照片不会嵌入表格。</string>
+    <string name="card_preparing_pdf" formatted="false">正在准备 PDF…</string>
+    <string name="card_save_pdf" formatted="false">保存含收据的 PDF</string>
+    <string name="card_pdf_note" formatted="false">包含实际结清的支出及其可用的收据图片。无法读取的照片会中止导出。</string>
+    <string name="card_pdf_android_only" formatted="false">含收据的 PDF 目前仅在 Android 上可用。其他设备请导出本地归档以获取收据照片。</string>
+    <string name="card_keep_or_share" formatted="false">保存或分享你的副本</string>
+    <string name="card_files_local" formatted="false">文件通过你的设备保存在本地；Ariadne 绝不上传。CSV 只包含你的条目——在电子表格中请将商家单元格视为纯文本。</string>
+    <string name="card_rendering_png" formatted="false">正在渲染纪念 PNG…</string>
+    <string name="card_save_png" formatted="false">保存纪念卡片 PNG</string>
+    <string name="card_saved" formatted="false">纪念卡片已保存。</string>
+    <string name="card_save_cancelled" formatted="false">保存已取消。</string>
+    <string name="card_save_failed" formatted="false">无法保存卡片。</string>
+    <string name="card_save_csv" formatted="false">保存 CSV</string>
+    <string name="card_save_text_ledger" formatted="false">保存文本账本</string>
+    <string name="card_text_copied" formatted="false">文本已复制</string>
+    <string name="card_copy_text_ledger" formatted="false">复制文本账本</string>
+    <string name="review_missing_amount" formatted="false">缺少金额或货币</string>
+    <string name="review_missing_category" formatted="false">缺少类别</string>
+    <string name="review_no_photo" formatted="false">未记录收据照片</string>
+    <string name="review_not_settled" formatted="false">未结清</string>
+    <string name="card_ariadne_ledger" formatted="false">ARIADNE 账本</string>
+    <string name="card_closed" formatted="false">已封存</string>
+    <string name="card_closing" formatted="false">封存中</string>
+    <string name="card_open" formatted="false">进行中</string>
+    <string name="card_your_settled_total" formatted="false">你的结清合计 · {code}</string>
+    <string name="card_daily_pace" formatted="false">每日进度</string>
+    <string name="card_frames_kept" formatted="false">保留的照片</string>
+    <string name="card_budget_room" formatted="false">预算余量</string>
+    <string name="card_over_fence" formatted="false">超出围栏</string>
+    <string name="card_status" formatted="false">状态</string>
+    <string name="card_all_settled" formatted="false">全部结清</string>
+    <string name="card_open_one" formatted="false">{count} 条未结清</string>
+    <string name="card_open_many" formatted="false">{count} 条未结清</string>
+    <string name="card_frames_summary" formatted="false">保留 {frames} 张 · {unsettled} 张未结清 · {deleted} 张已删除（已审计）</string>
+    <string name="card_unconverted" formatted="false">基础合计之外 · 未换算</string>
+    <string name="card_daily_rhythm" formatted="false">每日节奏 · {code}</string>
+    <string name="card_chart_description" formatted="false">每日支出图表；精确日期和数字见下方</string>
+    <string name="card_by_category" formatted="false">按类别</string>
+    <string name="card_uncategorised" formatted="false">未分类</string>
+    <string name="card_tender" formatted="false">支付方式 · 结清金额</string>
+    <string name="card_unspecified" formatted="false">未指定</string>
+    <string name="card_unsettled_frames" formatted="false">未结清照片 · {count}</string>
+    <string name="card_amount_missing" formatted="false">金额缺失</string>
+    <string name="card_integrity_needed" formatted="false">需要完整性审核</string>
+    <string name="card_not_settled" formatted="false">未结清</string>
+    <string name="card_companions" formatted="false">同行者 · 列于你的数字旁，从不相加</string>
+    <string name="card_solo_ledger" formatted="false">独自记账——未粘贴任何同行者共享代码。</string>
+    <string name="card_audit_trail" formatted="false">审计记录</string>
+    <string name="audit_begin_close" formatted="false">开始封存</string>
+    <string name="audit_finish_settled" formatted="false">结清后完成</string>
+    <string name="audit_finish_unsettled" formatted="false">未结清完成</string>
+    <string name="audit_cancel_close" formatted="false">取消封存</string>
+    <string name="audit_reopen" formatted="false">重新打开</string>
+    <string name="audit_deleted" formatted="false">已删除</string>
+    <string name="card_kept_locally" formatted="false">保存在设备本地</string>
+</resources>

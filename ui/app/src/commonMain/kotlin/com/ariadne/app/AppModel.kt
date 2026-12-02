@@ -51,8 +51,6 @@ public class AppModel(
     private val clock: Clock,
     private val scope: CoroutineScope,
     private val newId: () -> String,
-    /** Where rates come from. Null on a platform with no network, or in a test. */
-    private val rateSource: com.ariadne.fx.RateSource? = null,
     private val storageDisclosure: String = "This preview keeps data in memory for this session only.",
     private val rateDisclosure: String = "Fixed reference estimates are used offline; manual rate corrections stay in this preview session.",
     private val initialCaptureBytes: ByteArray? = null,
@@ -65,7 +63,6 @@ public class AppModel(
         AppUiState(
             storageDisclosure = storageDisclosure,
             rateDisclosure = rateDisclosure,
-            canFetchRates = rateSource != null,
             calendarToday = clock.today(),
         ),
     )
@@ -103,9 +100,6 @@ public class AppModel(
     }
 
     private var fx = FxTable(MvpRates.rates)
-    /** A rate refresh is a user-triggered network request; ignore rapid repeat taps. */
-    private var fetchingRates: Boolean = false
-
     /**
      * Rates, in the currency the traveller actually types.
      *
@@ -148,58 +142,6 @@ public class AppModel(
             }
             if (day != null) runCatching { refreshDay(day) }
             runCatching { loadTripDays(trip) }
-        }
-    }
-
-    // -- rates -------------------------------------------------------------
-
-    /** Fetch rates only after an explicit action in Preferences. */
-    public fun refreshRates() {
-        val source = rateSource ?: return
-        if (fetchingRates) return
-        val trip = _state.value.trip
-        if (trip == null) {
-            _state.value = _state.value.copy(rateError = "Open a trip before fetching rates.")
-            return
-        }
-        val base = trip.baseCurrency
-        val quotes = (currenciesInUse() + settings.homeCurrency.code)
-            .distinct()
-            .mapNotNull { CurrencyCode.parseOrNull(it) }
-            .filter { it != base }
-        val url = com.ariadne.fx.Frankfurter.url(base, quotes)
-        if (url == null) {
-            _state.value = _state.value.copy(rateError = "There are no foreign currencies to fetch rates for.")
-            return
-        }
-        // Set this before launching: two taps in the same frame must not enqueue
-        // two identical outbound requests.
-        fetchingRates = true
-        _state.value = _state.value.copy(rateError = "Fetching rates…")
-        scope.launch {
-            try {
-                val body = runCatching { source.get(url) }.getOrNull()
-                val parsed = com.ariadne.fx.Frankfurter.parse(body, base)
-                if (parsed == null) {
-                    _state.value = _state.value.copy(rateError = "Rates could not be fetched; saved rates are unchanged.")
-                    return@launch
-                }
-                val saved = runCatching {
-                    parsed.rates.forEach { store.upsertRate(it) }
-                    loadRates()
-                }
-                if (saved.isFailure) {
-                    saved.exceptionOrNull()?.let(::report)
-                    _state.value = _state.value.copy(rateError = "Rates could not be saved.")
-                    return@launch
-                }
-                _state.value = _state.value.copy(rateError = "Rates updated.")
-                _state.value.today?.let { refreshDay(it) }
-                loadTripDays(trip)
-                loadSpendingRecords()
-            } finally {
-                fetchingRates = false
-            }
         }
     }
 
@@ -639,7 +581,6 @@ public class AppModel(
             reminderAsked = settings.reminderAsked,
             trips = trips,
             deleteArmed = false,
-            rateError = null,
         )
         if (settings.reminder.enabled) {
             armSystemReminder(settings.reminder)
@@ -1455,7 +1396,6 @@ public class AppModel(
         scope.launch {
             store.upsertRate(rate)
             loadRates()
-            _state.value = _state.value.copy(rateError = null)
             // Every figure on every page is downstream of this table, so the day
             // and the trip both have to be re-read.
             _state.value.today?.let { refreshDay(it) }
