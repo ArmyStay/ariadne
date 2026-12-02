@@ -20,16 +20,8 @@ class OnboardingTest {
     }
 
     @Test fun all_setup_catalogues_have_every_key_without_empty_or_placeholder_copy() {
-        // The enum now names every language a traveller might look for; only the
-        // translated eleven have a catalogue, and the UI offers exactly those.
-        // Counted from the catalogues rather than from the enum: the enum's
-        // `translated` list arrived with PR #47, and the copy table is checked against
-        // whatever it actually holds.
-        // The catalogues this branch's copy layer actually ships. Russian is in
-        // `AppCopy` but the setup catalogue is the eleven PR #46 left, because the UI
-        // was restored to that point.
-        val written = listOf("en", "ta", "hi", "fr", "de", "pl", "es", "ko", "ja", "zh-Hans", "ar")
-        assertEquals(11, written.size)
+        val written = listOf("en", "ta", "hi", "fr", "de", "pl", "es", "ko", "ja", "zh-Hans", "ar", "ru")
+        assertEquals(12, written.size)
         for (tag in written) {
             val language = object { val tag = tag }
             assertEquals(SetupText.entries.size, OnboardingCopy.coverage(language.tag), language.tag)
@@ -55,7 +47,7 @@ class OnboardingTest {
         for (language in SetupLanguage.entries) {
             assertTrue(OnboardingCopy.coverage(language.tag) > 0, language.tag)
         }
-        assertEquals(SetupLanguage.entries.size, 11)
+        assertEquals(SetupLanguage.entries.size, 12)
         assertTrue(SetupLanguage.of("en") != null, "a stored tag must still resolve")
         assertNull(SetupLanguage.of("th"), "a language the pages cannot draw is not offered")
     }

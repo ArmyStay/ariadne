@@ -64,11 +64,11 @@ private val MinorTitleWords = setOf("a", "an", "and", "at", "by", "for", "from",
  * Preserves deliberate mixed-case or acronym spellings untouched, and never alters stored data.
  */
 public fun formatTripDisplayTitle(raw: String): String {
-    val trimmed = raw.trim()
+    val trimmed = normalisePlaceSpacing(raw)
     if (trimmed.isEmpty()) return raw
     val hasLetter = trimmed.any { it.isLetter() }
     val hasUpper = trimmed.any { it.isUpperCase() }
-    if (!hasLetter || hasUpper) return raw
+    if (!hasLetter || hasUpper) return trimmed
     val tokens = trimmed.split(Regex("\\s+"))
     return tokens.mapIndexed { index, word ->
         val lower = word.lowercase()
@@ -81,6 +81,16 @@ public fun formatTripDisplayTitle(raw: String): String {
 }
 
 public fun Trip.displayTitle(): String = formatTripDisplayTitle(name)
+
+/** Normalize pasted destination spacing without changing its words or script. */
+public fun normalisePlaceSpacing(raw: String): String =
+    raw.trim().replace(Regex("\\s*,\\s*"), ", ").replace(Regex("\\s+"), " ")
+
+/** A display-ready destination, or null when the trip has no destination. */
+public fun Trip.displayPlace(): String? = place
+    ?.let(::normalisePlaceSpacing)
+    ?.takeIf(String::isNotBlank)
+    ?.let(::formatPlaceName)
 
 /** Capitalize the start of each word in a typed destination without changing its remaining letters. */
 public fun formatPlaceName(raw: String): String {

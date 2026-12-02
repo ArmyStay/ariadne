@@ -127,8 +127,6 @@ private fun demoRoute(page: String, tripId: String?, today: com.ariadne.model.Lo
     "join-trip" -> Route.JoinTrip
     "trip-card" -> tripId?.let { Route.TripCard(it) }
     "onboarding" -> Route.Onboarding
-    "budget" -> Route.Budget
-    "how-it-works" -> Route.HowItWorks
     else -> null
 }
 
@@ -153,11 +151,6 @@ private fun routeSlug(route: Route): String = when (route) {
     is Route.CloseDay -> "close-day"
     Route.Handoff -> "handoff"
     Route.Onboarding -> "onboarding"
-    // The two pages round 2 added. A browser URL for them is worth having: both are
-    // reachable by a deep link like every other page, and a `when` over Route is
-    // exhaustive by design so a new destination cannot be forgotten here.
-    Route.Budget -> "budget"
-    Route.HowItWorks -> "how-it-works"
 }
 
 private class WasmServices : PlatformServices {
