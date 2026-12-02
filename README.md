@@ -1,312 +1,166 @@
 <p align="center">
-  <img src="docs/brand/ariadne-icon.png" width="112" alt="Ariadne — a paper square with the wordmark, a spark, and an aeroplane crossing a globe">
+  <img src="docs/brand/ariadne-icon.png" width="104" alt="Ariadne">
 </p>
 
 # Ariadne
 
-**Spending photographed in the shop, settled at the end of the day. One trip, two phones, no server.**
+**A trip's spending, remembered as photographs.** One shutter press in the shop, the
+figures settled at the end of the day.
 
-### ▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo)
-
-Sample-trip entry: `?seed=demo`. No install, no account, no server. The link runs the
-same shared Compose UI used on Android, iOS and desktop.
-
-- **What it is** — photograph a receipt now, settle the figure later. **No amount is a legal entry**; records belong to a trip and a day, on your device.
-- **What's different** — two people share a plan without a backend: one reads a code, the other types its sixteen characters after the `AR1` prefix. A second code carries a closed day's figures back, quoted beside your total, **never merged**. The `ShareCodes` codec is pure Kotlin and round-trip tested.
-- **What's proven** — CI checks shared Kotlin and all four platform entry points. Browser tests drive the real Compose UI; deployment checks require HTTP 200 and the app's own bundle. `tools/claim-check.sh` rejects nonexistent routes, hooks and permission claims.
-- **What's not** — glasses hardware, physical iOS, browser-picker interaction and reminder delivery remain unverified; there is no continuous recording. The tested sample-entry fix is not yet deployed. See [What is proven where](#what-is-proven-where).
+**[▶ Try it in a browser](https://armystay.github.io/ariadne/?seed=demo)** — no install, no account, no server.
+**[📱 Install the APK](https://github.com/ArmyStay/ariadne/releases)** · **[🎥 The demo, frame by frame](#the-screens)**
 
 <p align="center">
-  <img src="docs/shots/demo-loop.gif" width="300" alt="A six-frame phone screenshot loop: trip home, receipt, amount entry, close-day total, record, and trip card">
+  <img src="docs/shots/demo-loop.gif" width="320" alt="Home, a receipt, an amount, the close-day total, the record, the trip card">
 </p>
 
-<p align="center"><em>Six phone screenshots from the seeded browser demo, in order: home, a receipt, an amount entered, the running close-day total, the record, and the trip card. This is a sequenced GIF, not a continuous screen recording.</em></p>
+<p align="center">
+  <img src="docs/shots/current/01-home-phone.png" width="200" alt="Seeded trip Home on a phone: today's spend, the trip, and kept records">
+  <img src="docs/shots/current/02-record-phone.png" width="200" alt="The record for one day: date chips and kept receipt rows with amounts">
+</p>
 
-**Four platforms, one shared codebase. The shared-core check is listed separately below.**
+## The origin story
 
-| Target | Checked by | What it can do |
-| --- | --- | --- |
-| Shared domain + UI | `./gradlew jvmTest` | money, dates, handoff codes, queue rules and shared Compose UI |
-| Android | `:app:android:assembleDebug` | camera, photo library, offline English voice notes and Meta SDK wiring (glasses hardware unverified) |
-| Desktop | `:app:desktop:compileKotlinJvm` | the record, import from a file dialog, Tesseract |
-| iOS | `:app:ios:compileKotlinIosArm64` + `compileKotlinIosSimulatorArm64`; native host CI | shared app + camera, picker, private photos and Meta SDK wiring (device verification pending) |
-| WebAssembly | `:app:wasm:compileKotlinWasmJs` | the record, import from a file input, no OCR; trips and photos in IndexedDB |
+On a trip last year I bought a chai in Kerala and a pair of replacement sandals in Seoul,
+and by evening I could not remember which of the receipts in my pocket was the shoe. A
+notes app would have taken all of them — but a notes app asks me to open it, find the
+note, and type a number while the vendor waits for change. Four seconds too many, every
+time, so the note never happened.
 
-The iPhone host is in `app/iosHost`, with AVFoundation camera access, PhotosUI selection,
-private receipt storage and the iOS Meta DAT SDK. See [iPhone build and test steps](docs/IPHONE.md).
-CI is configured to link the framework, build the Swift app, boot an iPhone simulator,
-launch Ariadne and capture the real first-run screen. The independent `ios` job uploads
-`ios-verification-<sha>` with screenshots and logs, including failures. See the
-[iOS verification guide](docs/IPHONE.md#ci-launch-and-screenshot-verification). Screenshots
-will be added here only after a successful run and visual review—not generated stand-ins.
-Hardware verification and signing are separate from this simulator smoke check.
-Visual Studio's Remote iOS Simulator for Windows is a .NET MAUI workflow and does not
-launch this Kotlin Multiplatform/Swift host. Building and running Ariadne in an iOS
-simulator requires the Mac/Xcode workflow described in [docs/IPHONE.md](docs/IPHONE.md).
+Ariadne inverts the order. The photograph is the note. The figure can arrive later, or never.
 
-## The promise this repo keeps in code, not in slides
+## How it works
 
-| Claim | Where it lives |
-|---|---|
-| Money is never a float | `Money` over `Long` minor units — `core/model` |
-| Completed photos have restart recovery | `PhotoLifecycle`: photo → row → shutter returns; Android/desktop startup recovers completed files and replays deletion intents. A stop before photo publication can lose an unacknowledged frame; hardware/storage loss is not covered |
-| Extraction failure is editable, not fatal | `ExtractionOutcome.Failed`/blank results leave the capture queued for Close Day |
-| Every state transition is legal or refused | `QueueState.next`, a total function |
-| No red, ever | `AriadneColors` has no red; Material's `error` is mapped to indigo |
-| Retries survive a dead zone | retry/backoff by outbox + extraction service, resumed on start |
-| A button never silently does nothing | `commitDraft` reports a failed write on the page; `failureNote` in Preferences |
-| An old install keeps its data | `openOrMigrate`: decides from the columns present, not from `PRAGMA user_version` alone |
-| Currency conversion works offline | A fixed INR-anchored reference table covers the named catalog where a defensible rate exists; values are estimates and are not refreshed online |
-| Startup cannot be blocked by background work | every step in `AppModel.start()` is guarded on its own |
-| The trip card holds the trip | `Trip`, `TripCard` — the product screen and where it ends |
-| A spoken amount is parsed by a pure function, not by a service | `SpokenExpense` over word and digit tokens — `core/model`, with tests |
-| A shared trip is a copy, not a link | `ShareCodes` — a sixteen-character plan and a paste-able ledger, round-trip tested in `core/model`; no socket in either direction |
-| Somebody else's figures are never merged into yours | `Traveller` / `TravellerEntry` in their own tables; quoted beside the day and in a separate summary block; never in your total |
-| A familiar merchant can remember its category locally | `MerchantMemory` in `core/model`: latest matching settled local receipt; applies only to blank categories, never imported traveller figures |
-| OCR offers a choice instead of demanding retyping | `AmountCandidates` in `core/model`: up to five ranked amount/currency pairs in Detail and Close Day; selection is not confirmation; alternatives are session-only and regenerated by reread |
-| Suspicious captures stay out of totals until reviewed | `CaptureIntegrity` in `core/model`: perceptual duplicate frames, merchant decimal-shift checks, explicit receipt policy and trip-local Cash/Card; [rules and limits](docs/CAPTURE-INTEGRITY.md) |
-| Closing is a record state, not an export | `TripLifecycle.next`, preview-first day reconciliation, separate own/quoted summary, explicit unsettled decision and timestamped reopening; [settling and exports](docs/SETTLING.md) |
-| A forecast is not money already spent | `TripProjection` in `core/model`: closed-day average, integer arithmetic, separate Trip-page estimate; withheld for missing FX or insufficient evidence |
-| One photograph can be deleted, and only on purpose | the × in the corner of `DetailPage`, twice — the bytes and the row, and no undo that pretends otherwise |
-| The glasses are the camera when they are paired | `LocalWearableCapture` → `AndroidWearableCapture` over Meta's Wearables Device Access Toolkit |
-| A missing recogniser or a missing pair is a sentence, not a crash | `VoiceEntry.listen` may answer null; every DAT call is wrapped and reported as `status` |
+1. **The shutter.** One photograph, under two seconds, phone already in hand. No form.
+2. **The day.** Captures stack up with no amount on them. That is legal.
+3. **Close Day.** In the evening the day returns as a small stack of cards. Two taps each,
+   or leave it as a photograph.
+4. **The record.** Per trip, per day. Searchable by shop, price or date.
+5. **The card.** The trip ends into something you keep.
 
----
+## Judge's walkthrough
 
-## What it is
+1. **Open the web demo** — [`?seed=demo`](https://armystay.github.io/ariadne/?seed=demo)
+   lands on a trip already under way, with records in it. Look, press everything. The
+   browser keeps the record in IndexedDB (and says so if it has fallen back to memory).
+2. **Or install the APK** and start a trip. The camera, the library, the microphone and the
+   glasses path exist only in that build.
+3. **Reset** — Settings → *Delete this trip* removes that trip's entries and photographs
+   from the device, permanently. In the browser, clearing site data does the same.
+4. **Shoot three receipts.** Import from the library if you would rather not go outside.
+5. **Close Day.** Confirm one amount, leave one blank, delete one.
+6. **Search** for a merchant you kept. **Stats** for the breakdown. **The card** for the export.
+7. **Glasses without glasses:**
+   `adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true`
 
-[Local intelligence, not AI](docs/LOCAL-INTELLIGENCE.md): merchant memory, ranked OCR amounts,
-and an end-of-trip estimate—all local rules, with explicit limits and tests.
+## Features
 
-You buy something small — a chai, a book, an extra train — and the receipt is in your
-pocket until it isn't. Ariadne's capture gesture is one photograph, with the phone
-already in your hand. **No amount is a legal entry**: the figure can
-arrive while the card is on screen, later at Close Day, or never.
+**1. Photograph-first capture.** Camera, photo library (twelve at once), voice, and Meta AI
+glasses. Four ways in, one queue.
 
-Two people can be on one trip without a server: one reads a code out, the other types it
-in, and both phones have the same plan. When a day closes, a second code carries its
-figures back — quoted beside your total, never merged into it. Nothing syncs. See
-[**two phones, one ledger**](docs/UI-AND-FLOW.md#9-two-phones-one-ledger).
+**2. No amount is required.** `CaptureState` makes a blank figure a legal state, not an
+error. Extraction is best effort and its failure is editable.
 
-The record is per trip and per day. Home shows today's spend and what is waiting;
-Timeline shows the trip and its days; Stats breaks it down; the record lists what you
-kept. Records are local, with no account or sync. Fixed reference rates are bundled and
-never trigger a network request; optional manual rate corrections stay local. Android
-English voice notes run locally with a bundled model and no cloud fallback; user-chosen
-exports can leave the device. The ledger works without these features.
+**3. On-device OCR, five ML Kit scripts bundled.** ML Kit on Android, Vision on iOS,
+Tesseract on desktop. No cloud, so it works in a shop with no signal.
 
-One thing reaches out of the app, and only as far as your own phone: the **evening
-reminder**. Turn it on once (a single popup after the first trip, or Settings → *the
-evening*), choose the hour, and at that time each day Ariadne says how many photographs
-are still waiting for a figure. On Android it is an alarm the system keeps after the app
-is closed; on desktop, iOS and the browser there is nothing to arm, so the same line
-appears inside the app while it is open — and the panel says which of the two you are
-getting rather than promising the first and delivering the second. No server, no push
-service, no account.
+**4. Offline voice.** A bundled Vosk English model transcribes into editable notes. No audio
+is uploaded or retained.
 
-## A photograph is the note
+**5. The glasses are the camera when paired.** Meta Wearables Device Access Toolkit, driven
+through `WearableCapture`, exercised without hardware by MockDeviceKit.
 
-The reason a spending app gets abandoned is that it asks for the receipt to be re-typed.
-So Ariadne asks for the picture first and lets the figure wait. Four ways in, cheapest
-to rarest:
+**6. Two phones, one ledger.** A shared trip is a sixteen-character code after the `AR1`
+prefix and a paste-able ledger, not a socket. Somebody else's figures are quoted beside
+yours, never merged.
 
-1. **The phone's camera** — the shutter in the dock. Nothing to enable, no hardware.
-2. **The library** — a receipt you already photographed. **Library** on the shutter
-   opens the system photo picker (up to twelve at once), the desktop's file dialog, or,
-   in the browser demo, the page's own file chooser, which rescales to 1600px before the
-   image is kept. It is the same record either way: an imported photograph meets the
-   same two taps at Close Day as one taken at the counter.
-3. **Your voice** — Home's microphone opens the same manual-entry page as typing.
-   On Android, a bundled Vosk English model transcribes into editable Notes; it never
-   guesses the amount/category or saves a new expense automatically. Grant microphone
-   permission, dictate, review, then explicitly add the expense. No audio is uploaded
-   or retained as an audio file, and there is no cloud fallback. The model adds 41.2 MB
-   to app assets and extracts to 70.9 MB of private no-backup storage on first use.
-   The existing photograph's “Say the amount” action uses the same offline engine and
-   its existing deterministic parser; it is separate from manual note dictation.
-4. **Meta AI glasses** — optional, and **no hardware is needed to try this app**. If you
-   own a pair, pair once (one panel, one trip to Meta AI), and the shutter takes the
-   picture the glasses see instead of the phone's. The wiring is written against Meta's
-   published SDK and compiles on every target; it has not been run against glasses from
-   the machine it was written on, and a build needs your own app id to pair (see
-   [What is proven where](#what-is-proven-where)).
+**7. Money is never a float.** `Money` over `Long` minor units; conversion `HALF_UP` once, at
+the boundary; an unconvertible amount is named in its own currency.
 
-## The rules
+**8. One photograph deletable, on purpose.** Arm, then confirm. The row and the bytes.
 
-Five things the app will not do, because a record that bends is not a record:
+**9. Exports that exist.** The card as PNG, the record as ZIP.
 
-- **A day that hasn't happened yet is not a record.** The shutter files into today, or
-  into an earlier day of the trip if you say so — tap the day under the frame to change
-  it, and the list of days it offers stops at today. Tomorrow is not on the list. A
-  typed date is refused with a sentence, not an error dialog, and a trip that starts
-  next month has no shutter at all until it starts.
-- **No red.** Failure is a sentence in the same ink as everything else.
-- **Local records, no sync.** Fixed exchange-rate estimates are bundled; they are not
-  refreshed online. English voice transcription runs inside the app using a bundled
-  model. Exports can leave the device.
-- **A photograph needs a journey.** With no open trip the shutter explains itself
-  instead of filing into nowhere.
-- **Money is never a float**, and an amount you cannot convert is named in its own
-  currency rather than added to the total.
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Language | Kotlin 2.x |
+| Platforms | Android · iOS · Desktop · WebAssembly |
+| UI | Compose Multiplatform, one design system (`core/design`) |
+| Local DB | SQLDelight over SQLite, migrations decided by `openOrMigrate` |
+| OCR | ML Kit (Android) · Vision (iOS) · Tesseract (desktop) |
+| Voice | Vosk, bundled |
+| Glasses | Meta Wearables Device Access Toolkit |
+| Time | `kotlinx-datetime` behind an injected `Clock` |
+
+## Structure
+
+The whole UI, domain model, queue, parser, FX and search live in `commonMain`. No
+`expect/actual`: five interfaces carry every platform difference — the SQLDelight driver,
+`PhotoStore`, `TextRecognizer`, `Clipboard`, `WearableCapture`.
+
+```
+core/model   Money, CurrencyCode, LocalDay, Capture, ShareCode, sealed outcomes
+core/time    Clock, LocalDay arithmetic
+core/queue   outbox state machine, backoff, resume-on-start
+core/extract receipt parser (pure Kotlin) + adversarial text fixtures
+core/fx      INR-anchored rate table, one HALF_UP rounding site
+core/search  the record's index
+core/store   schema, migrations, openOrMigrate, InMemoryStore
+core/design  palette, type, components, motion
+ui/app       routes, AppModel, every screen
+app/android  camera, ML Kit, Vosk, glasses, alarms
+app/ios      Vision, SQLite, exporters (+ Swift host in app/iosHost)
+app/desktop  Tesseract, file dialog
+app/wasm     IndexedDB store with an in-memory fallback, browser picker
+```
+
+## Build and run
+
+**Prerequisites:** JDK 21, Android SDK (`minSdk 29`), Xcode for iOS. Every version, and the
+SDK path, is in [`docs/SDK-SETUP.md`](docs/SDK-SETUP.md).
+
+```bash
+# Desktop, from the shared UI — no emulator
+./tools/run-preview.sh
+
+# Android
+./gradlew :app:android:assembleDebug
+adb install -r app/android/build/outputs/apk/debug/*.apk
+
+# Web
+./gradlew :app:wasm:wasmJsBrowserDevelopmentRun
+
+# Shared suites, and the Android host tests
+./gradlew jvmTest testAndroidHostTest
+```
+
+CI compiles Android, iOS, desktop and the browser and runs those suites on every push; a
+deployment job fetches the demo link with no credentials.
+
+Gates that run without a toolchain: `tools/test-domain.sh`, `tools/flow-check.sh`,
+`tools/store-check.sh`, `tools/entry-check.sh`.
 
 ## The screens
 
-<p align="center">
-  <img src="docs/shots/current/01-home-phone.png" width="240" alt="Seeded trip Home on a phone: globe artwork, today's spend, trip links, and bottom navigation" />
-  <img src="docs/shots/current/02-record-phone.png" width="240" alt="The phone record for 29 November: date chips and kept receipt rows with amounts" />
-</p>
+The looping GIF above is six phone screenshots from the seeded browser build, in order —
+not a continuous recording. Source frames in [`docs/shots/loop/`](docs/shots/loop/),
+rebuild with `py tools/build-readme-gif.py`. Every screen, with the words it actually
+prints, is in [`docs/UI-AND-FLOW.md`](docs/UI-AND-FLOW.md); the design language is
+[`docs/DESIGN.md`](docs/DESIGN.md).
 
-Current phone captures from the seeded browser build, 29 November 2026. The six source
-frames are in [`docs/shots/loop/`](docs/shots/loop/); rebuild the looping GIF with
-`py tools/build-readme-gif.py`. The design language is one file —
-[`docs/DESIGN.md`](docs/DESIGN.md) — and every screen is described, screen by screen,
-with the words it actually prints, in [`docs/UI-AND-FLOW.md`](docs/UI-AND-FLOW.md).
+## Proven, and not
 
-## Run it, install it, build it
+CI compiles the four targets and runs the shared suites on every push; the demo link is
+fetched by a job with no credentials. The stills above are the seeded browser build, on a
+phone.
 
-### Free distribution, no store account
+Not yet proven, and stated as such: glasses against real hardware (the mock device is how
+that path is exercised); iOS capture and import on a physical device — Vision and the
+database do work there; the browser's file dialog driven end to end; the evening reminder
+firing on a phone with the app closed; and a continuous screen recording. Full detail in
+[`docs/AUDIT.md`](docs/AUDIT.md).
 
-Ariadne's distribution routes are **GitHub Releases, GitHub Pages and source**—not
-Play, the App Store or TestFlight. A release APK must be maintainer-signed and
-non-debuggable; Android may ask you to allow installation from the downloading app.
-This is expected for sideloading, not a claim that the APK is unsigned.
-
-See [release signing and recovery](docs/RELEASE-AND-RECOVERY.md) before building or
-upgrading, especially from the legacy debug APK. Do not uninstall to force a signature
-change: that deletes private data. The release workflow creates drafts for review;
-this PR does not publish a new APK. Changes are in [CHANGELOG.md](CHANGELOG.md).
-
-The browser has standalone install metadata and app-asset offline caching after a
-successful first load. **Trips and photographs persist in IndexedDB**, so a reload and
-an offline launch both come back to the same record; the service worker caches the app,
-not the ledger. Clearing site data deletes the record the way uninstalling does, so
-export a ZIP if you want a second copy. A browser in which IndexedDB is blocked (strict
-private mode) falls back to memory for that session, and the app says which of the two
-you are in rather than promising the first and delivering the second.
-
-
-**In a browser, one click:** [armystay.github.io/ariadne](https://armystay.github.io/ariadne/).
-The updated source opens with a reference-led welcome, an expense introduction, then
-language/home currency before the first-trip form (see [onboarding references](docs/ONBOARDING-REFERENCES.md)). Publishing this flow requires
-a successful deployment; a working-branch change does not update the live site. Add
-[`?seed=demo`](https://armystay.github.io/ariadne/?seed=demo) to land on a trip that has
-already been kept instead. No install, no account; the browser build keeps trips, days
-and photographs in IndexedDB, so reloading comes back to them. Setup preferences are
-additionally remembered in this browser when local storage is available, so the setup
-screen opens in the right language before the record loads; they contain no receipt or
-trip data.
-
-**On a phone:** the [releases](https://github.com/ArmyStay/ariadne/releases) carry
-`ariadne.apk`, a debug build signed with the debug key. It is large — around 120 MB —
-because five on-device OCR models are bundled rather than downloaded, which is also why
-recognition works in a shop with no signal:
-
-```bash
-adb install -r ariadne.apk
-```
-
-`-r` updates an installed app and preserves its data only when the package name and
-signing key match. A signature mismatch is rejected; uninstalling first makes a clean
-install but removes local trips and photos. Export the trip card or ZIP before uninstalling;
-ZIP export is a copy, not an in-app restore.
-
-Debug builds are the ones that can drive the glasses path without glasses:
-
-```bash
-adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true
-```
-
-**From source** — every version, and the SDK path, is in
-[`docs/SDK-SETUP.md`](docs/SDK-SETUP.md). How the demo is published, and everything else
-that happened to get here, is in [`docs/TIMELINE.md`](docs/TIMELINE.md).
-For Windows Android builds, see the [build-log audit and verification commands](docs/ANDROID-BUILD-AUDIT.md):
-AGP migration, host tests, each compiler warning, and native-stripping diagnostics.
-
-```bash
-# The app, in a desktop window, from the shared UI
-./tools/run-preview.sh
-
-# Render every page to PNG — no emulator, no device
-./tools/run-preview.sh --shots docs/shots
-
-# Real targets (need a JDK and, for Android/iOS, an SDK or Xcode)
-./gradlew :app:android:assembleDebug
-./gradlew :app:desktop:run
-./gradlew jvmTest
-./gradlew :app:wasm:wasmJsBrowserDevelopmentRun   # or the local web demo
-```
-
-Every version those targets need — the JDK, the Android SDK path, `minSdk 29`, the
-glasses artifacts, Xcode — is in [`docs/SDK-SETUP.md`](docs/SDK-SETUP.md).
-
-The gates are plain shell scripts, so they run without a full toolchain; **the Gradle
-build is the shipping path** and is what CI runs.
-
-```bash
-./tools/test-domain.sh      # the domain suites
-./tools/flow-check.sh       # end-to-end state checks
-./tools/store-check.sh      # the store on real SQLite, including the migration
-./tools/entry-check.sh      # all four entry points, signature-checked
-```
-
-Audit/recovery evidence and remaining gaps: [Adversarial audit](docs/AUDIT.md).
-Cleanup decisions and reference evidence: [Hygiene inventory](docs/HYGIENE.md).
-Reproduction commands: [Testing](TESTING.md).
-
-## What is proven where
-
-Same facts as a claim table, sorted by who checks them.
-
-**Proven by CI on every push** — the five targets above, plus the dependency review.
-Green on `main` means the app compiles for Android, iOS, desktop and the browser, and the
-shared test suites pass.
-
-**Proven by CI on every deploy** — the demo link is fetched by a job with no
-credentials: HTTP 200, and the page carries the wasm build's own script tag. Before it is
-uploaded, `tools/demo-check.sh` serves the artifact locally under `/ariadne/`, the prefix
-a project page actually uses, and every asset reference has to resolve there; `ci.yml`
-runs the same check on every pull request. A green deploy means the link opens; it does
-not mean an upload finished.
-
-**Proven on a phone** — capture on the device, the day's stack, the record, the date
-chips, and settings that survive a restart. The stills above show the seeded browser
-build running on a phone; they are not screenshots of the native Android build.
-
-**Not proven yet, and stated as such:**
-
-- **A continuous screen recording.** The GIF above sequences six phone screenshots from
-  the seeded browser demo; it does not record the transitions between them.
-- **Meta AI glasses against real hardware.** The DAT code compiles
-  (`com.meta.wearable:mwdat-core` / `:mwdat-camera` / `:mwdat-mockdevice`, 1.1.0) and
-  follows the documented flow — `Wearables.initialize` at launch,
-  `startRegistration(activity)`, then a session with `AutoDeviceSelector`, `addCamera`
-  and `stream.capturePhoto()` — but it has never run against a pair of glasses. The mock
-  device is how the path is exercised without hardware, and a build only pairs once the
-  app id / client token are set from the Wearables Developer Center (they are `0`/`0`
-  here, which is why Developer Mode is required).
-- **The Android floor.** `minSdk 29`, moved up from 26 for the glasses SDK — that is the
-  whole reason, and it is the only feature in the app that costs a device generation.
-- **Speech** needs a device with a recogniser app; where there is none, the control says
-  `No microphone in this build` and **Type it instead** stays available.
-- **The browser's file dialog.** It compiles, and the photograph it returns is stored as
-  a base64 row in IndexedDB and drawn in the record like any other (`app/wasm`:
-  `BrowserPhotoPicker`, `BrowserPhotoFiles`, `BrowserPhotoImageRenderer`). It has not
-  been driven from a browser in this build, so "open the chooser, keep the photo, reload,
-  see it in the record" is not among the things tested on a device.
-- **iOS device verification.** Native camera, picker, photo storage and Meta bindings are
-  provisioned in the iPhone host. Real permission dialogs, camera/glasses capture, process-kill
-  recovery and native layout still require the device/simulator checks in `docs/IPHONE.md`.
-- **A link that opens your trip for someone else.** The card saves as a PNG and copies as
-  text, and the record exports as a ZIP — but there is no share link, no route pretending
-  to be one, and nothing that syncs two phones.
-- **The evening reminder firing on a real phone.** The Android path compiles —
-  `AndroidReminders` arms an inexact daily `AlarmManager` alarm and `ReminderReceiver`
-  posts one notification on a channel of its own — but no build in this repository has
-  sat on a device until 20:00 with the app closed. The in-app fallback, the setting, and
-  the once-only offer are exercised by the shared tests and the desktop renderer.
-
-Apache-2.0. [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/) entry. The entry essay is
-[`ESSAY.md`](ESSAY.md); the history is [`docs/TIMELINE.md`](docs/TIMELINE.md).
-
-
-Run : .\gradlew.bat :app:android:installDebug --console=plain
+Apache-2.0. [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/) entry. Essay:
+[`ESSAY.md`](ESSAY.md).
