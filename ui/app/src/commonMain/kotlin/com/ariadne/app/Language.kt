@@ -44,8 +44,11 @@ public fun interface Language {
         count: Int,
         one: AppTextKey,
         many: AppTextKey,
-        values: Pair<String, Any?> = "count" to count,
-    ): String = text(if (count == 1) one else many, values)
+        vararg values: Pair<String, Any?>,
+    ): String = text(
+        if (count == 1) one else many,
+        *(if (values.isEmpty()) arrayOf<Pair<String, Any?>>("count" to count) else values),
+    )
 
     public companion object {
         /** Template holes that are always whole numbers where they are filled. */

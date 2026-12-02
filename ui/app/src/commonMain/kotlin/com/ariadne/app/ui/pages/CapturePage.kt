@@ -68,7 +68,6 @@ public fun CapturePage(
     onFrame: (ByteArray) -> Unit = {},
 ) {
     val t = language()
-        val t = language()
     // Direct/keyboard entry uses the same surface as the centre dock, including
     // glasses, manual entry, Library and the filing date; no second capture flow.
     if (state.trip?.acceptsCaptures == true) {
