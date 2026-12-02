@@ -1,0 +1,30 @@
+Back	Back	பின்	वापस	Retour	Zurück	Wstecz	Atrás	뒤로	戻る	返回	رجوع	Назад
+NewTripJoinWithCode	Join with a code	குறியீட்டின் மூலம் சேர்	कोड से जुड़ें	Rejoindre avec un code	Mit Code beitreten	Dołącz kodem	Unirse con un código	코드로 참여	コードで参加	用代码加入	الانضمام برمز	Присоединиться по коду
+NewTripFirstTitle	Your first trip	உங்கள் முதல் பயணம்	आपकी पहली यात्रा	Votre premier voyage	Deine erste Reise	Twoja pierwsza podróż	Tu primer viaje	첫 여행	最初の旅行	你的第一段行程	رحلتك الأولى	Ваша первая поездка
+NewTripNextTitle	Your next trip	உங்கள் அடுத்த பயணம்	आपकी अगली यात्रा	Votre prochain voyage	Deine nächste Reise	Twoja kolejna podróż	Tu próximo viaje	다음 여행	次の旅行	你的下一段行程	رحلتك التالية	Ваша следующая поездка
+NewTripTagline	Plan. Track. Spend.	திட்டமிடுக. கண்காணி. செலவழி.	योजना। ट्रैक। खर्च।	Planifiez. Suivez. Dépensez.	Planen. Erfassen. Ausgeben.	Planuj. Śledź. Wydawaj.	Planifica. Registra. Gasta.	계획하고, 기록하고, 쓰세요.	計画する。記録する。使う。	计划。记录。花费。	خطّط. تتبّع. أنفق.	Планируйте. Учитывайте. Тратьте.
+NewTripNameLabel	Trip name	பயணத்தின் பெயர்	यात्रा का नाम	Nom du voyage	Name der Reise	Nazwa podróży	Nombre del viaje	여행 이름	旅行名	行程名称	اسم الرحلة	Название поездки
+NewTripNamePlaceholder	Weekend in Warsaw	வார்சாவில் வார இறுதி	वॉरसॉ में सप्ताहांत	Week-end à Varsovie	Wochenende in Warschau	Weekend w Warszawie	Fin de semana en Varsovia	바르샤바 주말 여행	ワルシャワの週末	华沙周末	عطلة نهاية الأسبوع في وارسو	Выходные в Варшаве
+NewTripDestinationLabel	Destination (optional)	சுற்றுலா இடம் (விருப்பம்)	गंतव्य (वैकल्पिक)	Destination (facultatif)	Ziel (optional)	Miejsce docelowe (opcjonalnie)	Destino (opcional)	목적지 (선택)	目的地（任意）	目的地（可选）	الوجهة (اختياري)	Место назначения (необязательно)
+NewTripDestinationPlaceholder	Warsaw, Poland	வார்சா, போலந்து	वॉरसॉ, पोलैंड	Varsovie, Pologne	Warschau, Polen	Warszawa, Polska	Varsovia, Polonia	바르샤바, 폴란드	ワルシャワ、ポーランド	波兰华沙	وارسو، بولندا	Варшава, Польша
+NewTripStartLabel	Start date	தொடக்க தேதி	प्रारंभ तिथि	Date de début	Startdatum	Data rozpoczęcia	Fecha de inicio	시작일	開始日	开始日期	تاريخ البدء	Дата начала
+NewTripEndLabel	End date	முடிவு தேதி	समाप्ति तिथि	Date de fin	Enddatum	Data zakończenia	Fecha de fin	종료일	終了日	结束日期	تاريخ الانتهاء	Дата окончания
+NewTripHideDurations	Hide quick durations	விரைவு காலஅளவுகளை மறை	त्वरित अवधि छिपाएँ	Masquer les durées rapides	Schnellauswahlen ausblenden	Ukryj szybkie okresy	Ocultar duraciones rápidas	빠른 기간 숨기기	クイック期間を隠す	隐藏快捷时长	إخفاء المدد السريعة	Скрыть быстрые сроки
+NewTripQuickDurations	Quick durations	விரைவு காலஅளவுகள்	त्वरित अवधियाँ	Durées rapides	Schnellauswahlen	Szybkie okresy	Duraciones rápidas	빠른 기간	クイック期間	快捷时长	المدد السريعة	Быстрые сроки
+NewTripDatesLabel	Dates	தேதிகள்	तारीखें	Dates	Daten	Daty	Fechas	날짜	日付	日期	التواريخ	Даты
+NewTripDayOne	{count} day	{count} நாள்	{count} दिन	{count} jour	{count} Tag	{count} dzień	{count} día	{count}일	{count}日	{count} 天	{count} يوم	{count} день
+NewTripSpanWeekend	Weekend	வார இறுதி	सप्ताहांत	Week-end	Wochenende	Weekend	Fin de semana	주말	週末	周末	عطلة نهاية الأسبوع	Выходные
+NewTripSpanOneWeek	1 week	1 வாரம்	1 सप्ताह	1 semaine	1 Woche	1 tydzień	1 semana	1주	1週間	1 周	أسبوع واحد	1 неделя
+NewTripSpanTwoWeeks	2 weeks	2 வாரங்கள்	2 सप्ताह	2 semaines	2 Wochen	2 tygodnie	2 semanas	2주	2週間	2 周	أسبوعان	2 недели
+NewTripTripCurrency	Trip currency	பயண நாணயம்	यात्रा मुद्रा	Devise du voyage	Reisewährung	Waluta podróży	Moneda del viaje	여행 통화	旅行の通貨	行程货币	عملة الرحلة	Валюта поездки
+NewTripHomeCurrency	Home currency: {code}	சொந்த நாணயம்: {code}	होम करेंसी: {code}	Devise d'origine : {code}	Heimatwährung: {code}	Waluta domowa: {code}	Moneda de origen: {code}	자국 통화: {code}	自国通貨：{code}	本币：{code}	عملتك الأساسية: {code}	Домашняя валюта: {code}
+NewTripSearchPlaceholder	Search currency by code or country…	குறியீடு அல்லது நாட்டால் நாணயத்தைத் தேடுக…	कोड या देश से मुद्रा खोजें…	Rechercher une devise par code ou pays…	Währung nach Code oder Land suchen…	Szukaj waluty po kodzie lub kraju…	Buscar moneda por código o país…	코드 또는 국가로 통화 검색…	コードや国名で通貨を検索…	按代码或国家搜索货币…	ابحث عن عملة بالرمز أو الدولة…	Поиск валюты по коду или стране…
+NewTripNoMatch	No matching currency	பொருத்தமான நாணயம் இல்லை	कोई मेल खाती मुद्रा नहीं	Aucune devise correspondante	Keine passende Währung	Brak pasującej waluty	Ninguna moneda coincide	일치하는 통화 없음	該当する通貨なし	没有匹配的货币	لا توجد عملة مطابقة	Нет подходящей валюты
+NewTripChooseCode	Choose {code}	{code} ஐத் தேர்ந்தெடு	{code} चुनें	Choisir {code}	{code} wählen	Wybierz {code}	Elegir {code}	{code} 선택	{code}を選択	选择 {code}	اختر {code}	Выбрать {code}
+NewTripBudgetLabel	Budget (optional)	பட்ஜெட் (விருப்பம்)	बजट (वैकल्पिक)	Budget (facultatif)	Budget (optional)	Budżet (opcjonalnie)	Presupuesto (opcional)	예산 (선택)	予算（任意）	预算（可选）	الميزانية (اختياري)	Бюджет (необязательно)
+NewTripBudgetPlaceholder	e.g. 25000	எ.கா. 25000	जैसे 25000	p. ex. 25000	z. B. 25000	np. 25000	p. ej. 25000	예: 25000	例：25000	例如 25000	مثال 25000	напр. 25000
+NewTripCreating	Creating…	உருவாக்குகிறது…	बनाया जा रहा है…	Création…	Wird erstellt…	Tworzenie…	Creando…	만드는 중…	作成中…	正在创建…	جارٍ الإنشاء…	Создание…
+NewTripCreate	Create trip	பயணத்தை உருவாக்கு	यात्रा बनाएँ	Créer le voyage	Reise erstellen	Utwórz podróż	Crear viaje	여행 만들기	旅行を作成	创建行程	إنشاء رحلة	Создать поездку
+NewTripExploreSample	Explore with a sample trip	மாதிரிப் பயணத்துடன் ஆராயுங்கள்	नमूना यात्रा के साथ देखें	Explorer avec un voyage d'exemple	Mit einer Beispielreise erkunden	Poznaj z przykładową podróżą	Explorar con un viaje de ejemplo	예시 여행으로 둘러보기	サンプル旅行で試す	用示例行程体验	استكشف برحلة تجريبية	Посмотреть на примере поездки
+NewTripUseDate	Use date	இந்த தேதியைப் பயன்படுத்து	यह तारीख़ इस्तेमाल करें	Utiliser cette date	Datum übernehmen	Użyj daty	Usar esta fecha	이 날짜 사용	この日付を使う	使用此日期	استخدم هذا التاريخ	Использовать дату
+NewTripSelectDate	Select date	தேதியைத் தேர்ந்தெடு	तारीख़ चुनें	Choisir une date	Datum wählen	Wybierz datę	Seleccionar fecha	날짜 선택	日付を選択	选择日期	اختر تاريخًا	Выберите дату

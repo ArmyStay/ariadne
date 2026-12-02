@@ -5,14 +5,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.categoryKey
+import com.ariadne.app.language
+import com.ariadne.app.paymentMethodKey
 import com.ariadne.design.*
 import com.ariadne.model.*
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PaymentChoices(selected: PaymentMethod?, paper: Paper, enabled: Boolean = true, choose: (PaymentMethod) -> Unit) {
+    val t = language()
     Column(Modifier.fillMaxWidth()) {
-        Label("Paid by", paper, color = paper.inkSoft)
+        Label(t.text(AppTextKey.PaidBy), paper, color = paper.inkSoft)
         Spacer(Modifier.height(8.dp))
         if (enabled) {
             FlowRow(
@@ -21,46 +26,53 @@ internal fun PaymentChoices(selected: PaymentMethod?, paper: Paper, enabled: Boo
             ) {
                 PaymentMethod.entries.forEach { method ->
                     SelectableChip(
-                        label = method.label,
+                        label = t.text(paymentMethodKey(method)),
                         selected = selected == method,
                         paper = paper,
                     ) { choose(method) }
                 }
             }
         } else {
-            Body(selected?.label ?: "Not specified", paper, color = paper.inkMid)
+            Body(selected?.let { t.text(paymentMethodKey(it)) } ?: t.text(AppTextKey.PaymentNotSpecified), paper, color = paper.inkMid)
         }
     }
 }
 
 @Composable
 internal fun CaptureIntegrityControls(capture: Capture, model: AppModel, paper: Paper, readOnly: Boolean = false, attach: Boolean = false) {
+    val t = language()
     Column(Modifier.fillMaxWidth()) {
         capture.integrityIssues.forEach { issue ->
             val message = when (issue) {
-                is IntegrityIssue.Duplicate -> "Possible duplicate frame. A similar photo, amount and merchant were recorded nearby in time."
-                is IntegrityIssue.Magnitude -> "${issue.factor}× your usual here. Check the decimal point against the receipt."
-                is IntegrityIssue.ReceiptRequired -> "${issue.category.label} needs a receipt photo on this trip."
+                is IntegrityIssue.Duplicate -> t.text(AppTextKey.IntegrityDuplicate)
+                is IntegrityIssue.Magnitude -> t.text(AppTextKey.IntegrityMagnitude, "factor" to issue.factor)
+                is IntegrityIssue.ReceiptRequired -> t.text(AppTextKey.IntegrityReceiptRequired, "category" to t.text(categoryKey(issue.category)))
             }
-            Body(message + " Not counted yet.", paper, color = paper.inkSoft)
+            Body(message + " " + t.text(AppTextKey.IntegrityNotCounted), paper, color = paper.inkSoft)
         }
         if (!readOnly && capture.integrityIssues.any { it !is IntegrityIssue.ReceiptRequired }) {
-            QuietAction("I checked the saved amount — count this expense separately", paper, { model.acceptIntegrity(capture.id) })
-            Body("Review applies to the saved figure. Save any correction first.", paper, color = paper.inkFaint)
+            QuietAction(t.text(AppTextKey.IntegrityAccept), paper, { model.acceptIntegrity(capture.id) })
+            Body(t.text(AppTextKey.IntegrityReviewNote), paper, color = paper.inkFaint)
         }
         if (attach && !readOnly && capture.photoPath.isBlank()) {
             val import = rememberPhotoImport(model::attachDetailReceipt,
-                { model.photoCaptureUnavailable("Photo import is unavailable on this device.") }, model::photoImportFailed)
-            OutlineAction("Attach receipt photo", paper, import)
+                { model.photoCaptureUnavailable(t.text(AppTextKey.PhotoImportUnavailable)) }, model::photoImportFailed)
+            OutlineAction(t.text(AppTextKey.AttachReceiptPhoto), paper, import)
         }
         Spacer(Modifier.height(8.dp))
         PaymentChoices(capture.paymentMethod, paper, !readOnly) { model.choosePayment(it, capture.id) }
         if (attach) {
-            Label("Reimbursable · ${capture.reimbursable?.let { if (it) "yes" else "no" } ?: "unspecified"}", paper)
+            Label(t.text(AppTextKey.Reimbursable) + " · " + t.text(
+                when (capture.reimbursable) {
+                    true -> AppTextKey.ReimbursableYes
+                    false -> AppTextKey.ReimbursableNo
+                    null -> AppTextKey.ReimbursableUnspecified
+                },
+            ), paper)
             if (!readOnly) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuietAction("Yes", paper, { model.setReimbursable(capture.id, true) })
-                QuietAction("No", paper, { model.setReimbursable(capture.id, false) })
-                QuietAction("Unspecified", paper, { model.setReimbursable(capture.id, null) })
+                QuietAction(t.text(AppTextKey.ReimbursableYes), paper, { model.setReimbursable(capture.id, true) })
+                QuietAction(t.text(AppTextKey.ReimbursableNo), paper, { model.setReimbursable(capture.id, false) })
+                QuietAction(t.text(AppTextKey.ReimbursableUnspecified), paper, { model.setReimbursable(capture.id, null) })
             }
         }
         Spacer(Modifier.height(8.dp))

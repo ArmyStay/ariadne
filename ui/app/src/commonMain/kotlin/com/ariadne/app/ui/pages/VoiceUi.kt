@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -102,6 +104,7 @@ internal fun MicMark(color: Color, extent: Dp = 16.dp) {
 /** Small, slow-moving buffer mark: visible progress without inventing a percentage. */
 @Composable
 internal fun VoiceActivity(phase: VoiceEntryPhase, paper: Paper) {
+    val t = language()
     val transition = rememberInfiniteTransition(label = "voice-buffer")
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(3) { index ->
@@ -121,7 +124,7 @@ internal fun VoiceActivity(phase: VoiceEntryPhase, paper: Paper) {
         }
         Spacer(Modifier.width(8.dp))
         Body(
-            if (phase == VoiceEntryPhase.PREPARING) "Preparing offline voice…" else "Listening locally…",
+            t.text(if (phase == VoiceEntryPhase.PREPARING) AppTextKey.VoicePreparing else AppTextKey.VoiceListeningLocally),
             paper,
             color = paper.inkSoft,
             size = 11.sp,
@@ -198,6 +201,7 @@ private fun RecordingDisc(
     paper: Paper,
     onFinish: () -> Unit,
 ) {
+    val t = language()
     val transition = rememberInfiniteTransition(label = "voice-disc-ring")
     val outerScale by transition.animateFloat(
         initialValue = 0.86f,
@@ -246,7 +250,7 @@ private fun RecordingDisc(
                 )
                 .then(
                     if (canTapDisc) {
-                        Modifier.tap("Stop recording and insert") { onFinish() }
+                        Modifier.tap(t.text(AppTextKey.VoiceStopAndInsert)) { onFinish() }
                     } else {
                         Modifier
                     },
@@ -279,6 +283,7 @@ internal fun MicDisc(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val t = language()
     Box(
         Modifier
             .size(extent)
@@ -286,7 +291,7 @@ internal fun MicDisc(
             .background(if (listening) paper.blueWash else paper.raised)
             .border(Bone.Hairline, if (listening) paper.blue.copy(alpha = 0.55f) else paper.edgeStrong, CircleShape)
             .semantics { contentDescription = description }
-            .tap("Say the amount", enabled = enabled) { onClick() },
+            .tap(t.text(AppTextKey.VoiceSayAmount), enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         MicMark(
@@ -314,6 +319,7 @@ internal fun MicAction(
     corner: Dp = com.ariadne.design.LocalContainerInnerRadius.current ?: 14.dp,
     onClick: () -> Unit,
 ) {
+    val t = language()
     val shape = RoundedCornerShape(corner)
     Row(
         Modifier
@@ -328,12 +334,12 @@ internal fun MicAction(
             )
             .semantics {
                 contentDescription = when {
-                    !enabled -> "Say the amount, not available in this build"
-                    listening -> "Listening for the amount"
-                    else -> "Say the amount"
+                    !enabled -> t.text(AppTextKey.VoiceSayAmountUnavailable)
+                    listening -> t.text(AppTextKey.VoiceListeningForAmount)
+                    else -> t.text(AppTextKey.VoiceSayAmount)
                 }
             }
-            .tap("Say the amount", enabled = enabled) { onClick() }
+            .tap(t.text(AppTextKey.VoiceSayAmount), enabled = enabled) { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -347,9 +353,9 @@ internal fun MicAction(
         Spacer(Modifier.width(10.dp))
         Body(
             when {
-                !enabled -> "No microphone in this build"
-                listening -> "Listening…"
-                else -> "Say the amount"
+                !enabled -> t.text(AppTextKey.VoiceNoMicrophone)
+                listening -> t.text(AppTextKey.VoiceListening)
+                else -> t.text(AppTextKey.VoiceSayAmount)
             },
             paper,
             color = tint,
@@ -379,6 +385,7 @@ public fun VoiceOverlay(
     paper: Paper,
     wide: Boolean,
 ) {
+    val t = language()
     val voice = LocalVoiceEntry.current ?: return
     val defaultCurrency: CurrencyCode = state.manualDraft?.currency?.let(CurrencyCode::parseOrNull)
         ?: state.trip?.baseCurrency
@@ -408,14 +415,14 @@ public fun VoiceOverlay(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .semantics { contentDescription = "Offline voice dictation" },
+                    .semantics { contentDescription = t.text(AppTextKey.VoiceOfflineDictation) },
                 contentAlignment = if (wide) Alignment.Center else Alignment.BottomCenter,
             ) {
                 Box(
                     Modifier
                         .fillMaxSize()
                         .background(paper.ink.copy(alpha = 0.44f))
-                        .tap("Cancel offline voice dictation") { voice.cancel() },
+                        .tap(t.text(AppTextKey.VoiceCancelDictation)) { voice.cancel() },
                 )
                 Column(
                     Modifier
@@ -446,7 +453,7 @@ public fun VoiceOverlay(
                                     .background(if (isListening) paper.blue else paper.edgeStrong),
                             )
                             Label(
-                                if (isListening) "ON-DEVICE RECORDING · ENGLISH" else "WARMING OFFLINE MODEL",
+                                t.text(if (isListening) AppTextKey.VoiceOnDeviceRecording else AppTextKey.VoiceWarmingModel),
                                 paper,
                                 color = if (isListening) paper.blue else paper.inkSoft,
                                 size = 9.sp,
@@ -469,10 +476,10 @@ public fun VoiceOverlay(
                     Spacer(Modifier.height(14.dp))
                     Title(
                         when {
-                            current.finishing -> "Finishing note…"
-                            isListening && hasTranscript -> "Keep speaking, or insert"
-                            isListening -> "Speak your expense"
-                            else -> "Preparing offline voice"
+                            current.finishing -> t.text(AppTextKey.VoiceFinishingNote)
+                            isListening && hasTranscript -> t.text(AppTextKey.VoiceKeepSpeaking)
+                            isListening -> t.text(AppTextKey.VoiceSpeakExpense)
+                            else -> t.text(AppTextKey.VoicePreparingShort)
                         },
                         paper,
                         size = if (wide) 30.sp else 26.sp,
@@ -481,9 +488,9 @@ public fun VoiceOverlay(
                     Spacer(Modifier.height(4.dp))
                     Body(
                         if (isListening) {
-                            "Audio stays in memory on this device and is never uploaded."
+                            t.text(AppTextKey.VoiceAudioStays)
                         } else {
-                            "Loading the bundled English model locally. First use takes a moment."
+                            t.text(AppTextKey.VoiceLoadingEnglishModel)
                         },
                         paper,
                         color = paper.inkSoft,
@@ -514,9 +521,9 @@ public fun VoiceOverlay(
                         Spacer(Modifier.height(6.dp))
                         Label(
                             when {
-                                current.finishing -> "CLOSING MICROPHONE"
-                                isListening -> "TAP MIC OR INSERT WHEN DONE"
-                                else -> "LOADING LOCAL MODEL…"
+                                current.finishing -> t.text(AppTextKey.VoiceClosingMic)
+                                isListening -> t.text(AppTextKey.VoiceTapMicWhenDone)
+                                else -> t.text(AppTextKey.VoiceLoadingModel)
                             },
                             paper,
                             color = paper.inkFaint,
@@ -543,7 +550,7 @@ public fun VoiceOverlay(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Label(
-                                if (hasTranscript) "WORDS HEARD" else "EXAMPLE PHRASES",
+                                t.text(if (hasTranscript) AppTextKey.VoiceWordsHeard else AppTextKey.VoiceExamplePhrases),
                                 paper,
                                 color = if (hasTranscript) paper.blue else paper.inkFaint,
                                 size = 8.5.sp,
@@ -552,10 +559,10 @@ public fun VoiceOverlay(
                             if (hasTranscript && isListening && !current.finishing) {
                                 Box(
                                     Modifier
-                                        .tap("Clear spoken words") { voice.clearTranscript() }
+                                        .tap(t.text(AppTextKey.VoiceClearSpoken)) { voice.clearTranscript() }
                                         .padding(horizontal = 4.dp, vertical = 2.dp),
                                 ) {
-                                    Label("CLEAR", paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
+                                    Label(t.text(AppTextKey.VoiceClear), paper, color = paper.inkMid, size = 8.5.sp, tracking = 1.4.sp)
                                 }
                             }
                         }
@@ -573,9 +580,9 @@ public fun VoiceOverlay(
                         } else {
                             Body(
                                 if (isListening) {
-                                    "Try “coffee twelve fifty”, “450 rupees taxi”, or dictate a short note."
+                                    t.text(AppTextKey.VoiceTryPhrases)
                                 } else {
-                                    "Ready in a moment — speak naturally once the indicator turns blue."
+                                    t.text(AppTextKey.VoiceReadyMoment)
                                 },
                                 paper,
                                 serif = true,
@@ -599,7 +606,7 @@ public fun VoiceOverlay(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Label("DETECTED", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+                                Label(t.text(AppTextKey.VoiceDetected), paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
                                 Body(
                                     if (remainder.isNotBlank()) "$formatted · $remainder" else formatted,
                                     paper,
@@ -613,13 +620,13 @@ public fun VoiceOverlay(
 
                     Spacer(Modifier.height(18.dp))
                     val primaryText = when {
-                        current.finishing -> "Finishing…"
+                        current.finishing -> t.text(AppTextKey.VoiceFinishing)
                         parsedPreview != null -> {
                             val code = parsedPreview.currency ?: defaultCurrency
-                            "Review ${Money.ofMinor(parsedPreview.minor).formatWithSymbol(code)}"
+                            t.text(AppTextKey.VoiceReview, "amount" to Money.ofMinor(parsedPreview.minor).formatWithSymbol(code))
                         }
-                        hasTranscript -> "Insert note"
-                        else -> "Done speaking"
+                        hasTranscript -> t.text(AppTextKey.VoiceInsertNote)
+                        else -> t.text(AppTextKey.VoiceDoneSpeaking)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Action(
@@ -631,7 +638,7 @@ public fun VoiceOverlay(
                             enabled = isListening && !current.finishing,
                         )
                         OutlineAction(
-                            "Cancel",
+                            t.text(AppTextKey.LabelCancel),
                             paper,
                             { voice.cancel() },
                             modifier = Modifier.weight(0.85f),
@@ -641,17 +648,18 @@ public fun VoiceOverlay(
             }
         }
         is VoiceOverlayState.Unavailable -> {
+            val unavailable = t.text(AppTextKey.VoiceNoteUnavailable)
             Box(
                 Modifier
                     .fillMaxSize()
-                    .semantics { contentDescription = "Voice note unavailable" },
+                    .semantics { contentDescription = unavailable },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     Modifier
                         .fillMaxSize()
                         .background(paper.ink.copy(alpha = 0.44f))
-                        .tap("Dismiss voice notice") { voice.dismissNotice() },
+                        .tap(t.text(AppTextKey.VoiceDismissNotice)) { voice.dismissNotice() },
                 )
                 Column(
                     Modifier
@@ -662,13 +670,13 @@ public fun VoiceOverlay(
                         .border(Bone.Hairline, paper.edgeStrong)
                         .padding(horizontal = 26.dp, vertical = 24.dp),
                 ) {
-                    Label("OFFLINE VOICE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
+                    Label(t.text(AppTextKey.VoiceOfflineVoice), paper, color = paper.inkSoft, size = 9.sp, tracking = 1.8.sp)
                     Spacer(Modifier.height(10.dp))
-                    Title("Voice note unavailable", paper, size = 24.sp, italic = true)
+                    Title(unavailable, paper, size = 24.sp, italic = true)
                     Spacer(Modifier.height(12.dp))
                     Body(current.message, paper, color = paper.inkMid, size = 14.sp, lineHeight = 21.sp)
                     Spacer(Modifier.height(18.dp))
-                    OutlineAction("OK", paper, { voice.dismissNotice() })
+                    OutlineAction(t.text(AppTextKey.VoiceOk), paper, { voice.dismissNotice() })
                 }
             }
         }

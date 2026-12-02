@@ -9,13 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.categoryKey
+import com.ariadne.app.language
 import com.ariadne.design.Body
 import com.ariadne.design.Paper
 import com.ariadne.model.Category
 import com.ariadne.model.CategoryTotal
 import com.ariadne.model.CurrencyCode
+import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
-import com.ariadne.model.isoWeekday
 
 /**
  * Two pieces of the ledger that earn their space: the breakdown, and the sentence
@@ -42,12 +45,15 @@ internal fun PatternLine(totals: List<CategoryTotal>, baseCurrency: CurrencyCode
     val sum = counted.sumOf { it.baseMinor }.coerceAtLeast(1L)
     val share = (top.baseMinor * 100.0 / sum).toInt()
     if (share < 30) return
+    val t = language()
+    val category = top.category?.let { t.text(categoryKey(it)).lowercase() } ?: ""
 
     Spacer(Modifier.height(18.dp))
     Body(
-        "Most of this trip so far went on ${top.category?.label?.lowercase()} — " +
-            "$share% of it, across ${top.captures} entr${if (top.captures == 1) "y" else "ies"}. " +
-            "Everything else is in the column above.",
+        t.text(
+            if (top.captures == 1) AppTextKey.LedgerMostOne else AppTextKey.LedgerMostMany,
+            "category" to category, "share" to share, "count" to top.captures,
+        ),
         paper,
         serif = true,
         color = paper.inkSoft,
@@ -55,16 +61,6 @@ internal fun PatternLine(totals: List<CategoryTotal>, baseCurrency: CurrencyCode
         lineHeight = 23.sp,
     )
 }
-
-private fun localMonthName(day: com.ariadne.model.LocalDay): String = listOf(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-)[(day.month - 1).coerceIn(0, 11)]
-
-/** "Mon", "Tue" … — one definition for the whole package. */
-internal fun weekdayName(day: com.ariadne.model.LocalDay): String = listOf(
-    "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun",
-)[(day.isoWeekday() - 1).coerceIn(0, 6)]
 
 /** Every category, whether or not it has anything in it. */
 internal fun Category.all(): List<Category> = Category.entries.toList()
@@ -88,12 +84,14 @@ internal fun ConversionNote(
     modifier: Modifier = Modifier,
 ) {
     if (rateDates.isEmpty() && unconverted.isEmpty()) return
+    val t = language()
     Column(modifier.fillMaxWidth()) {
         if (rateDates.isNotEmpty()) {
             val days = rateDates.values.distinct().sorted()
+            val spoken = days.map { LocalDay.parseOrNull(it)?.localizedShortDate() ?: it }
             Body(
-                if (days.size == 1) "≈ converted at the rate for ${spokenDay(days.first())}" else
-                    "≈ converted at the rates in force ${spokenDay(days.first())} – ${spokenDay(days.last())}",
+                if (spoken.size == 1) t.text(AppTextKey.LedgerRateOne, "date" to spoken.first())
+                else t.text(AppTextKey.LedgerRateRange, "start" to spoken.first(), "end" to spoken.last()),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
@@ -106,7 +104,7 @@ internal fun ConversionNote(
                 Body(
                     // The money is named in its own currency and never added to the
                     // total above it. That addition was the ₹2,605 bug.
-                    "${Money.ofMinor(minor).formatWithSymbol(currency)} not counted — no ${currency.code} rate yet",
+                    t.text(AppTextKey.LedgerNotCounted, "amount" to Money.ofMinor(minor).formatWithSymbol(currency), "code" to currency.code),
                     paper,
                     color = paper.inkFaint,
                     size = 12.sp,
@@ -114,10 +112,4 @@ internal fun ConversionNote(
             }
         }
     }
-}
-
-/** "20 Nov" from an ISO day, for a sentence rather than a column. */
-internal fun spokenDay(iso: String): String {
-    val day = com.ariadne.model.LocalDay.parseOrNull(iso) ?: return iso
-    return "${day.day} ${localMonthName(day)}"
 }

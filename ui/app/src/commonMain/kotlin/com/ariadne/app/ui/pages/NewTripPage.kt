@@ -28,7 +28,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.Route
 import com.ariadne.design.*
 import com.ariadne.model.CurrencyCatalog
@@ -38,6 +40,7 @@ import com.ariadne.model.LocalDay
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val d = state.draft
     var calendar by rememberSaveable { mutableStateOf<String?>(null) }
     var moreCurrenciesOpen by rememberSaveable { mutableStateOf(false) }
@@ -75,7 +78,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     Box(
                         Modifier
                             .size(44.dp)
-                            .tap("Back") {
+                            .tap(t.text(AppTextKey.Back)) {
                                 if (state.trips.isEmpty()) {
                                     model.onboardingPage(2)
                                     model.go(Route.Onboarding)
@@ -88,7 +91,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                         Icon(Glyph.Back, paper, size = 20.dp)
                     }
                     if (state.trips.isEmpty()) {
-                        QuietAction("Join with a code", paper, { if (!state.busy) model.openJoinTrip() }, color = paper.inkSoft)
+                        QuietAction(t.text(AppTextKey.NewTripJoinWithCode), paper, { if (!state.busy) model.openJoinTrip() }, color = paper.inkSoft)
                     }
                 }
 
@@ -96,7 +99,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 Eyebrow("Ariadne", paper)
                 Spacer(Modifier.height(8.dp))
                 Title(
-                    if (state.trips.isEmpty()) "Your first trip" else "Your next trip",
+                    t.text(if (state.trips.isEmpty()) AppTextKey.NewTripFirstTitle else AppTextKey.NewTripNextTitle),
                     paper,
                     italic = true,
                     size = if (wide) 44.sp else 38.sp,
@@ -104,7 +107,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 )
                 Spacer(Modifier.height(6.dp))
                 Body(
-                    "Plan. Track. Spend.",
+                    t.text(AppTextKey.NewTripTagline),
                     paper,
                     serif = true,
                     color = paper.inkSoft,
@@ -115,8 +118,8 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 Spacer(Modifier.height(20.dp))
                 TravelPanel(paper = paper) {
                     TripInput(
-                        label = "Trip name",
-                        placeholder = "Weekend in Warsaw",
+                        label = t.text(AppTextKey.NewTripNameLabel),
+                        placeholder = t.text(AppTextKey.NewTripNamePlaceholder),
                         value = d.name,
                         glyph = Glyph.Trip,
                         paper = paper,
@@ -124,8 +127,8 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     ) { model.editDraft(name = it.replaceFirstChar { c -> c.titlecase() }) }
                     Rule(paper, color = paper.edge)
                     TripInput(
-                        label = "Destination (optional)",
-                        placeholder = "Warsaw, Poland",
+                        label = t.text(AppTextKey.NewTripDestinationLabel),
+                        placeholder = t.text(AppTextKey.NewTripDestinationPlaceholder),
                         value = d.place,
                         glyph = Glyph.Place,
                         paper = paper,
@@ -136,19 +139,19 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 Spacer(Modifier.height(14.dp))
                 TravelPanel(paper = paper) {
                     var showDurations by rememberSaveable { mutableStateOf(false) }
-                    TripDate("Start date", d.startIso, paper, !state.busy) { calendar = "start" }
+                    TripDate(t.text(AppTextKey.NewTripStartLabel), d.startIso, paper, !state.busy) { calendar = "start" }
                     Rule(paper, color = paper.edge)
-                    TripDate("End date", d.endIso, paper, !state.busy) { calendar = "end" }
-                    QuietAction(if (showDurations) "Hide quick durations" else "Quick durations", paper, { showDurations = !showDurations }, color = paper.inkSoft)
+                    TripDate(t.text(AppTextKey.NewTripEndLabel), d.endIso, paper, !state.busy) { calendar = "end" }
+                    QuietAction(t.text(if (showDurations) AppTextKey.NewTripHideDurations else AppTextKey.NewTripQuickDurations), paper, { showDurations = !showDurations }, color = paper.inkSoft)
                     if (showDurations) {
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Label("Dates", paper, color = paper.inkSoft)
+                            Label(t.text(AppTextKey.NewTripDatesLabel), paper, color = paper.inkSoft)
                             if (spanDays != null) {
-                                Body("$spanDays ${if (spanDays == 1) "day" else "days"}", paper, color = paper.inkSoft, size = 12.sp, tnum = true)
+                                Body(t.text(if (spanDays == 1) AppTextKey.NewTripDayOne else AppTextKey.DayCount, "count" to spanDays), paper, color = paper.inkSoft, size = 12.sp, tnum = true)
                             }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -156,7 +159,8 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            listOf("Weekend" to 3, "1 week" to 7, "2 weeks" to 14).forEach { (title, length) ->
+                            listOf(AppTextKey.NewTripSpanWeekend to 3, AppTextKey.NewTripSpanOneWeek to 7, AppTextKey.NewTripSpanTwoWeeks to 14).forEach { (titleKey, length) ->
+                                val title = t.text(titleKey)
                                 SelectableChip(
                                     label = title,
                                     selected = spanDays == length,
@@ -179,14 +183,14 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 TravelPanel(paper = paper) {
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 78.dp)
-                            .tap(LocalTextTranslation.current("Choose trip currency"), enabled = !state.busy) { moreCurrenciesOpen = !moreCurrenciesOpen },
+                            .tap(t.text(AppTextKey.AddChooseCurrency), enabled = !state.busy) { moreCurrenciesOpen = !moreCurrenciesOpen },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TravelIcon(Glyph.Budget, paper)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Body("Trip currency", paper, serif = true, size = 16.sp)
-                            Body("Home currency: ${state.homeCurrency}", paper, color = paper.inkSoft, size = 11.sp)
+                            Body(t.text(AppTextKey.NewTripTripCurrency), paper, serif = true, size = 16.sp)
+                            Body(t.text(AppTextKey.NewTripHomeCurrency, "code" to state.homeCurrency), paper, color = paper.inkSoft, size = 11.sp)
                         }
                         Body(d.currency, paper, serif = true, size = 22.sp, color = paper.blue)
                         Spacer(Modifier.width(10.dp))
@@ -203,9 +207,9 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                                 .border(Bone.Hairline, paper.edge, searchShape)
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
-                            val searchDescription = LocalTextTranslation.current("Search currencies")
+                            val searchDescription = t.text(AppTextKey.SettingsCurrencySearchA11y)
                             if (currencyQuery.isEmpty()) {
-                                Body("Search currency by code or country…", paper, size = 14.sp, color = paper.inkFaint)
+                                Body(t.text(AppTextKey.NewTripSearchPlaceholder), paper, size = 14.sp, color = paper.inkFaint)
                             }
                             BasicTextField(
                                 value = currencyQuery,
@@ -222,14 +226,14 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                                 it.code.contains(currencyQuery, true) || it.name.contains(currencyQuery, true)
                             }
                             if (matches.isEmpty()) {
-                                Body("No matching currency", paper, size = 13.sp, color = paper.inkSoft)
+                                Body(t.text(AppTextKey.NewTripNoMatch), paper, size = 13.sp, color = paper.inkSoft)
                             }
                             matches.forEach { option ->
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 44.dp)
-                                        .tap("Choose ${option.code}") {
+                                        .tap(t.text(AppTextKey.NewTripChooseCode, "code" to option.code)) {
                                             model.editDraft(currency = option.code)
                                             moreCurrenciesOpen = false
                                             currencyQuery = ""
@@ -250,8 +254,8 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     Spacer(Modifier.height(14.dp))
                     Rule(paper, color = paper.edge)
                     TripInput(
-                        label = "Budget (optional)",
-                        placeholder = "e.g. 25000",
+                        label = t.text(AppTextKey.NewTripBudgetLabel),
+                        placeholder = t.text(AppTextKey.NewTripBudgetPlaceholder),
                         value = d.budget,
                         glyph = Glyph.Budget,
                         paper = paper,
@@ -268,7 +272,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
 
                 Spacer(Modifier.height(22.dp))
                 Action(
-                    text = if (state.busy) "Creating…" else "Create trip",
+                    text = t.text(if (state.busy) AppTextKey.NewTripCreating else AppTextKey.NewTripCreate),
                     paper = paper,
                     onClick = { model.commitDraft() },
                     accent = true,
@@ -279,7 +283,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                 if (state.trips.isEmpty()) {
                     Spacer(Modifier.height(12.dp))
                     OutlineAction(
-                        text = "Explore with a sample trip",
+                        text = t.text(AppTextKey.NewTripExploreSample),
                         paper = paper,
                         onClick = model::startTripDemo,
                         enabled = !state.busy,
@@ -298,7 +302,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
         DatePickerDialog(
             onDismissRequest = { calendar = null },
             confirmButton = {
-                SetupLink("Use date", paper, enabled = picker.selectedDateMillis != null) {
+                SetupLink(t.text(AppTextKey.NewTripUseDate), paper, enabled = picker.selectedDateMillis != null) {
                     picker.selectedDateMillis?.let { value ->
                         val day = LocalDay.fromEpochDay(value / 86_400_000L).iso
                         if (field == "start") model.editDraft(startIso = day) else model.editDraft(endIso = day)
@@ -306,7 +310,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     calendar = null
                 }
             },
-            dismissButton = { SetupLink("Cancel", paper) { calendar = null } },
+            dismissButton = { SetupLink(t.text(AppTextKey.LabelCancel), paper) { calendar = null } },
         ) {
             DatePicker(picker, modifier = Modifier.verticalScroll(rememberScrollState()))
         }
@@ -365,7 +369,8 @@ private fun TripInput(
 
 @Composable
 private fun TripDate(label: String, value: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
-    val shown = LocalDay.parseOrNull(value)?.localizedDate() ?: value.ifBlank { "Select date" }
+    val t = language()
+    val shown = LocalDay.parseOrNull(value)?.localizedDate() ?: value.ifBlank { t.text(AppTextKey.NewTripSelectDate) }
     Row(
         Modifier
             .fillMaxWidth()

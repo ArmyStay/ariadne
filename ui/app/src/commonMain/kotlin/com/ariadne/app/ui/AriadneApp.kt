@@ -65,7 +65,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.Language
+import com.ariadne.app.language
 import com.ariadne.app.Route
 import com.ariadne.app.ui.pages.CaptureOverlay
 import com.ariadne.app.ui.pages.CapturePage
@@ -161,6 +163,7 @@ private fun AriadneContent(
     onShutter: () -> Unit,
     onBack: (@Composable (enabled: Boolean, onBack: () -> Unit) -> Unit)?,
 ) {
+    val t = language()
     LaunchedEffect(Unit) { model.start() }
     val state by model.state.collectAsState()
     // Night paper is the same design on dark stock, not a second theme: the
@@ -253,7 +256,7 @@ private fun AriadneContent(
                                 val parent = state.history.lastOrNull()
                                 if (parent != null && target.needsParentBack()) {
                                     QuietAction(
-                                        "Back to ${parent.backLabel()}",
+                                        t.text(AppTextKey.NavBackTo, "label" to parent.backLabel(t)),
                                         paper,
                                         { model.back() },
                                         modifier = Modifier.padding(
@@ -332,7 +335,7 @@ private fun AriadneContent(
                         selected = route.tab(),
                         // A stacked page is announced with its actual parent, not
                         // as though the underlying destination were selected.
-                        barDescription = route.stackedFrom(state.history.lastOrNull()),
+                        barDescription = route.stackedFrom(state.history.lastOrNull(), t),
                         onSelect = { tab -> model.go(tab.route()) },
                         onCapture = { model.openCapture() },
                         waiting = state.tripPending.size,
@@ -397,6 +400,7 @@ public val LocalKeyboardUp: androidx.compose.runtime.ProvidableCompositionLocal<
  */
 @Composable
 private fun StartupPage(paper: Paper) {
+    val t = language()
     Box(Modifier.fillMaxSize().background(paper.bg)) {
         if (paper.isNight) {
             NightBackdrop(paper, Modifier.fillMaxSize())
@@ -439,7 +443,7 @@ private fun StartupPage(paper: Paper) {
             Box(Modifier.width(44.dp).height(1.5.dp).background(paper.blue))
             Spacer(Modifier.height(16.dp))
             Title(
-                "Every journey leaves a trace.",
+                t.text(AppTextKey.StartupTagline),
                 paper,
                 color = paper.inkSoft,
                 size = 24.sp,
@@ -450,7 +454,7 @@ private fun StartupPage(paper: Paper) {
             Spacer(Modifier.weight(1.15f))
             StartupBar(paper)
             Spacer(Modifier.height(14.dp))
-            Label("Opening your record", paper, color = paper.inkFaint)
+            Label(t.text(AppTextKey.StartupOpening), paper, color = paper.inkFaint)
             Spacer(Modifier.height(44.dp))
         }
     }
@@ -564,13 +568,15 @@ private fun Destination(
  * A screen reader should hear where the bar belongs, not be told the person is on
  * a destination they are not on.
  */
-private fun Route.stackedFrom(parent: Route?): String? = when (this) {
-    Route.Trips -> "Trips, stacked over ${parent?.backLabel() ?: "the current page"}"
-    Route.ManualEntry -> "Manual entry, stacked over ${parent?.backLabel() ?: "the current page"}"
-    Route.DataExport -> "Data export, stacked over ${parent?.backLabel() ?: "the current page"}"
-    Route.Preferences, Route.Settings ->
-        "Preferences, stacked over ${parent?.backLabel() ?: "the current page"}"
-    else -> null
+private fun Route.stackedFrom(parent: Route?, t: Language): String? {
+    val page = when (this) {
+        Route.Trips -> AppTextKey.HomeTheRegister
+        Route.ManualEntry -> AppTextKey.NavManualEntry
+        Route.DataExport -> AppTextKey.NavDataExport
+        Route.Preferences, Route.Settings -> AppTextKey.NavPreferences
+        else -> return null
+    }
+    return t.text(AppTextKey.NavStackedOver, "page" to t.text(page), "parent" to (parent?.backLabel(t) ?: t.text(AppTextKey.NavTheCurrentPage)))
 }
 
 private fun Route.needsParentBack(): Boolean = when (this) {
@@ -579,29 +585,31 @@ private fun Route.needsParentBack(): Boolean = when (this) {
     else -> true
 }
 
-private fun Route.backLabel(): String = when (this) {
-    Route.Home -> "Home"
-    Route.Days, Route.Trip -> "Timeline"
-    Route.Stats -> "Stats"
-    Route.More -> "More"
-    Route.Trips -> "the register"
-    Route.Preferences, Route.Settings -> "Preferences"
-    Route.Search -> "Search"
-    is Route.Record -> "the record"
-    is Route.CloseDay -> "Close day"
-    is Route.Detail -> "the photograph"
-    is Route.TripCard -> "the trip card"
-    Route.NewTrip -> "new trip"
-    Route.JoinTrip -> "join a trip"
-    Route.Handoff -> "the codes"
-    Route.ManualEntry -> "manual entry"
-    Route.DataExport -> "data export"
-    Route.PrivacyPolicy -> "privacy"
-    Route.Terms -> "terms"
-    Route.Onboarding -> "the first page"
-    Route.Capture -> "the shutter"
-    is Route.Frame -> "the photograph"
-}
+private fun Route.backLabel(t: Language): String = t.text(
+    when (this) {
+        Route.Home -> AppTextKey.CapHome
+        Route.Days, Route.Trip -> AppTextKey.TimelineTitle
+        Route.Stats -> AppTextKey.NavStats
+        Route.More -> AppTextKey.MoreTitle
+        Route.Trips -> AppTextKey.HomeTheRegisterLower
+        Route.Preferences, Route.Settings -> AppTextKey.NavPreferences
+        Route.Search -> AppTextKey.NavSearchLabel
+        is Route.Record -> AppTextKey.NavTheRecord
+        is Route.CloseDay -> AppTextKey.DayCloseDay
+        is Route.Detail -> AppTextKey.NavThePhotograph
+        is Route.TripCard -> AppTextKey.NavTheTripCard
+        Route.NewTrip -> AppTextKey.NavNewTrip
+        Route.JoinTrip -> AppTextKey.NavJoinTrip
+        Route.Handoff -> AppTextKey.TripTheCodes
+        Route.ManualEntry -> AppTextKey.NavManualEntry
+        Route.DataExport -> AppTextKey.NavDataExport
+        Route.PrivacyPolicy -> AppTextKey.NavPrivacy
+        Route.Terms -> AppTextKey.NavTerms
+        Route.Onboarding -> AppTextKey.NavTheFirstPage
+        Route.Capture -> AppTextKey.NavTheShutter
+        is Route.Frame -> AppTextKey.NavThePhotograph
+    },
+)
 
 /**
  * The bar is hidden where a moment should fill the screen: first run, the
@@ -665,6 +673,7 @@ private fun NoticeBar(
     onAction: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val t = language()
     Column(Modifier.fillMaxWidth().background(paper.raised)) {
         Rule(paper, color = paper.edgeStrong)
         Row(
@@ -686,7 +695,7 @@ private fun NoticeBar(
                 QuietAction(notice.actionLabel, paper, onAction, color = paper.blue)
                 Spacer(Modifier.width(12.dp))
             }
-            QuietAction("close", paper, onDismiss, color = paper.inkFaint)
+            QuietAction(t.text(AppTextKey.NoticeClose), paper, onDismiss, color = paper.inkFaint)
         }
     }
 }

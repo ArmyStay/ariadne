@@ -48,6 +48,9 @@ public fun interface Language {
     ): String = text(if (count == 1) one else many, values)
 
     public companion object {
+        /** Template holes that are always whole numbers where they are filled. */
+        private val Counted = setOf("count", "line", "index", "digit")
+
         /** English only, for tests and for the pages that run before a language exists. */
         public val English: Language = Language { key -> AppCopy.text("en", key) }
 
@@ -64,11 +67,22 @@ public fun interface Language {
 
                     // Preserve values in familiar sentences such as "5 days" and
                     // "3 waiting" while translating the surrounding interface copy.
+                    // A template made only of holes and spaces ("{day} {month} {year}")
+                    // fits any line with two spaces in it, so it never claims one:
+                    // a template must bring a word of its own. Of those that fit,
+                    // the one with the most words of its own wins, and a hole that
+                    // swallows a sentence break is prose, not a value.
                     val placeholder = Regex("\\{([A-Za-z][A-Za-z0-9]*)\\}")
+                    var bestKey: AppTextKey? = null
+                    var bestValues: Array<Pair<String, String>>? = null
+                    var bestLiteral = 0
                     for (key in AppTextKey.entries) {
                         val template = AppCopy.text("en", key)
                         val holes = placeholder.findAll(template).toList()
                         if (holes.isEmpty()) continue
+                        val literalText = placeholder.replace(template, "")
+                        val literal = literalText.length
+                        if (literal <= bestLiteral || literalText.none { it.isLetter() }) continue
                         val pattern = buildString {
                             append('^')
                             var cursor = 0
@@ -81,11 +95,22 @@ public fun interface Language {
                             append('$')
                         }
                         val match = Regex(pattern, RegexOption.IGNORE_CASE).matchEntire(source) ?: continue
-                        val values = holes.mapIndexed { index, hole ->
+                        if ((1..holes.size).any { ". " in match.groupValues[it] }) continue
+                        // A counted hole is a number at every call site; prose that
+                        // merely ends in "days" is not a count of anything.
+                        if (holes.withIndex().any { (index, hole) ->
+                                hole.groupValues[1] in Counted && !match.groupValues[index + 1].all { it.isDigit() }
+                            }
+                        ) {
+                            continue
+                        }
+                        bestKey = key
+                        bestValues = holes.mapIndexed { index, hole ->
                             hole.groupValues[1] to match.groupValues[index + 1]
                         }.toTypedArray()
-                        return fill(AppCopy.text(resolved, key), values)
+                        bestLiteral = literal
                     }
+                    bestKey?.let { key -> return fill(AppCopy.text(resolved, key), bestValues!!) }
 
                     val setupKey = SetupText.entries.firstOrNull {
                         OnboardingCopy.text("en", it).equals(source, ignoreCase = true)
@@ -139,6 +164,12 @@ public fun interface Language {
 
 
 /** The key a stored category is drawn by. A category is data; its label is a word. */
+/** The catalogue key for a payment method's name; the enum's own `label` stays English. */
+public fun paymentMethodKey(method: com.ariadne.model.PaymentMethod): AppTextKey = when (method) {
+    com.ariadne.model.PaymentMethod.CASH -> AppTextKey.PaymentCash
+    com.ariadne.model.PaymentMethod.CARD -> AppTextKey.PaymentCard
+}
+
 public fun categoryKey(category: com.ariadne.model.Category): AppTextKey = when (category) {
     com.ariadne.model.Category.Food -> AppTextKey.CategoryFood
     com.ariadne.model.Category.Transport -> AppTextKey.CategoryTransport
@@ -155,3 +186,20 @@ public fun windowKey(window: StatsWindow): AppTextKey = when (window) {
     StatsWindow.THIRTY_DAYS -> AppTextKey.WindowThirty
     StatsWindow.ALL -> AppTextKey.WindowAll
 }
+
+private val MonthKeys = listOf(
+    AppTextKey.DateJan, AppTextKey.DateFeb, AppTextKey.DateMar, AppTextKey.DateApr,
+    AppTextKey.DateMay, AppTextKey.DateJun, AppTextKey.DateJul, AppTextKey.DateAug,
+    AppTextKey.DateSep, AppTextKey.DateOct, AppTextKey.DateNov, AppTextKey.DateDec,
+)
+
+private val WeekdayKeys = listOf(
+    AppTextKey.DateMon, AppTextKey.DateTue, AppTextKey.DateWed, AppTextKey.DateThu,
+    AppTextKey.DateFri, AppTextKey.DateSat, AppTextKey.DateSun,
+)
+
+/** The key a month's short name is drawn by, `month` being 1 for January. */
+public fun monthKey(month: Int): AppTextKey = MonthKeys[(month - 1).coerceIn(0, 11)]
+
+/** The key a weekday's short name is drawn by, `isoWeekday` being 1 for Monday. */
+public fun weekdayKey(isoWeekday: Int): AppTextKey = WeekdayKeys[(isoWeekday - 1).coerceIn(0, 6)]

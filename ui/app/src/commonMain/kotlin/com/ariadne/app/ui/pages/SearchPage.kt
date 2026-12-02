@@ -30,7 +30,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.humanDate
 import com.ariadne.app.DetailOrigin
 import com.ariadne.design.EmptyState
@@ -60,6 +62,7 @@ import com.ariadne.design.tap
  */
 @Composable
 public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val focus = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -76,8 +79,8 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
     ) {
         Masthead(
             number = "",
-            eyebrow = "The record",
-            title = "Remember a thing",
+            eyebrow = t.text(AppTextKey.RecordTitle),
+            title = t.text(AppTextKey.SearchTitle),
             paper = paper,
         )
 
@@ -86,7 +89,7 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         // The query, set as type rather than as a form field.
         Box(Modifier.fillMaxWidth()) {
             if (state.searchQuery.isEmpty()) {
-                Title("shoes · 1200 · THB · 21 Nov", paper, size = 26.sp, color = paper.inkFaint)
+                Title(t.text(AppTextKey.SearchExampleQuery), paper, size = 26.sp, color = paper.inkFaint)
             }
             BasicTextField(
                 value = state.searchQuery,
@@ -100,7 +103,7 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focus)
-                    .semantics { contentDescription = "Search the record" },
+                    .semantics { contentDescription = t.text(AppTextKey.SearchTheRecord) },
             )
         }
         Spacer(Modifier.height(12.dp))
@@ -114,8 +117,7 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
         when {
             state.searchQuery.isEmpty() -> {
                 Body(
-                    "Type a shop, a price, a currency, or a day. Everything you kept is in here - " +
-                        "including the things you left without an amount. Try ‘taxi receipts from Tuesday’ or ‘meals over ₹1000’. Weekdays mean the most recent occurrence; amount filters use the stated currency.",
+                    t.text(AppTextKey.SearchLede),
                     paper,
                     serif = true,
                     color = paper.inkSoft,
@@ -125,12 +127,12 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                 // Four ways in, each one a real search rather than a caption. An
                 // empty page with one sentence in it reads as unfinished; the
                 // same page with the four ways to start reads as an index.
-                SectionBreak("how you can ask", paper, top = 0.dp)
+                SectionBreak(t.text(AppTextKey.SearchHowToAsk), paper, top = 0.dp)
                 listOf(
-                    Triple(Glyph.Place, "By the shop", "shoes"),
-                    Triple(Glyph.Budget, "By the figure", "1200"),
-                    Triple(Glyph.Ledger, "By the currency", "THB"),
-                    Triple(Glyph.Date, "By the day", "21"),
+                    Triple(Glyph.Place, t.text(AppTextKey.SearchByShop), t.text(AppTextKey.SearchExampleShop)),
+                    Triple(Glyph.Budget, t.text(AppTextKey.SearchByFigure), "1200"),
+                    Triple(Glyph.Ledger, t.text(AppTextKey.SearchByCurrency), "THB"),
+                    Triple(Glyph.Date, t.text(AppTextKey.SearchByDay), "21"),
                 ).forEachIndexed { i, (glyph, label, example) ->
                     Reveal(i, Modifier.fillMaxWidth()) {
                         NavRow(glyph, label, example, paper, onClick = { model.search(example) })
@@ -140,14 +142,13 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
             }
 
             state.searchResults.isEmpty() -> EmptyState(
-                title = "Nothing by that name.",
-                body = "Try a price, the shop, or the day it happened. Search reads what you " +
-                    "typed on the photograph, and what the recogniser read off it.",
+                title = t.text(AppTextKey.SearchNothing),
+                body = t.text(AppTextKey.SearchNothingBody),
                 paper = paper,
             )
 
             else -> {
-                Label("${state.searchResults.size} kept", paper, color = paper.inkFaint)
+                Label(t.count(state.searchResults.size, AppTextKey.SearchKeptOne, AppTextKey.SearchKeptMany), paper, color = paper.inkFaint)
                 Spacer(Modifier.height(16.dp))
                 state.searchResults.forEachIndexed { i, capture ->
                     Reveal(i) {
@@ -172,9 +173,10 @@ public fun SearchPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
 @Composable
 private fun SearchRow(capture: Capture, model: AppModel, paper: Paper, onClick: () -> Unit) {
+    val t = language()
     val title = model.titleOf(capture)
     Row(
-        Modifier.fillMaxWidth().tap("Open this result", onClick = onClick).padding(vertical = 12.dp),
+        Modifier.fillMaxWidth().tap(t.text(AppTextKey.SearchOpenResult), onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(58.dp).aspectRatio(1f).border(Bone.Hairline, paper.edge)) {

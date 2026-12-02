@@ -35,7 +35,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.Route
+import com.ariadne.app.language
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
 import com.ariadne.design.LocalTextTranslation
@@ -55,11 +57,11 @@ import com.ariadne.design.Paper
  * shutter as a docked FAB in the middle slot. The slot is a real empty item, so the
  * FAB sits in space the bar reserved for it and no label is ever underneath it.
  */
-public enum class Tab(public val label: String) {
-    Home("Home"),
-    Timeline("Timeline"),
-    Stats("Stats"),
-    More("More"),
+public enum class Tab(public val key: AppTextKey) {
+    Home(AppTextKey.CapHome),
+    Timeline(AppTextKey.TimelineTitle),
+    Stats(AppTextKey.NavStats),
+    More(AppTextKey.MoreTitle),
 }
 
 /** Read-only geometry for browser pointer checks; never exposes a model action. */
@@ -129,6 +131,7 @@ public fun AriadneBar(
 
         // The one control that is always one tap away, docked inside its paper cradle.
         val haptics = LocalHapticFeedback.current
+        val shutterText = language()
         Box(
             Modifier
                 .align(Alignment.TopCenter)
@@ -148,9 +151,9 @@ public fun AriadneBar(
                     // what make it usable with a screen reader. Only the words change.
                     .semantics {
                         contentDescription = when {
-                            !captureEnabled -> "A closed trip takes no photographs"
-                            waiting > 0 -> "Take a photograph. $waiting waiting to review across this trip"
-                            else -> "Take a photograph"
+                            !captureEnabled -> shutterText.text(AppTextKey.NavClosedTripCamera)
+                            waiting > 0 -> shutterText.text(AppTextKey.NavShutterWaiting, "count" to waiting)
+                            else -> shutterText.text(AppTextKey.NavTakePhoto)
                         }
                     },
                 shape = CircleShape,
@@ -202,7 +205,7 @@ private fun androidx.compose.foundation.layout.RowScope.BarItem(
         },
         label = {
             Label(
-                tab.label,
+                language().text(tab.key),
                 paper,
                 color = if (active) paper.ink else paper.inkSoft,
                 size = 11.sp,
