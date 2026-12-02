@@ -96,6 +96,7 @@ import com.ariadne.design.LocalSurfaceId
 import com.ariadne.design.rememberAccentBudget
 import com.ariadne.design.Motion
 import com.ariadne.design.MotionPreference
+import com.ariadne.design.NightBackdrop
 import com.ariadne.design.Paper
 import com.ariadne.model.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -389,6 +390,9 @@ public val LocalKeyboardUp: androidx.compose.runtime.ProvidableCompositionLocal<
 @Composable
 private fun StartupPage(paper: Paper) {
     Box(Modifier.fillMaxSize().background(paper.bg)) {
+        if (paper.isNight) {
+            NightBackdrop(paper, Modifier.fillMaxSize())
+        }
         // Subtle editorial globe wash at the foot, restrained so the wordmark leads.
         Box(
             Modifier
