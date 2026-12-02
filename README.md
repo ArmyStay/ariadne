@@ -86,7 +86,8 @@ there for pasting. Then *Close the trip* — settle the outstanding frames or sa
 they are unsettled — and the card is sealed. Settings → *Export archive (.zip)* writes the
 whole record, photographs included, and can restore it onto a device.
 
-**11 · Glasses without glasses.** With the debug APK installed:
+**11 · Glasses without glasses.** From a debug build — the mock is gated on `BuildConfig.DEBUG`,
+so the release APK cannot drive it (`./gradlew :app:android:installDebug`):
 
 ```bash
 adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true

@@ -59,6 +59,10 @@ jobs:
           mkdir -p dist
           bash tools/verify-release-apk.sh "${apks[0]}" "${RELEASE_TAG#v}" | tee dist/signing-certificate.txt
           cp "${apks[0]}" "dist/ariadne-${RELEASE_TAG#v}.apk"
+          # The stable name: releases/latest/download/ariadne.apk is what the
+          # download page and every shared link point at, and a versioned-only
+          # asset would 404 the moment the next version is published.
+          cp "${apks[0]}" dist/ariadne.apk
       - name: Build, stamp and verify the installable web distribution
         run: |
           set -euo pipefail
@@ -70,7 +74,10 @@ jobs:
       - name: Create checksums
         run: |
           cd dist
-          sha256sum *.apk *.zip signing-certificate.txt > SHA256SUMS
+          sha256sum ariadne-*.apk *.zip signing-certificate.txt > SHA256SUMS
+          # The alias has the same bytes as the versioned file, and the line
+          # stays in the format `sha256sum -c` reads.
+          echo "$(sha256sum ariadne.apk | cut -d' ' -f1)  ariadne.apk" >> SHA256SUMS
       - name: Create a draft release (never overwrite an existing version)
         env:
           GH_TOKEN: ${{ github.token }}

@@ -54,9 +54,13 @@ in `vercel.json`, and Vercel picks them up because the file sits beside `index.h
 - **Size.** 120 MB is mostly the five bundled ML Kit script models (41.2 MB of Vosk voice
   assets on top). An `arm64-v8a`-only split or an App Bundle cut per device would remove
   most of it; that is a Gradle change, not a page change.
-- **Signing.** `release.yml` produces a debug-key-signed APK. Play Protect may warn about
-  it, and a later release-signed build cannot upgrade over it without an uninstall — which
-  deletes local trips. Export a ZIP first; `docs/RELEASE-AND-RECOVERY.md` has the sequence.
+- **Signing.** `release.yml` produces a maintainer-signed, non-debuggable APK and publishes it
+  as both `ariadne-<version>.apk` and the stable `ariadne.apk` this page links. Play Protect may
+  still warn about a build from outside a store. The 1.0.0 preview was debug-signed, so Android
+  will refuse to update it in place; uninstalling to force the change deletes local trips, so
+  export a ZIP first (`docs/RELEASE-AND-RECOVERY.md`).
+- **The mock-glasses path needs a debug build.** `mock_glasses` is gated on `BuildConfig.DEBUG`,
+  so the release APK cannot drive it; build from source for that walkthrough step.
 - **iOS is not covered.** There is no file to tap; TestFlight or the App Store would need a
   paid account, and the README already says iOS is built from source.
 - **The gate:** `python3 download/verify.py` checks that the page links the latest alias,
