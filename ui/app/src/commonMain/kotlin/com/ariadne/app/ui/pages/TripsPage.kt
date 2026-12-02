@@ -42,6 +42,7 @@ import com.ariadne.model.Trip
 /** Photo-led register, matching the supplied Trips reference without changing the shared dock. */
 @Composable
 public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     var filter by rememberSaveable { mutableStateOf(TripsFilter.ALL.name) }
     val selected = TripsFilter.valueOf(filter)
     val today = state.calendarToday ?: state.today ?: LocalDay.fromEpochDay(0)
@@ -69,34 +70,39 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                             .clip(CircleShape)
                             .background(paper.raised, CircleShape)
                             .border(Bone.Hairline, paper.edge, CircleShape)
-                            .tap("Back from Trips") { model.back() },
+                            .tap(t.text(AppTextKey.TripsBackAction)) { model.back() },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Glyph.Back, paper, size = 20.dp)
                     }
-                    PillButton("+ New trip", paper, filled = false) { model.startNewTrip() }
+                    PillButton(t.text(AppTextKey.TripsNewButton), paper, filled = false) { model.startNewTrip() }
                 }
                 Spacer(Modifier.height(18.dp))
-                Eyebrow("Register", paper)
+                Eyebrow(t.text(AppTextKey.TripsEyebrow), paper)
                 Spacer(Modifier.height(10.dp))
-                Title("Your Trips", paper, italic = true, size = if (wide) 52.sp else 42.sp, lineHeight = if (wide) 56.sp else 46.sp)
+                Title(t.text(AppTextKey.TripsTitle), paper, italic = true, size = if (wide) 52.sp else 42.sp, lineHeight = if (wide) 56.sp else 46.sp)
                 Spacer(Modifier.height(6.dp))
-                Body("Active and settled journeys on this device.", paper, color = paper.inkSoft, size = 14.sp, lineHeight = 20.sp)
+                Body(t.text(AppTextKey.TripsLede), paper, color = paper.inkSoft, size = 14.sp, lineHeight = 20.sp)
                 Spacer(Modifier.height(20.dp))
                 TripsFilters(selected, paper) { filter = it.name }
                 Spacer(Modifier.height(20.dp))
                 if (visible.isEmpty()) {
                     Leaf(paper = paper, inset = 22.dp, radius = Bone.RadiusMedium) {
                         Title(
-                            if (state.trips.isEmpty()) "Your first journey starts here." else "No ${selected.label.lowercase()} trips yet.",
+                            when {
+                                state.trips.isEmpty() -> t.text(AppTextKey.TripsFirstJourney)
+                                selected == TripsFilter.PAST -> t.text(AppTextKey.TripsFilterEmptyPast)
+                                selected == TripsFilter.ONGOING -> t.text(AppTextKey.TripsFilterEmptyOngoing)
+                                else -> t.text(AppTextKey.TripsFilterEmptyAll)
+                            },
                             paper,
                             size = 22.sp,
                             italic = true,
                         )
                         Spacer(Modifier.height(6.dp))
                         Body(
-                            if (selected == TripsFilter.PAST) "Closed journeys are archived here with their settled totals."
-                            else "Give a journey a name and dates. Every receipt and note stays together.",
+                            if (selected == TripsFilter.PAST) t.text(AppTextKey.TripsPastEmpty)
+                            else t.text(AppTextKey.TripsOtherEmpty),
                             paper,
                             color = paper.inkSoft,
                             size = 14.sp,
@@ -104,7 +110,7 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                         )
                         if (selected != TripsFilter.PAST) {
                             Spacer(Modifier.height(18.dp))
-                            Action("Start a trip", paper, { model.startNewTrip() }, accent = true)
+                            Action(t.text(AppTextKey.TripsStartAction), paper, { model.startNewTrip() }, accent = true)
                         }
                     }
                 } else {
@@ -135,9 +141,10 @@ public fun TripsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
 
 @Composable
 private fun TripsFilters(selected: TripsFilter, paper: Paper, choose: (TripsFilter) -> Unit) {
+    val t = language()
     val entries = TripsFilter.entries
     SegmentedControl(
-        options = entries.map { it.label },
+        options = entries.map { t.text(it.key) },
         selectedIndex = entries.indexOf(selected).coerceAtLeast(0),
         paper = paper,
         onSelect = { index -> entries.getOrNull(index)?.let(choose) },
@@ -155,22 +162,28 @@ private fun TripEntry(
     paper: Paper,
     onOpen: () -> Unit,
 ) {
+    val t = language()
     val cardRadius = Bone.RadiusMedium
     val cardInset = 14.dp
     val imageRadius = nestedCornerRadius(cardRadius, cardInset)
     val badgeInset = 6.dp
     val badgeRadius = nestedCornerRadius(imageRadius, badgeInset)
     val shape = RoundedCornerShape(cardRadius)
-    val status = trip.registerStatus(today)
+    val statusKey = trip.registerStatusKey(today)
+    val status = t.text(statusKey)
     val dateDescription = trip.localizedRegisterDates(today)
     val daysDescription = metrics?.days ?: trip.startDate.daysUntil(trip.endDate) + 1
-    val openDaysDescription = metrics?.let { "${it.openDays} open days" } ?: LocalTextTranslation.current("loading open days")
-    val cardDescription = "${trip.displayTitle()}, $dateDescription, ${LocalTextTranslation.current(status)}" +
-        (if (highlighted) ", ${LocalTextTranslation.current("current trip")}" else "") +
-        ", $daysDescription ${LocalTextTranslation.current(if (daysDescription == 1) "day" else "days")}, " +
-        "$openDaysDescription, ${LocalTextTranslation.current("budget")} " +
-        (trip.budgetMinor?.let { Money.ofMinor(it).formatWithSymbol(trip.baseCurrency) } ?: LocalTextTranslation.current("not set"))
-    val badgeText = if (highlighted && !trip.isClosed) "OPEN" else status.uppercase()
+    val openDaysDescription = metrics?.let { t.text(AppTextKey.TripsOpenDaysCount, "count" to it.openDays) }
+        ?: t.text(AppTextKey.TripsLoadingOpenDays)
+    // One sentence for a screen reader: name, dates, status, length, open days, budget.
+    val cardDescription = t.text(AppTextKey.TripsCardDescription,
+        "name" to trip.displayTitle(), "dates" to dateDescription, "status" to status,
+        "current" to if (highlighted) ", " + t.text(AppTextKey.TripsCurrentTrip) else "",
+        "days" to t.text(AppTextKey.DayCount, "count" to daysDescription),
+        "openDays" to openDaysDescription,
+        "budget" to (trip.budgetMinor?.let { Money.ofMinor(it).formatWithSymbol(trip.baseCurrency) }
+            ?: t.text(AppTextKey.TripsNotSet)))
+    val badgeText = if (highlighted && !trip.isClosed) t.text(AppTextKey.Open) else status
     val bgColors = if (highlighted) {
         if (paper.isNight) listOf(paper.blueWash, paper.raised) else listOf(paper.blueWash, paper.raised)
     } else {
@@ -183,7 +196,7 @@ private fun TripEntry(
             .clip(shape)
             .background(Brush.horizontalGradient(bgColors))
             .border(Bone.Hairline, if (highlighted) paper.blueEdge else paper.edge, shape)
-            .tap("Open ${trip.displayTitle()}", onClick = onOpen)
+            .tap(t.text(AppTextKey.OpenName, "name" to trip.displayTitle()), onClick = onOpen)
             .semantics(mergeDescendants = true) {
                 contentDescription = cardDescription
             }
@@ -288,10 +301,10 @@ private fun TripEntry(
                     Spacer(Modifier.height(3.dp))
                     val daysCount = metrics?.days ?: (trip.startDate.daysUntil(trip.endDate) + 1)
                     val budgetSummary = trip.budgetMinor?.let {
-                        " · Budget ${Money.ofMinor(it).formatWithSymbol(trip.baseCurrency)}"
+                        " · " + t.text(AppTextKey.TripsBudgetAmount, "amount" to Money.ofMinor(it).formatWithSymbol(trip.baseCurrency))
                     }.orEmpty()
                     Body(
-                        "${trip.localizedRegisterDates(today)} · $daysCount days$budgetSummary",
+                        "${trip.localizedRegisterDates(today)} · ${t.text(AppTextKey.DayCount, "count" to daysCount)}$budgetSummary",
                         paper,
                         color = paper.inkSoft,
                         size = 12.sp,
@@ -307,25 +320,27 @@ private fun TripEntry(
 
 @Composable
 private fun TripMetrics(trip: Trip, metrics: TripRegisterMetrics?, paper: Paper, stacked: Boolean) {
+    val t = language()
     Spacer(Modifier.height(12.dp))
     Rule(paper, color = paper.ink.copy(alpha = 0.10f))
     Spacer(Modifier.height(10.dp))
     val days = (metrics?.days ?: (trip.startDate.daysUntil(trip.endDate) + 1)).toString()
     val open = metrics?.openDays?.toString() ?: "—"
     val budget = trip.budgetMinor?.let { Money.ofMinor(it).format(trip.baseCurrency) } ?: "—"
+    val budgetLabel = t.text(AppTextKey.TripsBudgetCurrency, "currency" to trip.baseCurrency.code)
     if (stacked) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TripMetric(days, "Days", paper)
-            TripMetric(open, "Open days", paper)
-            TripMetric(budget, "Budget · ${trip.baseCurrency.code}", paper)
+            TripMetric(days, t.text(AppTextKey.Days), paper)
+            TripMetric(open, t.text(AppTextKey.TripsOpenDays), paper)
+            TripMetric(budget, budgetLabel, paper)
         }
     } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(0.75f)) { TripMetric(days, "Days", paper) }
+            Column(Modifier.weight(0.75f)) { TripMetric(days, t.text(AppTextKey.Days), paper) }
             Box(Modifier.width(0.5.dp).height(30.dp).background(paper.ink.copy(alpha = 0.10f)))
-            Column(Modifier.weight(0.75f)) { TripMetric(open, "Open", paper) }
+            Column(Modifier.weight(0.75f)) { TripMetric(open, t.text(AppTextKey.TripsOpenDays), paper) }
             Box(Modifier.width(0.5.dp).height(30.dp).background(paper.ink.copy(alpha = 0.10f)))
-            Column(Modifier.weight(1.8f)) { TripMetric(budget, "Budget · ${trip.baseCurrency.code}", paper) }
+            Column(Modifier.weight(1.8f)) { TripMetric(budget, budgetLabel, paper) }
         }
     }
 }

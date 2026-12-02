@@ -29,7 +29,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.Route
 import com.ariadne.app.displayTitle
 import com.ariadne.design.Action
@@ -67,6 +69,7 @@ import com.ariadne.model.elapsedDays
  */
 @Composable
 public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val trip = state.trip
     val currency = trip?.baseCurrency ?: com.ariadne.model.CurrencyCode.of(state.homeCurrency)
     var text by rememberSaveable(trip?.id) {
@@ -85,20 +88,19 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                 .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(paper = paper, description = "Back from the budget", onClick = { model.back() })
+                BackButton(paper = paper, description = t.text(AppTextKey.BudgetBack), onClick = { model.back() })
                 Spacer(Modifier.weight(1f))
             }
             Spacer(Modifier.height(18.dp))
             val budgetSet = trip?.budgetMinor.let { it != null && it > 0L }
             PageTitle(
-                if (budgetSet) "Change the budget" else "Set a budget",
+                if (budgetSet) t.text(AppTextKey.BudgetChange) else t.text(AppTextKey.BudgetSet),
                 paper,
                 size = if (wide) 46.sp else 36.sp,
             )
             Spacer(Modifier.height(8.dp))
             Body(
-                "A fence, not a lock. Ariadne never refuses an expense because of it; " +
-                    "it shows you where the trip stands against it and lets you decide.",
+                t.text(AppTextKey.BudgetLede),
                 paper,
                 color = paper.inkSoft,
                 size = 14.sp,
@@ -107,9 +109,9 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
             if (trip == null) {
                 Spacer(Modifier.height(24.dp))
-                Body("There is no trip to budget for yet.", paper, color = paper.inkSoft, size = 14.sp)
+                Body(t.text(AppTextKey.BudgetNoTrip), paper, color = paper.inkSoft, size = 14.sp)
                 Spacer(Modifier.height(18.dp))
-                Action("Open the register", paper, { model.go(Route.Trips) }, accent = true)
+                Action(t.text(AppTextKey.BudgetOpenRegister), paper, { model.go(Route.Trips) }, accent = true)
                 return@Column
             }
 
@@ -117,11 +119,11 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
             Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
                 RowTitle(trip.displayTitle(), paper, size = 18.sp)
                 Spacer(Modifier.height(2.dp))
-                Body("In ${currency.code}", paper, color = paper.inkSoft, size = 12.sp)
+                Body(t.text(AppTextKey.BudgetIn, "code" to currency.code), paper, color = paper.inkSoft, size = 12.sp)
                 Spacer(Modifier.height(14.dp))
                 Rule(paper, color = paper.edge)
                 Spacer(Modifier.height(14.dp))
-                RowTitle("The fence, in ${currency.code}", paper, size = 13.sp, color = paper.inkSoft)
+                RowTitle(t.text(AppTextKey.BudgetTheFenceIn, "code" to currency.code), paper, size = 13.sp, color = paper.inkSoft)
                 Spacer(Modifier.height(6.dp))
                 androidx.compose.foundation.text.BasicTextField(
                     value = text,
@@ -139,12 +141,12 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = "The budget, in ${currency.code}" },
+                        .semantics { contentDescription = t.text(AppTextKey.BudgetTheBudgetIn, "code" to currency.code) },
                 )
                 if (!trip.isClosed) {
                     Spacer(Modifier.height(8.dp))
                     Body(
-                        "A fence can be set at any point in a trip; it does not have to be there on the first day.",
+                        t.text(AppTextKey.BudgetAnyPoint),
                         paper,
                         color = paper.inkFaint,
                         size = 12.sp,
@@ -153,8 +155,7 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                 }
                 Spacer(Modifier.height(10.dp))
                 Body(
-                    "Leave it blank for no fence. A trip without one is still a trip — " +
-                        "it just stops comparing itself to a line you never drew.",
+                    t.text(AppTextKey.BudgetLeaveBlank),
                     paper,
                     color = paper.inkFaint,
                     size = 12.sp,
@@ -164,16 +165,16 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
             if (!trip.isClosed) {
                 Spacer(Modifier.height(20.dp))
-                Action("Save the budget", paper, {
+                Action(t.text(AppTextKey.BudgetSave), paper, {
                     model.editTripBudget(text)
                     model.back()
                 }, accent = true)
                 Spacer(Modifier.height(10.dp))
-                OutlineAction("Cancel", paper, { model.back() })
+                OutlineAction(t.text(AppTextKey.LabelCancel), paper, { model.back() })
             } else {
                 Spacer(Modifier.height(16.dp))
                 Body(
-                    "This trip is closed, so its fence is fixed with the rest of the record.",
+                    t.text(AppTextKey.BudgetClosed),
                     paper,
                     color = paper.inkFaint,
                     size = 12.sp,
@@ -183,7 +184,7 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
             // What the fence does *not* change: the same arithmetic the pages use.
             Spacer(Modifier.height(28.dp))
-            MarkHead("While you are here", paper, topGap = 4.dp)
+            MarkHead(t.text(AppTextKey.BudgetWhileHere), paper, topGap = 4.dp)
             val scope = PaceScope.Trip(trip.startDate, trip.endDate)
             val today = state.today ?: trip.startDate
             Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
@@ -193,11 +194,10 @@ public fun BudgetPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        RowTitle("Daily pace", paper, size = 17.sp)
+                        RowTitle(t.text(AppTextKey.BudgetDailyPace), paper, size = 17.sp)
                         Spacer(Modifier.height(2.dp))
                         Body(
-                            "Spent so far, over the ${elapsedDays(scope, today)} " +
-                                "${if (elapsedDays(scope, today) == 1) "day" else "days"} this trip has run.",
+                            t.count(elapsedDays(scope, today), AppTextKey.BudgetPaceOne, AppTextKey.BudgetPaceMany),
                             paper,
                             color = paper.inkSoft,
                             size = 12.sp,

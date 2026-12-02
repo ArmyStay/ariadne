@@ -19,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.Route
 import com.ariadne.design.Action
 import com.ariadne.design.Body
@@ -56,6 +58,7 @@ public fun CloseDayPage(
     paper: Paper,
     wide: Boolean,
 ) {
+    val t = language()
     if (state.reconcilePreview != null) {
         BatchReconciliationPage(state.reconcilePreview, model, paper, wide)
         return
@@ -77,10 +80,10 @@ public fun CloseDayPage(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Title("Close day", paper, size = if (wide) 40.sp else 30.sp, italic = true)
+                Title(t.text(AppTextKey.DayCloseDay), paper, size = if (wide) 40.sp else 30.sp, italic = true)
                 Spacer(Modifier.height(4.dp))
                 Label(
-                    day?.let { spokenDay(it.iso) } ?: "today",
+                    day?.localizedShortDate() ?: t.text(AppTextKey.RailToday),
                     paper,
                     color = paper.inkFaint,
                     size = 10.sp,
@@ -88,7 +91,7 @@ public fun CloseDayPage(
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Label("spent", paper, color = paper.inkFaint, size = 9.sp, tracking = 0.6.sp)
+                Label(t.text(AppTextKey.TripSpent), paper, color = paper.inkFaint, size = 9.sp, tracking = 0.6.sp)
                 Spacer(Modifier.height(3.dp))
                 Numeral(
                     Money.ofMinor(state.dayTotalMinor).formatWithSymbol(CurrencyCode.of(state.dayCurrency)),
@@ -98,7 +101,7 @@ public fun CloseDayPage(
             }
         }
 
-        if (state.trip?.isClosed == false) QuietAction("Reconcile day · preview all frames", paper, { model.previewDayReconciliation() })
+        if (state.trip?.isClosed == false) QuietAction(t.text(AppTextKey.DayReconcilePreview), paper, { model.previewDayReconciliation() })
         Spacer(Modifier.height(20.dp))
 
         if (capture == null) {
@@ -120,16 +123,16 @@ public fun CloseDayPage(
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Label(
-                            "plate ${state.stackIndex + 1} of ${state.stack.size}",
+                            t.text(AppTextKey.DayPlateOf, "index" to (state.stackIndex + 1), "count" to state.stack.size),
                             paper,
                             color = paper.inkFaint,
                             size = 9.sp,
                             tracking = 1.4.sp,
                         )
                         Spacer(Modifier.weight(1f))
-                        QuietAction("Earlier", paper, { model.previous() }, color = paper.inkFaint)
+                        QuietAction(t.text(AppTextKey.DayEarlier), paper, { model.previous() }, color = paper.inkFaint)
                         Spacer(Modifier.width(16.dp))
-                        QuietAction("Later", paper, { model.next() }, color = paper.inkFaint)
+                        QuietAction(t.text(AppTextKey.DayLater), paper, { model.next() }, color = paper.inkFaint)
                     }
                 }
                 Column(Modifier.weight(1f)) {
@@ -214,6 +217,7 @@ private fun Triage(
 /** Merchant, currency and the claim about where the figure came from. */
 @Composable
 private fun Header(state: AppUiState, model: AppModel, paper: Paper, capture: Capture) {
+    val t = language()
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
@@ -221,9 +225,9 @@ private fun Header(state: AppUiState, model: AppModel, paper: Paper, capture: Ca
                 Spacer(Modifier.height(6.dp))
                 Label(
                     when {
-                        capture.markedNoAmount -> "kept without an amount"
-                        capture.amountMinor == null -> "nothing read — type it, or leave it"
-                        else -> "read from the photograph"
+                        capture.markedNoAmount -> t.text(AppTextKey.DayKeptNoAmount)
+                        capture.amountMinor == null -> t.text(AppTextKey.DayNothingRead)
+                        else -> t.text(AppTextKey.DayReadFromPhoto)
                     },
                     paper,
                     color = paper.inkFaint,
@@ -234,7 +238,7 @@ private fun Header(state: AppUiState, model: AppModel, paper: Paper, capture: Ca
                 Spacer(Modifier.height(6.dp))
                 // Opens the full sheet for this one photograph: currency, category,
                 // a note. The ritual still ends in two taps if you never come here.
-                QuietAction("Edit", paper, { model.openDetail(capture.id) }, color = paper.inkSoft)
+                QuietAction(t.text(AppTextKey.SettingsEdit), paper, { model.openDetail(capture.id) }, color = paper.inkSoft)
             }
         }
 
@@ -244,8 +248,9 @@ private fun Header(state: AppUiState, model: AppModel, paper: Paper, capture: Ca
 /** The amount: the largest thing on the page, monospace, tabular. */
 @Composable
 private fun Amount(amountInput: String, dayCurrency: String, paper: Paper) {
+    val t = language()
     Column(Modifier.fillMaxWidth()) {
-        Label("Amount", paper, color = paper.inkSoft)
+        Label(t.text(AppTextKey.AddAmount), paper, color = paper.inkSoft)
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Numeral(
@@ -278,6 +283,7 @@ private fun Decisions(
     wide: Boolean,
     typed: String = "",
 ) {
+    val t = language()
     // A picked alternative is still a draft; bulk-save must not silently use the old OCR winner.
     val readyCount = if (state.amountInputCurrency != null) 0 else state.stack.count { model.isReadyToConfirm(it) }
     val extractedAmount = state.current
@@ -289,7 +295,7 @@ private fun Decisions(
     Column(Modifier.fillMaxWidth()) {
         if (extractedAmount != null) {
             Body(
-                "Is it $extractedAmount?",
+                t.text(AppTextKey.DayIsItAmount, "amount" to extractedAmount),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
@@ -299,22 +305,22 @@ private fun Decisions(
         }
         if (wide) {
             if (extractedAmount != null) {
-                Action("Yes, save it", paper, { model.confirmCurrent() }, accent = true)
+                Action(t.text(AppTextKey.DayYesSaveIt), paper, { model.confirmCurrent() }, accent = true)
                 Spacer(Modifier.height(8.dp))
-                OutlineAction("No, let me enter it", paper, { model.rejectCurrentExtractedAmount() })
+                OutlineAction(t.text(AppTextKey.DayNoLetMeEnter), paper, { model.rejectCurrentExtractedAmount() })
             } else {
-                Action("Confirm", paper, { model.confirmCurrent() }, accent = true)
+                Action(t.text(AppTextKey.DayConfirm), paper, { model.confirmCurrent() }, accent = true)
             }
             if (readyCount > 1) {
                 Spacer(Modifier.height(8.dp))
                 OutlineAction(
-                    "Confirm $readyCount ready",
+                    t.text(AppTextKey.DayConfirmReady, "count" to readyCount),
                     paper,
                     { model.confirmReadyInStack() },
                 )
                 Spacer(Modifier.height(4.dp))
                 Body(
-                    "Keeps every photograph that already has an amount; the rest stay in the stack.",
+                    t.text(AppTextKey.DayConfirmReadyNote),
                     paper,
                     color = paper.inkFaint,
                     size = 11.sp,
@@ -323,18 +329,14 @@ private fun Decisions(
             }
             Spacer(Modifier.height(6.dp))
             QuietAction(
-                if (state.current?.amountMinor == null && typed.isEmpty()) {
-                    "Keep it without an amount"
-                } else {
-                    "No amount"
-                },
+                t.text(if (state.current?.amountMinor == null && typed.isEmpty()) AppTextKey.DayKeepWithoutAmount else AppTextKey.DayNoAmount),
                 paper,
                 { model.confirmCurrent(noAmount = true) },
             )
             if (state.stack.size > 1) {
                 Spacer(Modifier.height(6.dp))
                 OutlineAction(
-                    "Confirm rest as no amount",
+                    t.text(AppTextKey.DayConfirmRestNoAmount),
                     paper,
                     { model.confirmRestAsNoAmount() },
                 )
@@ -346,13 +348,13 @@ private fun Decisions(
             // leave, not a second decision competing with the first — so it is a
             // hairline bar, and the caption under it says what it costs you.
             OutlineAction(
-                "Close the day",
+                t.text(AppTextKey.DayCloseTheDay),
                 paper,
                 { model.closeDay((state.route as? Route.CloseDay)?.day) },
             )
             Spacer(Modifier.height(9.dp))
             Body(
-                "Closing files the day. Any card can still be edited from the record.",
+                t.text(AppTextKey.DayClosingNote),
                 paper,
                 color = paper.inkFaint,
                 size = 11.sp,
@@ -361,7 +363,7 @@ private fun Decisions(
         } else {
             if (readyCount > 1) {
                 OutlineAction(
-                    "Confirm $readyCount ready",
+                    t.text(AppTextKey.DayConfirmReady, "count" to readyCount),
                     paper,
                     { model.confirmReadyInStack() },
                 )
@@ -371,18 +373,18 @@ private fun Decisions(
             // text and clip at 200%, and the phone is where 200% actually happens:
             // the blue decision comes first, the way out of it under it.
             if (extractedAmount != null) {
-                Action("Yes, save", paper, { model.confirmCurrent() }, accent = true)
+                Action(t.text(AppTextKey.DayYesSave), paper, { model.confirmCurrent() }, accent = true)
                 Spacer(Modifier.height(8.dp))
                 OutlineAction(
-                    "No, enter it",
+                    t.text(AppTextKey.DayNoEnterIt),
                     paper,
                     { model.rejectCurrentExtractedAmount() },
                 )
             } else {
-                Action("Confirm", paper, { model.confirmCurrent() }, accent = true)
+                Action(t.text(AppTextKey.DayConfirm), paper, { model.confirmCurrent() }, accent = true)
                 Spacer(Modifier.height(8.dp))
                 OutlineAction(
-                    "No amount",
+                    t.text(AppTextKey.DayNoAmount),
                     paper,
                     { model.confirmCurrent(noAmount = true) },
                 )
@@ -390,7 +392,7 @@ private fun Decisions(
             if (state.stack.size > 1) {
                 Spacer(Modifier.height(8.dp))
                 OutlineAction(
-                    "Confirm rest as no amount",
+                    t.text(AppTextKey.DayConfirmRestNoAmount),
                     paper,
                     { model.confirmRestAsNoAmount() },
                 )
@@ -401,13 +403,13 @@ private fun Decisions(
             // reflows is better than a footer that truncates.
             Column(Modifier.fillMaxWidth()) {
                 QuietAction(
-                    "${state.stackIndex + 1} of ${state.stack.size}",
+                    t.text(AppTextKey.TripOf, "part" to (state.stackIndex + 1), "whole" to state.stack.size),
                     paper,
                     { model.previous() },
                     color = paper.inkFaint,
                 )
                 QuietAction(
-                    if (state.remaining > 1) "Next photograph" else "Close the day",
+                    t.text(if (state.remaining > 1) AppTextKey.DayNextPhotograph else AppTextKey.DayCloseTheDay),
                     paper,
                     {
                         if (state.remaining > 1) {
@@ -443,11 +445,12 @@ private fun DaySummaryPanel(
     day: com.ariadne.model.LocalDay?,
     closedTrip: Boolean,
 ) {
+    val t = language()
     val summary = DaySummary.of(state.dayCaptures)
     val currency = CurrencyCode.of(state.dayCurrency)
     Column(Modifier.fillMaxWidth().padding(top = 26.dp)) {
         Title(
-            if (summary.pending == 0) "Nothing left to settle" else "${summary.pending} left to settle",
+            if (summary.pending == 0) t.text(AppTextKey.DayNothingLeftToSettle) else t.text(AppTextKey.DayLeftToSettle, "count" to summary.pending),
             paper,
             size = 26.sp,
             italic = true,
@@ -465,7 +468,7 @@ private fun DaySummaryPanel(
             )
             Spacer(Modifier.width(10.dp))
             Label(
-                "on ${spokenDay(day?.iso.orEmpty())}",
+                t.text(AppTextKey.DayOn, "date" to day?.localizedShortDate()?.orEmpty()),
                 paper,
                 color = paper.inkFaint,
                 size = 10.sp,
@@ -477,29 +480,29 @@ private fun DaySummaryPanel(
 
         Spacer(Modifier.height(14.dp))
         Rule(paper)
-        SummaryRow("photographs", "${summary.total}", paper)
+        SummaryRow(t.text(AppTextKey.DayPhotographs), "${summary.total}", paper)
         Rule(paper)
-        SummaryRow("confirmed", "${summary.confirmed + summary.inRecord}", paper)
+        SummaryRow(t.text(AppTextKey.DayConfirmed), "${summary.confirmed + summary.inRecord}", paper)
         Rule(paper)
-        SummaryRow("no amount", "${summary.noAmount}", paper)
+        SummaryRow(t.text(AppTextKey.DayNoAmount), "${summary.noAmount}", paper)
         Rule(paper)
-        SummaryRow("still open", "${summary.pending}", paper)
+        SummaryRow(t.text(AppTextKey.DayStillOpen), "${summary.pending}", paper)
         Rule(paper)
 
         Spacer(Modifier.height(22.dp))
         if (closedTrip) {
             Body(
-                "This trip is closed, so there is no day left to file.",
+                t.text(AppTextKey.DayTripClosedNoDay),
                 paper,
                 color = paper.inkFaint,
                 size = 12.sp,
             )
             Spacer(Modifier.height(12.dp))
-            QuietAction("Back to the day", paper, { model.openRecord(day) })
+            QuietAction(t.text(AppTextKey.DayBackToDay), paper, { model.openRecord(day) })
         } else {
-            Action("Close the day", paper, { model.closeDay(day) }, accent = true)
+            Action(t.text(AppTextKey.DayCloseTheDay), paper, { model.closeDay(day) }, accent = true)
             Spacer(Modifier.height(10.dp))
-            QuietAction("Back to the day", paper, { model.openRecord(day) })
+            QuietAction(t.text(AppTextKey.DayBackToDay), paper, { model.openRecord(day) })
         }
         // The bar is hidden on this page, so the last action needs its own room
         // rather than a spacer sized for a bar that is not there.

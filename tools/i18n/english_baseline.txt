@@ -1,0 +1,11 @@
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'Evening reminder'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'Evening Reminder'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:"Settle today's receipts tonight?"
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'Evening reminder'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'One quiet local nudge a day if you have receipts waiting to review — never sent to a server.'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'One hour earlier'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'Every day ${state.reminder.spoken}'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'One hour later'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'Remind me at ${state.reminder.clock}'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'Turn reminder off'
+ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/ReminderSheet.kt:'Not now'

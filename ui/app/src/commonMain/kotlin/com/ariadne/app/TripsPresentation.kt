@@ -3,21 +3,29 @@ package com.ariadne.app
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Trip
 
-public enum class TripsFilter(public val label: String) {
-    ALL("All Trips"), ONGOING("Ongoing"), PAST("Past")
+/** A register tab. The label is a key, not a word: the page draws it in its own language. */
+public enum class TripsFilter(public val key: AppTextKey) {
+    ALL(AppTextKey.AllTrips), ONGOING(AppTextKey.TripsOngoing), PAST(AppTextKey.TripsPast)
 }
+
+/** The English a filter tab is named by, for the domain tests. */
+public val TripsFilter.label: String get() = AppCopy.text("en", key)
 
 public data class TripRegisterMetrics(public val days: Int, public val openDays: Int)
 
 public fun Trip.isPast(today: LocalDay): Boolean = isClosed || endDate < today
 
-public fun Trip.registerStatus(today: LocalDay): String = when {
-    isClosed -> "Closed"
-    phase == com.ariadne.model.TripPhase.CLOSING -> "Closing"
-    isPast(today) -> "Past"
-    startDate > today -> "Upcoming"
-    else -> "Ongoing"
+/** The status a register card is badged with, as the key the page translates. */
+public fun Trip.registerStatusKey(today: LocalDay): AppTextKey = when {
+    isClosed -> AppTextKey.Closed
+    phase == com.ariadne.model.TripPhase.CLOSING -> AppTextKey.TripsStatusClosing
+    isPast(today) -> AppTextKey.TripsPast
+    startDate > today -> AppTextKey.Upcoming
+    else -> AppTextKey.TripsOngoing
 }
+
+/** The status in English, for the domain tests; the pages draw [registerStatusKey]. */
+public fun Trip.registerStatus(today: LocalDay): String = AppCopy.text("en", registerStatusKey(today))
 
 /** Assign before filtering/highlighting, so choosing a tab or another active trip cannot change covers. */
 public fun tripCoverSlots(trips: List<Trip>): Map<String, Int> = trips

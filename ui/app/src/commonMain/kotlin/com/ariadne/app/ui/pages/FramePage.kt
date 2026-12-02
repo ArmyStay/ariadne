@@ -34,7 +34,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.Route
 import com.ariadne.design.Action
 import com.ariadne.design.Body
@@ -84,6 +86,7 @@ public fun FramePage(
     wide: Boolean,
     captureId: String,
 ) {
+    val t = language()
     val capture = state.dayCapturesAll.values.flatten().firstOrNull { it.id == captureId }
         ?: state.detail?.takeIf { it.id == captureId }
         ?: state.stack.firstOrNull { it.id == captureId }
@@ -92,9 +95,9 @@ public fun FramePage(
         // A route can outlive its row (the photograph was deleted from another
         // page). Say so plainly and give the way out; never a blank screen.
         Column(Modifier.fillMaxSize().background(paper.bg).padding(Bone.Margin)) {
-            Title("That photograph is not here any more.", paper, size = 24.sp, italic = true)
+            Title(t.text(AppTextKey.FrameNotHere), paper, size = 24.sp, italic = true)
             Spacer(Modifier.height(16.dp))
-            Action("Back to today", paper, { model.go(Route.Home) }, accent = true)
+            Action(t.text(AppTextKey.FrameBackToToday), paper, { model.go(Route.Home) }, accent = true)
         }
         return
     }
@@ -107,18 +110,18 @@ public fun FramePage(
         ?.let { Money.ofMinor(it).formatWithSymbol(capture.currency ?: CurrencyCode.of("INR")) }
 
     val headline = when {
-        found != null -> "Found $found."
-        status == EntryStatus.Confirmed -> "Confirmed."
-        status == EntryStatus.NoAmount -> "Kept without an amount."
-        status == EntryStatus.InRecord -> "In the record."
-        else -> "No amount is needed now."
+        found != null -> t.text(AppTextKey.FrameFound, "amount" to found)
+        status == EntryStatus.Confirmed -> t.text(AppTextKey.FrameConfirmed)
+        status == EntryStatus.NoAmount -> t.text(AppTextKey.FrameKeptNoAmount)
+        status == EntryStatus.InRecord -> t.text(AppTextKey.FrameInRecord)
+        else -> t.text(AppTextKey.FrameNoAmountNeeded)
     }
     val subline = when {
-        found != null -> "Confirm it at Close Day."
-        status == EntryStatus.Confirmed -> "It is already counted."
-        status == EntryStatus.NoAmount -> "It stays in the record as it is."
-        status == EntryStatus.InRecord -> "The day it belongs to is closed."
-        else -> "You can finish it at Close Day."
+        found != null -> t.text(AppTextKey.FrameConfirmAtCloseDay)
+        status == EntryStatus.Confirmed -> t.text(AppTextKey.FrameAlreadyCounted)
+        status == EntryStatus.NoAmount -> t.text(AppTextKey.FrameStaysAsIs)
+        status == EntryStatus.InRecord -> t.text(AppTextKey.FrameDayClosed)
+        else -> t.text(AppTextKey.FrameFinishAtCloseDay)
     }
 
     // The amount, said out loud. Offered only where the platform has a recogniser and
@@ -307,9 +310,10 @@ private fun PhotoCard(
     modifier: Modifier = Modifier,
     photoHeight: Dp? = null,
 ) {
+    val t = language()
     ReceiptCard(paper, modifier) {
         ReceiptHeadLine(
-            left = "Receipt",
+            left = t.text(AppTextKey.FrameReceipt),
             paper = paper,
             right = model.clockTimeOf(capture.createdAt),
         )
@@ -333,6 +337,7 @@ private fun PhotoCard(
 /** What was kept, what is still owed, and where it is owed. */
 @Composable
 private fun SheetReadout(headline: String, subline: String, paper: Paper) {
+    val t = language()
     // A compact status module, visually separate from the photograph and the
     // decisions below. The inset rail makes the reassurance feel like a receipt
     // annotation rather than another headline competing with the image.
@@ -355,7 +360,7 @@ private fun SheetReadout(headline: String, subline: String, paper: Paper) {
         )
         Spacer(Modifier.width(13.dp))
         Column {
-            Label("PHOTOGRAPH KEPT", paper, color = paper.inkGhost, size = 8.sp, tracking = 1.1.sp)
+            Label(t.text(AppTextKey.FramePhotographKept), paper, color = paper.inkGhost, size = 8.sp, tracking = 1.1.sp)
             Spacer(Modifier.height(4.dp))
             Title(headline, paper, size = 20.sp, lineHeight = 25.sp)
             Spacer(Modifier.height(2.dp))
@@ -385,15 +390,16 @@ private fun SheetActions(
     onEditAmount: () -> Unit,
     voiceAvailable: Boolean,
 ) {
+    val t = language()
     Action(
-        if (status.isResolved) "Done" else "Keep for later",
+        if (status.isResolved) t.text(AppTextKey.LabelDone) else t.text(AppTextKey.FrameKeepForLater),
         paper,
         onKeep,
         fill = false,
         corner = 14.dp,
     )
     Spacer(Modifier.height(10.dp))
-    QuietAction("Open the full editor", paper, onOpen, color = paper.inkSoft)
+    QuietAction(t.text(AppTextKey.FrameOpenEditor), paper, onOpen, color = paper.inkSoft)
     if (pendingAmount != null) {
         Spacer(Modifier.height(12.dp))
         VoicePriceReview(pendingAmount, paper, onConfirmAmount, onEditAmount)
@@ -428,6 +434,7 @@ private fun VoicePriceReview(
     onConfirm: () -> Unit,
     onEdit: () -> Unit,
 ) {
+    val t = language()
     val code = amount.currency ?: CurrencyCode.of("INR")
     val outerRadius = 18.dp
     val inset = 14.dp
@@ -439,16 +446,16 @@ private fun VoicePriceReview(
             .border(Bone.Hairline, paper.blueEdge, shape)
             .padding(inset),
     ) {
-        Label("PRICE HEARD", paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
+        Label(t.text(AppTextKey.FramePriceHeard), paper, color = paper.blue, size = 8.5.sp, tracking = 1.4.sp)
         Spacer(Modifier.height(4.dp))
         Title(Money.ofMinor(amount.minor).formatWithSymbol(code), paper, size = 25.sp)
         Spacer(Modifier.height(3.dp))
-        Body("Is this the amount on the receipt? Nothing is saved until you confirm.",
+        Body(t.text(AppTextKey.FrameIsThisTheAmount),
             paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         Spacer(Modifier.height(10.dp))
-        Action("Yes, use this price", paper, onConfirm, accent = true, corner = nestedCornerRadius(outerRadius, inset))
+        Action(t.text(AppTextKey.FrameUseThisPrice), paper, onConfirm, accent = true, corner = nestedCornerRadius(outerRadius, inset))
         Spacer(Modifier.height(4.dp))
-        QuietAction("No — edit it", paper, onEdit, color = paper.inkSoft)
+        QuietAction(t.text(AppTextKey.FrameNoEditIt), paper, onEdit, color = paper.inkSoft)
     }
 }
 
@@ -457,11 +464,12 @@ private fun VoicePriceReview(
 /** The way back out of the sheet, drawn rather than lettered. */
 @Composable
 private fun SheetBack(paper: Paper, onClick: () -> Unit) {
+    val t = language()
     Box(
         Modifier
             .size(44.dp)
-            .semantics { contentDescription = "Back" }
-            .tap("Go back one page") { onClick() },
+            .semantics { contentDescription = t.text(AppTextKey.Back) }
+            .tap(t.text(AppTextKey.FrameGoBackOnePage)) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(15.dp)) {

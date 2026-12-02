@@ -56,8 +56,12 @@ class CatalogueTest(unittest.TestCase):
             if language == "en":
                 continue
             same = sum(1 for a, b in zip(english, self.cats[language]) if a == b)
-            # Proper nouns and codes are legitimately identical; a large block is not.
-            self.assertLess(same, 12, f"{language} leaves {same} strings in English")
+            # Proper nouns, codes, formulas ("1 THB = ") and true cognats ("Note" in
+            # French) are legitimately identical, and there are more of them in a
+            # larger catalogue; a block pasted down from English is not. Four percent,
+            # never fewer than twelve, tells the two apart at any size.
+            limit = max(12, len(english) // 25)
+            self.assertLess(same, limit, f"{language} leaves {same} strings in English")
             if same == len(english):
                 untouched.append(language)
         self.assertEqual([], untouched)

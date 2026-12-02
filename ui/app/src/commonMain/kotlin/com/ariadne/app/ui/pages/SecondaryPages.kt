@@ -70,7 +70,6 @@ import com.ariadne.design.Icon
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
 import com.ariadne.design.LocalContainerInnerRadius
-import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.Masthead
 import com.ariadne.design.OutlineAction
 import com.ariadne.design.Page
@@ -90,7 +89,7 @@ public val LocalDataArchiveExporter = staticCompositionLocalOf<DataArchiveExport
 /** These cards only restyle the existing More destinations; no new navigation state. */
 @Composable
 private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: Paper, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).tap(LocalTextTranslation.current(title), onClick = onClick)
+    Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).tap(title, onClick = onClick)
         .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(44.dp).background(paper.blueWash, CircleShape), contentAlignment = Alignment.Center) {
@@ -121,6 +120,7 @@ private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
 
 @Composable
 public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     Page(paper, wide, backdrop = {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(paper.blueWash.copy(alpha = 0.48f), paper.bg)))) {
             TravelGlobeArtwork(Modifier.align(Alignment.TopEnd).offset(x = 80.dp, y = (-80).dp)
@@ -132,17 +132,17 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 .padding(bottom = Bone.DockClearance),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            com.ariadne.design.Eyebrow("More", paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
+            com.ariadne.design.Eyebrow(t.text(AppTextKey.MoreTitle), paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
                 Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
                     .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
-                    .tap("Open settings and profile") { model.go(Route.Preferences) }, contentAlignment = Alignment.Center) {
+                    .tap(t.text(AppTextKey.MoreOpenSettings)) { model.go(Route.Preferences) }, contentAlignment = Alignment.Center) {
                     Icon(Glyph.Gear, paper, size = 22.dp, color = paper.blue)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Title("More", paper, italic = true, size = if (wide) 64.sp else 56.sp, lineHeight = 64.sp)
+            Title(t.text(AppTextKey.MoreTitle), paper, italic = true, size = if (wide) 64.sp else 56.sp, lineHeight = 64.sp)
             Spacer(Modifier.height(7.dp))
-            Body("Your journey, preferences, and more.", paper,
+            Body(t.text(AppTextKey.MoreJourneyPrefs), paper,
                 color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(32.dp))
             MoreContextStrip(state, paper) {
@@ -154,19 +154,20 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 }
             }
             Spacer(Modifier.height(28.dp))
-            MoreSection("Quick Access", paper, "Jump right in")
+            MoreSection(t.text(AppTextKey.MoreQuickAccessNow), paper, t.text(AppTextKey.MoreJumpRightIn))
             Spacer(Modifier.height(14.dp))
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val stacked = maxWidth < 320.dp || (!wide && LocalDensity.current.fontScale > 1.3f)
+                val tripsDetail = t.text(AppTextKey.MoreTripsOnDevice, "count" to state.trips.size)
                 if (stacked) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
-                        MoreShortcut(Glyph.Budget, "Add an expense", "Enter an amount without a photo", paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
+                        MoreShortcut(Glyph.Trip, t.text(AppTextKey.MoreTripsRow), tripsDetail, paper, Modifier.fillMaxWidth()) { model.go(Route.Trips) }
+                        MoreShortcut(Glyph.Budget, t.text(AppTextKey.AddTitle), t.text(AppTextKey.MoreNoPhotoExpense), paper, Modifier.fillMaxWidth()) { model.go(Route.ManualEntry) }
                     }
                 } else {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MoreShortcut(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper, Modifier.weight(1f)) { model.go(Route.Trips) }
-                        MoreShortcut(Glyph.Budget, "Add an expense", "No photo needed", paper, Modifier.weight(1f)) { model.go(Route.ManualEntry) }
+                        MoreShortcut(Glyph.Trip, t.text(AppTextKey.MoreTripsRow), tripsDetail, paper, Modifier.weight(1f)) { model.go(Route.Trips) }
+                        MoreShortcut(Glyph.Budget, t.text(AppTextKey.AddTitle), t.text(AppTextKey.MoreNoPhotoNeeded), paper, Modifier.weight(1f)) { model.go(Route.ManualEntry) }
                     }
                 }
             }
@@ -184,7 +185,7 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 FeedbackCard(state, model, paper)
             }
             Spacer(Modifier.height(18.dp))
-            Body("No Ariadne account or account-based sync. Optional services and exports have their own privacy boundaries.",
+            Body(t.text(AppTextKey.MorePrivacyBoundariesNow),
                 paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
         }
     }
@@ -192,15 +193,17 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 
 @Composable
 private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Unit) {
+    val t = language()
     val trip = state.trip
-    val title = trip?.displayTitle() ?: LocalTextTranslation.current("No open trip")
-    val detail = trip?.let { "${it.place ?: LocalTextTranslation.current("Your journey")} · ${it.baseCurrency.code} trip currency" }
-        ?: "Your trip register is ready when you are"
+    val title = trip?.displayTitle() ?: t.text(AppTextKey.MoreNoOpenTripNow)
+    val detail = trip?.let {
+        t.text(AppTextKey.MoreTripCurrency, "place" to (it.place ?: t.text(AppTextKey.MoreYourJourney)), "currency" to it.baseCurrency.code)
+    } ?: t.text(AppTextKey.MoreRegisterReady)
     val shape = RoundedCornerShape(22.dp)
     val largeType = LocalDensity.current.fontScale > 1.3f
     Box(Modifier.fillMaxWidth().shadow(5.dp, shape).clip(shape).background(paper.raised)
         .border(Bone.Hairline, paper.edge, shape)
-        .tap(LocalTextTranslation.current(if (trip == null) "Open trips" else "Open current trip"), onClick = onClick)) {
+        .tap(t.text(if (trip == null) AppTextKey.MoreOpenTripsNow else AppTextKey.MoreOpenCurrentTrip), onClick = onClick)) {
         // Bundled, decorative stock — never a claim about this journey's destination.
         TripStockPhoto(8, Modifier.matchParentSize().alpha(if (paper.isNight) 0.18f else 0.5f))
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
@@ -210,7 +213,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
             Box(Modifier.width(4.dp).height(57.dp).background(paper.blue, CircleShape))
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
-                Label(LocalTextTranslation.current(when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" }),
+                Label(t.text(when { trip == null -> AppTextKey.MoreTravelBook; trip.isClosed -> AppTextKey.MoreLastJourney; else -> AppTextKey.MoreCurrentJourney }),
                     paper, color = paper.inkSoft, size = 8.5.sp, tracking = 1.sp)
                 Spacer(Modifier.height(6.dp))
                 Title(title, paper, size = 22.sp, lineHeight = 26.sp)
@@ -218,7 +221,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
                 if (largeType) {
                     Spacer(Modifier.height(8.dp))
-                    Body("View details ›", paper, color = paper.blue, size = 12.sp)
+                    Body(t.text(AppTextKey.MoreViewDetails), paper, color = paper.blue, size = 12.sp)
                 }
             }
             if (!largeType) {
@@ -226,10 +229,10 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
                 Box(Modifier.width(1.dp).height(42.dp).background(paper.blueEdge))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.width(52.dp)) {
-                    Label("VIEW", paper, color = paper.inkSoft)
+                    Label(t.text(AppTextKey.MoreView), paper, color = paper.inkSoft)
                     Spacer(Modifier.height(5.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Body("Details", paper, color = paper.blue, size = 12.sp)
+                        Body(t.text(AppTextKey.MoreDetails), paper, color = paper.blue, size = 12.sp)
                         Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
                     }
                 }
@@ -240,9 +243,10 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
 
 @Composable
 private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Paper, modifier: Modifier, onClick: () -> Unit) {
+    val t = language()
     val shape = RoundedCornerShape(22.dp)
     Row(modifier.heightIn(min = 88.dp).shadow(4.dp, shape).clip(shape).background(paper.raised)
-        .border(Bone.Hairline, paper.edge, shape).tap(LocalTextTranslation.current(title), onClick = onClick)
+        .border(Bone.Hairline, paper.edge, shape).tap(title, onClick = onClick)
         .padding(horizontal = 12.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Box(Modifier.size(36.dp).background(paper.blueWash, CircleShape)
@@ -250,7 +254,7 @@ private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Pap
             Icon(glyph, paper, size = 20.dp, color = paper.blue)
         }
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = if (title == "Trips") 19.sp else 16.sp, lineHeight = 21.sp)
+            Title(title, paper, size = if (title == t.text(AppTextKey.MoreTripsRow)) 19.sp else 16.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(4.dp))
             Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
         }
@@ -260,72 +264,79 @@ private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Pap
 
 @Composable
 private fun MoreTools(state: AppUiState, model: AppModel, paper: Paper) {
-    MoreSection("On this device", paper)
+    val t = language()
+    MoreSection(t.text(AppTextKey.MoreOnDevice), paper)
     Spacer(Modifier.height(14.dp))
     val shape = RoundedCornerShape(24.dp)
     Column(Modifier.fillMaxWidth().shadow(4.dp, shape).clip(shape).background(paper.raised)
         .border(Bone.Hairline, paper.edge, shape).padding(horizontal = 14.dp, vertical = 2.dp)) {
-        MoreDestination(Glyph.Edit, "Settings & profile", "Currencies, appearance and your name", paper) { model.go(Route.Preferences) }
+        MoreDestination(Glyph.Edit, t.text(AppTextKey.MoreSettingsProfileNow), t.text(AppTextKey.MoreSettingsProfileDesc), paper) { model.go(Route.Preferences) }
         Rule(paper)
-        MoreDestination(Glyph.Date, "Reminders", if (state.reminder.enabled) "Evening reminder · ${state.reminder.clock}" else "Evening reminder is off", paper) { model.openReminderSheet() }
+        MoreDestination(Glyph.Date, t.text(AppTextKey.MoreRemindersNow),
+            if (state.reminder.enabled) t.text(AppTextKey.MoreReminderAt, "clock" to state.reminder.clock) else t.text(AppTextKey.MoreReminderOffNow),
+            paper) { model.openReminderSheet() }
         Rule(paper)
-        MoreDestination(Glyph.Share, "Export or restore record", "Save or import a local ZIP archive", paper) { model.go(Route.DataExport) }
+        MoreDestination(Glyph.Share, t.text(AppTextKey.MoreExportRestore), t.text(AppTextKey.MoreExportRestoreDesc), paper) { model.go(Route.DataExport) }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MoreAbout(model: AppModel, paper: Paper) {
+    val t = language()
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        QuietAction("Privacy Policy", paper, { model.go(Route.PrivacyPolicy) }, color = paper.inkSoft)
+        QuietAction(t.text(AppTextKey.MorePrivacyPolicy), paper, { model.go(Route.PrivacyPolicy) }, color = paper.inkSoft)
         Box(Modifier.height(44.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             Body("|", paper, color = paper.inkFaint, size = 12.sp)
         }
-        QuietAction("Terms of Use", paper, { model.go(Route.Terms) }, color = paper.inkSoft)
+        QuietAction(t.text(AppTextKey.MoreTermsOfUse), paper, { model.go(Route.Terms) }, color = paper.inkSoft)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
+    val t = language()
     var message by rememberSaveable { mutableStateOf("") }
-    var topic by rememberSaveable { mutableStateOf("Problem") }
+    var topic by rememberSaveable { mutableStateOf(t.text(AppTextKey.FeedbackProblem)) }
     LaunchedEffect(Unit) { model.clearFeedbackCopy() }
     Leaf(paper = paper, radius = 22.dp, inset = 16.dp, tint = paper.blueWash, edge = paper.blueEdge.copy(alpha = 0.65f)) {
         val innerShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 6.dp)
-        Title("Help make it better", paper, size = 26.sp, lineHeight = 30.sp)
+        Title(t.text(AppTextKey.FeedbackCardTitle), paper, size = 26.sp, lineHeight = 30.sp)
         Spacer(Modifier.height(8.dp))
-        Body("Something confusing, broken, or missing? Write a note you can review before sharing.", paper, color = paper.inkSoft, size = 13.sp, lineHeight = 20.sp)
+        Body(t.text(AppTextKey.FeedbackCardPrompt), paper, color = paper.inkSoft, size = 13.sp, lineHeight = 20.sp)
         Spacer(Modifier.height(16.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Problem", "Suggestion", "Something else").forEach { choice ->
+            listOf(AppTextKey.FeedbackProblem, AppTextKey.FeedbackSuggestion, AppTextKey.FeedbackSomethingElse).forEach { choiceKey ->
+                val choice = t.text(choiceKey)
                 Box(Modifier.heightIn(min = 44.dp).clip(innerShape)
                     .background(if (topic == choice) paper.ink else paper.raised, innerShape)
                     .border(Bone.Hairline, if (topic == choice) paper.ink else paper.edge, innerShape)
-                    .tap(LocalTextTranslation.current("Feedback topic: $choice")) { topic = choice; model.clearFeedbackCopy() }
+                    .tap(t.text(AppTextKey.FeedbackTopicAccessible, "topic" to choice)) { topic = choice; model.clearFeedbackCopy() }
                     .semantics { selected = topic == choice }.padding(horizontal = 12.dp, vertical = 12.dp)) {
                     Body(choice, paper, color = if (topic == choice) paper.onBlue else paper.inkMid, size = 12.sp)
                 }
             }
         }
         Spacer(Modifier.height(18.dp))
-        LineField("Your note", message, "What happened? What would help?", paper,
+        LineField(t.text(AppTextKey.FeedbackYourNote), message, t.text(AppTextKey.FeedbackPromptHint), paper,
             onChange = { message = it.take(2000); model.clearFeedbackCopy() }, serif = false, textSize = 16.sp, singleLine = false)
         Spacer(Modifier.height(16.dp))
-        OutlineAction(if (state.feedbackCopied) "Copied — ready to paste" else "Copy feedback", paper,
+        OutlineAction(if (state.feedbackCopied) t.text(AppTextKey.FeedbackCopiedReady) else t.text(AppTextKey.FeedbackCopy), paper,
             { model.copyFeedbackNote(message, topic) }, enabled = message.isNotBlank())
         state.feedbackCopyError?.let {
             Spacer(Modifier.height(10.dp))
             Body(it, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
         }
         Spacer(Modifier.height(12.dp))
-        Body("Nothing is sent automatically. No trip names, amounts or photos are attached. Paste your note into a channel you choose.", paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
+        Body(t.text(AppTextKey.FeedbackPrivacyNote), paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
     }
 }
 
 @Composable
 public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val tripId = state.trip?.id
     val draft = state.manualDraft?.takeIf { it.tripId == tripId }
     var amount by rememberSaveable(tripId) { mutableStateOf(draft?.amount ?: "") }
@@ -357,7 +368,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
     }
     fun listen() {
         if (voice?.available != true) {
-            error = "Offline English voice is available in the Android build. You can type your note here."
+            error = t.text(AppTextKey.AddVoiceUnavailable)
             return
         }
         if (listening) return
@@ -375,9 +386,9 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     } else {
                         val result = com.ariadne.app.ExpenseNotes.append(note, heard)
                         note = result.text
-                        if (result.overflow) error = "Your note is over 2,000 characters. Edit it before saving; no words were discarded."
+                        if (result.overflow) error = t.text(AppTextKey.AddNoteTooLong)
                     }
-                } else if (heard != null) error = "No voice note was added. You can try again or type."
+                } else if (heard != null) error = t.text(AppTextKey.AddNoVoice)
             }
         }
     }
@@ -408,34 +419,34 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             .clip(CircleShape)
                             .background(paper.raised, CircleShape)
                             .border(Bone.Hairline, paper.edge, CircleShape)
-                            .tap("Back from manual entry") {
+                            .tap(t.text(AppTextKey.AddBack)) {
                                 focus.clearFocus(); keyboard?.hide(); model.back()
                             },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Glyph.Back, paper, size = 20.dp)
                     }
-                    PillButton("Day's record", paper) {
+                    PillButton(t.text(AppTextKey.AddDayRecord), paper) {
                         model.keepManualDraft(com.ariadne.app.ManualExpenseDraft(tripId, amount, currency, date, merchant, note, categoryName))
                         focus.clearFocus(); keyboard?.hide()
                         model.go(Route.Record(com.ariadne.model.LocalDay.parseOrNull(date)))
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                com.ariadne.design.Eyebrow(state.trip?.displayTitle() ?: "Your journey", paper)
+                com.ariadne.design.Eyebrow(state.trip?.displayTitle() ?: t.text(AppTextKey.AddYourJourney), paper)
                 Spacer(Modifier.height(6.dp))
-                Title("Add Expense", paper, italic = true, size = if (wide) 40.sp else 34.sp, lineHeight = if (wide) 44.sp else 38.sp)
+                Title(t.text(AppTextKey.AddTitle), paper, italic = true, size = if (wide) 40.sp else 34.sp, lineHeight = if (wide) 44.sp else 38.sp)
                 Spacer(Modifier.height(18.dp))
                 if (state.trip == null || !state.trip.acceptsCaptures) {
                     Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
                         Body(
-                            if (state.trip == null) "Create or open a trip before adding an expense."
-                            else "This trip is closing or closed. Reopen it or cancel closing before adding an expense.",
+                            if (state.trip == null) t.text(AppTextKey.AddNoTrip)
+                            else t.text(AppTextKey.AddClosedTrip),
                             paper,
                             color = paper.inkSoft,
                         )
                         Spacer(Modifier.height(14.dp))
-                        OutlineAction("Open Your Trips", paper, { model.go(Route.Trips) })
+                        OutlineAction(t.text(AppTextKey.AddOpenYourTrips), paper, { model.go(Route.Trips) })
                     }
                     return@Column
                 }
@@ -455,13 +466,13 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Label("Amount", paper, color = white.copy(alpha = 0.78f))
+                            Label(t.text(AppTextKey.AddAmount), paper, color = white.copy(alpha = 0.78f))
                             Row(
                                 Modifier
                                     .clip(CircleShape)
                                     .background(white.copy(alpha = 0.14f), CircleShape)
                                     .border(Bone.Hairline, white.copy(alpha = 0.28f), CircleShape)
-                                    .tap("Choose expense currency") { currencyOpen = !currencyOpen }
+                                    .tap(t.text(AppTextKey.AddChooseCurrency)) { currencyOpen = !currencyOpen }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -492,13 +503,13 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                                     ),
                                     cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
                                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Amount" },
+                                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = t.text(AppTextKey.AddAmount) },
                                 )
                             }
                             MicDisc(
                                 paper = paper,
                                 listening = listening,
-                                description = "Speak amount or note",
+                                description = t.text(AppTextKey.AddVoiceHint),
                                 extent = 44.dp,
                                 enabled = !listening,
                             ) { listen() }
@@ -511,7 +522,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 }
                 if (currencyOpen) {
                     Spacer(Modifier.height(10.dp))
-                    CurrencyField("Currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
+                    CurrencyField(t.text(AppTextKey.AddCurrency), currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
                 }
 
                 pendingVoiceAmount?.let { heard ->
@@ -521,18 +532,18 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     val heardPlace = heard.remainder.trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
                     Spacer(Modifier.height(12.dp))
                     Leaf(paper = paper, tint = paper.blueWash, edge = paper.blueEdge, inset = 14.dp) {
-                        Label("Heard by voice", paper, color = paper.blue)
+                        Label(t.text(AppTextKey.AddHeardByVoice), paper, color = paper.blue)
                         Spacer(Modifier.height(4.dp))
                         Title(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency), paper, size = 26.sp, tnum = true)
                         if (heardPlace.isNotBlank()) {
                             Spacer(Modifier.height(2.dp))
-                            Body("Place or item · $heardPlace", paper, color = paper.ink, size = 13.sp)
+                            Body(t.text(AppTextKey.AddHeardPlace, "place" to heardPlace), paper, color = paper.ink, size = 13.sp)
                         }
                         Spacer(Modifier.height(4.dp))
-                        Body("Check what was heard before filling your expense.", paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+                        Body(t.text(AppTextKey.AddHeardCheck), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
                         Spacer(Modifier.height(10.dp))
                         PillButton(
-                            label = if (heardPlace.isNotBlank() && merchant.isBlank()) "Use price & place" else "Use this price",
+                            label = if (heardPlace.isNotBlank() && merchant.isBlank()) t.text(AppTextKey.AddUsePricePlace) else t.text(AppTextKey.AddUseThisPrice),
                             paper = paper,
                             filled = true,
                         ) {
@@ -546,7 +557,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                         }
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            QuietAction("Keep as note instead", paper, {
+                            QuietAction(t.text(AppTextKey.AddKeepAsNote), paper, {
                                 val fallbackText = buildString {
                                     if (heardPlace.isNotBlank()) append(heardPlace).append(" · ")
                                     append(com.ariadne.model.Money.ofMinor(heard.minor).formatWithSymbol(heardCurrency))
@@ -556,7 +567,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                                 notesOpen = true
                                 pendingVoiceAmount = null
                             }, color = paper.inkSoft)
-                            QuietAction("Dismiss", paper, { pendingVoiceAmount = null }, color = paper.inkFaint)
+                            QuietAction(t.text(AppTextKey.AddDismiss), paper, { pendingVoiceAmount = null }, color = paper.inkFaint)
                         }
                     }
                 }
@@ -566,14 +577,14 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     val parsedDate = com.ariadne.model.LocalDay.parseOrNull(date)
                     val todayRef = state.calendarToday ?: state.today
                     val dateShown = when {
-                        parsedDate == null -> "Select date"
-                        todayRef != null && parsedDate == todayRef -> "${LocalTextTranslation.current("Today")}, ${parsedDate.localizedDate()}"
+                        parsedDate == null -> t.text(AppTextKey.AddSelectDate)
+                        todayRef != null && parsedDate == todayRef -> t.text(AppTextKey.AddTodayDate, "date" to parsedDate.localizedDate())
                         else -> parsedDate.localizedDate()
                     }
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .tap("Choose date") { dateOpen = !dateOpen }
+                            .tap(t.text(AppTextKey.AddChooseDate)) { dateOpen = !dateOpen }
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -582,7 +593,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             Icon(Glyph.Date, paper, size = 18.dp, color = paper.inkSoft)
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Label("Date", paper, color = paper.inkSoft)
+                                Label(t.text(AppTextKey.LabelDate), paper, color = paper.inkSoft)
                                 Spacer(Modifier.height(2.dp))
                                 Body(dateShown, paper, color = paper.ink, size = 14.sp)
                             }
@@ -599,7 +610,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 openDays.forEach { d ->
-                                    val label = if (todayRef != null && d == todayRef) "Today" else "${d.day} ${listOf("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")[(d.month - 1).coerceIn(0, 11)]}"
+                                    val label = if (todayRef != null && d == todayRef) t.text(AppTextKey.Today) else d.localizedDate(includeYear = false)
                                     SelectableChip(label = label, selected = d.iso == date, paper = paper) {
                                         date = d.iso
                                         error = null
@@ -609,20 +620,20 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             }
                             Spacer(Modifier.height(10.dp))
                         }
-                        LineField("Date · YYYY-MM-DD", date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
+                        LineField(t.text(AppTextKey.AddDateField), date, "YYYY-MM-DD", paper, onChange = { date = it; error = null }, serif = false)
                     }
 
                     Spacer(Modifier.height(14.dp))
                     Rule(paper, color = paper.edge)
                     Spacer(Modifier.height(14.dp))
 
-                    Label("Category", paper, color = paper.inkSoft)
+                    Label(t.text(AppTextKey.AddCategory), paper, color = paper.inkSoft)
                     Spacer(Modifier.height(8.dp))
                     ManualCategories(category, paper) { categoryName = if (category == it) null else it.name }
                     if (category in state.trip.receiptRequiredCategories) {
                         Spacer(Modifier.height(8.dp))
                         Body(
-                            "${category?.label} needs a receipt photo. Save keeps this expense for review until a photo is attached.",
+                            t.text(AppTextKey.AddReceiptRequired, "category" to t.text(categoryKey(category))),
                             paper,
                             color = paper.inkSoft,
                             size = 12.sp,
@@ -642,17 +653,17 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .tap("Toggle merchant and note") { detailsOpen = !detailsOpen; notesOpen = detailsOpen },
+                            .tap(t.text(AppTextKey.AddToggleMerchant)) { detailsOpen = !detailsOpen; notesOpen = detailsOpen },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Label("Merchant & note (optional)", paper, color = paper.inkSoft)
+                            Label(t.text(AppTextKey.AddMerchantNote), paper, color = paper.inkSoft)
                             Spacer(Modifier.height(2.dp))
                             val summary = listOfNotNull(
                                 merchant.takeIf { it.isNotBlank() },
                                 note.takeIf { it.isNotBlank() }?.take(48),
-                            ).joinToString(" · ").ifBlank { "Add shop name or note…" }
+                            ).joinToString(" · ").ifBlank { t.text(AppTextKey.AddMerchantHint) }
                             Body(summary, paper, color = if (merchant.isBlank() && note.isBlank()) paper.inkFaint else paper.ink, size = 13.sp)
                         }
                         Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.inkFaint)
@@ -660,18 +671,18 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     if (detailsOpen || notesOpen || merchant.isNotBlank() || note.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         LineField(
-                            "Merchant or place",
+                            t.text(AppTextKey.AddMerchantField),
                             merchant,
-                            "Where was it?",
+                            t.text(AppTextKey.AddMerchantPlaceholder),
                             paper,
                             onChange = { merchant = it.take(60) },
                             serif = false,
                         )
                         Spacer(Modifier.height(10.dp))
                         LineField(
-                            "Note",
+                            t.text(AppTextKey.LabelNote),
                             note,
-                            "Add a note…",
+                            t.text(AppTextKey.AddNotePlaceholder),
                             paper,
                             onChange = { note = it; error = null },
                             serif = false,
@@ -680,7 +691,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                         )
                         if (note.length > 1800) {
                             Spacer(Modifier.height(4.dp))
-                            Body("${note.length} / 2,000 characters", paper, size = 11.sp, tnum = true)
+                            Body(t.text(AppTextKey.AddNoteCount, "count" to note.length), paper, size = 11.sp, tnum = true)
                         }
                     }
                 }
@@ -694,9 +705,9 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 } else null
                 if (possibleDuplicate != null) {
                     Spacer(Modifier.height(12.dp))
-                    Body("Possible duplicate: an expense with the same merchant, amount and currency was recorded within one day. Check it before saving; both may be valid.",
+                    Body(t.text(AppTextKey.AddPossibleDuplicate),
                         paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
-                    QuietAction("View matching expense", paper, {
+                    QuietAction(t.text(AppTextKey.AddViewDuplicate), paper, {
                         model.keepManualDraft(com.ariadne.app.ManualExpenseDraft(tripId, amount, currency, date, merchant, note, categoryName))
                         model.openDetail(possibleDuplicate.id)
                     })
@@ -721,7 +732,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             .padding(horizontal = if (wide) 36.dp else Bone.Margin, vertical = 12.dp),
                     ) {
                         Action(
-                            text = if (state.busy) "Saving…" else "Save expense",
+                            text = if (state.busy) t.text(AppTextKey.AddSaving) else t.text(AppTextKey.AddSaveExpense),
                             paper = paper,
                             onClick = {
                                 error = model.saveManualEntry(amount, currency, date, merchant, category, note)
@@ -742,6 +753,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ManualCategories(selected: Category?, paper: Paper, onSelect: (Category) -> Unit) {
+    val t = language()
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -749,7 +761,7 @@ private fun ManualCategories(selected: Category?, paper: Paper, onSelect: (Categ
     ) {
         Category.entries.forEach { category ->
             SelectableChip(
-                label = category.label,
+                label = t.text(categoryKey(category)),
                 selected = category == selected,
                 paper = paper,
             ) { onSelect(category) }
@@ -759,6 +771,7 @@ private fun ManualCategories(selected: Category?, paper: Paper, onSelect: (Categ
 
 @Composable
 public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val dataExporter = LocalDataArchiveExporter.current
     var restoreArmed by rememberSaveable { mutableStateOf(false) }
     Page(
@@ -773,11 +786,11 @@ public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide
         ) {
             Masthead(
                 number = "",
-                eyebrow = "Your copy",
-                title = "Archive & restore",
+                eyebrow = t.text(AppTextKey.ExportEyebrow),
+                title = t.text(AppTextKey.ExportTitle),
                 paper = paper,
                 wide = wide,
-                lede = "Save a complete local ZIP copy of your record, or restore one onto this device.",
+                lede = t.text(AppTextKey.ExportLede),
             )
             Spacer(Modifier.height(24.dp))
             val canImport = dataExporter?.canImportZip == true
@@ -830,11 +843,12 @@ public fun DataExportPage(state: AppUiState, model: AppModel, paper: Paper, wide
 
 @Composable
 private fun ExportContents(paper: Paper) {
-    Label("INSIDE THE ARCHIVE", paper, color = paper.blue, size = 9.sp, tracking = 1.5.sp)
+    val t = language()
+    Label(t.text(AppTextKey.ExportInsideLabel), paper, color = paper.blue, size = 9.sp, tracking = 1.5.sp)
     Spacer(Modifier.height(10.dp))
-    Title("Your record, together.", paper, size = 24.sp, lineHeight = 29.sp)
+    Title(t.text(AppTextKey.ExportTogetherTitle), paper, size = 24.sp, lineHeight = 29.sp)
     Spacer(Modifier.height(9.dp))
-    Body("One local ZIP with your trips, entries, exchange rates, travellers, audit lines, and receipt photos (`ariadne-export-v1`), alongside CSV summaries you can inspect anywhere.",
+    Body(t.text(AppTextKey.ExportContentsBody),
         paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
 }
 
@@ -851,31 +865,28 @@ private fun ExportSafety(
     onCancelRestore: () -> Unit,
     onImport: () -> Unit,
 ) {
+    val t = language()
     Rule(paper, color = paper.edgeStrong)
     Spacer(Modifier.height(13.dp))
-    Label("BEFORE YOU SAVE OR RESTORE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+    Label(t.text(AppTextKey.ExportBeforeLabel), paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
     Spacer(Modifier.height(8.dp))
-    Body("The ZIP is not encrypted and contains sensitive records and photos. A cloud-backed save location may upload it. Store and share it carefully.",
+    Body(t.text(AppTextKey.ExportWarning),
         paper, color = paper.inkMid, size = 13.sp, lineHeight = 20.sp)
     Spacer(Modifier.height(18.dp))
     if (unavailable) {
-        Body("This build does not provide a file surface, so it cannot save or open an archive here.",
+        Body(t.text(AppTextKey.ExportUnavailable),
             paper, color = paper.inkFaint, size = 12.sp, lineHeight = 18.sp)
     } else {
-        Action(if (busy) "Working…" else "Create ZIP archive", paper, onExport,
+        Action(if (busy) t.text(AppTextKey.ExportWorking) else t.text(AppTextKey.ExportCreateZip), paper, onExport,
             accent = true, enabled = !busy)
         if (canImport) {
             Spacer(Modifier.height(22.dp))
             Rule(paper)
             Spacer(Modifier.height(14.dp))
-            Label("RESTORE FROM ARCHIVE", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
+            Label(t.text(AppTextKey.ExportRestoreLabel), paper, color = paper.inkSoft, size = 9.sp, tracking = 1.5.sp)
             Spacer(Modifier.height(8.dp))
             Body(
-                if (hasExistingTrips) {
-                    "Restoring an Ariadne ZIP archive replaces the trips, rates, and receipt photos currently on this device. Export a fresh copy first if you want to keep both."
-                } else {
-                    "Choose a previously exported Ariadne ZIP archive to restore its trips, rates, preferences, and receipt photos onto this device."
-                },
+                if (hasExistingTrips) t.text(AppTextKey.ExportRestoreReplaces) else t.text(AppTextKey.ExportRestoreChoose),
                 paper,
                 color = paper.inkMid,
                 size = 13.sp,
@@ -883,14 +894,14 @@ private fun ExportSafety(
             )
             Spacer(Modifier.height(14.dp))
             if (hasExistingTrips && !restoreArmed) {
-                OutlineAction("Restore from ZIP archive", paper, onArmRestore)
+                OutlineAction(t.text(AppTextKey.ExportRestoreAction), paper, onArmRestore)
             } else if (hasExistingTrips) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Action("Choose ZIP & replace", paper, onImport, fill = false, enabled = !busy)
-                    OutlineAction("Cancel", paper, onCancelRestore)
+                    Action(t.text(AppTextKey.ExportChooseReplace), paper, onImport, fill = false, enabled = !busy)
+                    OutlineAction(t.text(AppTextKey.LabelCancel), paper, onCancelRestore)
                 }
             } else {
-                OutlineAction("Restore from ZIP archive", paper, onImport)
+                OutlineAction(t.text(AppTextKey.ExportRestoreAction), paper, onImport)
             }
         }
     }
@@ -898,19 +909,26 @@ private fun ExportSafety(
 
 @Composable
 public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Boolean) {
+    val t = language()
+    // The wording below the masthead is legal text and stays in English until a
+    // person qualified to sign it off has reviewed a translation; the page says so,
+    // in the reader's own language, rather than leaving them to guess.
     val sections = if (terms) LegalContent.terms() else LegalContent.privacy(state.storageDisclosure, state.rateDisclosure)
     Page(paper, wide) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
-            Label("About this build", paper, color = paper.inkSoft)
+            Label(t.text(AppTextKey.LegalAboutBuild), paper, color = paper.inkSoft)
             Spacer(Modifier.height(14.dp))
-            Title(if (terms) "Terms of use" else "Privacy policy", paper,
+            Title(t.text(if (terms) AppTextKey.MoreTermsOfUse else AppTextKey.MorePrivacyPolicy), paper,
                 size = if (wide) 44.sp else 34.sp, lineHeight = if (wide) 49.sp else 39.sp)
             Spacer(Modifier.height(12.dp))
-            Body("Updated ${LegalContent.Revision} · Product disclosure draft", paper,
+            Body(t.text(AppTextKey.LegalUpdated, "revision" to LegalContent.Revision), paper,
                 color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(14.dp))
+            Body(t.text(AppTextKey.EnglishOnlyNotice), paper,
+                color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+            Spacer(Modifier.height(14.dp))
             Column(Modifier.fillMaxWidth().background(paper.sunk).padding(18.dp)) {
-                Title("The short version", paper, size = 22.sp)
+                Title(t.text(AppTextKey.LegalShortVersion), paper, size = 22.sp)
                 Spacer(Modifier.height(10.dp))
                 Body(if (terms) "Keep your own copy. Check suggested figures. Choose what you share."
                     else "Your record is local. Optional services can connect outside the app. You control exports and sharing.",

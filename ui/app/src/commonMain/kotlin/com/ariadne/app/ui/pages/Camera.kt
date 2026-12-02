@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
 import com.ariadne.design.Paper
 
 /* Android supplies CameraX and the iPhone host supplies AVFoundation. Other targets use the ruled
@@ -178,13 +180,14 @@ public fun CameraPlate(
     live: Boolean,
     onFrame: (ByteArray) -> Unit,
 ) {
+    val t = language()
     Box(modifier, contentAlignment = Alignment.Center) {
         if (live) {
             val frame = rememberCameraFrame(paper, Modifier.fillMaxSize(), onFrame)
             if (frame != null) {
                 androidx.compose.foundation.Image(
                     bitmap = frame,
-                    contentDescription = "Camera viewfinder",
+                    contentDescription = t.text(AppTextKey.CameraViewfinder),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )

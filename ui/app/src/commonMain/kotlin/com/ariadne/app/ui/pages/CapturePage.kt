@@ -31,7 +31,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.language
 import com.ariadne.app.displayTitle
 import com.ariadne.app.Route
 import com.ariadne.design.Action
@@ -65,6 +67,8 @@ public fun CapturePage(
     onImport: () -> Unit = {},
     onFrame: (ByteArray) -> Unit = {},
 ) {
+    val t = language()
+        val t = language()
     // Direct/keyboard entry uses the same surface as the centre dock, including
     // glasses, manual entry, Library and the filing date; no second capture flow.
     if (state.trip?.acceptsCaptures == true) {
@@ -78,8 +82,8 @@ public fun CapturePage(
             )
         } else {
             Column(Modifier.fillMaxSize().padding(Bone.Margin)) {
-                Body("This journey has not started yet. Add expenses on its first day or later.", paper)
-                QuietAction("Back", paper, { model.back() })
+                Body(t.text(AppTextKey.CapJourneyNotStarted), paper)
+                QuietAction(t.text(AppTextKey.Back), paper, { model.back() })
             }
         }
         return
@@ -124,9 +128,9 @@ public fun CapturePage(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            QuietAction("Home", paper, { model.go(Route.Home) })
+            QuietAction(t.text(AppTextKey.CapHome), paper, { model.go(Route.Home) })
             Label(state.trip?.displayTitle() ?: "Ariadne", paper, color = paper.inkFaint)
-            QuietAction("Today", paper, { model.openCloseDay(state.today) })
+            QuietAction(t.text(AppTextKey.Today), paper, { model.openCloseDay(state.today) })
         }
 
         Spacer(Modifier.height(20.dp))
@@ -138,30 +142,30 @@ public fun CapturePage(
         if (state.trip == null) {
             Spacer(Modifier.weight(1f))
             Body(
-                "No trip is open. A photograph needs a journey to belong to.",
+                t.text(AppTextKey.CapNoTripOpenBody),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
                 size = 18.sp,
             )
             Spacer(Modifier.height(24.dp))
-            OutlineAction("The register", paper, { model.go(Route.Trips) })
+            OutlineAction(t.text(AppTextKey.HomeTheRegister), paper, { model.go(Route.Trips) })
             Spacer(Modifier.weight(1f))
             return@Column
         }
         if (closedTrip != null) {
             Spacer(Modifier.weight(1f))
             Body(
-                "This trip is closed. Its photographs are still here, and its card is still yours.",
+                t.text(AppTextKey.CapTripClosedBody),
                 paper,
                 serif = true,
                 color = paper.inkSoft,
                 size = 18.sp,
             )
             Spacer(Modifier.height(24.dp))
-            Action("See the card", paper, { model.go(Route.TripCard(closedTrip.id)) }, accent = true)
+            Action(t.text(AppTextKey.HomeSeeCard), paper, { model.go(Route.TripCard(closedTrip.id)) }, accent = true)
             Spacer(Modifier.height(12.dp))
-            OutlineAction("The register", paper, { model.go(Route.Trips) })
+            OutlineAction(t.text(AppTextKey.HomeTheRegister), paper, { model.go(Route.Trips) })
             Spacer(Modifier.weight(1f))
             return@Column
         }
@@ -173,8 +177,8 @@ public fun CapturePage(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .tap("Keep the photograph") { fire() }
-                .semantics { contentDescription = "Viewfinder. Tap to keep the photograph." },
+                .tap(t.text(AppTextKey.CapKeepPhoto)) { fire() }
+                .semantics { contentDescription = t.text(AppTextKey.CapViewfinder) },
         ) {
             // The live frame if the target has a camera, the ruled plate if not.
             // Same frame either way, so the shutter never lies about what it saw.
@@ -191,9 +195,9 @@ public fun CapturePage(
         Spacer(Modifier.height(10.dp))
         Label(
             when {
-                hasCamera -> "Tap the frame to keep it"
-                hasPicker -> "No camera here — tap to bring a photograph in"
-                else -> "No camera here — tap for a plate"
+                hasCamera -> t.text(AppTextKey.CapTapFrame)
+                hasPicker -> t.text(AppTextKey.CapNoCameraImport)
+                else -> t.text(AppTextKey.CapNoCameraPlate)
             },
             paper,
             color = paper.inkFaint,
@@ -212,7 +216,7 @@ public fun CapturePage(
                 Icon(Glyph.Camera, paper, size = 11.dp, color = paper.inkFaint)
                 Spacer(Modifier.width(6.dp))
                 QuietAction(
-                    if (wearable.connected) "AI Glasses connected" else "Connect AI Glasses",
+                    if (wearable.connected) t.text(AppTextKey.CapGlassesConnected) else t.text(AppTextKey.CapConnectGlasses),
                     paper,
                     { if (wearable.connected) wearable.disconnect() else wearable.connect() },
                     color = paper.inkFaint,
@@ -232,13 +236,13 @@ public fun CapturePage(
             // The shutter stays centred either way, because it is the page.
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (pickerAvailable()) {
-                    QuietAction("From the library", paper, import)
+                    QuietAction(t.text(AppTextKey.CapFromTheLibrary), paper, import)
                 }
             }
             Shutter(paper, fire)
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 QuietAction(
-                    if (state.tripSettled) "Nothing waiting" else "${state.tripPending.size} waiting",
+                    if (state.tripSettled) t.text(AppTextKey.CapNothingWaiting) else t.text(AppTextKey.CapWaitingCount, "count" to state.tripPending.size),
                     paper,
                     { model.openCloseDay(state.today) },
                     color = if (state.tripSettled) paper.inkFaint else paper.inkMid,
@@ -256,7 +260,7 @@ public fun CapturePage(
         ) {
             Icon(Glyph.Budget, paper, size = 12.dp, color = paper.inkFaint)
             Spacer(Modifier.width(7.dp))
-            Label("no figure here · settle it later", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.3.sp)
+            Label(t.text(AppTextKey.CapNoFigureYet), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.3.sp)
         }
     }
     }
@@ -268,6 +272,8 @@ public fun CapturePage(
  */
 @Composable
 internal fun Shutter(paper: Paper, onClick: () -> Unit) {
+    val t = language()
+    val shutterLabel = t.text(AppTextKey.CapShutter)
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val pulse = remember { Animatable(0f) }
@@ -291,8 +297,8 @@ internal fun Shutter(paper: Paper, onClick: () -> Unit) {
                 .clip(CircleShape)
                 .background(paper.raised.copy(alpha = if (paper.isNight) 0.16f else 1f))
                 .border(2.dp, if (paper.isNight) paper.raised.copy(alpha = 0.85f) else paper.blueEdge, CircleShape)
-                .semantics { contentDescription = "Shutter" }
-                .tap("Take a photograph") {
+                .semantics { contentDescription = shutterLabel }
+                .tap(t.text(AppTextKey.NavTakePhoto)) {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     scope.launch {
                         pulse.snapTo(0f)

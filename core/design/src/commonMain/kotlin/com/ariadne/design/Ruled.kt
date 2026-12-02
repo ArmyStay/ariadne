@@ -53,6 +53,9 @@ public fun RuledKeypad(
     digitSize: TextUnit = 21.sp,
 ) {
     val rows = listOf("123", "456", "789", "0.")
+    val translate = LocalTextTranslation.current
+    val point = translate("point")
+    val backspace = translate("Backspace")
     Column(modifier.fillMaxWidth()) {
         Rule(paper)
         rows.forEachIndexed { r, row ->
@@ -64,8 +67,8 @@ public fun RuledKeypad(
                         Modifier
                             .weight(1f)
                             .heightIn(min = rowHeight)
-                            .tap(if (digit == '.') "Type the point" else "Type $digit") { onDigit(digit) }
-                            .semantics { contentDescription = if (digit == '.') "point" else digit.toString() },
+                            .tap(if (digit == '.') translate("Type the point") else translate("Type $digit")) { onDigit(digit) }
+                            .semantics { contentDescription = if (digit == '.') point else digit.toString() },
                         contentAlignment = Alignment.Center,
                     ) {
                         Numeral(digit.toString(), paper, size = digitSize, weight = FontWeight.Medium)
@@ -77,8 +80,8 @@ public fun RuledKeypad(
                         Modifier
                             .weight(1f)
                             .heightIn(min = rowHeight)
-                            .tap("Delete a digit") { onBackspace() }
-                            .semantics { contentDescription = "Backspace" },
+                            .tap(translate("Delete a digit")) { onBackspace() }
+                            .semantics { contentDescription = backspace },
                         contentAlignment = Alignment.Center,
                     ) { Icon(Glyph.Backspace, paper, size = 18.dp) }
                 }

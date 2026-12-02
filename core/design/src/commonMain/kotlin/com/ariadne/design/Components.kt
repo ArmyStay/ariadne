@@ -79,26 +79,29 @@ public fun Rule(
     color: Color = paper.edge,
     thickness: Dp = Bone.Hairline,
 ) {
+    // Rules are drawn lines: without this a screen reader announces nothing where
+    // the eye sees a divider. Resolved here, in composition, not inside the semantics
+    // lambda, which is not a composable scope.
+    val ruleLine = LocalTextTranslation.current("Rule line")
     Box(
         modifier
             .fillMaxWidth()
             .height(thickness)
             .background(color)
-            // Rules are drawn lines: without this a screen reader announces nothing
-            // where the eye sees a divider.
-            .semantics { contentDescription = "Rule line" },
+            .semantics { contentDescription = ruleLine },
     )
 }
 
 /** A short rule that marks a section without spanning the page. */
 @Composable
 public fun Tick(paper: Paper, width: Dp = 28.dp, color: Color = paper.ink) {
+    val tickMark = LocalTextTranslation.current("Tick mark")
     Box(
         Modifier
             .width(width)
             .height(2.dp)
             .background(color)
-            .semantics { contentDescription = "Tick mark" },
+            .semantics { contentDescription = tickMark },
     )
 }
 
