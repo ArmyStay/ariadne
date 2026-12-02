@@ -128,7 +128,7 @@ public fun Page(
                     FoldRail(
                         paper = paper,
                         docked = railDocked,
-                        description = if (railDocked) "Fold the margin" else "Unfold the margin",
+                        description = if (railDocked) LocalTextTranslation.current("Fold the margin") else LocalTextTranslation.current("Unfold the margin"),
                         onClick = onToggleRail,
                     )
                 }
