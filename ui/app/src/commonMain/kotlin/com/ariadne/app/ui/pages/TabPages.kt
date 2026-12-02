@@ -597,7 +597,7 @@ private fun HomeBalancePanel(
 ) {
     // The panel and the pressed blue are one value, so the two darks on this page
     // cannot drift apart in a later edit.
-    val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
+    val navy = paper.bluePressed
     val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier
@@ -1398,7 +1398,7 @@ public fun PreferencesPage(
             SetupPreferencesSection(state, model, paper)
         }
 
-        PreferencesGroup("Exchange Rates", "Manual base rates", paper) {
+        PreferencesGroup("Exchange Rates", "Fixed reference estimates", paper) {
             val inUse = model.currenciesInUse()
             val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
                 .filter { it != state.trip?.baseCurrency?.code }
@@ -1410,14 +1410,21 @@ public fun PreferencesPage(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Title("Saved rates", paper, size = 17.sp)
+                    Title("Rates available", paper, size = 17.sp)
                     Spacer(Modifier.height(2.dp))
                     Body(
-                        if (savedCount == 0) "No foreign rates pinned yet" else "$savedCount currency ${if (savedCount == 1) "rate" else "rates"} pinned locally",
+                        if (savedCount == 0) "No fixed rate is available for these currencies" else "$savedCount currency ${if (savedCount == 1) "rate" else "rates"} available",
                         paper,
                         color = paper.inkSoft,
                         size = 12.sp,
                         tnum = true,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Body(
+                        "Fixed INR-based estimates; no online updates. You can enter a manual correction.",
+                        paper,
+                        color = paper.inkSoft,
+                        size = 12.sp,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -74,7 +74,7 @@ internal fun TravelPanel(paper: Paper, modifier: Modifier = Modifier, content: @
     androidx.compose.runtime.CompositionLocalProvider(LocalContainerInnerRadius provides nestedCornerRadius(outer, inset)) {
         Column(modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(outer),
             ambientColor = paper.blue.copy(alpha = .05f), spotColor = paper.blue.copy(alpha = .04f))
-            .background(if (paper.isNight) paper.raised else Color(0xFFF9F9FC), RoundedCornerShape(outer))
+            .background(paper.raised, RoundedCornerShape(outer))
             .padding(horizontal = inset, vertical = 6.dp), content = content)
     }
 }

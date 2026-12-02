@@ -14,20 +14,10 @@ Version numbers apply to code and release candidates, not a claim of store appro
 - Standalone web manifest and versioned offline application-asset caching.
 - Release, contribution, security and issue-reporting guidance.
 
+### Changed
+- Currency conversion now starts with fixed INR-anchored reference estimates for the named catalog. They are not updated online; manual corrections remain local. The runtime rate-fetch integration is deferred.
+
 ### Fixed
-- **Exchange rates now reach beyond thirty currencies.** The app asked
-  `api.frankfurter.app/latest`, which publishes the ECB's thirty reference currencies and
-  answers a request naming any other one with a `200` whose `rates` object simply omits
-  it — so a trip in Sri Lanka, Vietnam, Taiwan, Morocco or Abu Dhabi had no rate, no
-  error, and a total that quietly left those amounts out. Rates now come from
-  `api.frankfurter.dev/v2`, which prices 219 currencies from 112 central banks, and the
-  result is reported by name (`Rates updated · 6 pairs`, or `Updated 5 of 7 · no published
-  rate for XOF, XAF`).
-- **The rate list is the trip's, not a guess.** Preferences listed five hard-coded codes
-  plus whatever had already been spent; it now lists every currency used on a receipt plus
-  anything added with **Add a currency** — a search over 153 named codes, and a
-  three-letter box for the rest — each removable, each with its saved rate and the day it
-  was true. An expense typed in a currency with no rate fetches that one pair at save time.
 - **Every language is listed, by its own name.** The language row searched eleven; it now
   searches eighty-five, and says which are written out and which are not yet, so nobody
   scrolls a list that cannot show them ภาษาไทย. **Russian is the twelfth written-out

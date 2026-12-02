@@ -81,10 +81,7 @@ private class IosServices(private val media: IosMediaBridge) : PlatformServices 
 
 
     override val rateDisclosure: String =
-        "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically."
-
-    override fun rateSource(): com.ariadne.fx.RateSource? =
-        IosRateSource(media).takeIf { media.fetchRates != null }
+        "Ariadne uses fixed reference rates for this MVP. They are not updated online; manual rate corrections stay on this device."
 
     /**
      * The pragmas are applied here rather than through `openOrMigrate`, because on this

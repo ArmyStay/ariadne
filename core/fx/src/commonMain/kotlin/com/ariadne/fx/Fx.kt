@@ -32,7 +32,31 @@ public class FxTable(private val rates: List<Rate>) {
         if (inverse != null && inverse.rateScaled != 0L) {
             return (SCALE * SCALE) / inverse.rateScaled
         }
+
+        // Fixed rates are anchored to INR, so convert between any two currencies
+        // through a shared quoted base when no direct or inverse pair is stored.
+        val bases = byPair.keys.asSequence().map { it.first }.distinct()
+        for (baseCode in bases) {
+            val base = CurrencyCode.parseOrNull(baseCode) ?: continue
+            val baseToFrom = latestRate(base, from, date) ?: continue
+            val baseToTo = latestRate(base, to, date) ?: continue
+            if (baseToFrom != 0L) {
+                return (baseToTo * SCALE + baseToFrom / 2) / baseToFrom
+            }
+        }
         return null
+    }
+
+    private fun latestRate(from: CurrencyCode, to: CurrencyCode, date: LocalDay): Long? {
+        if (from == to) return SCALE
+        val direct = byPair[from.code to to.code]
+            ?.filter { it.date <= date }
+            ?.maxByOrNull { LocalDay.toEpochDay(it.date) }
+        if (direct != null) return direct.rateScaled
+        val inverse = byPair[to.code to from.code]
+            ?.filter { it.date <= date }
+            ?.maxByOrNull { LocalDay.toEpochDay(it.date) }
+        return inverse?.rateScaled?.takeIf { it != 0L }?.let { (SCALE * SCALE) / it }
     }
 
     /**

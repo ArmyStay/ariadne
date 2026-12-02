@@ -20,13 +20,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +42,7 @@ import com.ariadne.app.humanDate
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
 import com.ariadne.design.Eyebrow
+import com.ariadne.design.FlightSky
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
 import com.ariadne.design.Numeral
@@ -263,30 +262,30 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
     }
 }
 
-/** A quiet route-map wash, kept behind the scrollable figures in both themes. */
+/** A quiet flight-path motif, kept behind the scrollable figures in both themes. */
 @Composable
 private fun StatsBackdrop(paper: Paper) {
-    Canvas(Modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        if (w <= 0f || h <= 0f) return@Canvas
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(paper.blue.copy(alpha = if (paper.isNight) 0.12f else 0.09f), androidx.compose.ui.graphics.Color.Transparent),
-                center = Offset(w * 0.94f, h * 0.12f),
-                radius = w * 0.85f,
-            ),
-        )
-        val route = Path().apply {
-            moveTo(w * 0.48f, h * 0.25f)
-            cubicTo(w * 0.62f, h * 0.12f, w * 0.82f, h * 0.23f, w * 1.06f, h * 0.05f)
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            if (w <= 0f || h <= 0f) return@Canvas
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(paper.blue.copy(alpha = if (paper.isNight) 0.12f else 0.09f), androidx.compose.ui.graphics.Color.Transparent),
+                    center = Offset(w * 0.94f, h * 0.12f),
+                    radius = w * 0.85f,
+                ),
+            )
         }
-        drawPath(route, paper.blue.copy(alpha = if (paper.isNight) 0.16f else 0.13f), style = Stroke(width = 1.dp.toPx()))
-        drawCircle(paper.blue.copy(alpha = if (paper.isNight) 0.22f else 0.18f), radius = 3.dp.toPx(), center = Offset(w * 0.48f, h * 0.25f))
-        drawCircle(paper.blue.copy(alpha = if (paper.isNight) 0.16f else 0.12f), radius = w * 0.28f,
-            center = Offset(w * 1.04f, h * 0.13f), style = Stroke(width = 1.dp.toPx()))
-        drawCircle(paper.blue.copy(alpha = if (paper.isNight) 0.12f else 0.08f), radius = w * 0.34f,
-            center = Offset(w * 1.04f, h * 0.13f), style = Stroke(width = 1.dp.toPx()))
+        FlightSky(
+            paper = paper,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(190.dp)
+                .alpha(0.3f),
+        )
     }
 }
 

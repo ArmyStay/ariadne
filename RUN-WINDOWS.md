@@ -98,9 +98,9 @@ Two things worth knowing on desktop:
   reads *From the library*; on Home it is *or bring one in from the library*. Both
   open the real Windows open-file dialog and read the bytes into the same record
   the shutter writes to.
-- **Exchange rates are set, not assumed.** Preferences → *the exchange*: type a
-  rate for any currency the trip uses and press **Set**. Until a rate exists the
-  row says so in words, and no figure is converted for you.
+- **Exchange rates use a fixed offline baseline.** The app ships INR-anchored
+  reference estimates and does not fetch updates. Preferences → *the exchange*
+  lets you enter a manual correction for a currency if needed.
 
 ---
 

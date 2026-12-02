@@ -56,7 +56,7 @@ simulator requires the Mac/Xcode workflow described in [docs/IPHONE.md](docs/IPH
 | Retries survive a dead zone | retry/backoff by outbox + extraction service, resumed on start |
 | A button never silently does nothing | `commitDraft` reports a failed write on the page; `failureNote` in Preferences |
 | An old install keeps its data | `openOrMigrate`: decides from the columns present, not from `PRAGMA user_version` alone |
-| Rates have an offline fallback | Android requests rates from a public feed (`AndroidRateSource`), disclosing currency pairs and IP address; failures fall back to the last known rate |
+| Currency conversion works offline | A fixed INR-anchored reference table covers the named catalog where a defensible rate exists; values are estimates and are not refreshed online |
 | Startup cannot be blocked by background work | every step in `AppModel.start()` is guarded on its own |
 | The trip card holds the trip | `Trip`, `TripCard` — the product screen and where it ends |
 | A spoken amount is parsed by a pure function, not by a service | `SpokenExpense` over word and digit tokens — `core/model`, with tests |
@@ -90,9 +90,10 @@ figures back — quoted beside your total, never merged into it. Nothing syncs. 
 
 The record is per trip and per day. Home shows today's spend and what is waiting;
 Timeline shows the trip and its days; Stats breaks it down; the record lists what you
-kept. Records are local, with no account or sync. Optional rate requests disclose currency
-pairs and IP address; Android English voice notes run locally with a bundled model and
-no cloud fallback; user-chosen exports can leave the device. The ledger works without these features.
+kept. Records are local, with no account or sync. Fixed reference rates are bundled and
+never trigger a network request; optional manual rate corrections stay local. Android
+English voice notes run locally with a bundled model and no cloud fallback; user-chosen
+exports can leave the device. The ledger works without these features.
 
 One thing reaches out of the app, and only as far as your own phone: the **evening
 reminder**. Turn it on once (a single popup after the first trip, or Settings → *the
@@ -140,8 +141,9 @@ Five things the app will not do, because a record that bends is not a record:
   typed date is refused with a sentence, not an error dialog, and a trip that starts
   next month has no shutter at all until it starts.
 - **No red.** Failure is a sentence in the same ink as everything else.
-- **Local records, no sync.** Android rate requests disclose currency pairs and IP address;
-  English voice transcription runs inside the app using a bundled model. Exports can leave the device.
+- **Local records, no sync.** Fixed exchange-rate estimates are bundled; they are not
+  refreshed online. English voice transcription runs inside the app using a bundled
+  model. Exports can leave the device.
 - **A photograph needs a journey.** With no open trip the shutter explains itself
   instead of filing into nowhere.
 - **Money is never a float**, and an amount you cannot convert is named in its own

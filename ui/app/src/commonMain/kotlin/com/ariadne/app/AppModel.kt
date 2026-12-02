@@ -3,6 +3,7 @@ package com.ariadne.app
 import com.ariadne.core.time.Clock
 import com.ariadne.extract.ExtractionService
 import com.ariadne.fx.FxTable
+import com.ariadne.fx.MvpRates
 import com.ariadne.fx.Tally
 import com.ariadne.model.Capture
 import com.ariadne.model.Category
@@ -53,7 +54,7 @@ public class AppModel(
     /** Where rates come from. Null on a platform with no network, or in a test. */
     private val rateSource: com.ariadne.fx.RateSource? = null,
     private val storageDisclosure: String = "This preview keeps data in memory for this session only.",
-    private val rateDisclosure: String = "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically.",
+    private val rateDisclosure: String = "Fixed reference estimates are used offline; manual rate corrections stay in this preview session.",
     private val initialCaptureBytes: ByteArray? = null,
     private val initialCaptureOpenSheet: Boolean = true,
     private val preferredLocales: List<String> = emptyList(),
@@ -101,7 +102,7 @@ public class AppModel(
         )
     }
 
-    private var fx = FxTable(emptyList())
+    private var fx = FxTable(MvpRates.rates)
     /** A rate refresh is a user-triggered network request; ignore rapid repeat taps. */
     private var fetchingRates: Boolean = false
 
@@ -114,7 +115,7 @@ public class AppModel(
      * to showing the raw figure. A mechanism with no input is a mechanism that
      * does not work, however well it is written.
      */
-    public var fxRates: List<com.ariadne.model.Rate> = emptyList()
+    public var fxRates: List<com.ariadne.model.Rate> = MvpRates.rates
         private set
 
     private var settings = Settings()
@@ -185,8 +186,7 @@ public class AppModel(
                 }
                 val saved = runCatching {
                     parsed.rates.forEach { store.upsertRate(it) }
-                    fxRates = store.allRates()
-                    fx = FxTable(fxRates)
+                    loadRates()
                 }
                 if (saved.isFailure) {
                     saved.exceptionOrNull()?.let(::report)
@@ -205,6 +205,11 @@ public class AppModel(
 
     // -- lifecycle ---------------------------------------------------------
 
+    private suspend fun loadRates() {
+        fxRates = store.allRates() + MvpRates.rates
+        fx = FxTable(fxRates)
+    }
+
     public fun start() {
         scope.launch {
             try {
@@ -219,8 +224,7 @@ public class AppModel(
                 // button was wired to nothing. A failure in the background work must
                 // never be able to prevent the app from showing a screen.
                 runCatching {
-                    fxRates = store.allRates()
-                    fx = FxTable(fxRates)
+                    loadRates()
                 }.onFailure(::report)
                 runCatching { settings = store.settings() }.onFailure(::report)
                 val suggestion = OnboardingPreferences.suggest(preferredLocales)
@@ -616,8 +620,7 @@ public class AppModel(
         val decoded = DataArchiveCodec.decodeArchive(bytes)
         photoLifecycle.replaceFromArchive(decoded)
         lastDeleted = null
-        fxRates = store.allRates()
-        fx = FxTable(fxRates)
+        loadRates()
         settings = store.settings()
         val suggestion = OnboardingPreferences.suggest(preferredLocales)
         val trips = store.trips()
@@ -1087,7 +1090,7 @@ public class AppModel(
         scope.launch { store.setReimbursable(id, value); refreshDetailMetadata() }
     }
 
-    /** Export actual expenses with receipt images. Unreadable receipt files abort the export. */
+    /** Export actual expenses with prepared receipt images. Unreadable photos abort the export. */
     public fun exportBusinessPdf(exporter: DataArchiveExporter?) {
         val trip = _state.value.trip ?: return
         if (exporter?.canExportBusinessPdf != true) { say("PDF export is unavailable on this device."); return }
@@ -1100,14 +1103,15 @@ public class AppModel(
                 require(rows.size <= 200) { "PDF reports are limited to 200 expenses." }
                 var totalBytes = 0L
                 val entries = rows.map { capture ->
-                    val bytes = if (capture.photoPresent || capture.photoPath.isNotBlank()) {
+                    val sourceBytes = if (capture.photoPresent || capture.photoPath.isNotBlank()) {
                         require(capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")) {
                             "A receipt has no exportable photo."
                         }
                         files?.read(capture.photoPath) ?: error("A receipt photo could not be read; PDF was not saved.")
                     } else null
+                    val bytes = sourceBytes?.let { exporter.prepareBusinessPdfReceipt(it) }
                     totalBytes += bytes?.size ?: 0
-                    require(totalBytes <= 64L * 1024 * 1024) { "Receipt photos exceed the 64 MB PDF limit." }
+                    require(totalBytes <= 64L * 1024 * 1024) { "Prepared receipt photos exceed the 64 MB PDF limit." }
                     BusinessPdfEntry(capture, bytes)
                 }
                 val saved = exporter.saveBusinessPdf("ariadne-${archiveSafeName(trip.name)}-expenses.pdf", trip.name, entries)
@@ -1450,8 +1454,7 @@ public class AppModel(
         )
         scope.launch {
             store.upsertRate(rate)
-            fxRates = store.allRates()
-            fx = FxTable(fxRates)
+            loadRates()
             _state.value = _state.value.copy(rateError = null)
             // Every figure on every page is downstream of this table, so the day
             // and the trip both have to be re-read.
@@ -1468,8 +1471,7 @@ public class AppModel(
         val from = com.ariadne.model.CurrencyCode.parseOrNull(code.trim().uppercase()) ?: return
         scope.launch {
             store.deleteRate(from, trip.baseCurrency)
-            fxRates = store.allRates()
-            fx = FxTable(fxRates)
+            loadRates()
             _state.value.today?.let { refreshDay(it) }
             loadTripDays(trip)
             loadSpendingRecords()
@@ -1498,7 +1500,7 @@ public class AppModel(
         val selected = direct ?: fxRates
             .filter { it.base == trip.baseCurrency && it.quote == from && it.date <= date }
             .maxByOrNull { LocalDay.toEpochDay(it.date) }
-        return selected?.date?.iso
+        return selected?.date?.takeUnless { it == MvpRates.referenceDate }?.iso
     }
 
     /** Every foreign currency this trip's captures actually used. */
