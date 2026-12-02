@@ -244,7 +244,7 @@ private class AndroidServices(
         "Trip records, photos, and notes stay in Ariadne's private app storage on this device. Nothing is synced. Uninstalling removes this data; export a ZIP archive first to keep a copy."
 
     override val rateDisclosure: String =
-        "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically."
+        "Ariadne uses fixed reference rates for this MVP. They are not updated online; manual rate corrections stay on this device."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
         io = kotlinx.coroutines.Dispatchers.IO,
@@ -252,9 +252,6 @@ private class AndroidServices(
     )
 
     override fun recognizer(): TextRecognizer = MlKitTextRecognizer(activity.applicationContext)
-
-    // Exchange rates use a restricted network client. Voice uses only its bundled offline model.
-    override fun rateSource(): com.ariadne.fx.RateSource = AndroidRateSource()
 
     override fun files(): com.ariadne.app.PhotoFiles = AndroidFiles(activity, ::inspectAndroidReceipt)
 

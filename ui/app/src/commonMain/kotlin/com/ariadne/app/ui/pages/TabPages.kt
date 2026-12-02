@@ -596,7 +596,7 @@ private fun HomeBalancePanel(
     val t = language()
     // The panel and the pressed blue are one value, so the two darks on this page
     // cannot drift apart in a later edit.
-    val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
+    val navy = paper.bluePressed
     val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier
@@ -1410,6 +1410,14 @@ public fun PreferencesPage(
                         size = 12.sp,
                         tnum = true,
                     )
+                    Spacer(Modifier.height(4.dp))
+                    Body(
+                        t.text(AppTextKey.SettingsRatesFixedEstimates),
+                        paper,
+                        color = paper.inkSoft,
+                        size = 12.sp,
+                    )
+                    Spacer(Modifier.height(4.dp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PillButton(if (manageRates) t.text(AppTextKey.SettingsHide) else t.text(AppTextKey.SettingsEdit), paper) { manageRates = !manageRates }

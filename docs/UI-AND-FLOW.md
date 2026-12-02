@@ -1047,17 +1047,11 @@ script typeface — which is two designs for one preference. The card belongs to
 where somebody who cannot read English needs the native names set in their own script;
 `LanguageField` is the row, and it sets its list in the app's reading face.
 
-**Exchange rates.** The list is what the trip asked for: every currency already used on a
-receipt, the selected home currency, and anything added by hand with **Add a currency** —
-a search with 150 names behind it and a plain three-letter box for the rest. Nothing is
-guessed from a shortlist any more; a trip to Georgia adds GEL once and keeps it.
-
-**Update rates** asks the provider for every pair on the list in one request. It reports
-what came back, by name: `Rates updated · 6 pairs on 2026-12-01`, or `Updated 5 of 7. No
-published rate for XOF, XAF.` The second sentence matters — the old code could not tell
-the difference between "fetched" and "fetched nothing you asked for", because the v1
-endpoint it called priced only thirty currencies and answered a request for the rest with
-a `200` that omitted them.
+**Exchange rates.** The app bundles fixed INR-anchored estimates for the named currency
+catalog; the values are a snapshot, not live or historical rates, and no platform fetches
+updates. Rates are derived locally through INR when the trip uses another base currency.
+Codes with no defensible current or fixed conversion remain unconverted rather than
+guessed. A person can still enter a manual correction, which is saved locally.
 
 Each row, top to bottom:
 
@@ -1270,18 +1264,20 @@ no surface has been read at 200% text. Two screens have been seen on a phone
 
 | | Camera | Photo picker | OCR | Rates | Storage | Review |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Android** | CameraX binding via `LocalCamera` | `PickMultipleVisualMedia(12)` | ML Kit on-device | `HttpURLConnection` → api.frankfurter.dev/v2, 5s timeouts, 64 KB cap, no redirects | SQLDelight + private files | none |
-| **Desktop** | none — the engraved plate | system file dialog | Tess4J | none | SQLDelight (`~/.ariadne/ariadne.db`) | none |
-| **Wasm** | none | `BrowserPhotoPicker` — an `<input type="file" accept="image/*">` built by a `@JsFun`, read as data URLs, rescaled to 1600px on a canvas, up to twelve | **none** — `WasmBrowserRecognizer` returns a failure by design, so a card waits for a figure at Close Day | none | in memory, photographs included (`BrowserPhotoFiles`; `BrowserPhotoImageRenderer` draws them) | none |
-| **iOS native host** | AVFoundation | PHPickerViewController | Vision | none | native SQLite + private Application Support photo files | StoreKit |
+| **Android** | CameraX binding via `LocalCamera` | `PickMultipleVisualMedia(12)` | ML Kit on-device | Fixed offline estimates; manual corrections stored locally | SQLDelight + private files | none |
+| **Desktop** | none — the engraved plate | system file dialog | Tess4J | Fixed offline estimates; manual corrections stored locally | SQLDelight (`~/.ariadne/ariadne.db`) | none |
+| **Wasm** | none | `BrowserPhotoPicker` — an `<input type="file" accept="image/*">` built by a `@JsFun`, read as data URLs, rescaled to 1600px on a canvas, up to twelve | **none** — `WasmBrowserRecognizer` returns a failure by design, so a card waits for a figure at Close Day | Fixed offline estimates; manual corrections stored locally | IndexedDB for trips, rates, settings and photos; session-memory fallback when IndexedDB is unavailable (`BrowserPhotoFiles`; `BrowserPhotoImageRenderer` draws photos) | none |
+| **iOS native host** | AVFoundation | PHPickerViewController | Vision | Fixed offline estimates; manual corrections stored locally | native SQLite + private Application Support photo files | StoreKit |
 
 Visible consequences. The centre dock always opens the capture surface, never a file
 dialog. Library is a separate action wherever a picker is supplied; manual entry remains
 available without a camera or picker. Android asks for camera access at first entry and
 offers Allow camera / Permission settings after denial. Browser/desktop still have
 no live camera binding. The native iPhone host supplies camera, picker and Meta SDK bindings;
-see `docs/IPHONE.md` for build/device verification limits. On Wasm nothing — photographs included — survives a reload, which is what
-Preferences says. Only Android fetches a rate. Every target now has a clipboard
+see `docs/IPHONE.md` for build/device verification limits. On Wasm, trips, rates, settings
+and photographs survive reloads through IndexedDB when available. If the browser blocks
+IndexedDB, the app uses session memory and says records will not survive a reload. No
+target fetches rates online. Every target now has a clipboard
 (`UIPasteboard`, AWT, `execCommand('copy')`, Android's `ClipboardManager`), which is what the
 trip and ledger codes are copied with.
 
@@ -1311,12 +1307,9 @@ device with a recogniser app, which is the only reason it is ever absent.
 
 ## 10. Where the code and its own copy disagree
 
-1. ~~**Preferences §III claimed "there is no network call in the product at all".**~~
-   **Fixed.** It was false: `refreshRates()` GETs a public rate feed through the
-   platform's `RateSource`. The paragraph now states exactly what leaves the device; the
-   foot lines of Onboarding and New trip ("nothing leaves this device") now say "no sync";
-   and the README's claim that the manifest declares no `INTERNET` permission is
-   corrected — it does, for that one request.
+1. **Runtime exchange-rate fetching is deferred.** The API parser and platform transports
+   remain available for a later integration, but no production platform supplies a rate
+   source in this MVP. Rates use the bundled fixed table; manual corrections stay local.
 2. **Stats' "by currency, before conversion" reads `state.perCurrency`**, which
    `refreshDay()` fills from *the opened day* — so under a trip-wide total it can show a
    day's money. Recorded, not fixed.

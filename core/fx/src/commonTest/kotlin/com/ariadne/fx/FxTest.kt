@@ -78,6 +78,18 @@ class FxTest {
     }
 
     @Test
+    fun fixed_reference_rates_cover_the_catalog_and_convert_between_non_inr_currencies() {
+        val fixed = FxTable(MvpRates.rates)
+        val available = MvpRates.rates.map { it.quote.code }.toSet() + "INR"
+        val missing = com.ariadne.model.CurrencyCatalog.all.map { it.code }.toSet() - available
+
+        assertEquals(MvpRates.unavailableCatalogCodes, missing)
+        assertEquals(366_800L, fixed.rateOrNull(inr, thb, day))
+        val bahtToUsd = fixed.rateOrNull(thb, usd, day)
+        assertTrue(bahtToUsd != null && bahtToUsd in 29_000L..30_000L)
+    }
+
+    @Test
     fun a_missing_rate_never_zeroes_a_record() {
         val missing = FxTable(emptyList()).convert(Money.ofMinor(5_000), thb, inr, day)
         assertEquals(5_000L, missing.amount.minorUnits)
