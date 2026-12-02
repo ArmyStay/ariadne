@@ -151,10 +151,10 @@ public fun CaptureOverlay(
     // The camera is a page like any other: white paper in the day, dark stock at
     // night. It used to be pinned to a near-black palette, so switching the theme
     // changed everything behind it and left the camera itself dark.
-    val camBg = if (paper.isNight) Color(0xFF0B0E14) else paper.bg
-    val camSurface = if (paper.isNight) Color(0xFF151A23) else paper.raised
+    val camBg = paper.bg
+    val camSurface = paper.raised
     val camEdge = if (paper.isNight) Color.White.copy(alpha = 0.16f) else paper.edge
-    val camInk = if (paper.isNight) Color(0xFFF3F6FA) else paper.ink
+    val camInk = paper.ink
     val camSoft = if (paper.isNight) Color.White.copy(alpha = 0.70f) else paper.inkSoft
 
     BoxWithConstraints(Modifier.fillMaxSize().background(camBg)) {
@@ -483,7 +483,7 @@ private fun FrameBox(
     Box(
         modifier
             .clip(frameShape)
-            .background(Color(0xFF06080C))
+            .background(Bone.Night)
             .border(Bone.Hairline, Color.White.copy(alpha = 0.14f), frameShape)
             .semantics { contentDescription = viewfinder }
             .tap(t.text(AppTextKey.CapKeepPhoto)) { onFire() },

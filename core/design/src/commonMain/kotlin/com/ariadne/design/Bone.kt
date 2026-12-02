@@ -71,7 +71,7 @@ public object Bone {
     public val InkSoft: Color = Color(0xFF475569)
 
     /** Metadata a person reads only when looking for it. */
-    public val InkFaint: Color = Color(0xFF64748B)
+    public val InkFaint: Color = Color(0xFF5F6B7A)
     public val InkGhost: Color = Color(0xFFCBD5E1)
 
     /**

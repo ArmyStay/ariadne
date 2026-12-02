@@ -61,7 +61,7 @@ private class DesktopServices : PlatformServices {
         "Trips and rates are stored in the local .ariadne folder beside receipt photos. Nothing is synced. The folder may remain after uninstall; export a ZIP to back up or move your record."
 
     override val rateDisclosure: String =
-        "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically."
+        "Ariadne uses fixed reference rates for this MVP. They are not updated online; manual rate corrections stay on this device."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
         io = kotlinx.coroutines.Dispatchers.IO,
@@ -126,8 +126,6 @@ private class DesktopServices : PlatformServices {
             fallback = TesseractTextRecognizer(dataPath = tessdata),
         )
     }
-
-    override fun rateSource(): com.ariadne.fx.RateSource = DesktopRateSource()
 
     override fun files(): com.ariadne.app.PhotoFiles = DesktopFiles(photosDirectory)
 

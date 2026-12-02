@@ -14,6 +14,8 @@ public interface DataArchiveExporter {
     public suspend fun saveText(fileName: String, text: String, mime: String): Boolean = false
     /** Platform implementation must include every supplied receipt or fail the export. */
     public val canExportBusinessPdf: Boolean get() = false
+    /** Prepare one receipt before the common exporter applies its total-size limit. */
+    public suspend fun prepareBusinessPdfReceipt(bytes: ByteArray): ByteArray = bytes
     public suspend fun saveBusinessPdf(fileName: String, tripName: String, entries: List<BusinessPdfEntry>): Boolean = false
     /** True when this platform surface can open an existing ZIP archive for local restore. */
     public val canImportZip: Boolean get() = false
@@ -21,7 +23,7 @@ public interface DataArchiveExporter {
     public suspend fun pickZip(): ByteArray? = null
 }
 
-/** Confirmed actual expense and its original receipt bytes, if any. */
+/** Confirmed actual expense and its report-ready receipt bytes, if any. */
 public data class BusinessPdfEntry(public val capture: Capture, public val receiptBytes: ByteArray?)
 
 public data class ArchiveFile(public val name: String, public val bytes: ByteArray)
