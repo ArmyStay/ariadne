@@ -40,18 +40,61 @@ Ariadne inverts the order. The photograph is the note. The figure can arrive lat
 
 ## Judge's walkthrough
 
-1. **Open the web demo** — [`?seed=demo`](https://armystay.github.io/ariadne/?seed=demo)
-   lands on a trip already under way, with records in it. Look, press everything. The
-   browser keeps the record in IndexedDB (and says so if it has fallen back to memory).
-2. **Or install the APK** and start a trip. The camera, the library, the microphone and the
-   glasses path exist only in that build.
-3. **Reset** — Settings → *Delete this trip* removes that trip's entries and photographs
-   from the device, permanently. In the browser, clearing site data does the same.
-4. **Shoot three receipts.** Import from the library if you would rather not go outside.
-5. **Close Day.** Confirm one amount, leave one blank, delete one.
-6. **Search** for a merchant you kept. **Stats** for the breakdown. **The card** for the export.
-7. **Glasses without glasses:**
-   `adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true`
+Ten minutes, no account at either end. Each step says what you should see, so a step that
+does nothing is visible as one.
+
+**1 · Start from a known state.** Settings → *Delete this trip* removes that trip's entries
+and photographs from the device, permanently. In the browser, clearing site data does the
+same. Either way you are back to a first run, with the first-run flow intact.
+
+**2 · Open it two ways.** [The demo](https://armystay.github.io/ariadne/?seed=demo) opens
+on a trip already under way, with records in it. The APK adds what a browser cannot do: the
+camera, the photo library, the microphone, the glasses. The web build keeps the record in
+IndexedDB and says so if it has fallen back to memory.
+
+**3 · Learn the four rooms.** Home is today — what is waiting, what you have spent, and the
+kept record. Timeline is the trip and its days. Stats is the breakdown. More holds settings,
+export and the trips list. Nothing hides behind a gesture.
+
+**4 · Make a trip.** More → *New trip*: a name, two dates, the currency you spend in and the
+one you think in. Try a trip that starts next week — it has no shutter until it starts, and
+says why.
+
+**5 · Photograph three things.** The shutter in the dock, with the phone already in hand. No
+form and no amount field: the photograph is the note. Rather stay at the desk? Press
+*Library* and import up to twelve receipts at once — an imported photograph meets exactly
+the same two taps at Close Day as one taken at the counter.
+
+**6 · Look at one record.** The figure read off the photograph is editable, and the
+alternatives the recogniser considered sit beside it. *No amount read* is a legal state, not
+an error — you can keep the photograph and leave the figure for the evening.
+
+**7 · Dictate one (Android).** The microphone opens the same manual-entry page as typing,
+with a bundled Vosk English model transcribing into editable notes. It never guesses an
+amount and never saves on its own: review, then add it. No audio is uploaded or kept.
+
+**8 · Close the day.** Home → *Review today*. Each photograph returns as a card. Confirm one
+amount, keep one with *Keep it without an amount*, and delete one with the × — twice, because
+the second tap is the confirmation. Close the day, and the total on Home moves.
+
+**9 · Find it again.** *Search what you kept* by shop, price or day. Stats shows categories,
+the month, and the figures it had to leave out because a rate was missing. Timeline shows
+the trip day by day.
+
+**10 · Keep it.** Trip → *Card*. *Save keepsake card PNG* writes the card; the text copy is
+there for pasting. Then *Close the trip* — settle the outstanding frames or say out loud that
+they are unsettled — and the card is sealed. Settings → *Export archive (.zip)* writes the
+whole record, photographs included, and can restore it onto a device.
+
+**11 · Glasses without glasses.** With the debug APK installed:
+
+```bash
+adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true
+```
+
+The glasses panel pairs Meta's mock device, and the shutter then takes the picture the
+glasses see instead of the phone's. This path was run end to end in Android Studio against
+the mock device; a physical pair has not been used yet.
 
 ## Features
 
@@ -68,18 +111,15 @@ Tesseract on desktop. No cloud, so it works in a shop with no signal.
 is uploaded or retained.
 
 **5. The glasses are the camera when paired.** Meta Wearables Device Access Toolkit, driven
-through `WearableCapture`, exercised without hardware by MockDeviceKit.
+through `WearableCapture` and run end to end against Meta's mock device in Android Studio:
+pairing, a session, a photograph into the queue.
 
-**6. Two phones, one ledger.** A shared trip is a sixteen-character code after the `AR1`
-prefix and a paste-able ledger, not a socket. Somebody else's figures are quoted beside
-yours, never merged.
-
-**7. Money is never a float.** `Money` over `Long` minor units; conversion `HALF_UP` once, at
+**6. Money is never a float.** `Money` over `Long` minor units; conversion `HALF_UP` once, at
 the boundary; an unconvertible amount is named in its own currency.
 
-**8. One photograph deletable, on purpose.** Arm, then confirm. The row and the bytes.
+**7. One photograph deletable, on purpose.** Arm, then confirm. The row and the bytes.
 
-**9. Exports that exist.** The card as PNG, the record as ZIP.
+**8. Exports that exist.** The card as PNG, the record as ZIP.
 
 ## Tech stack
 
@@ -101,7 +141,7 @@ The whole UI, domain model, queue, parser, FX and search live in `commonMain`. N
 `PhotoStore`, `TextRecognizer`, `Clipboard`, `WearableCapture`.
 
 ```
-core/model   Money, CurrencyCode, LocalDay, Capture, ShareCode, sealed outcomes
+core/model   Money, CurrencyCode, LocalDay, Capture, sealed outcomes
 core/time    Clock, LocalDay arithmetic
 core/queue   outbox state machine, backoff, resume-on-start
 core/extract receipt parser (pure Kotlin) + adversarial text fixtures
@@ -154,13 +194,12 @@ prints, is in [`docs/UI-AND-FLOW.md`](docs/UI-AND-FLOW.md); the design language 
 
 CI compiles the four targets and runs the shared suites on every push; the demo link is
 fetched by a job with no credentials. The stills above are the seeded browser build, on a
-phone.
+phone. The glasses path was run end to end in Android Studio against Meta's mock device.
 
-Not yet proven, and stated as such: glasses against real hardware (the mock device is how
-that path is exercised); iOS capture and import on a physical device — Vision and the
-database do work there; the browser's file dialog driven end to end; the evening reminder
-firing on a phone with the app closed; and a continuous screen recording. Full detail in
-[`docs/AUDIT.md`](docs/AUDIT.md).
+Not yet proven, and stated as such: glasses against a physical pair; iOS capture and import
+on a real device — Vision and the database do work there; the browser's file dialog driven
+end to end; the evening reminder firing on a phone with the app closed; and a continuous
+screen recording. Full detail in [`docs/AUDIT.md`](docs/AUDIT.md).
 
 Apache-2.0. [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/) entry. Essay:
 [`ESSAY.md`](ESSAY.md).
