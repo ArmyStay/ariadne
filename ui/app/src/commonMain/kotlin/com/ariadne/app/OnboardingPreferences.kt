@@ -7,7 +7,7 @@ public enum class SetupLanguage(public val tag: String, public val nativeName: S
     English("en", "English"), Tamil("ta", "தமிழ்"), Hindi("hi", "हिन्दी"),
     French("fr", "Français"), German("de", "Deutsch"), Polish("pl", "Polski"),
     Spanish("es", "Español"), Korean("ko", "한국어"), Japanese("ja", "日本語"),
-    Chinese("zh-Hans", "简体中文"), Arabic("ar", "العربية");
+    Chinese("zh-Hans", "简体中文"), Arabic("ar", "العربية"), Russian("ru", "Русский");
     public companion object {
         public fun of(tag: String): SetupLanguage? = entries.firstOrNull { it.tag == tag }
         public fun match(tag: String): SetupLanguage? {

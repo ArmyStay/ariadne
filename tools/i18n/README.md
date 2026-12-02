@@ -1,9 +1,11 @@
 # Interface copy
 
-`keys.txt` is the list of interface strings the app draws, in the order they are keyed.
-`catalogues.py` holds the twelve translations and renders `AppCopy.kt`.
+`keys.txt` and the focused catalogue modules hold interface strings and their twelve
+translations. `catalogues.py` contains the original core copy; Settings, navigation,
+More, date labels and platform disclosures live in `settings.py`, `navigation.py`,
+`more.py`, `more_extra.py`, `dates.py` and `platform_copy.py`.
 
-    python3 tools/i18n/build.py          # rewrite ui/app/.../AppCopy.kt
-    python3 tools/i18n/build.py --check  # fail if the committed file is stale
+    py tools/i18n/build.py          # rewrite ui/app/.../AppCopy.kt
+    py tools/i18n/build.py --check  # fail if the committed file is stale
 
-Edit the translations in `catalogues.py`, never in the generated Kotlin.
+Edit the appropriate source catalogue, never the generated Kotlin.

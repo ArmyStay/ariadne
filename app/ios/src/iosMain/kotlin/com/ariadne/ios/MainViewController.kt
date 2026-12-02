@@ -77,12 +77,11 @@ private class IosServices(private val media: IosMediaBridge) : PlatformServices 
     override fun preferredLocales(): List<String> = emptyList()
 
     override val storageDisclosure: String =
-        "Trip records stay in this app's local database. Receipt photos are stored in private Application Support, excluded from iCloud backup. Nothing is synced by Ariadne. " +
-            "Uninstalling Ariadne removes this local data; export a ZIP archive first if you want to restore your record later."
+        "Trip records stay in this app's local database. Photos are stored in private Application Support and excluded from iCloud backup. Nothing is synced. Export a ZIP before uninstalling to keep a copy."
 
 
     override val rateDisclosure: String =
-        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.dev. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
+        "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically."
 
     override fun rateSource(): com.ariadne.fx.RateSource? =
         IosRateSource(media).takeIf { media.fetchRates != null }

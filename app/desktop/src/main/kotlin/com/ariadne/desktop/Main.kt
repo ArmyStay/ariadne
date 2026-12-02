@@ -58,12 +58,10 @@ private class DesktopServices : PlatformServices {
     val photosDirectory: File = File(dbFile.parentFile, "photographs")
 
     override val storageDisclosure: String =
-        "Trips and rates are stored in the local database under .ariadne; receipt photographs are kept beside it on this device. " +
-            "Nothing is synced. The .ariadne folder can remain after uninstalling the app; deleting that folder removes " +
-            "this local data. Export a ZIP archive to back up or restore your record across devices."
+        "Trips and rates are stored in the local .ariadne folder beside receipt photos. Nothing is synced. The folder may remain after uninstall; export a ZIP to back up or move your record."
 
     override val rateDisclosure: String =
-        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.dev. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
+        "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically."
 
     override fun store(): com.ariadne.store.Store = com.ariadne.store.AriadneStore(
         io = kotlinx.coroutines.Dispatchers.IO,

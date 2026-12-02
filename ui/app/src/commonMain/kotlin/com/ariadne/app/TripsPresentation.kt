@@ -82,3 +82,19 @@ public fun formatTripDisplayTitle(raw: String): String {
 
 public fun Trip.displayTitle(): String = formatTripDisplayTitle(name)
 
+/** Capitalize the start of each word in a typed destination without changing its remaining letters. */
+public fun formatPlaceName(raw: String): String {
+    var capitalizeNext = true
+    return buildString(raw.length) {
+        raw.forEach { character ->
+            if (character.isLetter()) {
+                append(if (capitalizeNext) character.titlecase() else character.toString())
+                capitalizeNext = false
+            } else {
+                append(character)
+                capitalizeNext = character.isWhitespace() || character == ',' || character == '-' || character == '/' || character == '·'
+            }
+        }
+    }
+}
+

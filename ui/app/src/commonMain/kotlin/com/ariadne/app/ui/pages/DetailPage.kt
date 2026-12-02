@@ -183,7 +183,7 @@ public fun DetailPage(
         ) {
             Masthead(
                 number = "",
-                eyebrow = capture?.localDate?.humanDate() ?: "Photograph",
+                eyebrow = capture?.localDate?.localizedDate() ?: "Photograph",
                 title = "The photograph",
                 paper = paper,
                 italic = true,

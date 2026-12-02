@@ -35,7 +35,7 @@ class CatalogueTest(unittest.TestCase):
         # The committed enum and the catalogue must be the same artefact. If someone edits
         # the Kotlin by hand the next generation erases it; this says so now, not later.
         rendered = build.render(self.pairs, self.cats)
-        self.assertEqual(rendered, build.TARGET.read_text(),
+        self.assertEqual(rendered, build.TARGET.read_text(encoding="utf-8"),
                          "ui/app/.../AppCopy.kt is stale; run tools/i18n/build.py")
 
     def test_no_catalogue_has_a_blank_or_todo(self):

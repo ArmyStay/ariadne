@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +34,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/** App-owned copy lookup; kept as a callback so the design module stays independent. */
+public val LocalTextTranslation = staticCompositionLocalOf<(String) -> String> { { it } }
 
 /**
  * The component set, in the language of the reference.
@@ -292,9 +296,10 @@ public fun Action(
      */
     corner: Dp = LocalContainerInnerRadius.current ?: 2.dp,
 ) {
+    val translated = LocalTextTranslation.current(text)
     // A blue action claims its surface's one blue. Disabled actions are drawn on
     // sunk paper, so they do not claim it: an inert bar is not the thing to do.
-    if (accent && enabled) ClaimAccent(text)
+    if (accent && enabled) ClaimAccent(translated)
     val bg = when {
         !enabled -> paper.sunk
         accent || fill -> paper.blue
@@ -311,14 +316,14 @@ public fun Action(
             .heightIn(min = Bone.ButtonHeight)
             .clip(actionShape)
             .background(bg, actionShape)
-            .tap(text, enabled = enabled) { onClick() }
-            .semantics { contentDescription = text }
+            .tap(translated, enabled = enabled) { onClick() }
+            .semantics { contentDescription = translated }
             .padding(horizontal = 20.dp, vertical = 17.dp),
         contentAlignment = Alignment.Center,
     ) {
         if (icon == null) {
             Text(
-                text = text.uppercase(),
+                text = translated.uppercase(),
                 style = TextStyle(
                     fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                     fontSize = 11.sp,
@@ -336,7 +341,7 @@ public fun Action(
                 Icon(icon, paper, size = 17.dp, color = fg)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = text.uppercase(),
+                    text = translated.uppercase(),
                     style = TextStyle(
                         fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                         fontSize = 11.sp,
@@ -361,6 +366,7 @@ public fun OutlineAction(
     enabled: Boolean = true,
     corner: Dp = LocalContainerInnerRadius.current ?: 2.dp,
 ) {
+    val translated = LocalTextTranslation.current(text)
     val actionShape = shape(corner)
     Box(
         modifier
@@ -368,13 +374,13 @@ public fun OutlineAction(
             .heightIn(min = Bone.ButtonHeight)
             .clip(actionShape)
             .border(Bone.Hairline, if (enabled) paper.edgeStrong else paper.edge, actionShape)
-            .tap(text, enabled = enabled) { onClick() }
-            .semantics { contentDescription = text }
+            .tap(translated, enabled = enabled) { onClick() }
+            .semantics { contentDescription = translated }
             .padding(horizontal = 20.dp, vertical = 17.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text.uppercase(),
+            text = translated.uppercase(),
             style = TextStyle(
                 fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                 fontSize = 11.sp,
@@ -401,6 +407,7 @@ public fun QuietAction(
     modifier: Modifier = Modifier,
     underline: Boolean = true,
 ) {
+    val translated = LocalTextTranslation.current(text)
     val c = if (color == Color.Unspecified) paper.inkMid else color
     // The whole control is 44dp square-ish even though the mark is small: a quiet
     // action is quiet in weight, not in the area a thumb has to find, and at 200%
@@ -408,8 +415,8 @@ public fun QuietAction(
     Box(
         modifier
             .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
-            .tap(text) { onClick() }
-            .semantics { contentDescription = text }
+            .tap(translated) { onClick() }
+            .semantics { contentDescription = translated }
             .padding(vertical = 6.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -434,14 +441,15 @@ public fun LinkAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val translated = LocalTextTranslation.current(text)
     Box(
         modifier
-            .tap(text) { onClick() }
-            .semantics { contentDescription = text }
+            .tap(translated) { onClick() }
+            .semantics { contentDescription = translated }
             .padding(vertical = 6.dp),
     ) {
         Text(
-            text = text,
+            text = translated,
             style = TextStyle(
                 fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                 fontSize = 13.sp,
@@ -467,14 +475,16 @@ public fun Field(
     modifier: Modifier = Modifier,
     emphasised: Boolean = false,
 ) {
+    val translatedLabel = LocalTextTranslation.current(label)
+    val translatedPlaceholder = LocalTextTranslation.current(placeholder)
     Column(
         modifier
             .fillMaxWidth()
             .then(
                 if (onClick != null) {
                     Modifier
-                        .tap(label) { onClick() }
-                        .semantics { contentDescription = label }
+                        .tap(translatedLabel) { onClick() }
+                        .semantics { contentDescription = translatedLabel }
                 } else {
                     Modifier
                 }
@@ -484,7 +494,7 @@ public fun Field(
         Label(label, paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
         Spacer(Modifier.height(7.dp))
         Text(
-            text = value.ifEmpty { placeholder },
+            text = value.ifEmpty { translatedPlaceholder },
             style = TextStyle(
                 fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                 fontSize = 16.sp,
@@ -585,12 +595,13 @@ public fun FigureRow(
     emphasised: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
+    val translatedLabel = LocalTextTranslation.current(label)
     Column(
         Modifier
             .fillMaxWidth()
             .then(
                 if (onClick != null) {
-                    Modifier.tap(label) { onClick() }
+                    Modifier.tap(translatedLabel) { onClick() }
                 } else {
                     Modifier
                 }
@@ -603,7 +614,7 @@ public fun FigureRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = label,
+                text = translatedLabel,
                 style = TextStyle(
                     fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                     fontSize = if (emphasised) 15.sp else 14.sp,

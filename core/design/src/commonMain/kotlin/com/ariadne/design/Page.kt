@@ -186,15 +186,16 @@ public fun PageAction(
     onClick: () -> Unit,
     accent: Boolean = false,
 ) {
+    val translated = LocalTextTranslation.current(label)
     Box(
         Modifier
             .clipToBounds()
-            .tap(label) { onClick() }
+            .tap(translated) { onClick() }
             .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = label.uppercase(),
+                text = translated.uppercase(),
                 style = androidx.compose.ui.text.TextStyle(
                     fontFamily = Bone.Sans,
                     fontSize = 10.sp,

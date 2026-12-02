@@ -46,20 +46,22 @@ public fun NavRow(
     titleSize: TextUnit = 19.sp,
     onClick: () -> Unit,
 ) {
+    val translatedLabel = LocalTextTranslation.current(label)
+    val translatedDetail = LocalTextTranslation.current(detail)
     Row(
         modifier
             .fillMaxWidth()
-            .tap(label) { onClick() }
+            .tap(translatedLabel) { onClick() }
             .padding(vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(26.dp)) {
             Icon(glyph, paper, size = 16.dp, color = paper.inkSoft)
         }
-        Title(label, paper, size = titleSize)
+        Title(translatedLabel, paper, size = titleSize)
         Spacer(Modifier.weight(1f))
         Text(
-            text = detail,
+            text = translatedDetail,
             style = androidx.compose.ui.text.TextStyle(
                 fontFamily = Bone.Sans,
                 fontSize = 11.sp,

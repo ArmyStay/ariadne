@@ -50,6 +50,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -63,6 +65,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.ariadne.app.AppModel
+import com.ariadne.app.Language
 import com.ariadne.app.Route
 import com.ariadne.app.ui.pages.CaptureOverlay
 import com.ariadne.app.ui.pages.CapturePage
@@ -93,6 +96,7 @@ import com.ariadne.design.AriadneTheme
 import com.ariadne.design.LocalAccentBudget
 import com.ariadne.design.LocalMotionPreference
 import com.ariadne.design.LocalSurfaceId
+import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.rememberAccentBudget
 import com.ariadne.design.Motion
 import com.ariadne.design.MotionPreference
@@ -170,6 +174,8 @@ private fun AriadneContent(
     }
     val paper = if (night) Paper.Night else Paper.Light
     val route = state.route
+    val uiLanguage = Language.of(state.appLanguage)
+    val layoutDirection = if (state.appLanguage == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
 
     // Back, before the frame is drawn: the stack is the single source of truth for
     // whether there is anywhere to go, and the platform closes the app when there
@@ -196,6 +202,8 @@ private fun AriadneContent(
     // this they answered in the stock purple.
     AriadneTheme(paper) {
     CompositionLocalProvider(
+        LocalTextTranslation provides { source -> uiLanguage.text(source) },
+        LocalLayoutDirection provides layoutDirection,
         LocalMotionPreference provides MotionPreference(reducedMotion),
         LocalKeyboardUp provides keyboardUp,
     ) {
