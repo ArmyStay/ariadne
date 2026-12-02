@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
 import com.ariadne.app.AppUiState
 import com.ariadne.app.DataArchiveExporter
 import com.ariadne.app.Route
@@ -115,6 +117,7 @@ public val LocalDataArchiveExporter = staticCompositionLocalOf<DataArchiveExport
  */
 @Composable
 public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val trip = state.trip
     Page(paper, wide, backdrop = {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(paper.blueWash.copy(alpha = 0.48f), paper.bg)))) {
@@ -135,21 +138,21 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 .padding(bottom = Bone.DockClearance),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Eyebrow("More", paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
+                Eyebrow(t.text(AppTextKey.MoreTitle), paper, number = "04", color = paper.blue, modifier = Modifier.weight(1f))
                 Box(
                     Modifier.size(44.dp).shadow(3.dp, CircleShape).clip(CircleShape)
                         .background(paper.raised).border(Bone.Hairline, paper.edge, CircleShape)
-                        .tap("Open settings and profile") { model.go(Route.Preferences) },
+                        .tap(t.text(AppTextKey.MoreOpenSettings)) { model.go(Route.Preferences) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Glyph.Gear, paper, size = 22.dp, color = paper.blue)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            PageTitle("More", paper, size = if (wide) 56.sp else 48.sp)
+            PageTitle(t.text(AppTextKey.MoreTitle), paper, size = if (wide) 56.sp else 48.sp)
             Spacer(Modifier.height(8.dp))
             Body(
-                "Everything about this book that is not the book itself.",
+                t.text(AppTextKey.MoreLede),
                 paper, color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp,
             )
             Spacer(Modifier.height(26.dp))
@@ -168,17 +171,27 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(26.dp))
 
             MoreGroup(paper) {
-                MoreRow(Glyph.Trip, "Trips", "${state.trips.size} on this device", paper) { model.go(Route.Trips) }
-                MoreRow(Glyph.Record, "Categories", "What your money is filed under", paper) {
+                MoreRow(
+                    Glyph.Trip, t.text(AppTextKey.MoreTripsRow),
+                    t.text(AppTextKey.MoreTripsOnDevice, "count" to state.trips.size), paper,
+                ) { model.go(Route.Trips) }
+                MoreRow(
+                    Glyph.Record, t.text(AppTextKey.MoreCategoriesRow),
+                    t.text(AppTextKey.MoreCategoriesCaption), paper,
+                ) {
                     if (trip == null) model.go(Route.NewTrip) else model.go(Route.Trip)
                 }
-                MoreRow(Glyph.Place, "Language & currency", "One currency for every total", paper) {
+                MoreRow(
+                    Glyph.Place, t.text(AppTextKey.MoreLanguageRow),
+                    t.text(AppTextKey.MoreLanguageCaption), paper,
+                ) {
                     model.go(Route.Preferences)
                 }
                 MoreRow(
                     Glyph.Night,
-                    "The evening reminder",
-                    if (state.reminder.enabled) "On at ${state.reminder.clock}" else "Off — nothing leaves this phone",
+                    t.text(AppTextKey.MoreReminderRow),
+                    if (state.reminder.enabled) t.text(AppTextKey.MoreReminderOn, "clock" to state.reminder.clock)
+                    else t.text(AppTextKey.MoreReminderOff),
                     paper,
                 ) { model.openReminderSheet() }
             }
@@ -190,10 +203,16 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 // is the page where somebody is looking at a number and wants it out of
                 // the app. The row stays here as the shortcut it always was; the page it
                 // opens is unchanged.
-                MoreRow(Glyph.Share, "Export & backup", "Also on Stats, beside the totals", paper) {
+                MoreRow(
+                    Glyph.Share, t.text(AppTextKey.MoreExportRow),
+                    t.text(AppTextKey.MoreExportCaption), paper,
+                ) {
                     model.go(Route.DataExport)
                 }
-                MoreRow(Glyph.Record, "How Ariadne works", "The ritual, the record, and what it will not do", paper) {
+                MoreRow(
+                    Glyph.Record, t.text(AppTextKey.MoreHowRow),
+                    t.text(AppTextKey.MoreHowCaption), paper,
+                ) {
                     model.go(Route.HowItWorks)
                 }
             }
@@ -208,10 +227,16 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(12.dp))
 
             MoreGroup(paper) {
-                MoreRow(Glyph.Shield, "Privacy", "Nothing leaves this phone", paper) {
+                MoreRow(
+                    Glyph.Shield, t.text(AppTextKey.MorePrivacyRow),
+                    t.text(AppTextKey.MorePrivacyCaption), paper,
+                ) {
                     model.go(Route.PrivacyPolicy)
                 }
-                MoreRow(Glyph.Ledger, "Terms of use", "What this app is, and is not", paper) {
+                MoreRow(
+                    Glyph.Ledger, t.text(AppTextKey.MoreTermsRow),
+                    t.text(AppTextKey.MoreTermsCaption), paper,
+                ) {
                     model.go(Route.Terms)
                 }
             }
@@ -222,12 +247,37 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             // is the one row that does not open anything.
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.width(2.dp))
-                Body("Ariadne ${AppVersion.name}", paper, color = paper.inkFaint, size = 12.sp, lineHeight = 17.sp)
+                Body(
+                    t.text(AppTextKey.MoreVersion, "version" to AppVersion.name),
+                    paper, color = paper.inkFaint, size = 12.sp, lineHeight = 17.sp,
+                )
                 Spacer(Modifier.weight(1f))
-                Body("Made for one trip at a time", paper, color = paper.inkGhost, size = 12.sp, lineHeight = 17.sp)
+                Body(t.text(AppTextKey.MoreMadeFor), paper, color = paper.inkGhost, size = 12.sp, lineHeight = 17.sp)
             }
             Spacer(Modifier.height(8.dp))
         }
+    }
+}
+
+/**
+ * "This screen is still in English", said in the reader's language.
+ *
+ * The setup pages and the core flow are translated; legal wording, the evening reminder
+ * sheet and the assistant's spoken replies are not, and a person who chose Tamil has a
+ * right to be told that before reading a privacy note in English rather than after
+ * assuming the app forgot their setting.
+ */
+@Composable
+public fun EnglishOnlyNotice(paper: Paper) {
+    val t = language()
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Bone.RadiusSmall))
+            .background(paper.sunk).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Glyph.Record, paper, size = 14.dp, color = paper.inkFaint)
+        Spacer(Modifier.width(10.dp))
+        Body(t.text(AppTextKey.EnglishOnlyNotice), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
     }
 }
 
@@ -248,7 +298,14 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
-    val topics = listOf("Problem", "Suggestion", "Question")
+    val t = language()
+    // The topics are labels; the topic that gets copied into the note is the label the
+    // person actually saw and read, so the pasted text and the chip agree.
+    val topics = listOf(
+        t.text(AppTextKey.FeedbackProblem),
+        t.text(AppTextKey.FeedbackSuggestion),
+        t.text(AppTextKey.FeedbackQuestion),
+    )
     var topic by rememberSaveable { mutableStateOf(topics.first()) }
     var note by rememberSaveable { mutableStateOf("") }
     val shape = RoundedCornerShape(Bone.RadiusMedium)
@@ -259,14 +316,13 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Glyph.Heart, paper, size = 17.dp, color = paper.blue)
             Spacer(Modifier.width(10.dp))
-            RowTitle("Tell us how it went", paper, size = 17.sp)
+            RowTitle(t.text(AppTextKey.MoreFeedbackTitle), paper, size = 17.sp)
             Spacer(Modifier.weight(1f))
-            Label("no account", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            Label(t.text(AppTextKey.MoreFeedbackNoAccount), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         }
         Spacer(Modifier.height(6.dp))
         Body(
-            "Ariadne has no server, so this note is copied for you to paste wherever you like. " +
-                "Nothing is attached to it: not your trips, your amounts, or your photographs.",
+            t.text(AppTextKey.MoreFeedbackBody),
             paper,
             color = paper.inkSoft,
             size = 12.sp,
@@ -289,9 +345,9 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
             LineField(
-                label = "The note",
+                label = t.text(AppTextKey.MoreTheNote),
                 value = note,
-                placeholder = "What happened, and what you expected",
+                placeholder = t.text(AppTextKey.MorePlaceholder),
                 paper = paper,
                 onChange = { note = it.take(2000) },
                 textSize = 15.sp,
@@ -299,12 +355,15 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            QuietAction("Clear", paper, { note = ""; model.clearFeedbackCopy() }, color = paper.inkFaint)
+            QuietAction(
+                t.text(AppTextKey.MoreClear), paper,
+                { note = ""; model.clearFeedbackCopy() }, color = paper.inkFaint,
+            )
             Spacer(Modifier.weight(1f))
             Label("${note.length}/2000", paper, color = paper.inkFaint, size = 9.sp, tracking = 0.6.sp)
             Spacer(Modifier.width(12.dp))
             PillButton(
-                label = if (state.feedbackCopied) "Copied" else "Copy the note",
+                label = t.text(if (state.feedbackCopied) AppTextKey.MoreCopied else AppTextKey.MoreCopy),
                 paper = paper,
                 solid = true,
             ) { model.copyFeedbackNote(note, topic) }
@@ -321,7 +380,7 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
             state.feedbackCopied -> {
                 Spacer(Modifier.height(10.dp))
                 Body(
-                    "Copied. $topic notes are read as they arrive — thank you.",
+                    t.text(AppTextKey.MoreCopiedThanks, "topic" to topic),
                     paper,
                     color = paper.inkSoft,
                     size = 12.sp,
@@ -400,6 +459,7 @@ private fun MoreTripCard(state: AppUiState, paper: Paper, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
+    val t = language()
     val tripId = state.trip?.id
     val draft = state.manualDraft?.takeIf { it.tripId == tripId }
     var amount by rememberSaveable(tripId) { mutableStateOf(draft?.amount ?: "") }
@@ -435,7 +495,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
     }
     fun listen() {
         if (voice?.available != true) {
-            error = "Offline English voice is available in the Android build. You can type your note here."
+            error = t.text(AppTextKey.AddVoiceUnavailable)
             return
         }
         if (listening) return
@@ -453,9 +513,9 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     } else {
                         val result = com.ariadne.app.ExpenseNotes.append(note, heard)
                         note = result.text
-                        if (result.overflow) error = "Your note is over 2,000 characters. Edit it before saving; no words were discarded."
+                        if (result.overflow) error = t.text(AppTextKey.AddNoteTooLong)
                     }
-                } else if (heard != null) error = "No voice note was added. You can try again or type."
+                } else if (heard != null) error = t.text(AppTextKey.AddNoVoice)
             }
         }
     }
@@ -486,34 +546,35 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             .clip(CircleShape)
                             .background(paper.raised, CircleShape)
                             .border(Bone.Hairline, paper.edge, CircleShape)
-                            .tap("Back from manual entry") {
+                            .tap(t.text(AppTextKey.AddBack)) {
                                 focus.clearFocus(); keyboard?.hide(); model.back()
                             },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Glyph.Back, paper, size = 20.dp)
                     }
-                    PillButton("Day's record", paper) {
+                    PillButton(t.text(AppTextKey.AddDayRecord), paper) {
                         model.keepManualDraft(com.ariadne.app.ManualExpenseDraft(tripId, amount, currency, date, merchant, note, categoryName))
                         focus.clearFocus(); keyboard?.hide()
                         model.go(Route.Record(com.ariadne.model.LocalDay.parseOrNull(date)))
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                com.ariadne.design.Eyebrow(state.trip?.displayTitle() ?: "Your journey", paper)
+                com.ariadne.design.Eyebrow(state.trip?.displayTitle() ?: t.text(AppTextKey.AddYourJourney), paper)
                 Spacer(Modifier.height(8.dp))
-                com.ariadne.design.PageTitle("Add expense", paper, size = if (wide) 48.sp else 38.sp)
+                com.ariadne.design.PageTitle(t.text(AppTextKey.AddTitle), paper, size = if (wide) 48.sp else 38.sp)
                 Spacer(Modifier.height(18.dp))
                 if (state.trip == null || !state.trip.acceptsCaptures) {
                     Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
                         Body(
-                            if (state.trip == null) "Create or open a trip before adding an expense."
-                            else "This trip is closing or closed. Reopen it or cancel closing before adding an expense.",
+                            t.text(
+                                if (state.trip == null) AppTextKey.AddNoTrip else AppTextKey.AddClosedTrip,
+                            ),
                             paper,
                             color = paper.inkSoft,
                         )
                         Spacer(Modifier.height(14.dp))
-                        OutlineAction("Open your trips", paper, { model.go(Route.Trips) })
+                        OutlineAction(t.text(AppTextKey.AddOpenYourTrips), paper, { model.go(Route.Trips) })
                     }
                     return@Column
                 }
@@ -533,13 +594,13 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Label("Amount", paper, color = white.copy(alpha = 0.78f))
+                            Label(t.text(AppTextKey.AddAmount), paper, color = white.copy(alpha = 0.78f))
                             Row(
                                 Modifier
                                     .clip(CircleShape)
                                     .background(white.copy(alpha = 0.14f), CircleShape)
                                     .border(Bone.Hairline, white.copy(alpha = 0.28f), CircleShape)
-                                    .tap("Choose expense currency") { currencyOpen = !currencyOpen }
+                                    .tap(t.text(AppTextKey.AddChooseCurrency)) { currencyOpen = !currencyOpen }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -574,7 +635,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                                     ),
                                     cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
                                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Amount" },
+                                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = t.text(AppTextKey.AddAmount) },
                                 )
                             }
                             // A ghost control on the card's own ground rather than a
@@ -584,7 +645,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                             MicDisc(
                                 paper = paper,
                                 listening = listening,
-                                description = "Speak the amount or a note",
+                                description = t.text(AppTextKey.AddVoiceHint),
                                 extent = 40.dp,
                                 ghost = true,
                                 enabled = !listening,
@@ -598,7 +659,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                 }
                 if (currencyOpen) {
                     Spacer(Modifier.height(14.dp))
-                    Label("Currency", paper, color = paper.inkSoft)
+                    Label(t.text(AppTextKey.AddCurrency), paper, color = paper.inkSoft)
                     Spacer(Modifier.height(10.dp))
                     // The same four chips as the photograph's page, plus the full list
                     // underneath for the codes that are not in the shortlist: a person
@@ -612,7 +673,7 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                         error = null
                     }
                     Spacer(Modifier.height(6.dp))
-                    CurrencyField("Another currency", currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
+                    CurrencyField(t.text(AppTextKey.AddAnotherCurrency), currency, paper, onChoose = { currency = it; currencyOpen = false; error = null })
                 }
 
                 // ── the rate this expense needs ───────────────────────────────
@@ -1004,6 +1065,10 @@ public fun HowItWorksPage(paper: Paper, wide: Boolean) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
         ) {
+            // Long prose about the app's own behaviour, not yet translated: labelled like
+            // the legal pages rather than left to look like an oversight.
+            EnglishOnlyNotice(paper)
+            Spacer(Modifier.height(16.dp))
             // No arrow here: this page is reached from More and the shell draws the one
             // back control, in the same place as on every other stacked page.
             Spacer(Modifier.height(6.dp))
@@ -1144,6 +1209,12 @@ public fun LegalPage(state: AppUiState, paper: Paper, wide: Boolean, terms: Bool
     val sections = if (terms) LegalContent.terms() else LegalContent.privacy(state.storageDisclosure, state.rateDisclosure)
     Page(paper, wide) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
+            // The scope note, in the reader's language, above the English it is warning
+            // about. Legal wording is deliberately out of this round: it needs a person
+            // qualified to sign it off, and a machine translation of a privacy notice is
+            // worse than an honest English one. So the page says which it is.
+            EnglishOnlyNotice(paper)
+            Spacer(Modifier.height(18.dp))
             Label("About this build", paper, color = paper.inkSoft)
             Spacer(Modifier.height(14.dp))
             Title(if (terms) "Terms of use" else "Privacy policy", paper,

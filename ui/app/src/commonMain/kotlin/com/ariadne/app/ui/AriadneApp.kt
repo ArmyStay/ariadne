@@ -48,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -64,6 +65,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.ariadne.app.AppModel
+import com.ariadne.app.Language
+import com.ariadne.app.LocalLanguage
 import com.ariadne.app.Route
 import com.ariadne.app.ui.pages.BackButton
 import com.ariadne.app.ui.pages.BudgetPage
@@ -198,9 +201,14 @@ private fun AriadneContent(
     // shutter — and each of them asks the theme for whatever it is not told. Without
     // this they answered in the stock purple.
     AriadneTheme(paper) {
+    // The interface language, resolved once from the stored tag and handed to every page
+    // below. `remember` on the tag, not on the state: recomposing a screen must not build
+    // a new language object, and switching language must.
+    val language = remember(state.appLanguage) { Language.of(state.appLanguage) }
     CompositionLocalProvider(
         LocalMotionPreference provides MotionPreference(reducedMotion),
         LocalKeyboardUp provides keyboardUp,
+        LocalLanguage provides language,
     ) {
         Box(
             Modifier

@@ -1,0 +1,225 @@
+# Interface strings for the core flow, one key per line: Key<TAB>English source.
+# The English column is what the app draws today; the Kotlin enum member is `Key`.
+#
+# Scope: Home, Timeline, Stats, More and Add expense. Legal wording, the reminder
+# sheet, the assistant's spoken replies and the Android document picker stay English
+# and say so where they appear. Adding a key here without adding twelve translations
+# fails the build, which is the point: a key that only English has is a screen that
+# silently reverts to English in eleven languages.
+
+# ── shared ───────────────────────────────────────────────────────────────────
+Upcoming	Upcoming
+Waiting	Waiting
+WaitingCount	{count} waiting
+Kept	Kept
+Open	Open
+Closed	Closed
+Today	Today
+Days	Days
+DayCount	{count} days
+ThisTrip	This trip
+AllTrips	All trips
+NoRateHere	No home estimate yet
+SpentSoFar	Spent so far
+TripTotal	Trip total
+SomethingWentWrong	Something went wrong. Please try again.
+NothingKeptYet	Nothing kept yet
+NothingKeptToday	Nothing kept today
+RailClosedDays	{count} closed
+DayClosedNothing	Day closed · nothing kept
+DayClosedKept	Day closed · {count} kept
+DayKeptWaiting	{kept} kept · {waiting} waiting
+DayKeptNothingWaiting	{kept} kept · nothing waiting
+
+# ── Home ─────────────────────────────────────────────────────────────────────
+HomeSomewhereNew	Somewhere New
+HomeChooseTrip	Choose a Trip
+HomeTagline	Plan · Track · Spend
+HomeCreateTrip	Create a trip
+HomeOpenRegister	Open the trip register
+HomeNoTripsBody	A journey, from its first day to its last. Photographs now; figures at nightfall.
+HomeAllTripsClosedBody	Every trip on this device is closed. Open one from the register, or begin another.
+HomeTripClosedBody	This trip is closed. Nothing new can be filed against it; the record and the card stay exactly as they were.
+HomeSeeCard	See the card
+HomeTheRegister	The register
+HomeTripNotStarted	The trip has not started yet
+HomeDayOfTrip	Day {day} of {total}
+HomeTripDays	{count} days
+HomeAddManually	Add an expense manually
+HomeVoiceNote	Voice note
+HomeVoiceHint	Speak an expense instead of typing it
+HomeTheTrip	The Trip
+HomeTripsRow	Trips
+HomeRegisterCount	{count} in the register
+HomeTheRegisterLower	the register
+HomeDaysClosed	{closed} of {total} days closed
+HomeTheRecord	The record
+HomeNothingKeptToday	nothing kept today
+HomeKeptToday	{count} kept today
+HomeSearchWhatYouKept	Search what you kept
+HomeSearchCaption	by shop, price, day
+HomeRecentEntries	Recent entries
+HomeAcrossThisTrip	across this trip
+HomeNoEntriesBody	No expenses recorded yet. Tap the shutter below to photograph a receipt, or add an expense manually above.
+HomeOpenThisPhotograph	Open this photograph
+HomeOpenPhotoNamed	Open {title}, {date}
+HomePrivacyLine	No account. No sync. The record stays here.
+HomeBudgetLine	of {total} budget · {rest} left
+HomeBudgetOver	of {total} budget · {over} over
+HomeDayCount	{count} on this day
+HomeHomeEstimate	≈ {amount} {code} home
+HomeEstimateShort	≈ {amount}
+HomeWithoutRate	{count} without a saved rate
+
+# ── Timeline ─────────────────────────────────────────────────────────────────
+TimelineTitle	Timeline
+TimelineLede	The journey and every day in it.
+TimelineRunOfDays	the trip as a run of days
+TimelineOpen	open
+TimelineNoDaysBody	A trip has no days until it has dates.
+TimelineStartTrip	Start a trip
+TimelineUpcoming	Upcoming · {count} days
+TimelineDaysClosed	{closed} of {total} days closed
+TimelineProgress	Day {day} of {total} · {counted} counted · {closed} closed
+TimelineCalendar	{label}. Calendar progress.
+TimelineDaysHeading	Days
+TimelineTripEnded	This trip has ended
+
+# ── Stats ────────────────────────────────────────────────────────────────────
+StatsInsights	Insights
+StatsSpending	Spending
+StatsEveryTripOnDevice	Every trip on this device · {currency}
+StatsLoading	Loading your spending…
+StatsSwitchToAll	Switch to all trips
+StatsSwitchToThis	Switch to this trip
+StatsBusiestDay	Busiest day
+StatsNoDayWithFigure	No day with a figure yet
+StatsOnDay	{amount} on {day}
+StatsLargestExpense	Largest expense
+StatsDaysInView	Days in this view
+StatsTripsOnDevice	Trips on device
+StatsDaysWithSpending	Days with spending
+StatsOfTotalDays	{withSpend} of {total} days
+StatsExport	Export
+StatsALocalCopy	a local copy
+StatsKeepACopy	Keep a copy of this record
+StatsExportBody	A ZIP archive of every trip, receipt photograph and rate on this device. It is not encrypted, and it leaves only when you save it somewhere.
+StatsExportArchive	Export archive
+StatsRestore	Restore
+StatsNoFinishedBody	No finished expenses yet. Confirm an expense on any trip and your spending breakdown will appear here.
+StatsAllTimeTotal	All-time total
+StatsPeriodTotal	Period total
+StatsDailyPace	Daily pace
+StatsOverOneDay	over 1 day of this period
+StatsOverDays	over {count} days of this period
+StatsPhotosNoAmountOne	1 photograph has no amount yet
+StatsPhotosNoAmountMany	{count} photographs have no amount yet
+StatsPhotosNoAmountDetail	Nothing is missing from the record — the figure just has not been written down.
+StatsAddAmount	Add amount
+StatsRateOne	1 amount needs an exchange rate
+StatsRateMany	{count} amounts need an exchange rate
+StatsRateDetailOne	It is kept in {code} and is not in the {target} total above until a rate is saved.
+StatsRateDetailMany	{codes} are not in the {target} total above until rates are saved.
+StatsSetARate	Set a rate
+StatsNoRecordedDates	No recorded dates
+StatsBudgetTitle	{name} budget
+StatsCurrentTrip	Current trip · {currency}
+StatsSpentOfBudget	Spent {spent} of {budget}
+StatsLeft	{amount} left
+StatsOver	{amount} over
+StatsByCategory	By category
+StatsShareOf	Share of {currency} spending in this period
+StatsCategoriesAwaitRate	Category totals will appear once rates are saved for the {count} unconverted amounts.
+StatsNoExpensesPeriod	No expenses in this period yet. Categories appear here once an expense is confirmed.
+StatsAllUncategorised	Every amount in this period is uncategorised, so there is nothing to compare yet.
+StatsChooseCategories	Choose categories
+StatsUncategorised	Uncategorised
+StatsEntryOne	1 entry
+StatsEntriesMany	{count} entries
+StatsByCurrency	By currency
+StatsOriginalCurrencies	Amounts as paid in their original currencies
+StatsExpenseOne	1 expense
+StatsExpensesMany	{count} expenses
+StatsDayByDay	Day by day
+StatsMonthly	Monthly · most recent 12 months · {currency}
+StatsDaily	Daily · {currency}
+
+# ── More ─────────────────────────────────────────────────────────────────────
+MoreTitle	More
+MoreLede	Everything about this book that is not the book itself.
+MoreOpenSettings	Open settings and profile
+MoreTripsRow	Trips
+MoreTripsOnDevice	{count} on this device
+MoreCategoriesRow	Categories
+MoreCategoriesCaption	What your money is filed under
+MoreLanguageRow	Language & currency
+MoreLanguageCaption	One currency for every total
+MoreReminderRow	The evening reminder
+MoreReminderOn	On at {clock}
+MoreReminderOff	Off — nothing leaves this phone
+MoreExportRow	Export & backup
+MoreExportCaption	Also on Stats, beside the totals
+MoreHowRow	How Ariadne works
+MoreHowCaption	The ritual, the record, and what it will not do
+MorePrivacyRow	Privacy
+MorePrivacyCaption	Nothing leaves this phone
+MoreTermsRow	Terms of use
+MoreTermsCaption	What this app is, and is not
+MoreVersion	Ariadne {version}
+MoreMadeFor	Made for one trip at a time
+MoreFeedbackTitle	Tell us how it went
+MoreFeedbackNoAccount	no account
+MoreFeedbackBody	Ariadne has no server, so this note is copied for you to paste wherever you like. Nothing is attached to it: not your trips, your amounts, or your photographs.
+MoreTheNote	The note
+MorePlaceholder	What happened, and what you expected
+MoreClear	Clear
+MoreCopy	Copy the note
+MoreCopied	Copied
+MoreCopiedThanks	Copied. {topic} notes are read as they arrive — thank you.
+FeedbackProblem	Problem
+FeedbackSuggestion	Suggestion
+FeedbackQuestion	Question
+MoreNoTripOpen	No trip open
+MoreStartOne	Start one, and the record begins
+
+# ── Add expense ──────────────────────────────────────────────────────────────
+AddTitle	Add expense
+AddDayRecord	Day's record
+AddYourJourney	Your journey
+AddNoTrip	Create or open a trip before adding an expense.
+AddClosedTrip	This trip is closing or closed. Reopen it or cancel closing before adding an expense.
+AddOpenYourTrips	Open your trips
+AddAmount	Amount
+AddCurrency	Currency
+AddChooseCurrency	Choose expense currency
+AddVoiceHint	Speak the amount or a note
+AddBack	Back from manual entry
+AddAnotherCurrency	Another currency
+AddVoiceUnavailable	Offline English voice is available in the Android build. You can type your note here.
+AddNoteTooLong	Your note is over 2,000 characters. Edit it before saving; no words were discarded.
+AddNoVoice	No voice note was added. You can try again or type.
+
+# ── labels, categories, units ────────────────────────────────────────────────
+LabelMerchant	Merchant
+LabelNote	Note
+LabelDate	Date
+LabelSave	Save
+LabelCancel	Cancel
+LabelDone	Done
+CategoryFood	Food
+CategoryTransport	Transport
+CategoryLodging	Lodging
+CategoryShopping	Shopping
+CategoryEntertainment	Entertainment
+CategoryOther	Other
+CategoryTickets	Tickets
+WindowSeven	7 days
+WindowThirty	30 days
+WindowAll	All time
+UnitDay	day
+UnitDays	days
+UnitExpense	expense
+UnitExpenses	expenses
+
+# ── the honest label ─────────────────────────────────────────────────────────
+EnglishOnlyNotice	This screen is still in English. The core flow — Home, Timeline, Stats, More and Add expense — is translated.

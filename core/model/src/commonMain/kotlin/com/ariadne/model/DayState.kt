@@ -134,15 +134,40 @@ public fun dayStateOf(closed: Boolean, counts: DayCounts): DayState = when {
  *  - three photographs, one still blank → "2 kept · 1 waiting"
  *  - closed at nightfall                → "Day closed · 3 kept"
  */
+/**
+ * What the day's line says, as parts rather than as a sentence.
+ *
+ * The model knows which of the four states the day is in; it does not know the words.
+ * A sentence built here would be English inside a translated page — the one line of
+ * Home that stayed monolingual while everything around it did not — so the page asks
+ * for [parts] and writes the line in the reader's language.
+ */
+public data class DayLineParts(
+    public val counts: DayCounts,
+    public val closed: Boolean,
+    public val counted: Boolean,
+    public val nothingToday: Boolean,
+)
+
+public fun homeDayLineParts(state: DayState, counts: DayCounts, isToday: Boolean = true): DayLineParts = DayLineParts(
+    counts = counts,
+    closed = state == DayState.Closed,
+    counted = state == DayState.Counted,
+    nothingToday = counts.kept == 0 && isToday,
+)
+
+/** The English rendering, kept for tests and for anything that has no language to ask. */
 public fun homeDayLine(
     state: DayState,
     counts: DayCounts,
     isToday: Boolean = true,
-): String = when (state) {
-    DayState.Closed -> if (counts.kept == 0) "Day closed · nothing kept" else "Day closed · ${counts.kept} kept"
-    DayState.Open -> when {
+): String {
+    val parts = homeDayLineParts(state, counts, isToday)
+    return when {
+        parts.closed && counts.kept == 0 -> "Day closed · nothing kept"
+        parts.closed -> "Day closed · ${counts.kept} kept"
         counts.kept == 0 -> if (isToday) "Nothing kept today" else "Nothing kept"
+        parts.counted -> "${counts.kept} kept · nothing waiting"
         else -> "${counts.kept - counts.waiting} kept · ${counts.waiting} waiting"
     }
-    DayState.Counted -> "${counts.kept} kept · nothing waiting"
 }
