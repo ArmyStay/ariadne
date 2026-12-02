@@ -4,6 +4,7 @@ build/
 out/
 *.class
 .kotlin/
+/kotlin-js-store/
 
 # IDE
 .idea/
