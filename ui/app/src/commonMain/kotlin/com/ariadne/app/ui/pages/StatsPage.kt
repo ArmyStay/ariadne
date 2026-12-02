@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.SpendingRecord
 import com.ariadne.app.StatsWindow
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
@@ -46,6 +49,7 @@ import com.ariadne.design.Leaf
 import com.ariadne.design.Numeral
 import com.ariadne.design.Paper
 import com.ariadne.design.RailFigure
+import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
 import com.ariadne.design.SegmentedControl
 import com.ariadne.design.Title
@@ -53,10 +57,13 @@ import com.ariadne.design.animatedLong
 import com.ariadne.design.tap
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import com.ariadne.model.BudgetGuidance
 import com.ariadne.model.Category
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
+import com.ariadne.model.unusualSpendingDay
+import com.ariadne.model.recurringExpenses
 
 /**
  * A concise spending summary followed by a day chart and two register-like
@@ -99,6 +106,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
         wide,
         railDocked = state.railDocked,
         onToggleRail = { model.toggleRail() },
+        backdrop = { StatsBackdrop(paper) },
         rail = {
             RailFigure(
                 "all trips",
@@ -145,6 +153,75 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 wide = wide,
             )
 
+            if (inRange.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                SpendingSnapshot(inRange, state.spendingHomeCurrency, paper)
+            }
+
+            // Trip totals are in the trip currency; do not compare partial FX totals.
+            val trip = state.trip
+            val calendarDay = state.calendarToday
+            if (trip != null && calendarDay != null && !trip.isClosed &&
+                calendarDay >= trip.startDate && calendarDay <= trip.endDate && state.tripUnconverted.isEmpty()) {
+                val previous = state.dayFigures.entries.asSequence()
+                    .mapNotNull { (date, amount) -> LocalDay.parseOrNull(date)?.let { it to amount } }
+                    .filter { (date, _) -> date >= trip.startDate && date < calendarDay }
+                    .sortedBy { (date, _) -> LocalDay.toEpochDay(date) }
+                    .map { it.second }.toList()
+                val alert = unusualSpendingDay(state.dayFigures[calendarDay.iso] ?: 0L, previous)
+                if (alert != null) {
+                    Spacer(Modifier.height(16.dp))
+                    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                        Title("A higher spending day", paper, size = 21.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Body("Today’s recorded ${Money.ofMinor(alert.todayMinor).formatWithSymbol(trip.baseCurrency)} is at least twice the typical ${Money.ofMinor(alert.typicalMinor).formatWithSymbol(trip.baseCurrency)} from ${alert.sampleDays} earlier days with spending on this trip.",
+                            paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Body("A comparison, not a judgment or a forecast. Later expenses may change it.",
+                            paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
+                    }
+                }
+            }
+
+            val recurrenceToday = state.calendarToday
+            if (state.trip != null && recurrenceToday != null) {
+                val recurringTrip = state.trip
+                val allPatterns = recurringExpenses(state.dayCapturesAll.values.flatten(), recurrenceToday)
+                val patterns = allPatterns.filter { pattern ->
+                    com.ariadne.model.recurringPatternKey(recurringTrip.id, pattern.merchant, pattern.currency) !in state.dismissedRecurringPatterns
+                }
+                val dismissedCount = allPatterns.size - patterns.size
+                if (patterns.isNotEmpty() || dismissedCount > 0) {
+                    Spacer(Modifier.height(16.dp))
+                    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                        Title("Possible recurring expenses", paper, size = 21.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Body("Based on repeated recorded purchases, not confirmed future charges.",
+                            paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+                        patterns.take(5).forEach { pattern ->
+                            Spacer(Modifier.height(10.dp))
+                            Rule(paper, color = paper.edge)
+                            Spacer(Modifier.height(8.dp))
+                            Body("${pattern.merchant} · ${if (pattern.intervalDays == 1) "daily" else "weekly"}", paper, size = 14.sp)
+                            Body("${pattern.observations} recent entries · ${pattern.currency.code} · last ${pattern.lastDate.humanDate()}",
+                                paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+                            QuietAction("Ignore ${pattern.merchant} pattern", paper, { model.dismissRecurringPattern(pattern.merchant, pattern.currency) })
+                        }
+                        if (patterns.size > 5) {
+                            Spacer(Modifier.height(8.dp))
+                            Body("${patterns.size - 5} more possible patterns", paper, color = paper.inkSoft, size = 11.sp)
+                        }
+                        if (dismissedCount > 0) {
+                            Spacer(Modifier.height(8.dp))
+                            QuietAction("Restore $dismissedCount ignored ${if (dismissedCount == 1) "pattern" else "patterns"}", paper, model::restoreRecurringPatterns)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Body("Ignored patterns return when the app restarts. Forecasts can use these patterns for future charges; past recurring expenses are removed from the historical average to avoid double-counting.",
+                            paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+                    }
+                }
+            }
+
             state.trip?.budgetMinor?.let { budget ->
                 Spacer(Modifier.height(16.dp))
                 TripBudget(state, budget, paper)
@@ -183,6 +260,77 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             }
         }
         Spacer(Modifier.height(40.dp))
+    }
+}
+
+/** A quiet route-map wash, kept behind the scrollable figures in both themes. */
+@Composable
+private fun StatsBackdrop(paper: Paper) {
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(paper.blue.copy(alpha = if (paper.isNight) 0.12f else 0.09f), androidx.compose.ui.graphics.Color.Transparent),
+                center = Offset(w * 0.94f, h * 0.12f),
+                radius = w * 0.85f,
+            ),
+        )
+        val route = Path().apply {
+            moveTo(w * 0.48f, h * 0.25f)
+            cubicTo(w * 0.62f, h * 0.12f, w * 0.82f, h * 0.23f, w * 1.06f, h * 0.05f)
+        }
+        drawPath(route, paper.blue.copy(alpha = if (paper.isNight) 0.16f else 0.13f), style = Stroke(width = 1.dp.toPx()))
+        drawCircle(paper.blue.copy(alpha = if (paper.isNight) 0.22f else 0.18f), radius = 3.dp.toPx(), center = Offset(w * 0.48f, h * 0.25f))
+        drawCircle(paper.blue.copy(alpha = if (paper.isNight) 0.16f else 0.12f), radius = w * 0.28f,
+            center = Offset(w * 1.04f, h * 0.13f), style = Stroke(width = 1.dp.toPx()))
+        drawCircle(paper.blue.copy(alpha = if (paper.isNight) 0.12f else 0.08f), radius = w * 0.34f,
+            center = Offset(w * 1.04f, h * 0.13f), style = Stroke(width = 1.dp.toPx()))
+    }
+}
+
+/** Counts include all finished expenses; money comparisons use only converted entries. */
+@Composable
+private fun SpendingSnapshot(records: List<SpendingRecord>, currency: CurrencyCode, paper: Paper) {
+    val spendingDays = records.map { it.date }.distinct().size
+    val largest = records.filter { it.homeMinor != null }.maxByOrNull { it.homeMinor ?: 0L }
+    val missingRates = records.count { it.homeMinor == null }
+    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+        Title("At a glance", paper, size = 21.sp)
+        Spacer(Modifier.height(3.dp))
+        Body("Finished expenses in the selected period", paper, color = paper.inkSoft, size = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        Rule(paper, color = paper.edge)
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f)) {
+                Label("Expenses", paper, color = paper.inkFaint)
+                Spacer(Modifier.height(4.dp))
+                Numeral("${records.size}", paper, size = 24.sp, weight = FontWeight.Medium)
+            }
+            Column(Modifier.weight(1f)) {
+                Label("Days with expenses", paper, color = paper.inkFaint)
+                Spacer(Modifier.height(4.dp))
+                Numeral("$spendingDays", paper, size = 24.sp, weight = FontWeight.Medium)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Rule(paper, color = paper.edge)
+        Spacer(Modifier.height(12.dp))
+        Body("Largest converted expense", paper, color = paper.inkSoft, size = 12.sp)
+        Spacer(Modifier.height(4.dp))
+        if (largest != null) {
+            Numeral(Money.ofMinor(largest.homeMinor ?: 0L).formatWithSymbol(currency), paper, size = 20.sp, weight = FontWeight.Medium)
+            Body(largest.date.humanDate(), paper, color = paper.inkFaint, size = 11.sp)
+        } else {
+            Body("Not available without a saved rate", paper, color = paper.inkSoft, size = 13.sp)
+        }
+        if (missingRates > 0) {
+            Spacer(Modifier.height(8.dp))
+            Body("$missingRates ${if (missingRates == 1) "expense is" else "expenses are"} excluded from the largest expense comparison because a saved rate is missing.",
+                paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        }
     }
 }
 
@@ -340,6 +488,41 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper) {
                 color = paper.blue,
                 size = 15.sp,
             )
+        }
+        val today = state.calendarToday
+        val guidance = today?.let { BudgetGuidance.calculate(trip, it, state.tripTotalMinor, state.tripUnconverted.isEmpty()) }
+        Spacer(Modifier.height(10.dp))
+        when {
+            state.tripUnconverted.isNotEmpty() -> Body(
+                "Budget guidance is unavailable until all expenses have a saved exchange rate.",
+                paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp,
+            )
+            guidance != null && guidance.remainingMinor < 0L -> Body(
+                "Already ${Money.ofMinor(-guidance.remainingMinor).formatWithSymbol(trip.baseCurrency)} over budget.",
+                paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp,
+            )
+            guidance != null -> Body(
+                "Up to ${Money.ofMinor(guidance.dailyAllowanceMinor).formatWithSymbol(trip.baseCurrency)} per day across ${guidance.daysRemaining} remaining ${if (guidance.daysRemaining == 1) "day" else "days"}, including today if the trip has started.",
+                paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp,
+            )
+        }
+        state.tripProjection?.let { projection ->
+            Spacer(Modifier.height(8.dp))
+            Body(
+                "Estimated total: ${Money.ofMinor(projection.estimatedMinor).formatWithSymbol(trip.baseCurrency)} · " +
+                    (if ((projection.remainingAgainstBudget ?: 0L) < 0L) "over budget at this pace" else "within budget at this pace"),
+                paper, color = paper.ink, size = 13.sp, lineHeight = 18.sp,
+            )
+            Body("Estimate based on ${projection.sampledDays} closed ${if (projection.sampledDays == 1) "day" else "days"}" +
+                (if (projection.recurringPatterns > 0) " and ${projection.recurringPatterns} possible recurring ${if (projection.recurringPatterns == 1) "pattern" else "patterns"} at the latest recorded cost" else "") +
+                "; not a recorded expense.",
+                paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        }
+        if (state.tripProjection == null && state.tripUnconverted.isEmpty() && today != null &&
+            !trip.isClosed && today >= trip.startDate && today <= trip.endDate) {
+            Spacer(Modifier.height(8.dp))
+            Body("A forecast will appear when there is enough closed-day spending history.",
+                paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         }
         Spacer(Modifier.height(10.dp))
         Box(

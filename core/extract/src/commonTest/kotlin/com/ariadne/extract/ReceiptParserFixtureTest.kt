@@ -16,6 +16,14 @@ class ReceiptParserFixtureTest {
     private val parser = ReceiptParser(fallbackCurrency = CurrencyCode.of("INR"))
 
     @Test
+    fun tax_hint_requires_one_unambiguous_tax_amount() {
+        assertEquals(500L, parser.parse(listOf("Cafe", "TAX INR 5.00", "TOTAL INR 105.00")).taxHint?.amountMinor)
+        assertEquals(null, parser.parse(listOf("Cafe", "TAX 5%", "TOTAL INR 105.00")).taxHint)
+        assertEquals(null, parser.parse(listOf("Cafe", "TAX 5.00", "VAT 3.00", "TOTAL INR 105.00")).taxHint)
+        assertEquals(null, parser.parse(listOf("Cafe", "TAX USD 5.00", "TOTAL INR 105.00")).taxHint)
+    }
+
+    @Test
     fun suite_has_at_least_twenty_five_fixtures() {
         assertTrue(fixtures.size >= 25, "fixture count was ${fixtures.size}")
     }

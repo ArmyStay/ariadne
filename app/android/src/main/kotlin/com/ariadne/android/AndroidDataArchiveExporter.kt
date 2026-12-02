@@ -23,6 +23,7 @@ fun rememberAndroidDataArchiveExporter(context: Context): DataArchiveExporter {
                 super.createIntent(context, input).setType(when (input.substringAfterLast('.')) {
                     "csv" -> "text/csv"
                     "txt" -> "text/plain"
+                    "pdf" -> "application/pdf"
                     else -> "application/zip"
                 })
         },
@@ -93,6 +94,13 @@ fun rememberAndroidDataArchiveExporter(context: Context): DataArchiveExporter {
     return remember(context, saveLauncher, openLauncher) {
         object : DataArchiveExporter {
             override val canImportZip: Boolean = true
+            override val canExportBusinessPdf: Boolean = true
+            override suspend fun saveBusinessPdf(fileName: String, tripName: String, entries: List<com.ariadne.app.BusinessPdfEntry>): Boolean {
+                val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    createBusinessReportPdf(tripName, entries)
+                }
+                return saveZip(fileName, bytes)
+            }
             override suspend fun saveText(fileName: String, text: String, mime: String): Boolean = saveZip(fileName, text.encodeToByteArray())
             override suspend fun saveZip(fileName: String, bytes: ByteArray): Boolean {
                 check(pendingExport.value == null && pendingImport.value == null) { "A data archive action is already in progress." }
