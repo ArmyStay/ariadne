@@ -43,6 +43,7 @@ import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.FigureRow
+import com.ariadne.design.Leaf
 import com.ariadne.design.Label
 import com.ariadne.design.Numeral
 import com.ariadne.design.OutlineAction
@@ -60,6 +61,7 @@ import com.ariadne.model.Money
 import com.ariadne.model.PaymentMethod
 import com.ariadne.model.Trip
 import com.ariadne.model.TripPhase
+import com.ariadne.model.reviewBusinessExpenses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -183,6 +185,50 @@ public fun TripCardPage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             OutlineAction("Reopen the trip and record the reason", paper, { model.reopenTrip(reopenReason) })
             Spacer(Modifier.height(22.dp))
         }
+
+        SectionBreak("BUSINESS EXPENSE REVIEW", paper, top = 4.dp, bottom = 12.dp)
+        val reviewItems = reviewBusinessExpenses(state.dayCapturesAll.values.flatten())
+        Leaf(paper = paper, inset = 18.dp) {
+            Title("Before you submit", paper, size = 21.sp)
+            Spacer(Modifier.height(5.dp))
+            Body("Review is optional and does not determine what your employer will reimburse. Only finished entries are checked.",
+                paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+            if (state.tripPending.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Body("${state.tripPending.size} entries still need review or settlement and may not appear in the expense spreadsheet.",
+                    paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            if (reviewItems.isEmpty()) {
+                Body("No missing details found in finished expenses.", paper, color = paper.inkSoft, size = 13.sp)
+            } else {
+                Body("${reviewItems.size} ${if (reviewItems.size == 1) "entry has" else "entries have"} details to check:", paper, color = paper.inkSoft, size = 13.sp)
+                reviewItems.forEach { item ->
+                    Spacer(Modifier.height(10.dp))
+                    Rule(paper, color = paper.edge)
+                    Spacer(Modifier.height(8.dp))
+                    Body("${item.capture.localDate.humanDate()} · ${item.capture.merchant ?: "Expense"}", paper, size = 13.sp)
+                    Body(item.issues.joinToString(" · "), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+                    QuietAction("Open entry", paper, { model.openDetail(item.capture.id) })
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        OutlineAction("Save expense spreadsheet (CSV)", paper, { model.exportBusinessCsv(textExporter) })
+        Spacer(Modifier.height(6.dp))
+        Body("Actual settled expenses only. Receipt photos are not embedded in the spreadsheet.",
+            paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        Spacer(Modifier.height(10.dp))
+        if (textExporter?.canExportBusinessPdf == true) {
+            OutlineAction(if (state.busy) "Preparing PDF…" else "Save PDF with receipts", paper,
+                { model.exportBusinessPdf(textExporter) }, enabled = !state.busy)
+            Body("Includes actual settled expenses and their available receipt images. An unreadable photo stops the export.",
+                paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        } else {
+            Body("PDF with receipts is currently available on Android only. Export the local archive for receipt photos on other devices.",
+                paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        }
+        Spacer(Modifier.height(20.dp))
 
         SectionBreak("KEEP OR SHARE YOUR COPY", paper, top = 4.dp, bottom = 12.dp)
         Body(

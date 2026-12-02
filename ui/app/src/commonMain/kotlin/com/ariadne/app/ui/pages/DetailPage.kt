@@ -236,6 +236,9 @@ public fun DetailPage(
                                 capture = capture,
                                 typedAmount = typedAmount,
                                 candidates = state.ocrCandidates[capture.id].orEmpty(),
+                                history = state.dayCapturesAll.values.flatten(),
+                                suggestedDate = state.ocrSuggestedDate,
+                                taxHint = state.ocrTaxHint,
                                 merchant = merchant,
                                 category = category,
                                 typedNote = typedNote,
@@ -283,6 +286,9 @@ public fun DetailPage(
                                 capture = capture,
                                 typedAmount = typedAmount,
                                 candidates = state.ocrCandidates[capture.id].orEmpty(),
+                                history = state.dayCapturesAll.values.flatten(),
+                                suggestedDate = state.ocrSuggestedDate,
+                                taxHint = state.ocrTaxHint,
                                 merchant = merchant,
                                 category = category,
                                 typedNote = typedNote,
@@ -403,6 +409,9 @@ private fun Fields(
     capture: com.ariadne.model.Capture,
     typedAmount: String,
     candidates: List<com.ariadne.model.AmountCandidate>,
+    history: List<com.ariadne.model.Capture>,
+    suggestedDate: com.ariadne.model.LocalDay?,
+    taxHint: com.ariadne.extract.TaxHint?,
     merchant: String,
     category: com.ariadne.model.Category?,
     typedNote: String,
@@ -420,6 +429,29 @@ private fun Fields(
     val state = capture
     Column(Modifier.fillMaxWidth()) {
         CaptureIntegrityControls(capture, model, paper, readOnly, attach = true)
+        if (suggestedDate != null) {
+            Spacer(Modifier.height(8.dp))
+            Body("Receipt may show ${suggestedDate.iso}; filed under ${capture.localDate.iso}. Check the photo: OCR dates are suggestions and do not change the record.",
+                paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(8.dp))
+        }
+        if (taxHint != null) {
+            Spacer(Modifier.height(8.dp))
+            Body("Possible tax on receipt: ${com.ariadne.model.Money.ofMinor(taxHint.amountMinor).formatWithSymbol(taxHint.currency)}. Check the photo; this is not saved or added to the total.",
+                paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(8.dp))
+        }
+        val entered = com.ariadne.model.Money.parseOrNull(typedAmount, currency)
+        val possibleDuplicate = entered?.let {
+            com.ariadne.model.CaptureIntegrity.possibleManualDuplicate(capture.tripId, capture.localDate,
+                it.minorUnits, currency, merchant, history, excludeId = capture.id)
+        }
+        if (possibleDuplicate != null) {
+            Spacer(Modifier.height(8.dp))
+            Body("Possible duplicate: another finished expense has the same merchant, amount and currency within one day of the filing date. Both may be legitimate; check before confirming.",
+                paper, color = paper.inkSoft, size = 12.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(10.dp))
+        }
         // The figure, set as type rather than as a box: it is the page's subject.
         Label("Amount", paper, color = paper.inkSoft)
         Spacer(Modifier.height(6.dp))

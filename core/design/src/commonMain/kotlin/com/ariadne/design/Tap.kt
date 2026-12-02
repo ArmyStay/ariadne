@@ -28,6 +28,7 @@ public fun Modifier.tap(
     role: Role = Role.Button,
     onClick: () -> Unit,
 ): Modifier {
+    val translatedLabel = LocalTextTranslation.current(label)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val reduced = LocalMotionPreference.current.reduced
@@ -45,7 +46,7 @@ public fun Modifier.tap(
         indication = null,
         enabled = enabled,
         role = role,
-        onClickLabel = label,
+        onClickLabel = translatedLabel,
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onClick()

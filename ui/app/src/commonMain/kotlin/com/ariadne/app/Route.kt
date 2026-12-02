@@ -280,8 +280,13 @@ public data class AppUiState(
     /** Confirmed trip total after conversion to the trip's base currency. */
     public val tripTotalMinor: Long = 0,
     public val tripProjection: com.ariadne.model.TripProjection? = null,
+    /** Pattern opt-outs are currently held for this app session only. */
+    public val dismissedRecurringPatterns: Set<com.ariadne.model.RecurringPatternKey> = emptySet(),
     /** Session-only ranked alternatives from successful OCR; a reread regenerates them. */
     public val ocrCandidates: Map<String, List<com.ariadne.model.AmountCandidate>> = emptyMap(),
+    /** Session-only OCR date, for comparison with the filing date. */
+    public val ocrSuggestedDate: LocalDay? = null,
+    public val ocrTaxHint: com.ariadne.extract.TaxHint? = null,
     /** The same confirmed spend converted to the selected home currency when rates exist. */
     public val tripHomeTotalMinor: Long = 0,
     /** Confirmed amounts excluded from the home estimate because no rate is saved. */

@@ -17,19 +17,19 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
-import com.ariadne.app.humanDate
 import com.ariadne.design.*
 import com.ariadne.model.CurrencyCatalog
 import com.ariadne.model.LocalDay
@@ -49,13 +49,6 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
         startDay.daysUntil(endDay) + 1
     } else null
 
-    val popularCurrencies = remember(state.homeCurrency, d.currency) {
-        (listOf(state.homeCurrency, d.currency, "EUR", "USD", "GBP", "THB", "JPY"))
-            .filter { it.isNotBlank() }
-            .distinct()
-            .take(6)
-    }
-
     Box(
         Modifier
             .fillMaxSize()
@@ -65,14 +58,8 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
         contentAlignment = Alignment.TopCenter,
     ) {
         Box(Modifier.widthIn(max = 600.dp).fillMaxSize()) {
-            OnboardingWindow(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 58.dp)
-                    .width(if (wide) 260.dp else 230.dp)
-                    .height(if (wide) 460.dp else 408.dp)
-                    .alpha(if (paper.isNight) 0.16f else 0.46f),
-            )
+            OnboardingWindow(Modifier.align(Alignment.TopEnd).width(if (wide) 330.dp else 220.dp).height(300.dp).alpha(if (paper.isNight) 0.28f else 0.8f))
+            TravelFlight(paper, Modifier.align(Alignment.TopEnd).padding(top = 80.dp, end = 100.dp).width(150.dp).height(52.dp).alpha(0.45f))
             Column(
                 Modifier
                     .fillMaxSize()
@@ -85,23 +72,20 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val backLabel = if (state.trips.isEmpty()) "Back to preferences" else "Back to More"
-                    Column(
+                    Box(
                         Modifier
-                            .heightIn(min = 48.dp)
-                            .tap(backLabel) {
+                            .size(44.dp)
+                            .tap("Back") {
                                 if (state.trips.isEmpty()) {
                                     model.onboardingPage(2)
                                     model.go(Route.Onboarding)
                                 } else if (!model.back()) {
                                     model.go(Route.Home)
                                 }
-                            }
-                            .padding(vertical = 8.dp),
+                            },
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Label(backLabel.uppercase(), paper, color = paper.inkMid, size = 10.sp, tracking = 1.4.sp)
-                        Spacer(Modifier.height(4.dp))
-                        Box(Modifier.width(60.dp).height(Bone.Hairline).background(paper.inkMid))
+                        Icon(Glyph.Back, paper, size = 20.dp)
                     }
                     if (state.trips.isEmpty()) {
                         QuietAction("Join with a code", paper, { if (!state.busy) model.openJoinTrip() }, color = paper.inkSoft)
@@ -119,16 +103,17 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     lineHeight = if (wide) 48.sp else 42.sp,
                 )
                 Spacer(Modifier.height(6.dp))
-                Label(
-                    "PLAN · TRACK · SPEND",
+                Body(
+                    "Plan. Track. Spend.",
                     paper,
-                    color = paper.inkFaint,
-                    size = 10.sp,
-                    tracking = 1.5.sp,
+                    serif = true,
+                    color = paper.inkSoft,
+                    size = 20.sp,
+                    lineHeight = 26.sp,
                 )
 
                 Spacer(Modifier.height(20.dp))
-                Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                TravelPanel(paper = paper) {
                     TripInput(
                         label = "Trip name",
                         placeholder = "Weekend in Warsaw",
@@ -136,8 +121,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                         glyph = Glyph.Trip,
                         paper = paper,
                         enabled = !state.busy,
-                        capitalization = KeyboardCapitalization.Sentences,
-                    ) { model.editDraft(name = it) }
+                    ) { model.editDraft(name = it.replaceFirstChar { c -> c.titlecase() }) }
                     Rule(paper, color = paper.edge)
                     TripInput(
                         label = "Destination (optional)",
@@ -146,89 +130,68 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                         glyph = Glyph.Place,
                         paper = paper,
                         enabled = !state.busy,
-                    ) { model.editDraft(place = it) }
+                    ) { model.editDraft(place = it.replaceFirstChar { c -> c.titlecase() }) }
                 }
 
                 Spacer(Modifier.height(14.dp))
-                Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Label("Dates", paper, color = paper.inkSoft)
-                        if (spanDays != null) {
-                            Body("$spanDays ${if (spanDays == 1) "day" else "days"}", paper, color = paper.inkSoft, size = 12.sp, tnum = true)
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        listOf("Weekend" to 3, "1 week" to 7, "2 weeks" to 14).forEach { (title, length) ->
-                            SelectableChip(
-                                label = title,
-                                selected = spanDays == length,
-                                paper = paper,
-                                enabled = !state.busy && startDay != null,
-                            ) {
-                                val anchor = startDay ?: return@SelectableChip
-                                model.editDraft(
-                                    startIso = anchor.iso,
-                                    endIso = anchor.plusDays(length - 1).iso,
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Rule(paper, color = paper.edge)
+                TravelPanel(paper = paper) {
+                    var showDurations by rememberSaveable { mutableStateOf(false) }
                     TripDate("Start date", d.startIso, paper, !state.busy) { calendar = "start" }
                     Rule(paper, color = paper.edge)
                     TripDate("End date", d.endIso, paper, !state.busy) { calendar = "end" }
+                    QuietAction(if (showDurations) "Hide quick durations" else "Quick durations", paper, { showDurations = !showDurations }, color = paper.inkSoft)
+                    if (showDurations) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Label("Dates", paper, color = paper.inkSoft)
+                            if (spanDays != null) {
+                                Body("$spanDays ${if (spanDays == 1) "day" else "days"}", paper, color = paper.inkSoft, size = 12.sp, tnum = true)
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            listOf("Weekend" to 3, "1 week" to 7, "2 weeks" to 14).forEach { (title, length) ->
+                                SelectableChip(
+                                    label = title,
+                                    selected = spanDays == length,
+                                    paper = paper,
+                                    enabled = !state.busy && startDay != null,
+                                ) {
+                                    val anchor = startDay ?: return@SelectableChip
+                                    model.editDraft(
+                                        startIso = anchor.iso,
+                                        endIso = anchor.plusDays(length - 1).iso,
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                    }
                 }
 
                 Spacer(Modifier.height(14.dp))
-                Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OnboardingFormIcon(Glyph.Budget, modifier = Modifier.size(44.dp))
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Label("Trip currency", paper, color = paper.inkSoft)
-                            Spacer(Modifier.height(3.dp))
-                            Body(
-                                "Home currency: ${state.homeCurrency}. Totals use ${d.currency}.",
-                                paper,
-                                color = paper.inkFaint,
-                                size = 12.sp,
-                                lineHeight = 17.sp,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                TravelPanel(paper = paper) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 78.dp)
+                            .tap(LocalTextTranslation.current("Choose trip currency"), enabled = !state.busy) { moreCurrenciesOpen = !moreCurrenciesOpen },
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        popularCurrencies.forEach { code ->
-                            SelectableChip(
-                                label = code,
-                                selected = d.currency == code,
-                                paper = paper,
-                                enabled = !state.busy,
-                            ) {
-                                model.editDraft(currency = code)
-                                moreCurrenciesOpen = false
-                            }
+                        TravelIcon(Glyph.Budget, paper)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Body("Trip currency", paper, serif = true, size = 16.sp)
+                            Body("Home currency: ${state.homeCurrency}", paper, color = paper.inkSoft, size = 11.sp)
                         }
-                        SelectableChip(
-                            label = if (moreCurrenciesOpen) "Fewer" else "Other…",
-                            selected = moreCurrenciesOpen,
-                            paper = paper,
-                            enabled = !state.busy,
-                        ) { moreCurrenciesOpen = !moreCurrenciesOpen }
+                        Body(d.currency, paper, serif = true, size = 22.sp, color = paper.blue)
+                        Spacer(Modifier.width(10.dp))
+                        Icon(Glyph.Edit, paper, size = 16.dp, color = paper.blue)
                     }
-
                     if (moreCurrenciesOpen) {
                         Spacer(Modifier.height(12.dp))
                         val searchShape = RoundedCornerShape(Bone.RadiusSmall)
@@ -240,6 +203,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                                 .border(Bone.Hairline, paper.edge, searchShape)
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
+                            val searchDescription = LocalTextTranslation.current("Search currencies")
                             if (currencyQuery.isEmpty()) {
                                 Body("Search currency by code or country…", paper, size = 14.sp, color = paper.inkFaint)
                             }
@@ -249,7 +213,7 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                                 singleLine = true,
                                 textStyle = TextStyle(fontFamily = Bone.Sans, color = paper.ink, fontSize = 15.sp),
                                 cursorBrush = SolidColor(paper.blue),
-                                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search currencies" },
+                                modifier = Modifier.fillMaxWidth().semantics { contentDescription = searchDescription },
                             )
                         }
                         Spacer(Modifier.height(8.dp))
@@ -293,16 +257,8 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                         paper = paper,
                         enabled = !state.busy,
                         keyboard = KeyboardType.Decimal,
-                        capitalization = KeyboardCapitalization.None,
-                        iconCoins = true,
                     ) { model.editDraft(budget = it) }
-                    Body(
-                        "Leave blank if you prefer to track without a cap — you can add or adjust a budget anytime.",
-                        paper,
-                        color = paper.inkFaint,
-                        size = 11.sp,
-                        lineHeight = 16.sp,
-                    )
+
                 }
 
                 if (d.error != null) {
@@ -330,14 +286,6 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                         corner = Bone.RadiusFull,
                     )
                 }
-
-                Spacer(Modifier.height(12.dp))
-                OnboardingLandmarks(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(64.dp)
-                        .alpha(if (paper.isNight) 0.18f else 0.55f),
-                )
             }
         }
     }
@@ -374,11 +322,10 @@ private fun TripInput(
     paper: Paper,
     enabled: Boolean,
     keyboard: KeyboardType = KeyboardType.Text,
-    capitalization: KeyboardCapitalization = KeyboardCapitalization.Words,
-    iconCoins: Boolean = false,
     onChange: (String) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
+    val translatedLabel = LocalTextTranslation.current(label)
     Row(
         Modifier
             .fillMaxWidth()
@@ -387,14 +334,14 @@ private fun TripInput(
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OnboardingFormIcon(glyph, coins = iconCoins, modifier = Modifier.size(44.dp))
-        Spacer(Modifier.width(14.dp))
+        TravelIcon(glyph, paper, coins = glyph == Glyph.Budget)
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Label(label, paper, color = paper.inkSoft)
+            Body(label, paper, serif = true, color = paper.inkSoft, size = 15.sp)
             Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth()) {
                 if (value.isEmpty()) {
-                    Body(placeholder, paper, color = paper.inkFaint, size = 16.sp)
+                    Body(placeholder, paper, serif = true, color = paper.inkFaint, size = 20.sp)
                 }
                 BasicTextField(
                     value = value,
@@ -402,18 +349,14 @@ private fun TripInput(
                     enabled = enabled,
                     singleLine = true,
                     textStyle = TextStyle(
-                        fontFamily = Bone.Serif,
-                        fontSize = 16.sp,
+                        fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
+                        fontSize = 20.sp,
                         color = paper.ink,
                         fontFeatureSettings = if (keyboard == KeyboardType.Decimal) "tnum" else null,
                     ),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = keyboard,
-                        capitalization = capitalization,
-                        imeAction = ImeAction.Next,
-                    ),
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboard, capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                     cursorBrush = SolidColor(paper.blue),
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = translatedLabel },
                 )
             }
         }
@@ -431,12 +374,12 @@ private fun TripDate(label: String, value: String, paper: Paper, enabled: Boolea
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OnboardingFormIcon(Glyph.Date, modifier = Modifier.size(44.dp))
-        Spacer(Modifier.width(14.dp))
+        TravelIcon(Glyph.Date, paper)
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Label(label, paper, color = paper.inkSoft)
+            Body(label, paper, serif = true, color = paper.inkSoft, size = 15.sp)
             Spacer(Modifier.height(3.dp))
-            Body(shown, paper, size = 16.sp, lineHeight = 21.sp, color = paper.ink)
+            Body(shown, paper, serif = true, size = 20.sp, lineHeight = 25.sp, color = paper.ink)
         }
         Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.inkFaint)
     }
