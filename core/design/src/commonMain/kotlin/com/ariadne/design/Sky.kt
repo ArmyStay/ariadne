@@ -2,9 +2,11 @@ package com.ariadne.design
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -128,4 +130,152 @@ private fun DrawScope.plane(colour: Color, centre: Offset, span: Float) {
     }
     drawPath(upper, colour)
     drawPath(lower, colour.copy(alpha = colour.alpha * 0.72f))
+}
+
+/**
+ * The night printing of the paper.
+ *
+ * Day is a flat sheet of cool white. Night is not the same sheet with the ink
+ * inverted: it is dark stock with a little light moving across it, the way a
+ * photograph of black silk has a fold in it. The reference is a near-black navy
+ * field with one soft diagonal wave — brighter at the top-right, falling away
+ * through the middle, and gathering again at the lower right.
+ *
+ * Everything here is drawn in fractions of the canvas, so the same fold lands on
+ * a phone, a tablet and a desktop window without a bitmap or a crop. It is quiet
+ * by design: the brightest value stays well below the ink, so type and hairlines
+ * keep their contrast and the page still reads as paper rather than as a scene.
+ *
+ * It is painted once, behind the page's content and behind any page-specific
+ * backdrop, and never scrolls. A background that moves is an image; this is the
+ * stock the page is printed on.
+ */
+@Composable
+public fun NightBackdrop(paper: Paper, modifier: Modifier = Modifier) {
+    val base = paper.bg
+    Canvas(modifier.fillMaxSize()) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
+        val w = size.width
+        val h = size.height
+
+        // The stock itself. A flat fill first, so nothing behind the page can
+        // show through at the edges.
+        drawRect(base)
+
+        // Light from the upper right, the way the reference opens.
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0xFF1A2738).copy(alpha = 0.62f),
+                    Color(0xFF121C29).copy(alpha = 0.30f),
+                    Color.Transparent,
+                ),
+                center = Offset(w * 0.96f, -h * 0.04f),
+                radius = w * 1.05f,
+            ),
+        )
+
+        // The fold: a diagonal wash running from the lit corner down to the
+        // opposite edge. The stops are close together so it reads as one soft
+        // band rather than a stripe.
+        drawRect(
+            brush = Brush.linearGradient(
+                colorStops = arrayOf(
+                    0.00f to Color.Transparent,
+                    0.24f to Color(0xFF162233).copy(alpha = 0.10f),
+                    0.44f to Color(0xFF2A3A4E).copy(alpha = 0.26f),
+                    0.58f to Color(0xFF1E2C3D).copy(alpha = 0.20f),
+                    0.78f to Color(0xFF101A28).copy(alpha = 0.10f),
+                    1.00f to Color.Transparent,
+                ),
+                start = Offset(w * 1.02f, 0f),
+                end = Offset(0f, h * 0.92f),
+            ),
+        )
+
+        // Two long curves give the fold its body. They are laid down as a row of
+        // soft radial fields rather than a hard path, so the ribbon has no edge
+        // to see: it is an airbrushed fold, not a stripe.
+        softRibbon(
+            start = Offset(w * 1.04f, h * 0.12f),
+            control1 = Offset(w * 0.56f, h * 0.30f),
+            control2 = Offset(w * 0.30f, h * 0.62f),
+            end = Offset(-w * 0.06f, h * 0.84f),
+            radius = h * 0.17f,
+            colour = Color(0xFF2A3B50),
+            alpha = 0.13f,
+        )
+        softRibbon(
+            start = Offset(w * 1.02f, h * 0.46f),
+            control1 = Offset(w * 0.66f, h * 0.52f),
+            control2 = Offset(w * 0.42f, h * 0.78f),
+            end = Offset(w * 0.04f, h * 1.04f),
+            radius = h * 0.13f,
+            colour = Color(0xFF38506B),
+            alpha = 0.08f,
+        )
+
+        // A last low glow at the foot, opposite the lit corner, so the page does
+        // not end in a hard black edge.
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0xFF203047).copy(alpha = 0.34f),
+                    Color.Transparent,
+                ),
+                center = Offset(w * 0.88f, h * 1.02f),
+                radius = w * 0.92f,
+            ),
+        )
+    }
+}
+
+/**
+ * One soft ribbon along a cubic spine.
+ *
+ * Each sample is a radial gradient from the ribbon's colour to transparent, so
+ * the middle carries the light and the edge dissolves into the stock. Overlapping
+ * samples make the falloff continuous without a platform blur.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.softRibbon(
+    start: Offset,
+    control1: Offset,
+    control2: Offset,
+    end: Offset,
+    radius: Float,
+    colour: Color,
+    alpha: Float,
+) {
+    if (radius <= 0f || alpha <= 0f) return
+    val steps = 32
+    for (i in 0..steps) {
+        val t = i / steps.toFloat()
+        val centre = cubic(start, control1, control2, end, t)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    colour.copy(alpha = alpha),
+                    colour.copy(alpha = alpha * 0.55f),
+                    Color.Transparent,
+                ),
+                center = centre,
+                radius = radius,
+            ),
+            radius = radius,
+            center = centre,
+        )
+    }
+}
+
+/** A point on a cubic Bézier, for placing the soft fields along the fold. */
+private fun cubic(start: Offset, control1: Offset, control2: Offset, end: Offset, t: Float): Offset {
+    val u = 1f - t
+    val a = u * u * u
+    val b = 3f * u * u * t
+    val c = 3f * u * t * t
+    val d = t * t * t
+    return Offset(
+        x = a * start.x + b * control1.x + c * control2.x + d * end.x,
+        y = a * start.y + b * control1.y + c * control2.y + d * end.y,
+    )
 }

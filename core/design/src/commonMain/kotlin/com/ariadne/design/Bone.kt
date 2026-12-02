@@ -103,9 +103,9 @@ public object Bone {
 
     // ── night ────────────────────────────────────────────────────────────────
     /** Night is the same design on dark stock: blue lifts, ink inverts. */
-    public val Night: Color = Color(0xFF111318)
+    public val Night: Color = Color(0xFF080C14)
     public val NightRaised: Color = Color(0xFF181B21)
-    public val NightSunk: Color = Color(0xFF0C0E12)
+    public val NightSunk: Color = Color(0xFF05080D)
     public val NightEdge: Color = Color(0xFF272B33)
     public val NightEdgeStrong: Color = Color(0xFF3A404A)
     public val NightTripGround: Color = Color(0xFF14181E)
@@ -113,7 +113,7 @@ public object Bone {
     public val NightInk: Color = Color(0xFFF2F5F9)
     public val NightInkMid: Color = Color(0xFFB6C0CC)
     public val NightInkSoft: Color = Color(0xFF8794A3)
-    public val NightInkFaint: Color = Color(0xFF616C7A)
+    public val NightInkFaint: Color = Color(0xFF7C8898)
     public val NightInkGhost: Color = Color(0xFF3A404A)
 
     /**

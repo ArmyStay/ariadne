@@ -98,6 +98,12 @@ public fun Page(
         modifier.fillMaxSize().background(paper.bg),
         contentAlignment = if (wide) Alignment.TopCenter else Alignment.TopStart,
     ) {
+        // Night is dark stock with a fold of light in it, not a flat inversion of
+        // the day paper. It belongs to the page itself, so it is drawn first and
+        // every page-specific wash sits on top of it.
+        if (paper.isNight) {
+            NightBackdrop(paper, Modifier.fillMaxSize())
+        }
         // The wash a page opens on, if it has one: drawn first, filling the page,
         // never inside the scroller. A backdrop that scrolls is a photograph of
         // paper; one that stays put is the paper itself.
