@@ -29,6 +29,12 @@ package com.ariadne.app
 public fun interface Language {
     public fun text(key: AppTextKey): String
 
+    /** Translate an existing English interface label when it has a catalogue entry. */
+    public fun text(source: String): String = AppTextKey.entries
+        .firstOrNull { AppCopy.text("en", it).equals(source, ignoreCase = true) }
+        ?.let { text(it) }
+        ?: source
+
     /** The same sentence with its `{name}` holes filled. */
     public fun text(key: AppTextKey, vararg values: Pair<String, Any?>): String =
         fill(text(key), values)
@@ -47,7 +53,46 @@ public fun interface Language {
 
         public fun of(tag: String): Language {
             val resolved = AppCopy.language(tag)
-            return Language { key -> AppCopy.text(resolved, key) }
+            return object : Language {
+                override fun text(key: AppTextKey): String = AppCopy.text(resolved, key)
+
+                override fun text(source: String): String {
+                    val exactKey = AppTextKey.entries.firstOrNull {
+                        AppCopy.text("en", it).equals(source, ignoreCase = true)
+                    }
+                    if (exactKey != null) return text(exactKey)
+
+                    // Preserve values in familiar sentences such as "5 days" and
+                    // "3 waiting" while translating the surrounding interface copy.
+                    val placeholder = Regex("\\{([A-Za-z][A-Za-z0-9]*)\\}")
+                    for (key in AppTextKey.entries) {
+                        val template = AppCopy.text("en", key)
+                        val holes = placeholder.findAll(template).toList()
+                        if (holes.isEmpty()) continue
+                        val pattern = buildString {
+                            append('^')
+                            var cursor = 0
+                            holes.forEach { hole ->
+                                append(Regex.escape(template.substring(cursor, hole.range.first)))
+                                append("(.+?)")
+                                cursor = hole.range.last + 1
+                            }
+                            append(Regex.escape(template.substring(cursor)))
+                            append('$')
+                        }
+                        val match = Regex(pattern, RegexOption.IGNORE_CASE).matchEntire(source) ?: continue
+                        val values = holes.mapIndexed { index, hole ->
+                            hole.groupValues[1] to match.groupValues[index + 1]
+                        }.toTypedArray()
+                        return fill(AppCopy.text(resolved, key), values)
+                    }
+
+                    val setupKey = SetupText.entries.firstOrNull {
+                        OnboardingCopy.text("en", it).equals(source, ignoreCase = true)
+                    }
+                    return setupKey?.let { OnboardingCopy.text(resolved, it) } ?: source
+                }
+            }
         }
 
         /**

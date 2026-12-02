@@ -53,7 +53,7 @@ public class AppModel(
     /** Where rates come from. Null on a platform with no network, or in a test. */
     private val rateSource: com.ariadne.fx.RateSource? = null,
     private val storageDisclosure: String = "This preview keeps data in memory for this session only.",
-    private val rateDisclosure: String = "Rates are entered manually and kept in the current preview session.",
+    private val rateDisclosure: String = "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically.",
     private val initialCaptureBytes: ByteArray? = null,
     private val initialCaptureOpenSheet: Boolean = true,
     private val preferredLocales: List<String> = emptyList(),
@@ -1251,7 +1251,7 @@ public class AppModel(
         _state.value = _state.value.copy(
             draft = d.copy(
                 name = name ?: d.name,
-                place = place ?: d.place,
+                place = place?.let(::formatPlaceName) ?: d.place,
                 startIso = startIso ?: d.startIso,
                 endIso = endIso ?: d.endIso,
                 currency = currency ?: d.currency,
@@ -1309,7 +1309,7 @@ public class AppModel(
             receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
             id = newId(),
             name = d.name.trim(),
-            place = d.place.trim().ifBlank { null },
+            place = formatPlaceName(d.place.trim()).ifBlank { null },
             startDate = start!!,
             endDate = end!!,
             baseCurrency = currency,

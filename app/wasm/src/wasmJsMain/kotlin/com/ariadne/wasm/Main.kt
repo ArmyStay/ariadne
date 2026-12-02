@@ -164,11 +164,10 @@ private class WasmServices : PlatformServices {
     override fun preferredLocales(): List<String> = browserLocaleTags().split(',')
 
     override val storageDisclosure: String =
-        "This browser build stores trips, rates, setup preferences, and receipt photos locally in IndexedDB inside this browser profile when available (falling back to session memory in private modes). " +
-            "Clearing site data removes this record; export a ZIP archive to keep a separate copy or restore one here. Trip Card PNGs download to your device."
+        "This browser stores trip data and receipt photos locally. Clearing site data removes the record; export a ZIP to keep a separate copy."
 
     override val rateDisclosure: String =
-        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.dev. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available in this browser."
+        "Exchange rates are entered manually and kept on this device. Ariadne does not update rates automatically."
 
     override fun rateSource(): com.ariadne.fx.RateSource = BrowserRateSource
 

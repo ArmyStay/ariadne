@@ -189,7 +189,7 @@ private fun SearchRow(capture: Capture, model: AppModel, paper: Paper, onClick: 
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 16.sp)
             Spacer(Modifier.height(3.dp))
-            Label(capture.localDate.humanDate(), paper, color = paper.inkFaint)
+            Label(capture.localDate.localizedDate(), paper, color = paper.inkFaint)
         }
         Numeral(
             capture.amountMinor?.let { minor ->

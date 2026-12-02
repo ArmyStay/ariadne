@@ -35,6 +35,7 @@ import com.ariadne.design.Body
 import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
 import com.ariadne.design.Label
+import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.Motion
 import com.ariadne.design.Numeral
 import com.ariadne.design.Optical
@@ -76,7 +77,7 @@ public fun CurrencyField(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .tap("Choose a currency") { open = !open }
+                .tap(LocalTextTranslation.current("Choose a currency")) { open = !open }
                 .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -160,6 +161,7 @@ public fun CurrencyField(
 /** One line of search, ruled like every other field in the book. */
 @Composable
 private fun CurrencySearch(query: String, paper: Paper, onChange: (String) -> Unit) {
+    val searchDescription = LocalTextTranslation.current("Search currencies")
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth()) {
@@ -180,7 +182,7 @@ private fun CurrencySearch(query: String, paper: Paper, onChange: (String) -> Un
                 cursorBrush = SolidColor(paper.blue),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = "Search currencies" },
+                    .semantics { contentDescription = searchDescription },
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -201,7 +203,7 @@ private fun CurrencyRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .tap("Choose ${option.code}", onClick = onTap)
+            .tap(LocalTextTranslation.current("Choose ${option.code}"), onClick = onTap)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

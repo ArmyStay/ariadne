@@ -104,7 +104,7 @@ public fun JoinPage(
                     Label("this is the plan", paper, color = paper.blue, size = 9.sp, tracking = 1.6.sp)
                     Spacer(Modifier.height(8.dp))
                     Title(
-                        formatHumanRange(plan.start, plan.end),
+                        localizedDateRange(plan.start, plan.end),
                         paper,
                         size = if (wide) 26.sp else 21.sp,
                     )

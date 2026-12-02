@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.Route
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
+import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.Paper
 
 /**
@@ -167,6 +168,7 @@ public fun AriadneBar(
             if (waiting > 0 && captureEnabled) {
                 // Waiting-photo badge seated on the shutter itself, where receipts originate.
                 val badgeShape = RoundedCornerShape(50)
+                val waitingDescription = LocalTextTranslation.current("$waiting waiting photos")
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
@@ -174,7 +176,7 @@ public fun AriadneBar(
                         .background(paper.raised, badgeShape)
                         .border(Bone.Hairline, paper.blueEdge, badgeShape)
                         .padding(horizontal = 5.dp, vertical = 1.dp)
-                        .semantics { contentDescription = "$waiting waiting photos" },
+                        .semantics { contentDescription = waitingDescription },
                     contentAlignment = Alignment.Center,
                 ) {
                     Label("$waiting", paper, color = paper.blue, size = 9.sp, tracking = 0.4.sp)

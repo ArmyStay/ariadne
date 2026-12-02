@@ -47,6 +47,7 @@ import com.ariadne.design.Body
 import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
 import com.ariadne.design.Label
+import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.NightBackdrop
 import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
@@ -515,8 +516,8 @@ private fun DayLine(
 ) {
     val text = when {
         day == null -> "Filing on: Select day"
-        today != null && day == today -> "Filing on: Today, ${day.humanShort()}"
-        else -> "Filing on: ${day.humanShort()}"
+        today != null && day == today -> LocalTextTranslation.current("Filing on: Today, ${day.localizedDate(includeYear = false)}")
+        else -> LocalTextTranslation.current("Filing on: ${day.localizedDate(includeYear = false)}")
     }
     Row(
         Modifier
@@ -675,7 +676,7 @@ private fun DayPip(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Label(
-            if (isToday) "today" else weekdayName(day),
+            if (isToday) LocalTextTranslation.current("today") else day.localizedWeekday(),
             paper,
             color = if (selected) ink else paper.inkFaint,
             size = 7.sp,

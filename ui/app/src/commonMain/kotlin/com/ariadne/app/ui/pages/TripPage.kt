@@ -18,6 +18,7 @@ import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
 import com.ariadne.app.displayTitle
+import com.ariadne.app.formatPlaceName
 import com.ariadne.app.formatHumanRange
 import com.ariadne.app.humanShort
 import com.ariadne.design.Action
@@ -65,7 +66,7 @@ import com.ariadne.design.tap
 public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean = false) {
     val trip = state.trip ?: return
     val currency = trip.baseCurrency
-    val place = trip.place
+    val place = trip.place?.let(::formatPlaceName)
     val spent = state.tripTotalMinor
     val days = state.dayCards.size
     val closed = state.dayCards.count { it.isClosed }
@@ -88,7 +89,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(22.dp))
             RailFigure("days closed", "$closed of $days", paper)
             Spacer(Modifier.height(22.dp))
-            RailFigure("since", trip.startDate.humanShort(), paper)
+            RailFigure("since", trip.startDate.localizedDate(includeYear = false), paper)
         },
     ) {
         // ── 1. what it is ───────────────────────────────────────────────────
@@ -104,7 +105,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 Spacer(Modifier.width(14.dp))
             }
             Label(
-                "${formatHumanRange(trip.startDate, trip.endDate)} · $days days",
+                "${localizedDateRange(trip.startDate, trip.endDate)} · $days days",
                 paper,
                 color = paper.inkFaint,
                 size = 10.sp,
@@ -321,7 +322,7 @@ public fun TripPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Label("also on this device", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
             Spacer(Modifier.height(6.dp))
             others.forEach { other ->
-                OtherTripRow(other.displayTitle(), formatHumanRange(other.startDate, other.endDate), paper) {
+                OtherTripRow(other.displayTitle(), localizedDateRange(other.startDate, other.endDate), paper) {
                     model.switchTrip(other.id)
                 }
                 Rule(paper)

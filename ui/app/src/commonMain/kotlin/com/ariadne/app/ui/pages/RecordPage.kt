@@ -96,7 +96,7 @@ public fun RecordPage(state: AppUiState, model: AppModel, paper: Paper, wide: Bo
 
         // The day being read, as type rather than as a label: this is the one
         // place the date needs to be large, because it is what you are looking at.
-        Title(shown?.let { "${weekdayName(it)}, ${it.humanDate()}" } ?: "No day yet", paper, size = 24.sp)
+        Title(shown?.let { "${it.localizedWeekday()}, ${it.localizedDate()}" } ?: "No day yet", paper, size = 24.sp)
         Spacer(Modifier.height(14.dp))
 
         // The run of days.

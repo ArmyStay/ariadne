@@ -40,6 +40,9 @@ launch Ariadne and capture the real first-run screen. The independent `ios` job 
 [iOS verification guide](docs/IPHONE.md#ci-launch-and-screenshot-verification). Screenshots
 will be added here only after a successful run and visual review—not generated stand-ins.
 Hardware verification and signing are separate from this simulator smoke check.
+Visual Studio's Remote iOS Simulator for Windows is a .NET MAUI workflow and does not
+launch this Kotlin Multiplatform/Swift host. Building and running Ariadne in an iOS
+simulator requires the Mac/Xcode workflow described in [docs/IPHONE.md](docs/IPHONE.md).
 
 ## The promise this repo keeps in code, not in slides
 

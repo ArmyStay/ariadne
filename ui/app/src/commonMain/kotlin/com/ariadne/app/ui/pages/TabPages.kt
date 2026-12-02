@@ -82,6 +82,7 @@ import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.ScrollRail
 import com.ariadne.design.Label
+import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.Leaf
 import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.NavRow
@@ -242,7 +243,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         },
     ) {
         HomeHero(
-            title = trip?.name?.lowercase()
+            title = trip?.displayTitle()
                 ?: if (state.trips.isEmpty()) "somewhere new" else "choose a trip",
             paper = paper,
             wide = wide,
@@ -327,7 +328,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             MicDisc(
                 paper = paper,
                 listening = false,
-                description = "Add an expense by voice",
+                description = LocalTextTranslation.current("Add an expense by voice"),
                 extent = 52.dp,
             ) { model.openManualEntryWithVoice() }
         }
@@ -570,7 +571,7 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
                 size = titleSize,
                 italic = true,
                 lineHeight = titleSize * 0.98f,
-                modifier = Modifier.offset(y = 2.dp),
+                modifier = Modifier.padding(start = 8.dp).offset(y = 2.dp),
             )
             Spacer(Modifier.height(1.dp))
             Label(
@@ -788,7 +789,7 @@ private fun HomeTopBar(
         Row(
             Modifier
                 .clip(RoundedCornerShape(Bone.RadiusFull))
-                .tap("Switch or manage trips") { onOpenTrips() }
+                .tap(LocalTextTranslation.current("Switch or manage trips")) { onOpenTrips() }
                 .padding(vertical = 4.dp, horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -810,7 +811,7 @@ private fun HomeTopBar(
                 .clip(CircleShape)
                 .background(paper.raised, CircleShape)
                 .border(Bone.Hairline, paper.edge, CircleShape)
-                .tap("Search receipts and expenses") { onOpenSearch() },
+                .tap(LocalTextTranslation.current("Search receipts and expenses")) { onOpenSearch() },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Glyph.Search, paper, size = 16.dp, color = paper.inkMid)
@@ -956,7 +957,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                     Body(
                         listOfNotNull(
                             trip.place?.takeIf { it.isNotBlank() && !it.equals(trip.name, ignoreCase = true) },
-                            formatHumanRange(trip.startDate, trip.endDate),
+                            localizedDateRange(trip.startDate, trip.endDate),
                         ).joinToString(" · "),
                         paper,
                         color = paper.inkSoft,
@@ -1106,14 +1107,14 @@ private fun TimelineDayRow(
         kept == 1 -> "1 expense"
         else -> "$kept expenses"
     }
-    val spoken = "${weekdayName(day)}, ${day.humanShort()}, ${word.lowercase()}, ${line.lowercase()}" +
+    val spoken = "${day.localizedWeekday()}, ${day.localizedDate(includeYear = false)}, ${word.lowercase()}, ${line.lowercase()}" +
         (if (figure != null) ", $figure" else "")
 
     Row(
         Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .tap("Open ${weekdayName(day)}, ${day.humanShort()}") { onClick() }
+            .tap(LocalTextTranslation.current("Open ${day.localizedWeekday()}, ${day.localizedDate(includeYear = false)}")) { onClick() }
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         verticalAlignment = Alignment.Top,
     ) {
@@ -1175,7 +1176,7 @@ private fun TimelineDayRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Title(
-                            "${weekdayName(day)}, ${day.humanShort()}",
+                            "${day.localizedWeekday()}, ${day.localizedDate(includeYear = false)}",
                             paper,
                             size = 19.sp,
                             lineHeight = 23.sp,
@@ -1269,7 +1270,7 @@ private fun PreferencesGroup(
 }
 
 @Composable
-private fun SettingsRow(
+internal fun SettingsRow(
     glyph: Glyph,
     title: String,
     value: String,
@@ -1279,7 +1280,8 @@ private fun SettingsRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.tap("Edit $title") { onClick() } else Modifier)
+            .heightIn(min = 48.dp)
+            .then(if (onClick != null) Modifier.tap(LocalTextTranslation.current("Edit $title")) { onClick() } else Modifier)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1317,13 +1319,28 @@ public fun PreferencesPage(
             Label("no account · no sync", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .tap(LocalTextTranslation.current("Back to More")) {
+                        if (!model.back()) model.go(Route.More)
+                    }
+                    .padding(vertical = 8.dp),
+            ) {
+                Label("BACK TO MORE", paper, color = paper.inkMid, size = 10.sp, tracking = 1.4.sp)
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.width(60.dp).height(Bone.Hairline).background(paper.inkMid))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         Masthead(
             number = "04",
             eyebrow = "Ariadne",
             title = "Settings",
             paper = paper,
             wide = wide,
-            lede = "Profile, appearance, currencies, and local data.",
+            lede = "Appearance, language, currencies, and local data.",
         )
 
         Spacer(Modifier.height(8.dp))
@@ -1377,10 +1394,11 @@ public fun PreferencesPage(
             )
         }
 
-        Spacer(Modifier.height(12.dp))
-        SetupPreferencesSection(state, model, paper)
+        PreferencesGroup("Language", "Interface", paper) {
+            SetupPreferencesSection(state, model, paper)
+        }
 
-        PreferencesGroup("Exchange Rates", "Offline conversion", paper) {
+        PreferencesGroup("Exchange Rates", "Manual base rates", paper) {
             val inUse = model.currenciesInUse()
             val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
                 .filter { it != state.trip?.baseCurrency?.code }
@@ -1403,9 +1421,6 @@ public fun PreferencesPage(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (state.canFetchRates) {
-                        PillButton("Update rates", paper) { model.refreshRates() }
-                    }
                     PillButton(if (manageRates) "Hide" else "Edit", paper) { manageRates = !manageRates }
                 }
             }

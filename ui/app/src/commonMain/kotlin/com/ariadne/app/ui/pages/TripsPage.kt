@@ -162,6 +162,14 @@ private fun TripEntry(
     val badgeRadius = nestedCornerRadius(imageRadius, badgeInset)
     val shape = RoundedCornerShape(cardRadius)
     val status = trip.registerStatus(today)
+    val dateDescription = trip.localizedRegisterDates(today)
+    val daysDescription = metrics?.days ?: trip.startDate.daysUntil(trip.endDate) + 1
+    val openDaysDescription = metrics?.let { "${it.openDays} open days" } ?: LocalTextTranslation.current("loading open days")
+    val cardDescription = "${trip.displayTitle()}, $dateDescription, ${LocalTextTranslation.current(status)}" +
+        (if (highlighted) ", ${LocalTextTranslation.current("current trip")}" else "") +
+        ", $daysDescription ${LocalTextTranslation.current(if (daysDescription == 1) "day" else "days")}, " +
+        "$openDaysDescription, ${LocalTextTranslation.current("budget")} " +
+        (trip.budgetMinor?.let { Money.ofMinor(it).formatWithSymbol(trip.baseCurrency) } ?: LocalTextTranslation.current("not set"))
     val badgeText = if (highlighted && !trip.isClosed) "OPEN" else status.uppercase()
     val bgColors = if (highlighted) {
         if (paper.isNight) listOf(paper.blueWash, paper.raised) else listOf(paper.blueWash, paper.raised)
@@ -177,11 +185,7 @@ private fun TripEntry(
             .border(Bone.Hairline, if (highlighted) paper.blueEdge else paper.edge, shape)
             .tap("Open ${trip.displayTitle()}", onClick = onOpen)
             .semantics(mergeDescendants = true) {
-                contentDescription = "${trip.displayTitle()}, ${trip.registerDates(today)}, $status" +
-                    (if (highlighted) ", current trip" else "") +
-                    ", ${metrics?.days ?: trip.startDate.daysUntil(trip.endDate) + 1} days, " +
-                    (metrics?.let { "${it.openDays} open days" } ?: "loading open days") +
-                    ", budget " + (trip.budgetMinor?.let { Money.ofMinor(it).formatWithSymbol(trip.baseCurrency) } ?: "not set")
+                contentDescription = cardDescription
             }
             .padding(cardInset),
     ) {
@@ -222,7 +226,7 @@ private fun TripEntry(
                             Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.blue)
                         }
                         Spacer(Modifier.height(4.dp))
-                        Body(trip.registerDates(today), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+                        Body(trip.localizedRegisterDates(today), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
                         if (activeSpentMinor != null) {
                             Spacer(Modifier.height(8.dp))
                             Numeral(
@@ -287,7 +291,7 @@ private fun TripEntry(
                         " · Budget ${Money.ofMinor(it).formatWithSymbol(trip.baseCurrency)}"
                     }.orEmpty()
                     Body(
-                        "${trip.registerDates(today)} · $daysCount days$budgetSummary",
+                        "${trip.localizedRegisterDates(today)} · $daysCount days$budgetSummary",
                         paper,
                         color = paper.inkSoft,
                         size = 12.sp,

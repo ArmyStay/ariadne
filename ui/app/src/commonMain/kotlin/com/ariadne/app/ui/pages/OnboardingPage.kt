@@ -153,6 +153,7 @@ public fun OnboardingPage(model: AppModel, paper: Paper, wide: Boolean) {
 @Composable
 internal fun SetupPreferenceFields(
     language: String, currency: String, paper: Paper, suggested: Boolean = false, enabled: Boolean = true,
+    includeCurrency: Boolean = true,
     onLanguage: (String) -> Unit, onCurrency: (String) -> Unit,
 ) {
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
@@ -174,29 +175,31 @@ internal fun SetupPreferenceFields(
                 }
             }
         }
-        SetupField(copy(SetupText.HomeCurrency), CurrencyCatalog.of(currency)?.let { "${it.symbol}  ${it.code}" }
-            ?: copy(SetupText.ChooseCurrency), paper, enabled) {
-            currenciesOpen = !currenciesOpen; languagesOpen = false
-        }
-        Body(copy(if (suggested) SetupText.Suggested else SetupText.CurrencyHelp), paper, size = 12.sp)
-        if (currenciesOpen) {
-            val searchShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 8.dp)
-            // Search uses stable ISO codes, not English-only currency names.
-            Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, searchShape).padding(14.dp)) {
-                if (query.isEmpty()) Body(copy(SetupText.SearchCurrency), paper, size = 14.sp, color = paper.inkFaint)
-                BasicTextField(query, { query = it.take(12) }, enabled = enabled, singleLine = true,
-                    textStyle = TextStyle(color = paper.ink, fontSize = 16.sp), cursorBrush = SolidColor(paper.blue),
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = copy(SetupText.SearchCurrency) })
+        if (includeCurrency) {
+            SetupField(copy(SetupText.HomeCurrency), CurrencyCatalog.of(currency)?.let { "${it.symbol}  ${it.code}" }
+                ?: copy(SetupText.ChooseCurrency), paper, enabled) {
+                currenciesOpen = !currenciesOpen; languagesOpen = false
             }
-            val results = CurrencyCatalog.all.filter { it.code.contains(query.trim(), ignoreCase = true) }
-            if (results.isEmpty()) Body(copy(SetupText.NoMatch), paper, size = 13.sp)
-            Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
-                results.forEach { option ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .tap(option.code, enabled = enabled) { onCurrency(option.code); currenciesOpen = false; query = "" }
-                        .semantics { selected = option.code == currency }.padding(12.dp)) {
-                        Text("${option.symbol}  ${option.code}", color = paper.ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                        if (option.code == currency) Text("✓", color = paper.blue)
+            Body(copy(if (suggested) SetupText.Suggested else SetupText.CurrencyHelp), paper, size = 12.sp)
+            if (currenciesOpen) {
+                val searchShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 8.dp)
+                // Search uses stable ISO codes, not English-only currency names.
+                Box(Modifier.fillMaxWidth().border(1.dp, paper.edge, searchShape).padding(14.dp)) {
+                    if (query.isEmpty()) Body(copy(SetupText.SearchCurrency), paper, size = 14.sp, color = paper.inkFaint)
+                    BasicTextField(query, { query = it.take(12) }, enabled = enabled, singleLine = true,
+                        textStyle = TextStyle(color = paper.ink, fontSize = 16.sp), cursorBrush = SolidColor(paper.blue),
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = copy(SetupText.SearchCurrency) })
+                }
+                val results = CurrencyCatalog.all.filter { it.code.contains(query.trim(), ignoreCase = true) }
+                if (results.isEmpty()) Body(copy(SetupText.NoMatch), paper, size = 13.sp)
+                Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                    results.forEach { option ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .tap(option.code, enabled = enabled) { onCurrency(option.code); currenciesOpen = false; query = "" }
+                            .semantics { selected = option.code == currency }.padding(12.dp)) {
+                            Text("${option.symbol}  ${option.code}", color = paper.ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            if (option.code == currency) Text("✓", color = paper.blue)
+                        }
                     }
                 }
             }
@@ -240,22 +243,45 @@ internal fun SetupLink(text: String, paper: Paper, enabled: Boolean = true, onCl
 @Composable
 internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: Paper) {
     var language by rememberSaveable(state.appLanguage) { mutableStateOf(state.appLanguage) }
-    var currency by rememberSaveable(state.homeCurrency) { mutableStateOf(state.homeCurrency) }
+    var languagesOpen by rememberSaveable { mutableStateOf(false) }
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
     CompositionLocalProvider(LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalReadingTypeface provides OnboardingTypeface(language)) {
-        Leaf(paper = paper, inset = 14.dp, radius = 22.dp, tint = paper.raised, edge = paper.edge) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Title(copy(SetupText.Preferences), paper, size = 20.sp)
-                SetupPreferenceFields(language, currency, paper, enabled = !state.busy,
-                    onLanguage = { language = it }, onCurrency = { currency = it })
-                SetupButton(copy(SetupText.Save), paper, !state.busy &&
-                    (language != state.appLanguage || currency != state.homeCurrency || !state.preferencesConfirmed)) {
-                    model.confirmSetup(language, currency, fromSettings = true)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsRow(
+                glyph = Glyph.Edit,
+                title = copy(SetupText.Language),
+                value = SetupLanguage.of(language)?.nativeName ?: "English",
+                paper = paper,
+                onClick = { if (!state.busy) languagesOpen = !languagesOpen },
+            )
+            if (languagesOpen) {
+                Rule(paper, color = paper.edge)
+                SetupLanguage.entries.forEachIndexed { index, item ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .tap(item.nativeName, enabled = !state.busy) {
+                                language = item.tag
+                                languagesOpen = false
+                            }
+                            .semantics { selected = item.tag == language }
+                            .padding(horizontal = 30.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Body(item.nativeName, paper, modifier = Modifier.weight(1f))
+                        if (item.tag == language) Body("✓", paper, color = paper.blue)
+                    }
+                    if (index < SetupLanguage.entries.lastIndex) Rule(paper, color = paper.edge)
                 }
-                if (state.onboardingError) Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 13.sp)
-                SetupLink(copy(SetupText.Replay), paper, !state.busy, model::replayIntro)
             }
+            SetupButton(
+                copy(SetupText.Save),
+                paper,
+                !state.busy && (language != state.appLanguage || !state.preferencesConfirmed),
+            ) {
+                model.confirmSetup(language, state.homeCurrency, fromSettings = true)
+            }
+            if (state.onboardingError) Body(copy(SetupText.SaveError), paper, color = paper.blue, size = 13.sp)
         }
     }
 }

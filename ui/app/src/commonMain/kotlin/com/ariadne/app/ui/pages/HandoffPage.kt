@@ -161,7 +161,7 @@ public fun HandoffPage(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Title(day.localDate.humanDate(), paper, size = 19.sp)
+                            Title(day.localDate.localizedDate(), paper, size = 19.sp)
                             val figure = state.dayFigures[day.localDate.iso] ?: 0L
                             Body(
                                 Money.ofMinor(figure).formatWithSymbol(trip.baseCurrency),
@@ -206,9 +206,9 @@ public fun HandoffPage(
                 val first = preview.days.firstOrNull()
                 val last = preview.days.lastOrNull()
                 val span = if (first == null || last == null || last == first) {
-                    first?.humanDate().orEmpty()
+                    first?.localizedDate().orEmpty()
                 } else {
-                    formatHumanRange(first, last)
+                    localizedDateRange(first, last)
                 }
                 Body(
                     "${preview.traveller} · ${preview.entries.size} lines · $span",

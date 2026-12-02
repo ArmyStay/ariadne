@@ -70,6 +70,7 @@ import com.ariadne.design.Icon
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
 import com.ariadne.design.LocalContainerInnerRadius
+import com.ariadne.design.LocalTextTranslation
 import com.ariadne.design.Masthead
 import com.ariadne.design.OutlineAction
 import com.ariadne.design.Page
@@ -89,7 +90,7 @@ public val LocalDataArchiveExporter = staticCompositionLocalOf<DataArchiveExport
 /** These cards only restyle the existing More destinations; no new navigation state. */
 @Composable
 private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: Paper, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).tap("Open $title", onClick = onClick)
+    Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).tap(LocalTextTranslation.current(title), onClick = onClick)
         .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(44.dp).background(paper.blueWash, CircleShape), contentAlignment = Alignment.Center) {
@@ -192,14 +193,14 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
 @Composable
 private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Unit) {
     val trip = state.trip
-    val title = trip?.displayTitle() ?: "No open trip"
-    val detail = trip?.let { "${it.place ?: "Your journey"} · ${it.baseCurrency.code} trip currency" }
+    val title = trip?.displayTitle() ?: LocalTextTranslation.current("No open trip")
+    val detail = trip?.let { "${it.place ?: LocalTextTranslation.current("Your journey")} · ${it.baseCurrency.code} trip currency" }
         ?: "Your trip register is ready when you are"
     val shape = RoundedCornerShape(22.dp)
     val largeType = LocalDensity.current.fontScale > 1.3f
     Box(Modifier.fillMaxWidth().shadow(5.dp, shape).clip(shape).background(paper.raised)
         .border(Bone.Hairline, paper.edge, shape)
-        .tap(if (trip == null) "Open trips" else "Open current trip", onClick = onClick)) {
+        .tap(LocalTextTranslation.current(if (trip == null) "Open trips" else "Open current trip"), onClick = onClick)) {
         // Bundled, decorative stock — never a claim about this journey's destination.
         TripStockPhoto(8, Modifier.matchParentSize().alpha(if (paper.isNight) 0.18f else 0.5f))
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
@@ -209,7 +210,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
             Box(Modifier.width(4.dp).height(57.dp).background(paper.blue, CircleShape))
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
-                Label(when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" },
+                Label(LocalTextTranslation.current(when { trip == null -> "YOUR TRAVEL BOOK"; trip.isClosed -> "LAST JOURNEY"; else -> "CURRENT JOURNEY" }),
                     paper, color = paper.inkSoft, size = 8.5.sp, tracking = 1.sp)
                 Spacer(Modifier.height(6.dp))
                 Title(title, paper, size = 22.sp, lineHeight = 26.sp)
@@ -241,7 +242,7 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
 private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Paper, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     Row(modifier.heightIn(min = 88.dp).shadow(4.dp, shape).clip(shape).background(paper.raised)
-        .border(Bone.Hairline, paper.edge, shape).tap("Open $title", onClick = onClick)
+        .border(Bone.Hairline, paper.edge, shape).tap(LocalTextTranslation.current(title), onClick = onClick)
         .padding(horizontal = 12.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Box(Modifier.size(36.dp).background(paper.blueWash, CircleShape)
@@ -302,7 +303,7 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
                 Box(Modifier.heightIn(min = 44.dp).clip(innerShape)
                     .background(if (topic == choice) paper.ink else paper.raised, innerShape)
                     .border(Bone.Hairline, if (topic == choice) paper.ink else paper.edge, innerShape)
-                    .tap("Feedback topic: $choice") { topic = choice; model.clearFeedbackCopy() }
+                    .tap(LocalTextTranslation.current("Feedback topic: $choice")) { topic = choice; model.clearFeedbackCopy() }
                     .semantics { selected = topic == choice }.padding(horizontal = 12.dp, vertical = 12.dp)) {
                     Body(choice, paper, color = if (topic == choice) paper.onBlue else paper.inkMid, size = 12.sp)
                 }
@@ -566,8 +567,8 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     val todayRef = state.calendarToday ?: state.today
                     val dateShown = when {
                         parsedDate == null -> "Select date"
-                        todayRef != null && parsedDate == todayRef -> "Today, ${parsedDate.humanDate()}"
-                        else -> parsedDate.humanDate()
+                        todayRef != null && parsedDate == todayRef -> "${LocalTextTranslation.current("Today")}, ${parsedDate.localizedDate()}"
+                        else -> parsedDate.localizedDate()
                     }
                     Row(
                         Modifier

@@ -187,6 +187,7 @@ public fun IndexCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val translatedDetail = LocalTextTranslation.current(detail)
     Leaf(
         paper = paper,
         modifier = modifier.tap(label) { onClick() },
@@ -202,7 +203,7 @@ public fun IndexCard(
                 Title(label, paper, size = 19.sp)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = detail,
+                    text = translatedDetail,
                     style = TextStyle(
                         fontFamily = Bone.Sans,
                         fontSize = 11.sp,
@@ -238,6 +239,7 @@ public fun SegmentedControl(
     ) {
         options.forEachIndexed { index, label ->
             val active = index == selectedIndex
+            val translated = LocalTextTranslation.current(label)
             val segShape = RoundedCornerShape(Bone.RadiusFull)
             Box(
                 Modifier
@@ -253,11 +255,11 @@ public fun SegmentedControl(
                             Modifier
                         },
                     )
-                    .tap("Show $label", role = androidx.compose.ui.semantics.Role.Tab) { onSelect(index) },
+                    .tap("Show $translated", role = androidx.compose.ui.semantics.Role.Tab) { onSelect(index) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = label,
+                    text = translated,
                     style = TextStyle(
                         fontFamily = Bone.Sans,
                         fontSize = 13.sp,
@@ -283,6 +285,7 @@ public fun SelectableChip(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val translated = LocalTextTranslation.current(label)
     val chipShape = RoundedCornerShape(Bone.RadiusFull)
     val bg = when {
         !enabled -> paper.sunk
@@ -305,7 +308,7 @@ public fun SelectableChip(
             .clip(chipShape)
             .background(bg, chipShape)
             .border(Bone.Hairline, border, chipShape)
-            .tap(label, enabled = enabled) { onClick() }
+            .tap(translated, enabled = enabled) { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -314,7 +317,7 @@ public fun SelectableChip(
             Spacer(Modifier.width(6.dp))
         }
         Text(
-            text = label,
+            text = translated,
             style = TextStyle(
                 fontFamily = Bone.Sans,
                 fontSize = 13.sp,
@@ -336,10 +339,11 @@ public fun PillButton(
     filled: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val translated = LocalTextTranslation.current(label)
     val shape = RoundedCornerShape(50)
     Box(
         modifier
-            .tap(label) { onClick() }
+            .tap(translated) { onClick() }
             .clip(shape)
             .then(if (filled) Modifier.background(paper.blue) else Modifier)
             .border(Bone.Hairline, if (filled) paper.blue else paper.blueEdge, shape)
@@ -348,7 +352,7 @@ public fun PillButton(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = label,
+            text = translated,
             style = TextStyle(
                 fontFamily = Bone.Sans,
                 fontSize = 12.sp,

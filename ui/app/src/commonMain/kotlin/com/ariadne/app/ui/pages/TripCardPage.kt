@@ -293,7 +293,7 @@ private fun KeepsakeSheet(
                 )
                 Spacer(Modifier.height(6.dp))
                 Label(
-                    "${trip.registerDates(today)} · ${dayCount} ${if (dayCount == 1) "day" else "days"}",
+                    "${trip.localizedRegisterDates(today)} · ${dayCount} ${if (dayCount == 1) "day" else "days"}",
                     paper,
                     color = paper.inkSoft,
                     size = 10.sp,
@@ -499,7 +499,7 @@ private fun KeepsakeSheet(
             Label("AUDIT TRAIL", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.5.sp)
             Spacer(Modifier.height(6.dp))
             recordLines.forEach { line ->
-                val date = LocalDay.fromEpochDay(line.at / 86_400_000).humanDate()
+                val date = LocalDay.fromEpochDay(line.at / 86_400_000).localizedDate()
                 val hour = (line.at / 3_600_000 % 24).toString().padStart(2, '0')
                 val minute = (line.at / 60_000 % 60).toString().padStart(2, '0')
                 val reasonSuffix = line.reason.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
