@@ -29,17 +29,13 @@ internal class DesktopPhotoImageRenderer(
 ) : PhotoImageRenderer {
 
     @Composable
-    override fun Render(photoPath: String, modifier: Modifier, onMissing: () -> Unit) {
+    override fun Render(photoPath: String, modifier: Modifier) {
         var bitmap by remember(photoPath) { mutableStateOf<ImageBitmap?>(null) }
 
         LaunchedEffect(photoPath) {
             bitmap = withContext(Dispatchers.IO) {
                 loadDesktopPhotoImage(photosRoot, photoPath)?.toComposeImageBitmap()
             }
-            // A missing or unreadable file is reported once, after the read, so the
-            // page can say the photograph is not on this device rather than show an
-            // empty plate.
-            if (bitmap == null) onMissing()
         }
 
         bitmap?.let {
