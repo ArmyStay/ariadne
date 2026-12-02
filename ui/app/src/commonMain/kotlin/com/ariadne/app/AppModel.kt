@@ -4,24 +4,17 @@ import com.ariadne.core.time.Clock
 import com.ariadne.extract.ExtractionService
 import com.ariadne.fx.FxTable
 import com.ariadne.fx.MvpRates
-import com.ariadne.fx.Tally
 import com.ariadne.model.Capture
 import com.ariadne.model.Category
-import com.ariadne.model.CaptureState
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.LocalDay
-import com.ariadne.model.Money
-import com.ariadne.model.MerchantName
 import com.ariadne.model.RecordDates
 import com.ariadne.model.Reminder
 import com.ariadne.model.Settings
-import com.ariadne.model.ShareCodes
 import com.ariadne.model.Traveller
-import com.ariadne.model.TravellerEntry
 import com.ariadne.model.TravellerShare
 import com.ariadne.model.Trip
 import com.ariadne.queue.Outbox
-import com.ariadne.queue.QueueEvent
 import com.ariadne.search.SearchIndex
 import com.ariadne.store.Store
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
+
 
 /**
  * The app's single state holder.
@@ -39,27 +32,28 @@ import kotlin.coroutines.cancellation.CancellationException
  * supervisor scope. Screens are pure functions of [state].
  */
 public class AppModel(
-    private val store: Store,
-    private val outbox: Outbox,
-    private val extraction: ExtractionService,
-    private val index: SearchIndex,
-    private val files: PhotoFiles? = null,
-    private val clipboard: Clipboard? = null,
-    private val reviewManager: AppReviewManager = NoAppReviewManager,
+    internal val store: Store,
+    internal val outbox: Outbox,
+    internal val extraction: ExtractionService,
+    internal val index: SearchIndex,
+    internal val files: PhotoFiles? = null,
+    internal val clipboard: Clipboard? = null,
+    internal val reviewManager: AppReviewManager = NoAppReviewManager,
     /** The evening reminder's delivery, where the platform has one. */
-    private val reminders: Reminders? = null,
-    private val clock: Clock,
-    private val scope: CoroutineScope,
-    private val newId: () -> String,
-    private val storageDisclosure: String = "This preview keeps data in memory for this session only.",
-    private val rateDisclosure: String = "Fixed reference estimates are used offline; manual rate corrections stay in this preview session.",
-    private val initialCaptureBytes: ByteArray? = null,
-    private val initialCaptureOpenSheet: Boolean = true,
-    private val preferredLocales: List<String> = emptyList(),
+    internal val reminders: Reminders? = null,
+    internal val clock: Clock,
+    internal val scope: CoroutineScope,
+    internal val newId: () -> String,
+    internal val storageDisclosure: String = "This preview keeps data in memory for this session only.",
+    internal val rateDisclosure: String = "Fixed reference estimates are used offline; manual rate corrections stay in this preview session.",
+    internal val initialCaptureBytes: ByteArray? = null,
+    internal val initialCaptureOpenSheet: Boolean = true,
+    internal val preferredLocales: List<String> = emptyList(),
 ) {
-    private val photoLifecycle = PhotoLifecycle(store, files, outbox, clock::nowMillis)
+    private val captureState = CaptureState(store, files, outbox, clock)
+    internal val photoLifecycle: PhotoLifecycle get() = captureState.photoLifecycle
 
-    private val _state = MutableStateFlow(
+    internal val _state = MutableStateFlow(
         AppUiState(
             storageDisclosure = storageDisclosure,
             rateDisclosure = rateDisclosure,
@@ -73,8 +67,8 @@ public class AppModel(
      * A phone trip is a few dozen moves; a cap exists only so a session that opens
      * the same page five hundred times cannot grow a list without bound.
      */
-    private companion object {
-        const val MAX_HISTORY = 24
+    internal companion object {
+        internal const val MAX_HISTORY = 24
     }
     public val state: StateFlow<AppUiState> = _state.asStateFlow()
 
@@ -92,14 +86,15 @@ public class AppModel(
      * once to the graph, where the console handler can print it. Both, because a
      * failure caught here never reaches the coroutine handler.
      */
-    private fun report(failure: Throwable) {
+    internal fun report(failure: Throwable) {
         onFailure?.invoke(failure)
         _state.value = _state.value.copy(
             failureNote = "${failure::class.simpleName}: ${failure.message ?: "no message"}",
         )
     }
 
-    private var fx = FxTable(MvpRates.rates)
+    private val tripState = TripState()
+    internal var fx: FxTable by tripState::fx
     /**
      * Rates, in the currency the traveller actually types.
      *
@@ -109,11 +104,19 @@ public class AppModel(
      * to showing the raw figure. A mechanism with no input is a mechanism that
      * does not work, however well it is written.
      */
-    public var fxRates: List<com.ariadne.model.Rate> = MvpRates.rates
-        private set
+    public var fxRates: List<com.ariadne.model.Rate>
+        get() = tripState.fxRates
+        internal set(value) { tripState.fxRates = value }
 
-    private var settings = Settings()
-    private val reminderState = ReminderState(
+    private val settingsState = SettingsState()
+    internal var settings: Settings by settingsState::settings
+    private val ledgerState = LedgerState()
+    internal var lastDeleted: DeletedPhoto? by ledgerState::lastDeleted
+    internal var lastEdit: LedgerState.EditSnapshot? by ledgerState::lastEdit
+    internal var noticeSeq: Long by ledgerState::noticeSeq
+    private val shareState = ShareState()
+
+    internal val reminderState = ReminderState(
         state = _state,
         readSettings = { settings },
         writeSettings = { settings = it },
@@ -158,7 +161,7 @@ public class AppModel(
 
     // -- lifecycle ---------------------------------------------------------
 
-    private suspend fun loadRates() {
+    internal suspend fun loadRates() {
         fxRates = store.allRates() + MvpRates.rates
         fx = FxTable(fxRates)
     }
@@ -311,7 +314,7 @@ public class AppModel(
 
     // -- hooks ---------------------------------------------------------------
 
-    private var onStartedAction: (() -> Unit)? = null
+    internal var onStartedAction: (() -> Unit)? = null
 
     /**
      * A callback for platform entry points: invoked once, right after
@@ -326,70 +329,21 @@ public class AppModel(
         onStartedAction = action
     }
 
-    /**
-     * Choose the stock: light paper, night paper, or whatever the device asks for.
-     *
-     * The palette has existed in `:core:design` since the beginning and no target
-     * ever selected it, so Preferences had to say "light paper only". This is the
-     * switch it was missing. It is written to the store immediately: a paper
-     * choice that resets when the app closes is a bug, not a preference.
-     */
-    public fun setTheme(theme: Settings.Theme) {
-        if (settings.theme == theme && _state.value.theme == theme) return
-        settings = settings.copy(theme = theme)
-        _state.value = _state.value.copy(theme = theme)
-        scope.launch {
-            runCatching { store.saveSettings(settings) }.onFailure(::report)
-        }
-    }
+    public fun setTheme(theme: Settings.Theme) = settingsState.run { this@AppModel.setThemeImpl(theme) }
 
-    public fun editProfileName(name: String) {
-        val updated = settings.copy(displayName = name.take(40))
-        settings = updated
-        _state.value = _state.value.copy(displayName = updated.displayName)
-        scope.launch {
-            runCatching { store.saveSettings(updated) }.onFailure(::report)
-        }
-    }
+    public fun editProfileName(name: String) = settingsState.run { this@AppModel.editProfileNameImpl(name) }
 
-    /**
-     * Saves a photo-free expense as already confirmed. It never enters the OCR
-     * outbox, and its empty photo path is rendered as a manual record marker.
-     */
-    public fun openManualEntryWithVoice() {
-        _state.value = _state.value.copy(manualVoiceRequested = true)
-        go(Route.ManualEntry)
-    }
+    public fun openManualEntryWithVoice() = captureState.run { this@AppModel.openManualEntryWithVoiceImpl() }
 
     /** Skip only the photograph, carrying the filing date into the shared manual editor. */
-    public fun skipPhotoAndEnterManually() {
-        val state = _state.value
-        val trip = state.trip ?: return
-        if (trip.isClosed) return
-        val day = RecordDates.chosenOrFiling(
-            chosen = state.shutterDay, today = clock.today(), start = trip.startDate, end = trip.endDate,
-        ) ?: return
-        val draft = state.manualDraft?.takeIf { it.tripId == trip.id }
-            ?: ManualExpenseDraft(trip.id, "", trip.baseCurrency.code, day.iso, "", "", null)
-        _state.value = state.copy(
-            manualDraft = draft.copy(date = day.iso), manualVoiceRequested = false,
-            shutterOpen = false, shutterDay = null, captureError = null,
-        )
-        go(Route.ManualEntry)
-    }
+    public fun skipPhotoAndEnterManually() = captureState.run { this@AppModel.skipPhotoAndEnterManuallyImpl() }
 
     /** A failed/unavailable sensor is not a photograph and must not create a record. */
-    public fun photoCaptureUnavailable(message: String) {
-        _state.value = _state.value.copy(captureError = message)
-    }
+    public fun photoCaptureUnavailable(message: String) = captureState.run { this@AppModel.photoCaptureUnavailableImpl(message) }
 
-    public fun consumeManualVoiceRequest() {
-        _state.value = _state.value.copy(manualVoiceRequested = false)
-    }
+    public fun consumeManualVoiceRequest() = captureState.run { this@AppModel.consumeManualVoiceRequestImpl() }
 
-    public fun keepManualDraft(draft: ManualExpenseDraft) {
-        _state.value = _state.value.copy(manualDraft = draft)
-    }
+    public fun keepManualDraft(draft: ManualExpenseDraft) = captureState.run { this@AppModel.keepManualDraftImpl(draft) }
 
     public fun saveManualEntry(
         amountText: String,
@@ -398,264 +352,22 @@ public class AppModel(
         merchant: String,
         category: Category?,
         note: String,
-    ): String? {
-        val trip = _state.value.trip ?: return "Create or open a trip before adding an expense."
-        if (!trip.acceptsCaptures) return "This trip is ${trip.phase.name.lowercase()}. Reopen it or cancel closing before adding an expense."
-        val currency = CurrencyCode.parseOrNull(currencyCode)
-            ?: return "Choose a supported currency."
-        if (amountText.none { it.isDigit() }) return "Enter an amount."
-        val amount = Money.parseOrNull(amountText, currency)
-            ?: return "Enter an amount using ${currency.code}'s decimal places."
-        val day = LocalDay.parseOrNull(dateText.trim())
-            ?: return "Enter the date as YYYY-MM-DD."
-        if (day < trip.startDate || day > trip.endDate) {
-            return "Choose a date within this trip (${trip.startDate.iso} to ${trip.endDate.iso})."
-        }
-        // The record is a record. A day that has not happened is not one, however
-        // the date arrived here — typed, remembered wrongly, or pasted from a
-        // booking confirmation for tomorrow.
-        if (!RecordDates.isFiled(day, clock.today())) {
-            return "That day hasn't happened yet. Add it on the day, or choose today or an earlier day."
-        }
-        if (note.length > ExpenseNotes.Limit) return "Keep the note within ${ExpenseNotes.Limit} characters."
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            val createdAt = clock.nowMillis()
-            try {
-                val capture = Capture(
-                    id = newId(),
-                    tripId = trip.id,
-                    localDate = day,
-                    photoPath = "",
-                    createdAt = createdAt,
-                    state = CaptureState.CONFIRMED,
-                    amountMinor = amount.minorUnits,
-                    currency = currency,
-                    merchant = merchant.trim().take(60).ifBlank { null },
-                    confirmedAt = createdAt,
-                    category = category,
-                    paymentMethod = store.trip(trip.id)?.lastPaymentMethod,
-                    note = note.trim().ifBlank { null },
-                )
-                store.insert(capture)
-                pinRate(capture, capture.amountMinor, currency)
-                index.rebuild(store.confirmedForTrip(trip.id))
-                refreshDay(day)
-                loadTripDays(trip)
-                _state.value = _state.value.copy(busy = false)
-                go(Route.Home)
-                _state.value = _state.value.copy(manualDraft = null)
-                val held = store.findById(capture.id)?.integrityIssues?.isNotEmpty() == true
-                say(if (held) "Saved for review; not included in totals. Open the expense to resolve it." else "Manual expense saved.")
-                if (held) openDetail(capture.id)
-            } catch (failure: CancellationException) {
-                throw failure
-            } catch (failure: Exception) {
-                report(failure)
-                _state.value = _state.value.copy(busy = false)
-                say("The manual expense could not be saved.")
-            }
-        }
-        return null
-    }
+    ): String? = captureState.run { this@AppModel.saveManualEntryImpl(amountText, currencyCode, dateText, merchant, category, note) }
 
     /** Build the full local archive and pass it to the target's save surface. */
-    public fun exportData(exporter: DataArchiveExporter?) {
-        if (exporter == null) {
-            say("Data export is not available in this build.")
-            return
-        }
-        if (_state.value.busy) return
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            try {
-                val trips = store.trips()
-                val days = trips.flatMap { store.dayCards(it.id) }
-                val captures = trips.flatMap { store.capturesForTrip(it.id) }
-                val travellers = trips.flatMap { store.travellers(it.id) }
-                val rates = store.allRates()
-                val photoEntries = mutableMapOf<String, String>()
-                val archiveFiles = mutableListOf<ArchiveFile>()
-                captures.forEach { capture ->
-                    val path = capture.photoPath
-                    if (path.isNotBlank() && !path.startsWith("demo:") && files != null) {
-                        val photo = files.read(path)
-                            ?: error("Receipt photo ${capture.id} could not be read; no archive was saved.")
-                        val entryName =
-                            "photos/${archiveSafeName(capture.tripId)}/${archiveSafeName(capture.id)}.jpg"
-                        photoEntries[capture.id] = entryName
-                        archiveFiles += ArchiveFile(entryName, photo)
-                    }
-                }
-                val exportSettings = store.settings()
-                archiveFiles += ArchiveFile(
-                    "data/ariadne.json",
-                    DataArchiveZip.manifest(exportSettings, trips, days, captures, rates, photoEntries, travellers, trips.flatMap { store.recordLines(it.id) })
-                        .encodeToByteArray(),
-                )
-                archiveFiles += ArchiveFile(
-                    "data/trips.csv",
-                    DataArchiveZip.tripsCsv(trips).encodeToByteArray(),
-                )
-                archiveFiles += ArchiveFile(
-                    "data/captures.csv",
-                    DataArchiveZip.capturesCsv(captures, photoEntries).encodeToByteArray(),
-                )
-                archiveFiles += ArchiveFile(
-                    "data/days.csv",
-                    DataArchiveZip.daysCsv(days).encodeToByteArray(),
-                )
-                archiveFiles += ArchiveFile(
-                    "README.txt",
-                    (
-                        "Ariadne local archive. Structured data is in data/ariadne.json and CSV files. " +
-                            "Receipt images, when available, are in photos/."
-                        ).encodeToByteArray(),
-                )
-                val bytes = DataArchiveZip.encode(archiveFiles)
-                val saved = exporter.saveZip("ariadne-export-${clock.today().iso}.zip", bytes)
-                if (saved) say("Your Ariadne archive is ready.")
-            } catch (failure: CancellationException) {
-                throw failure
-            } catch (failure: Exception) {
-                report(failure)
-                say(failure.message ?: "The data archive could not be created.")
-            } finally {
-                _state.value = _state.value.copy(busy = false)
-            }
-        }
-    }
+    public fun exportData(exporter: DataArchiveExporter?) = shareState.run { this@AppModel.exportDataImpl(exporter) }
 
     /** Pick an `ariadne-export-v1` ZIP archive through [exporter] and restore it locally. */
-    public fun importData(exporter: DataArchiveExporter?) {
-        if (exporter == null || !exporter.canImportZip) {
-            say("Archive restore is not available in this build.")
-            return
-        }
-        if (_state.value.busy) return
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            try {
-                val bytes = exporter.pickZip()
-                if (bytes != null) {
-                    restoreArchiveBytesLocked(bytes)
-                }
-            } catch (failure: CancellationException) {
-                throw failure
-            } catch (failure: Exception) {
-                report(failure)
-                say(failure.message ?: "The archive could not be restored.")
-            } finally {
-                _state.value = _state.value.copy(busy = false)
-            }
-        }
-    }
+    public fun importData(exporter: DataArchiveExporter?) = shareState.run { this@AppModel.importDataImpl(exporter) }
 
     /** Direct byte-array restore entry point for deterministic tests and platform import surfaces. */
-    public fun importArchiveBytes(bytes: ByteArray) {
-        if (_state.value.busy) return
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            try {
-                restoreArchiveBytesLocked(bytes)
-            } catch (failure: CancellationException) {
-                throw failure
-            } catch (failure: Exception) {
-                report(failure)
-                say(failure.message ?: "The archive could not be restored.")
-            } finally {
-                _state.value = _state.value.copy(busy = false)
-            }
-        }
-    }
+    public fun importArchiveBytes(bytes: ByteArray) = shareState.run { this@AppModel.importArchiveBytesImpl(bytes) }
 
-    private suspend fun restoreArchiveBytesLocked(bytes: ByteArray) {
-        val decoded = DataArchiveCodec.decodeArchive(bytes)
-        photoLifecycle.replaceFromArchive(decoded)
-        lastDeleted = null
-        loadRates()
-        settings = store.settings()
-        val suggestion = OnboardingPreferences.suggest(preferredLocales)
-        val trips = store.trips()
-        val activeOpen = trips.firstOrNull { !it.isClosed }
-        _state.value = _state.value.copy(
-            history = emptyList(),
-            appLanguage = SetupLanguage.of(settings.appLanguage)?.tag ?: suggestion.language,
-            homeCurrency = settings.homeCurrency.code,
-            suggestedCurrency = suggestion.currency,
-            preferencesConfirmed = settings.preferencesConfirmed,
-            introCompleted = settings.introCompleted,
-            onboardingStep = if (settings.preferencesConfirmed) 2 else 0,
-            theme = settings.theme,
-            displayName = settings.displayName,
-            reminder = settings.reminder.normalised(),
-            reminderAsked = settings.reminderAsked,
-            trips = trips,
-            deleteArmed = false,
-        )
-        if (settings.reminder.enabled) {
-            armSystemReminder(settings.reminder)
-            _state.value = _state.value.copy(reminderNote = currentReminderNote())
-        }
-        val targetTrip = activeOpen ?: trips.firstOrNull()
-        if (targetTrip != null) {
-            bindTrip(targetTrip, offerReminder = false)
-        } else {
-            val today = clock.today()
-            index.rebuild(emptyList())
-            _state.value = _state.value.copy(
-                trip = null,
-                activeTripId = null,
-                today = today,
-                dayCards = emptyList(),
-                dayCaptures = emptyList(),
-                dayCapturesAll = emptyMap(),
-                travellers = emptyList(),
-                route = if (settings.preferencesConfirmed && settings.introCompleted) Route.NewTrip
-                    else startRoute(hasAnyTrip = false, hasOpenTrip = false),
-                draft = TripDraft(
-                    startIso = today.iso,
-                    endIso = today.plusDays(6).iso,
-                    currency = settings.baseCurrency.code,
-                ),
-            )
-        }
-        refreshCalendar()
-        loadSpendingRecords()
-        runCatching { extraction.drain() }.onFailure(::report)
-        val tripCount = trips.size
-        val entryCount = decoded.snapshot.captures.size
-        say("Restored $tripCount ${if (tripCount == 1) "trip" else "trips"} and $entryCount ${if (entryCount == 1) "entry" else "entries"}.")
-    }
+    internal suspend fun restoreArchiveBytesLocked(bytes: ByteArray) = shareState.run { this@AppModel.restoreArchiveBytesLockedImpl(bytes) }
 
-    private fun archiveSafeName(value: String): String =
-        value.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.ifBlank { "record" }
+    internal fun archiveSafeName(value: String): String = shareState.run { this@AppModel.archiveSafeNameImpl(value) }
 
-    public suspend fun bindTrip(trip: Trip, offerReminder: Boolean = true) {
-        val day = clock.today().coerceInto(trip)
-        val cards = store.dayCards(trip.id)
-        val confirmed = store.confirmedForTrip(trip.id)
-        index.rebuild(confirmed)
-        val register = runCatching { store.trips() }.getOrDefault(_state.value.trips)
-        _state.value = _state.value.copy(
-            trip = trip,
-            // A closed trip can be opened and read, but it is not the journey a
-            // new photograph belongs to, so it is not marked active.
-            activeTripId = trip.id.takeIf { !trip.isClosed },
-            trips = register,
-            today = day,
-            dayCards = cards,
-            route = Route.Home,
-        )
-        refreshDay(day)
-        loadTripDays(trip)
-        loadTravellers(trip)
-        // A trip exists now, and a reminder needs a trip to be about. This is the
-        // one moment the app asks — the answer, either way, is remembered.
-        // A sample is a tour, not consent to reminders. Do not cover its first
-        // screen or persist a notification/onboarding decision for the visitor.
-        if (offerReminder) offerReminderOnce()
-    }
+    public suspend fun bindTrip(trip: Trip, offerReminder: Boolean = true) = tripState.run { this@AppModel.bindTripImpl(trip, offerReminder) }
 
     // -- onboarding --------------------------------------------------------
 
@@ -665,70 +377,13 @@ public class AppModel(
      * without installing anything or being asked to invent a trip.
      */
     /** Saves only preferences. Never creates a trip or requests a permission. */
-    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false, completeOnboarding: Boolean = false) {
-        if (_state.value.busy || SetupLanguage.of(language) == null || com.ariadne.model.CurrencyCatalog.of(currency) == null) return
-        _state.value = _state.value.copy(busy = true, onboardingError = false)
-        scope.launch {
-            try {
-                val chosenCurrency = CurrencyCode.of(currency)
-                val updated = settings.copy(
-                    appLanguage = language,
-                    // The landing choice is the traveller's home currency. It is
-                    // the default base for a first trip; existing trips retain
-                    // their own base while sharing the home-currency target.
-                    baseCurrency = if (_state.value.trips.isEmpty() && !fromSettings) chosenCurrency else settings.baseCurrency,
-                    homeCurrency = chosenCurrency,
-                    preferencesConfirmed = true,
-                    introCompleted = settings.introCompleted || (completeOnboarding && !fromSettings),
-                )
-                persistHomeCurrency(chosenCurrency, updated)
-                _state.value = _state.value.copy(
-                    appLanguage = language,
-                    preferencesConfirmed = true,
-                    introCompleted = updated.introCompleted,
-                    onboardingStep = if (fromSettings) _state.value.onboardingStep else 2,
-                )
-                if (completeOnboarding && !fromSettings) {
-                    val returning = _state.value.onboardingReturnToSettings
-                    _state.value = _state.value.copy(onboardingReturnToSettings = false)
-                    if (returning) go(Route.Preferences) else startNewTrip()
-                }
-            } catch (cancel: CancellationException) { throw cancel
-            } catch (error: Exception) {
-                report(error)
-                _state.value = _state.value.copy(onboardingError = true)
-            } finally { _state.value = _state.value.copy(busy = false) }
-        }
-    }
+    public fun confirmSetup(language: String, currency: String, fromSettings: Boolean = false, completeOnboarding: Boolean = false) = settingsState.run { this@AppModel.confirmSetupImpl(language, currency, fromSettings, completeOnboarding) }
 
-    public fun onboardingPage(step: Int) {
-        if (_state.value.busy) return
-        _state.value = _state.value.copy(onboardingStep = step.coerceIn(0, 2), onboardingError = false)
-    }
+    public fun onboardingPage(step: Int) = settingsState.run { this@AppModel.onboardingPageImpl(step) }
 
-    public fun finishIntro() {
-        if (!_state.value.preferencesConfirmed || _state.value.busy) return
-        _state.value = _state.value.copy(busy = true, onboardingError = false)
-        scope.launch {
-            try {
-                val updated = settings.copy(introCompleted = true)
-                store.saveSettings(updated)
-                settings = updated
-                val returnToSettings = _state.value.onboardingReturnToSettings
-                _state.value = _state.value.copy(introCompleted = true, onboardingReturnToSettings = false)
-                if (returnToSettings) go(Route.Preferences) else startNewTrip()
-            } catch (cancel: CancellationException) { throw cancel
-            } catch (error: Exception) {
-                report(error)
-                _state.value = _state.value.copy(onboardingError = true)
-            } finally { _state.value = _state.value.copy(busy = false) }
-        }
-    }
+    public fun finishIntro() = settingsState.run { this@AppModel.finishIntroImpl() }
 
-    public fun replayIntro() {
-        _state.value = _state.value.copy(route = Route.Onboarding, onboardingReturnToSettings = true,
-            onboardingStep = 0)
-    }
+    public fun replayIntro() = settingsState.run { this@AppModel.replayIntroImpl() }
 
     public fun startTrip(
         name: String,
@@ -737,438 +392,79 @@ public class AppModel(
         baseCurrency: CurrencyCode,
         homeCurrency: CurrencyCode,
         withDemoRoll: Boolean,
-    ) {
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            val trip = Trip(
-                receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
-                id = newId(),
-                name = name.ifBlank { "Untitled trip" },
-                startDate = start,
-                endDate = if (end < start) start else end,
-                baseCurrency = baseCurrency,
-                homeCurrency = homeCurrency,
-            )
-            store.createTrip(trip)
-            store.saveSettings(settings.copy(baseCurrency = baseCurrency, homeCurrency = homeCurrency))
-            if (withDemoRoll) seedDemoRoll(trip)
-            bindTrip(trip, offerReminder = !withDemoRoll)
-            _state.value = _state.value.copy(busy = false)
-        }
-    }
+    ) = tripState.run { this@AppModel.startTripImpl(name, start, end, baseCurrency, homeCurrency, withDemoRoll) }
 
-    private suspend fun seedDemoRoll(trip: Trip) {
-        // Every demo capture lands on today: the stack a visitor sees at
-        // Closing the day has to be a stack, not a single card.
-        val day = clock.today()
-        DemoRoll.entries.forEachIndexed { i, entry ->
-            val id = newId()
-            store.insert(
-                Capture(
-                    id = id,
-                    tripId = trip.id,
-                    localDate = day,
-                    photoPath = "demo:${entry.sketch}",
-                    createdAt = clock.nowMillis() + i,
-                    state = CaptureState.NEEDS_AMOUNT,
-                    amountMinor = entry.amountMinor,
-                    currency = CurrencyCode.of(entry.currency),
-                    merchant = entry.merchant,
-                    extractionConfidence = entry.confidence,
-                    category = entry.category,
-                    note = entry.note,
-                ),
-            )
-        }
-    }
+    internal suspend fun seedDemoRoll(trip: Trip) = tripState.run { this@AppModel.seedDemoRollImpl(trip) }
 
     // -- capture -----------------------------------------------------------
 
-    /**
-     * A real capture: photo bytes arrive already downscaled by the platform.
-     *
-     * The caller is told the id because the shutter now hands the frame straight
-     * back to the person holding it: keep it for nightfall, or fill it in now.
-     */
     public fun capturePhoto(
         bytes: ByteArray,
         downscaleAdjusted: Boolean = true,
         openSheet: Boolean = true,
-    ) {
-        val trip = _state.value.trip ?: return
-        // A closed trip is a finished record, not a destination for new paper.
-        if (!trip.acceptsCaptures) { say("This trip is ${trip.phase.name.lowercase()}. Reopen it or cancel closing to use the shutter."); return }
-        // The shutter names its day when it opens. A capture that arrives with no
-        // open shutter (a platform callback after the sheet was dismissed) still
-        // files, but on a day that has happened.
-        val day = _state.value.shutterDay ?: RecordDates.filingDay(
-            today = clock.today(),
-            start = trip.startDate,
-            end = trip.endDate,
-        ) ?: return
-        scope.launch {
-            val capture = try {
-                persistPhotograph(trip, day, bytes)
-            } catch (failure: CancellationException) {
-                throw failure
-            } catch (failure: Exception) {
-                captureFailed(failure)
-                return@launch
-            }
+    ) = captureState.run { this@AppModel.capturePhotoImpl(bytes, downscaleAdjusted, openSheet) }
 
-            _state.value = if (openSheet) {
-                _state.value.copy(
-                    shutterOpen = false,
-                    sheetCaptureId = capture.id,
-                    detailAmountEdited = false,
-                    detail = capture,
-                    detailOrigin = DetailOrigin.Record,
-                    detailAmount = "",
-                    detailMerchant = capture.merchant ?: "",
-                    detailNote = "",
-                    detailCategory = capture.category,
-                    captureError = null,
-                )
-            } else {
-                _state.value.copy(shutterOpen = false, captureError = null)
-            }
+    internal suspend fun persistPhotograph(trip: Trip, day: LocalDay, bytes: ByteArray): Capture = captureState.run { this@AppModel.persistPhotographImpl(trip, day, bytes) }
 
-            // The kept photograph is visible before OCR begins. A slow recognizer
-            // must not turn a zero-decision shutter into a wait screen.
-            extraction.drain()
-            refreshDay(day)
-            if (openSheet) {
-                val saved = store.findById(capture.id)
-                _state.value = _state.value.copy(
-                    detail = saved,
-                    detailMerchant = saved?.merchant ?: "",
-                    detailCategory = saved?.category,
-                )
-            }
-        }
-    }
+    internal fun captureFailed(failure: Exception) = captureState.run { this@AppModel.captureFailedImpl(failure) }
 
-    private suspend fun persistPhotograph(trip: Trip, day: LocalDay, bytes: ByteArray): Capture {
-        return photoLifecycle.persist(trip.id, day, newId(), clock.nowMillis(), bytes)
-    }
+    public fun photoImportFailed(failure: Exception) = captureState.run { this@AppModel.photoImportFailedImpl(failure) }
 
-    private fun captureFailed(failure: Exception) {
-        report(failure)
-        val message = if (failure is PendingPhotoException)
-            "The photograph is saved, but its record could not be written. Restart to recover it."
-        else "The photograph could not be kept. Try again."
-        _state.value = _state.value.copy(captureError = message)
-        say(message)
-    }
-
-    public fun photoImportFailed(failure: Exception) {
-        report(failure)
-        val message = "That photograph could not be read. Choose it again."
-        _state.value = _state.value.copy(captureError = message)
-        say(message)
-    }
-
-    public fun tripCardExportFailed(failure: Exception) {
-        report(failure)
-        say("The Trip Card image could not be saved.")
-    }
+    public fun tripCardExportFailed(failure: Exception) = shareState.run { this@AppModel.tripCardExportFailedImpl(failure) }
 
     /** The demo path, still one call so the judged route stays short. */
-    public fun startTripDemo() {
-        fillDraftFromDemo()
-        commitDraft(withDemoRoll = true)
-    }
+    public fun startTripDemo() = captureState.run { this@AppModel.startTripDemoImpl() }
 
     /** Capture a placeholder frame (the platform camera supplies bytes in the real build). */
-    public fun capturePlaceholder() {
-        capturePhoto(ByteArray(0))
-    }
+    public fun capturePlaceholder() = captureState.run { this@AppModel.capturePlaceholderImpl() }
 
-    /**
-     * A photograph that arrived from somewhere other than the shutter.
-     *
-     * Deliberately the same path as [capturePhoto] once the bytes exist: the
-     * record does not care, and should not care, whether an image came from the
-     * sensor or from the photo library. Imported captures go straight into the
-     * queue like any other, so they meet the same two taps when the day is closed.
-     */
-    public fun importPhoto(bytes: ByteArray) {
-        capturePhoto(bytes)
-    }
+    public fun importPhoto(bytes: ByteArray) = captureState.run { this@AppModel.importPhotoImpl(bytes) }
 
-    /**
-     * Several photographs from the library, filed in one act.
-     *
-     * No sheet opens: the point of a batch is to get the photographs into the record
-     * and out of the way, and each one meets the same "add the amount later" pager
-     * whenever the day is closed. A single photograph still opens its sheet, because
-     * a person who picked one thing probably wants to type the figure now.
-     */
-    public fun importPhotos(photos: List<ByteArray>) {
-        val selected = photos.filter { it.isNotEmpty() }
-        if (selected.isEmpty()) return
-        if (selected.size == 1) {
-            capturePhoto(selected.first())
-            return
-        }
-        val trip = _state.value.trip ?: return
-        if (!trip.acceptsCaptures) { say("This trip is ${trip.phase.name.lowercase()}. Reopen it or cancel closing to use the shutter."); return }
-        val day = _state.value.shutterDay ?: RecordDates.filingDay(
-            today = clock.today(),
-            start = trip.startDate,
-            end = trip.endDate,
-        ) ?: return
-        scope.launch {
-            var saved = 0
-            var failed = 0
-            selected.forEach { bytes ->
-                try {
-                    persistPhotograph(trip, day, bytes)
-                    saved++
-                } catch (failure: CancellationException) {
-                    throw failure
-                } catch (failure: Exception) {
-                    captureFailed(failure)
-                    failed++
-                }
-            }
-            if (saved > 0) {
-                extraction.drain()
-                refreshDay(day)
-            }
-            _state.value = _state.value.copy(shutterOpen = false, captureError = null)
-            // The day is named when it is not today: a photograph filed on Tuesday
-            // is not in the stack the person is looking at, and saying so is the
-            // difference between "it vanished" and "it is on Tuesday".
-            val where = if (day == clock.today()) "" else " on ${day.iso}"
-            say(
-                when {
-                    saved == 0 -> "None of the selected photographs could be kept."
-                    failed == 0 && where.isEmpty() -> "$saved photographs added to the waiting stack."
-                    failed == 0 -> "$saved photographs filed$where."
-                    else -> "$saved photographs kept$where; $failed could not be saved."
-                },
-            )
-        }
-    }
+    public fun importPhotos(photos: List<ByteArray>) = captureState.run { this@AppModel.importPhotosImpl(photos) }
 
     /** Kept for the older call sites: they now open the form rather than a trip. */
-    public fun startEmptyTrip() {
-        startNewTrip()
-    }
+    public fun startEmptyTrip() = tripState.run { this@AppModel.startEmptyTripImpl() }
 
-    public fun startSeedTrip() {
-        startTripDemo()
-    }
+    public fun startSeedTrip() = tripState.run { this@AppModel.startSeedTripImpl() }
 
     // -- the trip as an object --------------------------------------------
 
-    /**
-     * Closes the trip and shows it as a card.
-     *
-     * Closing is not deletion: the record stays, the totals stay, and a closed
-     * trip simply stops being the one the shutter points at. The card is the
-     * thing you keep, so this is the one-way door that is not frightening.
-     */
-    public fun closeTripIntoCard() = changeTripPhase(com.ariadne.model.TripEvent.BEGIN_CLOSE)
+    public fun closeTripIntoCard() = tripState.run { this@AppModel.closeTripIntoCardImpl() }
 
-    public fun finishTripClosing(markUnsettled: Boolean) = changeTripPhase(if (markUnsettled)
-        com.ariadne.model.TripEvent.FINISH_UNSETTLED else com.ariadne.model.TripEvent.FINISH_SETTLED)
+    public fun finishTripClosing(markUnsettled: Boolean) = tripState.run { this@AppModel.finishTripClosingImpl(markUnsettled) }
 
-    public fun cancelTripClosing() = changeTripPhase(com.ariadne.model.TripEvent.CANCEL_CLOSE)
-    public fun reopenTrip(reason: String) = changeTripPhase(com.ariadne.model.TripEvent.REOPEN, reason)
+    public fun cancelTripClosing() = tripState.run { this@AppModel.cancelTripClosingImpl() }
+    public fun reopenTrip(reason: String) = tripState.run { this@AppModel.reopenTripImpl(reason) }
 
-    private fun changeTripPhase(event: com.ariadne.model.TripEvent, reason: String = "") {
-        val id = _state.value.trip?.id ?: return
-        scope.launch {
-            val result = outbox.exclusive { store.transitionTrip(id, event, clock.nowMillis(), reason) }
-            if (result is com.ariadne.model.TripTransition.Refused) { say(result.reason); return@launch }
-            val fresh = store.trip(id) ?: return@launch
-            _state.value = _state.value.copy(trip = fresh, trips = store.trips(), shutterOpen = false,
-                sheetCaptureId = null, activeTripId = id.takeIf { fresh.acceptsCaptures }, reconcilePreview = null)
-            refreshDay(_state.value.today ?: fresh.startDate)
-            go(Route.TripCard(id))
-            if (fresh.acceptsCaptures) extraction.drain()
-        }
-    }
+    internal fun changeTripPhase(event: com.ariadne.model.TripEvent, reason: String = "") = tripState.run { this@AppModel.changeTripPhaseImpl(event, reason) }
 
-    public fun settleOutstandingTrip() {
-        val trip = _state.value.trip ?: return
-        scope.launch {
-            val day = store.capturesForTrip(trip.id).filter(com.ariadne.model.DayReconciliation::pending)
-                .minByOrNull { it.localDate.iso }?.localDate
-            if (day != null) { openCloseDay(day); previewDayReconciliation(day) }
-            else finishTripClosing(false)
-        }
-    }
+    public fun settleOutstandingTrip() = ledgerState.run { this@AppModel.settleOutstandingTripImpl() }
 
-    public fun previewDayReconciliation(day: LocalDay? = null) {
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) return
-        val target = day ?: (_state.value.route as? Route.CloseDay)?.day ?: _state.value.today ?: return
-        scope.launch {
-            refreshDay(target)
-            _state.value = _state.value.copy(reconcilePreview = store.capturesForDay(trip.id, target)
-                .filter(com.ariadne.model.DayReconciliation::pending).sortedWith(compareBy<Capture> { it.createdAt }.thenBy { it.id }))
-            go(Route.CloseDay(target))
-        }
-    }
+    public fun previewDayReconciliation(day: LocalDay? = null) = ledgerState.run { this@AppModel.previewDayReconciliationImpl(day) }
 
-    public fun dismissReconciliation() { _state.value = _state.value.copy(reconcilePreview = null) }
+    public fun dismissReconciliation() = ledgerState.run { this@AppModel.dismissReconciliationImpl() }
 
-    public fun confirmReconciliationPreview() {
-        val preview = _state.value.reconcilePreview ?: return
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) return
-        scope.launch {
-            var confirmed = 0
-            for (capture in preview.filter(com.ariadne.model.DayReconciliation::ready)) {
-                if (outbox.editCapture(capture.id, confirm = true,
-                        expectedReviewKey = com.ariadne.model.DayReconciliation.key(capture)) { current ->
-                    store.updateDetails(current.id, current.amountMinor, current.currency?.code, current.merchant, false, clock.nowMillis())
-                    current.currency?.let { pinRate(current, current.amountMinor, it) }
-                }) confirmed++
-            }
-            _state.value = _state.value.copy(reconcilePreview = null)
-            val day = preview.firstOrNull()?.localDate ?: _state.value.today ?: trip.startDate
-            refreshDay(day)
-            selectStackIndex(0)
-            say("$confirmed frames settled. Any exceptions remain in the review sequence.")
-            if (_state.value.stack.isEmpty() && trip.phase == com.ariadne.model.TripPhase.CLOSING) go(Route.TripCard(trip.id))
-        }
-    }
+    public fun confirmReconciliationPreview() = ledgerState.run { this@AppModel.confirmReconciliationPreviewImpl() }
 
-    public fun setReimbursable(id: String, value: Boolean?) {
-        scope.launch { store.setReimbursable(id, value); refreshDetailMetadata() }
-    }
+    public fun setReimbursable(id: String, value: Boolean?) = ledgerState.run { this@AppModel.setReimbursableImpl(id, value) }
 
     /** Export actual expenses with prepared receipt images. Unreadable photos abort the export. */
-    public fun exportBusinessPdf(exporter: DataArchiveExporter?) {
-        val trip = _state.value.trip ?: return
-        if (exporter?.canExportBusinessPdf != true) { say("PDF export is unavailable on this device."); return }
-        if (_state.value.busy) return
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            try {
-                val rows = store.capturesForTrip(trip.id).filter { it.countsTowardTotal && it.hasAmount }
-                    .sortedWith(compareBy<Capture> { it.localDate.iso }.thenBy { it.createdAt }.thenBy { it.id })
-                require(rows.size <= 200) { "PDF reports are limited to 200 expenses." }
-                var totalBytes = 0L
-                val entries = rows.map { capture ->
-                    val sourceBytes = if (capture.photoPresent || capture.photoPath.isNotBlank()) {
-                        require(capture.photoPath.isNotBlank() && !capture.photoPath.startsWith("demo:")) {
-                            "A receipt has no exportable photo."
-                        }
-                        files?.read(capture.photoPath) ?: error("A receipt photo could not be read; PDF was not saved.")
-                    } else null
-                    val bytes = sourceBytes?.let { exporter.prepareBusinessPdfReceipt(it) }
-                    totalBytes += bytes?.size ?: 0
-                    require(totalBytes <= 64L * 1024 * 1024) { "Prepared receipt photos exceed the 64 MB PDF limit." }
-                    BusinessPdfEntry(capture, bytes)
-                }
-                val saved = exporter.saveBusinessPdf("ariadne-${archiveSafeName(trip.name)}-expenses.pdf", trip.name, entries)
-                say(if (saved) "Expense report saved locally." else "PDF save cancelled or unavailable.")
-            } catch (failure: CancellationException) { throw failure }
-            catch (failure: Exception) { report(failure); say(failure.message ?: "The PDF report could not be saved.") }
-            finally { _state.value = _state.value.copy(busy = false) }
-        }
-    }
+    public fun exportBusinessPdf(exporter: DataArchiveExporter?) = shareState.run { this@AppModel.exportBusinessPdfImpl(exporter) }
 
     /** An actuals-only CSV for spreadsheet tools; photographs remain in the local archive. */
-    public fun exportBusinessCsv(exporter: DataArchiveExporter?) {
-        val trip = _state.value.trip ?: return
-        if (exporter == null) { say("File export is unavailable here."); return }
-        scope.launch {
-            try {
-                val rows = store.capturesForTrip(trip.id)
-                val text = com.ariadne.model.LedgerExport.businessCsv(rows)
-                val saved = exporter.saveText("ariadne-${archiveSafeName(trip.name)}-expenses.csv", text, "text/csv")
-                say(if (saved) "Expense spreadsheet saved locally." else "Save cancelled or unavailable.")
-            } catch (failure: CancellationException) { throw failure }
-            catch (failure: Exception) { report(failure); say("The expense spreadsheet could not be saved.") }
-        }
-    }
+    public fun exportBusinessCsv(exporter: DataArchiveExporter?) = shareState.run { this@AppModel.exportBusinessCsvImpl(exporter) }
 
-    public fun exportTripText(exporter: DataArchiveExporter?, csv: Boolean) {
-        val trip = _state.value.trip ?: return
-        if (exporter == null) { say("File export is unavailable here. Copy the text ledger instead."); return }
-        scope.launch {
-            try {
-                val rows = store.capturesForTrip(trip.id)
-                val text = if (csv) com.ariadne.model.LedgerExport.csv(rows) else
-                    tripCardText()
-                val saved = exporter.saveText("ariadne-${archiveSafeName(trip.name)}.${if (csv) "csv" else "txt"}",
-                    text, if (csv) "text/csv" else "text/plain")
-                say(if (saved) "Ledger saved locally." else "Save cancelled or unavailable.")
-            } catch (failure: CancellationException) { throw failure }
-            catch (failure: Exception) { report(failure); say("The ledger could not be saved.") }
-        }
-    }
+    public fun exportTripText(exporter: DataArchiveExporter?, csv: Boolean) = shareState.run { this@AppModel.exportTripTextImpl(exporter, csv) }
 
-    /**
-     * Deletes the trip and everything hanging off it: captures, day cards, and
-     * the photographs in the app's private folder.
-     *
-     * Two taps, never one. The first arms it and says what will go; the second
-     * does it. There is no undo because there is no copy anywhere else — which is
-     * the whole design, and the reason this cannot be a single tap.
-     */
-    public fun armTripDeletion() {
-        _state.value = _state.value.copy(deleteArmed = !_state.value.deleteArmed)
-    }
+    public fun armTripDeletion() = tripState.run { this@AppModel.armTripDeletionImpl() }
 
-    public fun deleteTripNow() {
-        val trip = _state.value.trip ?: return
-        if (!_state.value.deleteArmed) return
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            try {
-                photoLifecycle.deleteTrip(trip.id)
-            } catch (failure: CancellationException) {
-                throw failure
-            } catch (failure: Exception) {
-                report(failure)
-                _state.value = _state.value.copy(busy = false)
-                say("The trip could not be fully deleted. Its remaining photographs are kept for retry.")
-                return@launch
-            }
-            index.rebuild(emptyList())
-            _state.value = AppUiState(
-                route = Route.NewTrip,
-                isStartingUp = false,
-                // Deleting a trip must not reprint the book: the stock is a
-                // preference of the person, not of the record.
-                theme = settings.theme,
-                appLanguage = _state.value.appLanguage,
-                homeCurrency = settings.homeCurrency.code,
-                preferencesConfirmed = settings.preferencesConfirmed,
-                introCompleted = settings.introCompleted,
-                today = clock.today(),
-                draft = TripDraft(
-                    startIso = clock.today().iso,
-                    endIso = clock.today().plusDays(6).iso,
-                    currency = settings.baseCurrency.code,
-                ),
-            )
-        }
-    }
+    public fun deleteTripNow() = tripState.run { this@AppModel.deleteTripNowImpl() }
 
     /** Reset the clipboard confirmation when the person edits or reopens their report. */
-    public fun clearFeedbackCopy() {
-        _state.value = _state.value.copy(feedbackCopied = false, feedbackCopyError = null)
-    }
+    public fun clearFeedbackCopy() = shareState.run { this@AppModel.clearFeedbackCopyImpl() }
 
     /** Copies only what the person writes: no automatic trip, receipt or financial metadata. */
-    public fun copyFeedbackNote(message: String = "", topic: String = "General") {
-        val note = buildString {
-            appendLine("Ariadne — ${topic.take(40)} feedback")
-            appendLine()
-            appendLine(message.trim().take(2000).ifBlank { "What I was doing:\nWhat happened:\nWhat I expected:" })
-        }
-        val copied = runCatching { clipboard?.copy(note) == true }.getOrDefault(false)
-        _state.value = _state.value.copy(feedbackCopied = copied,
-            feedbackCopyError = if (copied) null else "Clipboard unavailable. You can select and copy your note below.")
-    }
+    public fun copyFeedbackNote(message: String = "", topic: String = "General") = shareState.run { this@AppModel.copyFeedbackNoteImpl(message, topic) }
 
     /**
      * The trip card as text, for the share sheet.
@@ -1177,69 +473,20 @@ public class AppModel(
      * the shared card have to be the numbers in the record, and the way to
      * guarantee that is for both to be read from the same state.
      */
-    /**
-     * Puts the card text on the system clipboard.
-     *
-     * The clipboard is a platform thing, so it arrives through the same optional
-     * interface as the camera and the file system. With no implementation the
-     * label simply never flips, which is honest: nothing was copied.
-     */
-    public fun copyCardToClipboard() {
-        val text = tripCardText()
-        if (text.isEmpty()) return
-        val copied = clipboard?.copy(text) == true
-        _state.value = _state.value.copy(cardCopied = copied)
-    }
+    public fun copyCardToClipboard() = shareState.run { this@AppModel.copyCardToClipboardImpl() }
 
-    public fun tripCardText(): String {
-        val trip = _state.value.trip ?: return ""
-        val summary = _state.value.tripSummary
-        return "Total: ${Money.ofMinor(summary?.total ?: 0).format(trip.baseCurrency, false)} ${trip.baseCurrency.code}\n" +
-            com.ariadne.model.LedgerExport.text(trip, _state.value.dayCapturesAll.values.flatten(), _state.value.travellers, _state.value.recordLines)
-    }
+    public fun tripCardText(): String = tripState.run { this@AppModel.tripCardTextImpl() }
 
     // -- the new-trip page ------------------------------------------------
 
-    /**
-     * The hour a capture happened, in the device's zone, for the timeline rail.
-     *
-     * Asked of the clock rather than computed here: the view has a millis and no
-     * zone, and a rail that reads UTC is wrong in every zone but one.
-     */
-    public fun hourOf(millis: Long): Int = clock.hourOf(millis)
+    public fun hourOf(millis: Long): Int = tripState.run { this@AppModel.hourOfImpl(millis) }
 
-    /**
-     * "21:09" — the time a photograph was taken, in the device's own zone.
-     *
-     * Used for the fallback title, which is the only place the clock reaches copy:
-     * a receipt the recogniser could not name is "Receipt · 21:09" rather than a
-     * guessed merchant or the word "Untitled".
-     */
-    public fun clockTimeOf(millis: Long): String {
-        val hour = clock.hourOf(millis).coerceIn(0, 23).toString().padStart(2, '0')
-        val minute = clock.minuteOf(millis).coerceIn(0, 59).toString().padStart(2, '0')
-        return "$hour:$minute"
-    }
+    public fun clockTimeOf(millis: Long): String = tripState.run { this@AppModel.clockTimeOfImpl(millis) }
 
     /** What a capture is called on every page that shows it. */
-    public fun titleOf(capture: Capture): String =
-        MerchantName.receiptTitle(capture.merchant, clockTimeOf(capture.createdAt))
+    public fun titleOf(capture: Capture): String = tripState.run { this@AppModel.titleOfImpl(capture) }
 
-    public fun startNewTrip() {
-        if (_state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
-            _state.value = _state.value.copy(route = Route.Onboarding)
-            return
-        }
-        val today = clock.today()
-        _state.value = _state.value.copy(
-            route = Route.NewTrip,
-            draft = TripDraft(
-                startIso = today.iso,
-                endIso = today.plusDays(6).iso,
-                currency = settings.baseCurrency.code,
-            ),
-        )
-    }
+    public fun startNewTrip() = tripState.run { this@AppModel.startNewTripImpl() }
 
     public fun editDraft(
         name: String? = null,
@@ -1248,588 +495,92 @@ public class AppModel(
         endIso: String? = null,
         currency: String? = null,
         budget: String? = null,
-    ) {
-        val d = _state.value.draft
-        _state.value = _state.value.copy(
-            draft = d.copy(
-                name = name ?: d.name,
-                place = place?.let(::formatPlaceName) ?: d.place,
-                startIso = startIso ?: d.startIso,
-                endIso = endIso ?: d.endIso,
-                currency = currency ?: d.currency,
-                budget = budget ?: d.budget,
-                error = null,
-            ),
-        )
-    }
+    ) = tripState.run { this@AppModel.editDraftImpl(name, place, startIso, endIso, currency, budget) }
 
     /** Prefill from the demo roll, so the judged path stays one tap. */
-    public fun fillDraftFromDemo() {
-        val today = clock.today()
-        _state.value = _state.value.copy(
-            draft = TripDraft(
-                name = "Bangkok & Home",
-                place = "Bangkok",
-                startIso = today.iso,
-                endIso = today.plusDays(6).iso,
-                currency = settings.baseCurrency.code,
-                budget = "25000",
-            ),
-        )
-    }
+    public fun fillDraftFromDemo() = tripState.run { this@AppModel.fillDraftFromDemoImpl() }
 
-    /**
-     * Create the trip the draft describes.
-     *
-     * Every rejection carries a sentence a person can act on. A silent no-op on a
-     * page with five fields is the worst possible answer, because the human cannot
-     * tell which field was wrong.
-     */
-    public fun commitDraft(withDemoRoll: Boolean = false) {
-        if (_state.value.busy) return
-        if (!withDemoRoll && _state.value.trips.isEmpty() && (!settings.preferencesConfirmed || !settings.introCompleted)) {
-            _state.value = _state.value.copy(route = Route.Onboarding)
-            return
-        }
-        val d = _state.value.draft
-        val start = LocalDay.parseOrNull(d.startIso.trim())
-        val end = LocalDay.parseOrNull(d.endIso.trim())
-        val error = when {
-            d.name.isBlank() -> "A trip needs a name."
-            start == null -> "The start date should look like 2026-11-24."
-            end == null -> "The end date should look like 2026-11-30."
-            end < start -> "The trip cannot end before it starts."
-            else -> null
-        }
-        if (error != null) {
-            _state.value = _state.value.copy(draft = d.copy(error = error))
-            return
-        }
-        val currency = CurrencyCode.parseOrNull(d.currency.trim().uppercase()) ?: settings.baseCurrency
-        val budgetMinor = parseBudgetMinor(d.budget, currency)
-        val trip = Trip(
-            receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
-            id = newId(),
-            name = d.name.trim(),
-            place = formatPlaceName(d.place.trim()).ifBlank { null },
-            startDate = start!!,
-            endDate = end!!,
-            baseCurrency = currency,
-            homeCurrency = settings.homeCurrency,
-            budgetMinor = budgetMinor,
-        )
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            // Whatever goes wrong here has to reach the page. This is the call
-            // that used to fail silently: it threw inside a launched coroutine,
-            // the exception was swallowed, and "Open the trip" simply did
-            // nothing, which reads as a dead button rather than as an error.
-            val failure = runCatching {
-                store.createTrip(trip)
-                settings = settings.copy(baseCurrency = currency)
-                store.saveSettings(settings)
-                if (withDemoRoll) seedDemoRoll(trip)
-                bindTrip(trip, offerReminder = !withDemoRoll)
-            }.exceptionOrNull()
-            if (failure != null) {
-                report(failure)
-                _state.value = _state.value.copy(
-                    busy = false,
-                    draft = d.copy(
-                        error = "The trip could not be saved. " +
-                            (failure.message ?: failure::class.simpleName ?: "Unknown error") +
-                            " — nothing was lost; try again.",
-                    ),
-                )
-                return@launch
-            }
-            _state.value = _state.value.copy(busy = false, draft = TripDraft(), route = Route.Home)
-        }
-    }
+    public fun commitDraft(withDemoRoll: Boolean = false) = tripState.run { this@AppModel.commitDraftImpl(withDemoRoll) }
 
-    /**
-     * "2500", "2,500", "2500.50" -> minor units. Blank means no budget at all,
-     * which is a different thing from a budget of zero and is stored as null.
-     */
-    private fun parseBudgetMinor(text: String, currency: CurrencyCode): Long? {
-        val cleaned = text.trim().replace(",", "").replace(" ", "")
-        if (cleaned.isEmpty()) return null
-        val parts = cleaned.split('.')
-        if (parts.size > 2) return null
-        val whole = parts[0].toLongOrNull() ?: return null
-        val fraction = parts.getOrNull(1)?.padEnd(2, '0')?.take(2)?.toLongOrNull() ?: 0L
-        return whole * 100 + fraction
-    }
+    internal fun parseBudgetMinor(text: String, currency: CurrencyCode): Long? = tripState.run { this@AppModel.parseBudgetMinorImpl(text, currency) }
 
     // -- the frame just taken ---------------------------------------------
 
     /** Nothing to change: the photograph waits for nightfall as it is. */
-    /**
-     * Sets or clears the trip's fence, in base-currency minor units.
-     *
-     * A separate call from creation because a budget is a thing people revise on
-     * the third day, not only when they open the trip.
-     */
-    public fun editTripBudget(text: String) {
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) { say("Reopen the trip before changing its budget."); return }
-        val minor = parseBudgetMinor(text, trip.baseCurrency)
-        val updated = trip.copy(budgetMinor = minor)
-        scope.launch {
-            store.updateTrip(updated)
-            _state.value = _state.value.copy(trip = store.trip(trip.id) ?: trip)
-        }
-    }
+    public fun editTripBudget(text: String) = tripState.run { this@AppModel.editTripBudgetImpl(text) }
 
     /** Base currency is what every total is stated in, so changing it re-states them. */
-    /**
-     * Record how one unit of [code] trades against the trip's base currency.
-     *
-     * Stated as "1 THB = 2.5 INR" rather than as a pair of abstract numbers,
-     * because that is the sentence a person can check against a receipt or a
-     * board at the airport. Stored scaled by 1e6, so it survives the database
-     * exactly and converts without ever becoming a float.
-     *
-     * Returns false when the text is not a number, so the page can say so rather
-     * than leaving a field that silently did nothing.
-     */
-    public fun setFxRate(code: String, decimal: String): Boolean {
-        val trip = _state.value.trip ?: return false
-        val from = com.ariadne.model.CurrencyCode.parseOrNull(code.trim().uppercase()) ?: return false
-        val scaled = FxTable.rateFromDecimal(decimal) ?: return false
-        if (scaled <= 0L) return false
-        val rate = com.ariadne.model.Rate(
-            base = from,
-            quote = trip.baseCurrency,
-            date = _state.value.today ?: clock.today(),
-            rateScaled = scaled,
-        )
-        scope.launch {
-            store.upsertRate(rate)
-            loadRates()
-            // Every figure on every page is downstream of this table, so the day
-            // and the trip both have to be re-read.
-            _state.value.today?.let { refreshDay(it) }
-            loadTripDays(trip)
-            loadSpendingRecords()
-        }
-        return true
-    }
+    public fun setFxRate(code: String, decimal: String): Boolean = tripState.run { this@AppModel.setFxRateImpl(code, decimal) }
 
     /** Forget a rate, so a wrong one cannot keep converting silently. */
-    public fun clearFxRate(code: String) {
-        val trip = _state.value.trip ?: return
-        val from = com.ariadne.model.CurrencyCode.parseOrNull(code.trim().uppercase()) ?: return
-        scope.launch {
-            store.deleteRate(from, trip.baseCurrency)
-            loadRates()
-            _state.value.today?.let { refreshDay(it) }
-            loadTripDays(trip)
-            loadSpendingRecords()
-        }
-    }
+    public fun clearFxRate(code: String) = tripState.run { this@AppModel.clearFxRateImpl(code) }
 
     /** "1 THB = 2.5000 INR", or null when no rate is on file. */
-    public fun rateLabel(code: String): String? {
-        val trip = _state.value.trip ?: return null
-        val from = com.ariadne.model.CurrencyCode.parseOrNull(code.trim().uppercase()) ?: return null
-        if (from == trip.baseCurrency) return null
-        val scaled = fx.rateOrNull(from, trip.baseCurrency, _state.value.today ?: clock.today())
-            ?: return null
-        return "1 ${from.code} = ${formatScaled(scaled)} ${trip.baseCurrency.code}"
-    }
+    public fun rateLabel(code: String): String? = tripState.run { this@AppModel.rateLabelImpl(code) }
 
     /** The effective date of the saved rate currently used for this currency pair. */
-    public fun rateDateLabel(code: String): String? {
-        val trip = _state.value.trip ?: return null
-        val from = com.ariadne.model.CurrencyCode.parseOrNull(code.trim().uppercase()) ?: return null
-        if (from == trip.baseCurrency) return null
-        val date = _state.value.today ?: clock.today()
-        val direct = fxRates
-            .filter { it.base == from && it.quote == trip.baseCurrency && it.date <= date }
-            .maxByOrNull { LocalDay.toEpochDay(it.date) }
-        val selected = direct ?: fxRates
-            .filter { it.base == trip.baseCurrency && it.quote == from && it.date <= date }
-            .maxByOrNull { LocalDay.toEpochDay(it.date) }
-        return selected?.date?.takeUnless { it == MvpRates.referenceDate }?.iso
-    }
+    public fun rateDateLabel(code: String): String? = tripState.run { this@AppModel.rateDateLabelImpl(code) }
 
     /** Every foreign currency this trip's captures actually used. */
-    public fun currenciesInUse(): List<String> {
-        val base = _state.value.trip?.baseCurrency?.code ?: return emptyList()
-        return (_state.value.dayCapturesAll.values.flatten() + _state.value.dayCaptures)
-            .mapNotNull { it.currency?.code }
-            .distinct()
-            .filter { it != base }
-            .sorted()
-    }
+    public fun currenciesInUse(): List<String> = tripState.run { this@AppModel.currenciesInUseImpl() }
 
-    private fun formatScaled(scaled: Long): String {
-        val whole = scaled / FxTable.SCALE
-        val fraction = (scaled % FxTable.SCALE).toString().padStart(6, '0').trimEnd('0')
-        return if (fraction.isEmpty()) whole.toString() else "$whole.$fraction"
-    }
+    internal fun formatScaled(scaled: Long): String = tripState.run { this@AppModel.formatScaledImpl(scaled) }
 
-    public fun editTripCurrency(code: String) {
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) { say("Reopen the trip before changing its currency."); return }
-        val currency = CurrencyCode.parseOrNull(code) ?: return
-        scope.launch {
-            val changed = outbox.exclusive {
-                val fresh = store.trip(trip.id) ?: return@exclusive false
-                if (fresh.isClosed) return@exclusive false
-                store.updateTrip(fresh.copy(baseCurrency = currency))
-                if (fresh.baseCurrency != currency) {
-                    // A snapshot is against the old trip base. Never reinterpret it as a
-                    // rate against the newly chosen base after an explicit reopening.
-                    store.capturesForTrip(trip.id).forEach { store.recordRate(it.id, null, null) }
-                }
-                true
-            }
-            if (!changed) { say("Reopen the trip before changing its currency."); return@launch }
-            settings = settings.copy(baseCurrency = currency)
-            store.saveSettings(settings)
-            val saved = store.trip(trip.id) ?: trip
-            _state.value = _state.value.copy(trip = saved)
-            _state.value.today?.let { refreshDay(it) }
-            loadTripDays(saved)
-            loadSpendingRecords()
-            // Rates for the new base can be fetched explicitly from Preferences.
-        }
-    }
+    public fun editTripCurrency(code: String) = tripState.run { this@AppModel.editTripCurrencyImpl(code) }
 
-    /**
-     * The selected landing currency is the one home currency for the account on
-     * this device. Changing it updates every trip's conversion target while leaving
-     * each trip's own base currency and original expense amounts untouched.
-     */
-    public fun editTripHomeCurrency(code: String) {
-        val currency = CurrencyCode.parseOrNull(code) ?: return
-        if (currency == settings.homeCurrency) return
-        val updated = settings.copy(homeCurrency = currency, baseCurrency = currency)
-        scope.launch {
-            try {
-                persistHomeCurrency(currency, updated)
-            } catch (cancel: CancellationException) {
-                throw cancel
-            } catch (failure: Exception) {
-                report(failure)
-            }
-        }
-    }
+    public fun editTripHomeCurrency(code: String) = tripState.run { this@AppModel.editTripHomeCurrencyImpl(code) }
 
-    private suspend fun persistHomeCurrency(currency: CurrencyCode, updatedSettings: Settings) {
-        val trips = store.trips()
-        val updatedTrips = trips.map { trip ->
-            if (trip.homeCurrency == currency) trip else trip.copy(homeCurrency = currency)
-        }
-        updatedTrips.forEachIndexed { index, trip ->
-            if (trip != trips[index]) store.updateTrip(trip)
-        }
-        store.saveSettings(updatedSettings)
-        settings = updatedSettings
-        val currentTrip = _state.value.trip?.let { if (it.isClosed) it else it.copy(homeCurrency = currency) }
-        _state.value = _state.value.copy(
-            homeCurrency = currency.code,
-            trips = updatedTrips,
-            trip = currentTrip,
-            draft = if (currentTrip == null) _state.value.draft.copy(currency = currency.code) else _state.value.draft,
-        )
-        if (currentTrip != null) {
-            val day = _state.value.today
-            if (day != null) refreshDay(day) else loadTripDays(currentTrip)
-        }
-        loadSpendingRecords()
-    }
+    internal suspend fun persistHomeCurrency(currency: CurrencyCode, updatedSettings: Settings) = tripState.run { this@AppModel.persistHomeCurrencyImpl(currency, updatedSettings) }
 
-    public fun keepFrameForLater() {
-        // "Add the amount later" is not a journey: it closes the sheet and leaves
-        // the person on the page they were on, with their photograph filed.
-        if (_state.value.sheetCaptureId != null) {
-            closeSheet()
-            return
-        }
-        // Reached from the standalone sheet route (an older link, or the whole-page
-        // escape): land on Today, which is where a filed photograph belongs.
-        go(Route.Home)
-    }
+    public fun keepFrameForLater() = captureState.run { this@AppModel.keepFrameForLaterImpl() }
 
     /** The whole page: the sheet's details, without the sheet. */
-    public fun openFrame(captureId: String) {
-        _state.value = _state.value.copy(sheetCaptureId = null)
-        openDetail(captureId)
-    }
+    public fun openFrame(captureId: String) = captureState.run { this@AppModel.openFrameImpl(captureId) }
 
     /** Refresh saved metadata without replacing an unsaved OCR-candidate currency/amount draft. */
-    private suspend fun refreshDetailMetadata() {
-        val draft = _state.value.detail ?: return
-        val fresh = store.findById(draft.id) ?: return
-        _state.value = _state.value.copy(detail = draft.copy(
-            reimbursable = fresh.reimbursable, paymentMethod = fresh.paymentMethod, photoPath = fresh.photoPath,
-            photoPresent = fresh.photoPresent, photoHash = fresh.photoHash,
-            integrityIssues = fresh.integrityIssues, integrityReview = fresh.integrityReview,
-        ))
-    }
+    internal suspend fun refreshDetailMetadata() = captureState.run { this@AppModel.refreshDetailMetadataImpl() }
 
     /** Explicit choices are stored immediately; old entries remain unspecified. */
-    public fun choosePayment(method: com.ariadne.model.PaymentMethod, captureId: String? = null) {
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) return
-        scope.launch {
-            store.setPayment(trip.id, captureId, method)
-            _state.value = _state.value.copy(trip = store.trip(trip.id))
-            refreshDetailMetadata()
-            _state.value.today?.let { refreshDay(it) }
-        }
-    }
+    public fun choosePayment(method: com.ariadne.model.PaymentMethod, captureId: String? = null) = captureState.run { this@AppModel.choosePaymentImpl(method, captureId) }
 
-    public fun setReceiptRequired(category: Category, required: Boolean) {
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) return
-        scope.launch {
-            val fresh = store.trip(trip.id) ?: return@launch
-            store.updateTrip(fresh.copy(receiptRequiredCategories = if (required)
-                fresh.receiptRequiredCategories + category else fresh.receiptRequiredCategories - category))
-            _state.value = _state.value.copy(trip = store.trip(trip.id))
-            _state.value.today?.let { refreshDay(it) }
-            say("Receipt policy updated. Expenses without required photos stay out of totals.")
-        }
-    }
+    public fun setReceiptRequired(category: Category, required: Boolean) = captureState.run { this@AppModel.setReceiptRequiredImpl(category, required) }
 
     /** Accept only saved facts; editing amount/merchant/photo invalidates this durable decision. */
-    public fun acceptIntegrity(id: String) {
-        if (_state.value.trip?.isClosed == true) return
-        scope.launch {
-            outbox.exclusive {
-                val capture = store.findById(id) ?: return@exclusive
-                if (capture.tripId != _state.value.trip?.id) return@exclusive
-                store.reviewIntegrity(id, com.ariadne.model.CaptureIntegrity.reviewKey(capture))
-            }
-            val capture = store.findById(id) ?: return@launch
-            refreshDetailMetadata()
-            refreshDay(capture.localDate)
-            say("Review saved. Confirm the amount when ready; a required photo is still needed.")
-        }
-    }
+    public fun acceptIntegrity(id: String) = captureState.run { this@AppModel.acceptIntegrityImpl(id) }
 
-    public fun attachDetailReceipt(bytes: ByteArray) {
-        val capture = _state.value.detail ?: return
-        if (_state.value.trip?.isClosed == true) return
-        scope.launch {
-            try {
-                photoLifecycle.attach(capture.id, bytes)
-                refreshDetailMetadata()
-                refreshDay(capture.localDate)
-            } catch (failure: CancellationException) { throw failure }
-            catch (failure: Exception) { report(failure); say("The photograph could not be attached. Your expense is kept.") }
-        }
-    }
+    public fun attachDetailReceipt(bytes: ByteArray) = captureState.run { this@AppModel.attachDetailReceiptImpl(bytes) }
 
     // -- nightfall ---------------------------------------------------------
 
-    public fun openCloseDay(day: LocalDay? = null) {
-        val trip = _state.value.trip ?: return
-        scope.launch {
-            val today = clock.today()
-            val asked = day ?: today
-            // Closing a day is filing everything on it, so it obeys the same rule as
-            // the shutter: only a day that has happened can be closed.
-            if (!RecordDates.isFiled(asked, today)) {
-                say("That day hasn't happened yet. A day is closed after it, not before.")
-                return@launch
-            }
-            val target = asked.coerceInto(trip)
-            refreshDay(target)
-            go(Route.CloseDay(target))
-        }
-    }
+    public fun openCloseDay(day: LocalDay? = null) = ledgerState.run { this@AppModel.openCloseDayImpl(day) }
 
-    public fun typeAmount(digit: Char) {
-        val current = _state.value.amountInput
-        if (digit == '.') {
-            if (current.contains('.')) return
-            _state.value = _state.value.copy(amountInput = if (current.isEmpty()) "0." else current + ".")
-            return
-        }
-        if (digit !in '0'..'9') return
-        if (current.length >= 9) return
-        _state.value = _state.value.copy(amountInput = current + digit)
-    }
+    public fun typeAmount(digit: Char) = ledgerState.run { this@AppModel.typeAmountImpl(digit) }
 
-    public fun backspace() {
-        val current = _state.value.amountInput
-        _state.value = _state.value.copy(amountInput = current.dropLast(1))
-    }
+    public fun backspace() = ledgerState.run { this@AppModel.backspaceImpl() }
 
-    public fun selectStackIndex(index: Int) {
-        val stack = _state.value.stack
-        if (index !in stack.indices) return
-        val capture = stack[index]
-        val currency = capture.currency ?: _state.value.trip?.baseCurrency
-        val amountMinor = capture.amountMinor
-        _state.value = _state.value.copy(
-            stackIndex = index,
-            amountInputCurrency = null,
-            amountInput = if (amountMinor != null && currency != null) {
-                Money.ofMinor(amountMinor).format(currency, grouping = false)
-            } else {
-                ""
-            },
-        )
-    }
+    public fun selectStackIndex(index: Int) = ledgerState.run { this@AppModel.selectStackIndexImpl(index) }
 
-    public fun next() = selectStackIndex((_state.value.stackIndex + 1).coerceAtMost(_state.value.stack.lastIndex.coerceAtLeast(0)))
+    public fun next() = ledgerState.run { this@AppModel.nextImpl() }
 
-    public fun previous() = selectStackIndex((_state.value.stackIndex - 1).coerceAtLeast(0))
+    public fun previous() = ledgerState.run { this@AppModel.previousImpl() }
 
-    /**
-     * Pins the rate a confirmed amount was converted at to the capture row.
-     *
-     * Called from every door that confirms a figure — the stack, "confirm all
-     * ready", the detail page. One helper, because the ₹2,605 bug was three pages
-     * converting the same captures at three different dates: the day being read,
-     * the trip's first capture, and the trip's start date.
-     *
-     * The rate is looked up on the capture's own day, so a receipt photographed in
-     * Bangkok is converted at Bangkok's rate for that day, and is never revisited
-     * when the rate table moves. No rate available is recorded as such: the amount
-     * stays, and the total names it as unconverted instead of quietly pretending.
-     */
-    private suspend fun pinRate(capture: Capture, amountMinor: Long?, currency: CurrencyCode) {
-        val trip = _state.value.trip ?: return
-        if (amountMinor == null || currency == trip.baseCurrency) {
-            // Nothing to convert: clear any stale snapshot so a currency edit
-            // cannot leave an old rate attached to a rupee amount.
-            store.recordRate(capture.id, null, null)
-            return
-        }
-        val day = capture.localDate
-        val rate = fx.rateOrNull(currency, trip.baseCurrency, day)
-        store.recordRate(capture.id, rate, if (rate == null) null else day.iso)
-    }
+    internal suspend fun pinRate(capture: Capture, amountMinor: Long?, currency: CurrencyCode) = ledgerState.run { this@AppModel.pinRateImpl(capture, amountMinor, currency) }
 
-    /**
-     * Confirm the card on screen. Two taps from card open at most: the amount is
-     * pre-filled when extraction was confident, so Confirm alone is often enough.
-     */
-    public fun confirmCurrent(noAmount: Boolean = false) {
-        val capture = _state.value.current ?: return
-        val currentIndex = _state.value.stackIndex
-        val currency = _state.value.amountInputCurrency ?: capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
-        val parsed = if (noAmount) null else Money.parseOrNull(_state.value.amountInput, currency)
-        scope.launch {
-            if (!outbox.editCapture(capture.id, confirm = true, noAmount = noAmount) {
-                store.updateDetails(
-                    id = capture.id,
-                    amountMinor = parsed?.minorUnits,
-                    currencyCode = if (noAmount) null else currency.code,
-                    merchant = capture.merchant,
-                    markedNoAmount = noAmount,
-                    confirmedAt = clock.nowMillis(),
-                )
-                pinRate(capture, parsed?.minorUnits, currency)
-            }) return@launch
-            val day = capture.localDate
-            refreshDay(day)
-            if (store.findById(capture.id)?.integrityIssues?.isNotEmpty() == true) {
-                say("Saved for review, not counted. Check the flag on this expense.")
-                return@launch
-            }
-            val remaining = _state.value.stack.filter { it.id != capture.id }
-            _state.value = _state.value.copy(stack = remaining)
-            if (remaining.isEmpty()) {
-                _state.value = _state.value.copy(route = Route.Record(day), amountInput = "", stackIndex = 0)
-            } else {
-                selectStackIndex(currentIndex.coerceAtMost(remaining.lastIndex))
-            }
-        }
-        // Ported from the KMP contest starter kit: offer the trusted in-app review
-        // after the first confirmed card — best effort, never blocking.
-        runCatching { reviewManager.requestReview() }
-    }
+    public fun confirmCurrent(noAmount: Boolean = false) = ledgerState.run { this@AppModel.confirmCurrentImpl(noAmount) }
 
-    public fun rejectCurrentExtractedAmount() {
-        val capture = _state.value.current ?: return
-        if (!capture.hasUnconfirmedAmount) return
-
-        _state.value = _state.value.copy(
-            stack = _state.value.stack.map {
-                if (it.id == capture.id) it.copy(amountMinor = null) else it
-            },
-            amountInput = "",
-        )
-        scope.launch {
-            store.updateDetails(
-                id = capture.id,
-                amountMinor = null,
-                currencyCode = capture.currency?.code,
-                merchant = capture.merchant,
-                markedNoAmount = false,
-                confirmedAt = null,
-            )
-            refreshDay(capture.localDate)
-        }
-    }
+    public fun rejectCurrentExtractedAmount() = ledgerState.run { this@AppModel.rejectCurrentExtractedAmountImpl() }
 
     /** Marks every remaining capture in the current stack as "no amount" and confirms it in one pass. */
-    public fun confirmRestAsNoAmount() {
-        val stack = _state.value.stack
-        if (stack.isEmpty()) return
-        val now = clock.nowMillis()
-        val day = (state.value.route as? Route.CloseDay)?.day ?: state.value.today ?: stack.first().localDate
-        scope.launch {
-            stack.forEach { capture ->
-                outbox.editCapture(capture.id, confirm = true, noAmount = true) { current ->
-                    store.updateDetails(current.id, null, null, current.merchant, true, now)
-                }
-            }
-            refreshDay(day)
-            _state.value = _state.value.copy(stack = emptyList(), stackIndex = 0, amountInput = "", route = Route.Record(day))
-        }
-    }
+    public fun confirmRestAsNoAmount() = ledgerState.run { this@AppModel.confirmRestAsNoAmountImpl() }
 
     /** True when a card can be confirmed without typing or reviewing an extracted amount. */
-    public fun isReadyToConfirm(capture: Capture): Boolean =
-        !capture.markedNoAmount && capture.integrityIssues.isEmpty() &&
-            capture.amountMinor != null &&
-            !capture.hasUnconfirmedAmount &&
-            capture.state != CaptureState.QUEUED &&
-            capture.state != CaptureState.EXTRACTING
+    public fun isReadyToConfirm(capture: Capture): Boolean = ledgerState.run { this@AppModel.isReadyToConfirmImpl(capture) }
 
     /** Confirms every ready card in the current stack in one action. */
-    public fun confirmReadyInStack() = previewDayReconciliation()
+    public fun confirmReadyInStack() = ledgerState.run { this@AppModel.confirmReadyInStackImpl() }
 
     /** "Close the day": one locked card, idempotent, available from anywhere in the stack. */
-    public fun closeDay(day: LocalDay? = null) {
-        val trip = _state.value.trip ?: return
-        // Same rule as the shutter: a closed trip cannot be closed again, and its
-        // days may not be re-filed into a finished record.
-        if (trip.isClosed) return
-        val asked = day ?: (_state.value.route as? Route.CloseDay)?.day ?: clock.today()
-        if (!RecordDates.isFiled(asked, clock.today())) {
-            say("That day hasn't happened yet. A day is closed after it, not before.")
-            return
-        }
-        scope.launch {
-            val target = asked
-            if (store.capturesForDay(trip.id, target).any { it.integrityIssues.isNotEmpty() }) {
-                say("Review the flagged expenses before closing this day.")
-                return@launch
-            }
-            store.capturesForDay(trip.id, target).forEach { capture ->
-                if (capture.state.isOpen) {
-                    // An untouched capture is not silently dropped: it becomes a
-                    // no-amount record the human can still edit.
-                    outbox.apply(capture.id, QueueEvent.MarkedNoAmount)
-                    outbox.apply(capture.id, QueueEvent.Confirmed)
-                }
-                outbox.apply(capture.id, QueueEvent.Archived)
-            }
-            store.closeDay(trip.id, target, clock.nowMillis())
-            refreshDay(target)
-            _state.value = _state.value.copy(route = Route.Record(target), dayCards = store.dayCards(trip.id))
-        }
-    }
+    public fun closeDay(day: LocalDay? = null) = ledgerState.run { this@AppModel.closeDayImpl(day) }
 
     // -- detail -------------------------------------------------------------
 
@@ -1839,661 +590,83 @@ public class AppModel(
      * the stored value: a field you did not touch must not overwrite what the
      * extraction found.
      */
-    /**
-     * Open one photograph.
-     *
-     * [from] is where Back goes: the day's record, or the search that found it.
-     * Search state is not cleared on the way in, so returning lands on the same
-     * list with the same query.
-     */
-    public fun openDetail(captureId: String, from: DetailOrigin = DetailOrigin.Record) {
-        scope.launch {
-            val capture = store.findById(captureId) ?: return@launch
-            go(Route.Detail(captureId))
-            _state.value = _state.value.copy(
-                detailOrigin = from,
-                detailAmountEdited = false,
-                detail = capture,
-                ocrCandidates = _state.value.ocrCandidates + (capture.id to extraction.candidatesFor(capture.id)),
-                ocrSuggestedDate = extraction.suggestedDateFor(capture.id),
-                ocrTaxHint = extraction.taxHintFor(capture.id),
-                detailAmount = amountBuffer(capture),
-                detailMerchant = capture.merchant ?: "",
-                detailNote = capture.note ?: "",
-                detailCategory = capture.category,
-            )
-        }
-    }
+    public fun openDetail(captureId: String, from: DetailOrigin = DetailOrigin.Record) = ledgerState.run { this@AppModel.openDetailImpl(captureId, from) }
 
     /** The typed figure as the field holds it: ungrouped, so it can be edited. */
-    private fun amountBuffer(capture: Capture): String {
-        val minor = capture.amountMinor ?: return ""
-        val currency = capture.currency ?: return ""
-        return Money.ofMinor(minor).format(currency, grouping = false)
-    }
+    internal fun amountBuffer(capture: Capture): String = ledgerState.run { this@AppModel.amountBufferImpl(capture) }
 
     /** Choosing an OCR alternative fills the editor, never confirms or posts money. */
-    public fun chooseDetailAmountCandidate(candidate: com.ariadne.model.AmountCandidate) {
-        val capture = _state.value.detail ?: return
-        if (_state.value.trip?.isClosed == true || !capture.state.isOpen ||
-            candidate !in extraction.candidatesFor(capture.id)) return
-        _state.value = _state.value.copy(
-            detailAmountEdited = true,
-            detail = capture.copy(currency = candidate.currency),
-            detailAmount = Money.ofMinor(candidate.amountMinor).format(candidate.currency, false),
-        )
-    }
+    public fun chooseDetailAmountCandidate(candidate: com.ariadne.model.AmountCandidate) = ledgerState.run { this@AppModel.chooseDetailAmountCandidateImpl(candidate) }
 
-    public fun chooseCurrentAmountCandidate(candidate: com.ariadne.model.AmountCandidate) {
-        val capture = _state.value.current ?: return
-        if (_state.value.trip?.isClosed == true || !capture.state.isOpen ||
-            candidate !in extraction.candidatesFor(capture.id)) return
-        // Draft currency travels with the chosen figure, without mutating the stored receipt.
-        _state.value = _state.value.copy(
-            amountInputCurrency = candidate.currency,
-            amountInput = Money.ofMinor(candidate.amountMinor).format(candidate.currency, false),
-        )
-    }
+    public fun chooseCurrentAmountCandidate(candidate: com.ariadne.model.AmountCandidate) = ledgerState.run { this@AppModel.chooseCurrentAmountCandidateImpl(candidate) }
 
-    public fun editDetailAmount(digit: Char) {
-        _state.value = _state.value.copy(detailAmountEdited = true)
-        val current = _state.value.detailAmount
-        if (digit == '.') {
-            if (current.contains('.')) return
-            _state.value = _state.value.copy(detailAmount = if (current.isEmpty()) "0." else current + ".")
-            return
-        }
-        if (digit !in '0'..'9') return
-        if (current.length >= 9) return
-        _state.value = _state.value.copy(detailAmount = current + digit)
-    }
+    public fun editDetailAmount(digit: Char) = ledgerState.run { this@AppModel.editDetailAmountImpl(digit) }
 
-    public fun clearDetailAmountDigit() {
-        _state.value = _state.value.copy(detailAmount = _state.value.detailAmount.dropLast(1), detailAmountEdited = true)
-    }
+    public fun clearDetailAmountDigit() = ledgerState.run { this@AppModel.clearDetailAmountDigitImpl() }
 
-    /**
-     * "Yes, that is the figure": the extracted amount becomes the typed amount and
-     * is saved. One call, because it is one decision by the person, not two.
-     */
-    public fun acceptDetailSuggestion() {
-        val capture = _state.value.detail ?: return
-        val minor = capture.amountMinor ?: return
-        val currency = capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
-        _state.value = _state.value.copy(
-            detailAmount = Money.ofMinor(minor).format(currency, grouping = false),
-        )
-        saveDetail()
-    }
+    public fun acceptDetailSuggestion() = ledgerState.run { this@AppModel.acceptDetailSuggestionImpl() }
 
-    public fun rejectDetailExtractedAmount() {
-        val capture = _state.value.detail ?: return
-        if (!capture.hasUnconfirmedAmount) return
-        _state.value = _state.value.copy(
-            detailAmountEdited = true,
-            detail = capture.copy(amountMinor = null),
-            detailAmount = "",
-        )
-        scope.launch {
-            store.updateDetails(
-                id = capture.id,
-                amountMinor = null,
-                currencyCode = capture.currency?.code,
-                merchant = capture.merchant,
-                markedNoAmount = false,
-                confirmedAt = null,
-            )
-            refreshDay(capture.localDate)
-        }
-    }
+    public fun rejectDetailExtractedAmount() = ledgerState.run { this@AppModel.rejectDetailExtractedAmountImpl() }
 
-    /**
-     * The amount, said out loud.
-     *
-     * A spoken figure is a decision, not a reading, so it lands confirmed: the entry
-     * stops asking, and the day's figure moves. The capture is resolved the way the
-     * sheet resolves it — the one the shutter just kept, else the one being edited,
-     * else the top of the stack — so the microphone works wherever the person is.
-     */
-    public fun hearAmount(minor: Long, currency: CurrencyCode?) {
-        if (minor <= 0L) return
-        val state = _state.value
-        val id = state.sheetCaptureId ?: state.detail?.id ?: state.stack.firstOrNull()?.id ?: return
-        val capture = state.dayCapturesAll.values.asSequence().flatten().firstOrNull { it.id == id }
-            ?: state.detail?.takeIf { it.id == id }
-            ?: state.stack.firstOrNull { it.id == id }
-            ?: return
-        val code = currency ?: capture.currency ?: state.trip?.baseCurrency ?: CurrencyCode.of("INR")
-        scope.launch {
-            if (!outbox.editCapture(capture.id, confirm = true) {
-                store.updateDetails(
-                    id = capture.id,
-                    amountMinor = minor,
-                    currencyCode = code.code,
-                    merchant = capture.merchant,
-                    markedNoAmount = false,
-                    confirmedAt = clock.nowMillis(),
-                )
-                pinRate(capture, minor, code)
-            }) return@launch
-            refreshDay(capture.localDate)
-            val fresh = _state.value.dayCapturesAll.values.asSequence()
-                .flatten().firstOrNull { it.id == capture.id }
-            if (fresh != null) {
-                _state.value = _state.value.copy(
-                    detail = _state.value.detail?.let { if (it.id == fresh.id) fresh else it },
-                )
-            }
-        }
-    }
+    public fun hearAmount(minor: Long, currency: CurrencyCode?) = ledgerState.run { this@AppModel.hearAmountImpl(minor, currency) }
 
-    public fun editDetailMerchant(text: String) {
-        _state.value = _state.value.copy(detailMerchant = text.take(60))
-    }
+    public fun editDetailMerchant(text: String) = ledgerState.run { this@AppModel.editDetailMerchantImpl(text) }
 
-    public fun editDetailNote(text: String) {
-        _state.value = _state.value.copy(detailNote = text.take(ExpenseNotes.Limit))
-    }
+    public fun editDetailNote(text: String) = ledgerState.run { this@AppModel.editDetailNoteImpl(text) }
 
     /** Tapping the chosen category again clears it: a category is never required. */
-    public fun chooseCategory(category: Category?) {
-        val current = _state.value.detailCategory
-        _state.value = _state.value.copy(detailCategory = if (current == category) null else category)
-    }
+    public fun chooseCategory(category: Category?) = ledgerState.run { this@AppModel.chooseCategoryImpl(category) }
 
-    public fun changeDetailCurrency(code: String) {
-        val currency = CurrencyCode.parseOrNull(code) ?: return
-        val capture = _state.value.detail ?: return
-        // Re-parse the typed figure in the new currency's scale, so 12.5 THB does
-        // not become 12.5 JPY.
-        val minor = Money.parseOrNull(_state.value.detailAmount, currency)?.minorUnits
-        _state.value = _state.value.copy(
-            detailAmountEdited = true,
-            detail = capture.copy(currency = currency),
-            detailAmount = minor?.let { Money.ofMinor(it).format(currency, grouping = false) }
-                ?: _state.value.detailAmount,
-        )
-    }
+    public fun changeDetailCurrency(code: String) = ledgerState.run { this@AppModel.changeDetailCurrencyImpl(code) }
 
-    /**
-     * What the typed figure will become, for the two figures the sheet prints.
-     *
-     * Deliberately a pure read of the current state: the sheet asks on every
-     * keystroke, so this must not touch the store, the network or the clock's
-     * expensive paths. The rate is the same one [saveDetail] will pin, looked up for
-     * today rather than for the capture's day — because the figure has not been
-     * saved yet, and today is the day it will be.
-     */
-    public fun sheetPreview(): SheetPreview? {
-        val state = _state.value
-        val trip = state.trip ?: return null
-        val capture = state.detail ?: return null
-        val typed = state.detailAmount
-        val from = capture.currency ?: trip.baseCurrency
-        // The pair is shown for the machine's reading too, not only for a typed
-        // figure: the whole point is knowing what the suggestion is worth before
-        // saying yes to it.
-        val money = if (typed.isNotEmpty()) {
-            Money.parseOrNull(typed, from) ?: return null
-        } else {
-            capture.amountMinor?.let(Money::ofMinor) ?: return null
-        }
-        if (from == trip.baseCurrency) {
-            return SheetPreview(typed = typed, from = from, base = money, rateLabel = null, sameCurrency = true)
-        }
-        val scaled = fx.rateOrNull(from, trip.baseCurrency, state.today ?: clock.today())
-            ?: return SheetPreview(typed = typed, from = from, base = null, rateLabel = null, sameCurrency = false)
-        val converted = fx.convertAt(money, from, trip.baseCurrency, scaled)
-        return SheetPreview(
-            typed = typed,
-            from = from,
-            base = if (converted.applied) converted.amount else null,
-            rateLabel = "1 ${from.code} \u2248 ${formatScaled(scaled)} ${trip.baseCurrency.code}",
-            sameCurrency = false,
-        )
-    }
+    public fun sheetPreview(): SheetPreview? = ledgerState.run { this@AppModel.sheetPreviewImpl() }
 
-    /**
-     * Read the photograph again.
-     *
-     * The amount the right-hand machine found is a suggestion, and when it is wrong
-     * the person currently has to retype it. This re-runs the same extraction the
-     * shutter ran, against the same file, and leaves the sheet holding whatever came
-     * back — a new suggestion, nothing, or a failure, all of which the sheet already
-     * knows how to show. A figure the person typed is not preserved: the whole point
-     * of the tap is that the machine's reading replaces the field.
-     */
-    public fun reExtractCurrent() {
-        val capture = _state.value.detail ?: return
-        if (_state.value.trip?.isClosed == true) return
-        if (_state.value.busy) return
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            runCatching {
-                if (!extraction.reread(capture.id, capture.photoPath)) {
-                    say("This photograph is already being read or has been settled.")
-                }
-            }.onFailure(::report)
-            val fresh = runCatching { store.findById(capture.id) }.getOrNull()
-            runCatching { refreshDay(capture.localDate) }
-            _state.value.trip?.let { loadTripDays(it) }
-            _state.value = _state.value.copy(
-                busy = false,
-                detail = fresh ?: _state.value.detail,
-                ocrCandidates = _state.value.ocrCandidates + (capture.id to extraction.candidatesFor(capture.id)),
-                ocrSuggestedDate = extraction.suggestedDateFor(capture.id),
-                ocrTaxHint = extraction.taxHintFor(capture.id),
-                detailAmountEdited = false,
-                detailAmount = fresh?.let(::amountBuffer).orEmpty(),
-                detailMerchant = fresh?.merchant ?: "",
-                detailCategory = fresh?.category,
-            )
-        }
-    }
+    public fun reExtractCurrent() = ledgerState.run { this@AppModel.reExtractCurrentImpl() }
 
     /** The delete control opens a warning; closing the page never calls this. */
-    public fun armEntryDeletion() {
-        if (_state.value.busy || _state.value.trip?.isClosed != false) return
-        _state.value = _state.value.copy(entryDeleteArmed = !_state.value.entryDeleteArmed)
-    }
+    public fun armEntryDeletion() = ledgerState.run { this@AppModel.armEntryDeletionImpl() }
 
-    private fun entryDeleteArmedOff() {
-        _state.value = _state.value.copy(entryDeleteArmed = false)
-    }
+    internal fun entryDeleteArmedOff() = ledgerState.run { this@AppModel.entryDeleteArmedOffImpl() }
 
-    private var lastDeleted: DeletedPhoto? = null
+    public fun deleteEntryNow() = ledgerState.run { this@AppModel.deleteEntryNowImpl() }
 
-    public fun deleteEntryNow() {
-        val capture = _state.value.detail ?: return
-        if (!_state.value.entryDeleteArmed || _state.value.busy || _state.value.trip?.isClosed != false) return
-        _state.value = _state.value.copy(busy = true)
-        scope.launch {
-            try {
-                val deleted = photoLifecycle.deleteForRestore(capture.id)
-                lastDeleted = deleted
-                _state.value = _state.value.copy(detail = null,
-                    sheetCaptureId = null, entryDeleteArmed = false)
-                refreshAfterDeletion(capture.localDate)
-                if (!back()) openRecord(capture.localDate)
-                _state.value = _state.value.copy(busy = false)
-                say("Photograph deleted.", actionLabel = "Restore", kind = NoticeKind.RESTORE, millis = 15_000)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                _state.value = _state.value.copy(busy = false, entryDeleteArmed = false)
-                report(failure)
-                say("The photograph could not be deleted. Please try again.")
-            }
-        }
-    }
+    internal suspend fun refreshAfterDeletion(day: LocalDay) = ledgerState.run { this@AppModel.refreshAfterDeletionImpl(day) }
 
-    private suspend fun refreshAfterDeletion(day: LocalDay) {
-        // Refresh failures cannot change a successful delete/restore into a false failure.
-        _state.value.trip?.let { trip ->
-            runCatching {
-                index.rebuild(store.confirmedForTrip(trip.id))
-                search(_state.value.searchQuery)
-            }.onFailure(::report)
-            runCatching { refreshDay(day) }.onFailure(::report)
-            runCatching { loadTripDays(trip) }.onFailure(::report)
-        }
-    }
-
-    private fun restoreDeletedEntry() {
-        val deleted = lastDeleted ?: return
-        if (_state.value.busy) return
-        _state.value = _state.value.copy(busy = true)
-        scope.launch {
-            try {
-                val restored = photoLifecycle.restore(deleted)
-                lastDeleted = null
-                refreshAfterDeletion(restored.localDate)
-                _state.value = _state.value.copy(busy = false)
-                extraction.drain()
-                say("Photograph restored.")
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                _state.value = _state.value.copy(busy = false)
-                report(failure)
-                // Keep the same snapshot available for a transient storage failure.
-                lastDeleted = deleted
-                say("Could not restore. Try again before leaving the app.", "Restore", NoticeKind.RESTORE, 15_000)
-            }
-        }
-    }
+    internal fun restoreDeletedEntry() = ledgerState.run { this@AppModel.restoreDeletedEntryImpl() }
 
     /** Leave the detail page for wherever it was opened from. */
-    public fun closeDetail() {
-        // Back, not a guessed destination: the detail page no longer has to
-        // remember where it came from, because the stack does.
-        if (back()) return
-        when (_state.value.detailOrigin) {
-            DetailOrigin.Search -> go(Route.Search)
-            // openRecord refreshes the day and its cards, so the record shows the
-            // edit that was just made.
-            DetailOrigin.Record -> openRecord(_state.value.detail?.localDate)
-        }
-    }
+    public fun closeDetail() = ledgerState.run { this@AppModel.closeDetailImpl() }
 
-    /**
-     * What a photograph looked like before the last edit, so the edit can be taken
-     * back exactly — including the rate its figure was pinned at, which is the part
-     * a partial undo would silently move.
-     */
-    private data class EditSnapshot(
-        val id: String,
-        val day: LocalDay,
-        val amountMinor: Long?,
-        val currency: String?,
-        val merchant: String?,
-        val category: String?,
-        val note: String?,
-        val rateScaled: Long?,
-        val rateDate: String?,
-        val state: CaptureState,
-    )
-
-    private var lastEdit: EditSnapshot? = null
-    private var noticeSeq = 0L
-
-    /** Say the last thing that happened, and forget it after long enough to act. */
-    private fun say(
+    internal fun say(
         text: String,
         actionLabel: String? = null,
         kind: NoticeKind = NoticeKind.UNDO,
-        // Long enough to read and reach, short enough that a stale offer never sits
-        // there claiming to undo something three edits ago. A reminder is not an
-        // offer about the last tap, so it is allowed to sit a little longer.
         millis: Long = 9_000,
-    ) {
-        if (kind != NoticeKind.RESTORE) lastDeleted = null
-        noticeSeq += 1
-        val id = noticeSeq
-        _state.value = _state.value.copy(notice = Notice(text, actionLabel, id, kind))
-        scope.launch {
-            kotlinx.coroutines.delay(millis)
-            if (_state.value.notice?.id == id) {
-                _state.value = _state.value.copy(notice = null)
-                lastDeleted = null
-            }
-        }
-    }
+    ) = ledgerState.run { this@AppModel.sayImpl(text, actionLabel, kind, millis) }
 
     /** Put the notice away. The offer goes with it: no undo for a notice you closed. */
-    public fun dismissNotice() {
-        lastDeleted = null
-        _state.value = _state.value.copy(notice = null)
-        lastEdit = null
-    }
+    public fun dismissNotice() = ledgerState.run { this@AppModel.dismissNoticeImpl() }
 
-    /**
-     * Take the last edit back.
-     *
-     * Restores the row as it was — amount, currency, merchant, category, note, the
-     * pinned rate and the queue state — and re-derives the day and the index from
-     * the store rather than patching the UI's copy. One write per column group, in
-     * the order the record has always used.
-     */
-    public fun undoLastEdit() {
-        val snapshot = lastEdit ?: return
-        lastEdit = null
-        _state.value = _state.value.copy(notice = null)
-        scope.launch {
-            store.updateDetail(
-                id = snapshot.id,
-                amountMinor = snapshot.amountMinor,
-                currencyCode = snapshot.currency,
-                merchant = snapshot.merchant,
-                category = snapshot.category,
-                note = snapshot.note,
-            )
-            store.recordRate(snapshot.id, snapshot.rateScaled, snapshot.rateDate)
-            store.updateState(snapshot.id, snapshot.state)
-            val restored = store.findById(snapshot.id)
-            index.rebuild(store.confirmedForTrip(_state.value.trip?.id ?: return@launch))
-            refreshDay(snapshot.day)
-            _state.value = _state.value.copy(
-                detail = restored,
-                detailAmount = restored?.let { amountBuffer(it) } ?: "",
-                detailMerchant = restored?.merchant ?: "",
-                detailNote = restored?.note ?: "",
-                detailCategory = restored?.category,
-            )
-        }
-    }
+    public fun undoLastEdit() = ledgerState.run { this@AppModel.undoLastEditImpl() }
 
-    /**
-     * Saves and steps back. An empty amount field clears the figure rather than
-     * writing a zero: "I did not record this" and "this cost nothing" are
-     * different claims and the record keeps them apart.
-     */
-    public fun saveDetail(keepWithoutAmount: Boolean = false) {
-        val capture = _state.value.detail ?: return
-        // A closed trip is a finished record. Its photographs are readable and its
-        // card is still yours, but nothing can be filed against it - including an
-        // edit that would move its totals.
-        if (_state.value.trip?.isClosed == true) return
-        val currency = capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
-        val parsed = if (keepWithoutAmount) null else Money.parseOrNull(_state.value.detailAmount, currency)
-        // The pre-image, taken before anything is written. Without it an edit is a
-        // one-way door, and a one-way door on a figure someone already read is the
-        // reason people stop trusting a ledger.
-        val before = EditSnapshot(
-            id = capture.id,
-            day = capture.localDate,
-            amountMinor = capture.amountMinor,
-            currency = capture.currency?.code,
-            merchant = capture.merchant,
-            category = capture.category?.name,
-            note = capture.note,
-            rateScaled = capture.rateScaled,
-            rateDate = capture.rateDate?.iso,
-            state = capture.state,
-        )
-        scope.launch {
-            if (!outbox.editCapture(capture.id, confirm = parsed != null || keepWithoutAmount,
-                    noAmount = keepWithoutAmount) {
-                store.updateDetail(
-                    id = capture.id,
-                    amountMinor = parsed?.minorUnits,
-                    currencyCode = if (parsed == null) null else currency.code,
-                    merchant = _state.value.detailMerchant.trim().ifBlank { null },
-                    category = _state.value.detailCategory?.name,
-                    note = _state.value.detailNote.trim().ifBlank { null },
-                )
-                // Same rule as the stack: the figure someone just saved is converted at
-                // the rate of that capture's day, and pinned there.
-                pinRate(capture, parsed?.minorUnits, currency)
-            }) return@launch
-            val saved = store.findById(capture.id)
-            index.rebuild(store.confirmedForTrip(capture.tripId))
-            refreshDay(capture.localDate)
-            if (saved?.integrityIssues?.isNotEmpty() == true) {
-                _state.value = _state.value.copy(detail = saved, detailCategory = saved.category)
-                say("Saved for review, not counted. Check the flag on this expense.")
-                return@launch
-            }
-            val fromSheet = _state.value.sheetCaptureId != null
-            _state.value = if (fromSheet) {
-                // Filed from the sheet: the sheet closes, the page underneath is the
-                // page it was opened on, and the day's figure has already moved.
-                _state.value.copy(
-                    sheetCaptureId = null,
-                    detail = saved,
-                    detailCategory = saved?.category,
-                )
-            } else {
-                // Filed from the whole page: that page was a destination of its own,
-                // so it leaves for the day it belongs to.
-                _state.value.copy(
-                    route = Route.Record(capture.localDate),
-                    detail = saved,
-                    detailCategory = saved?.category,
-                )
-            }
-            lastEdit = before
-            say("Saved", "Undo")
-        }
-    }
+    public fun saveDetail(keepWithoutAmount: Boolean = false) = ledgerState.run { this@AppModel.saveDetailImpl(keepWithoutAmount) }
 
     // -- search ------------------------------------------------------------
 
-    public fun search(query: String) {
-        val results = index.search(query, today = clock.today())
-        _state.value = _state.value.copy(searchQuery = query, searchResults = results)
-    }
+    public fun search(query: String) = tripState.run { this@AppModel.searchImpl(query) }
 
     // -- navigation --------------------------------------------------------
 
-    public fun go(route: Route) {
-        if (route == Route.NewTrip && _state.value.trips.isEmpty() &&
-            (!settings.preferencesConfirmed || !settings.introCompleted)) {
-            _state.value = _state.value.copy(route = Route.Onboarding)
-            return
-        }
-        refreshCalendar()
-        val current = _state.value.route
-        if (current == route) return
-        // Moving between pages closes whatever is open over them: an overlay belongs
-        // to the page it was raised from, not to the app.
-        if (_state.value.shutterOpen || _state.value.sheetCaptureId != null || _state.value.shutterDay != null) {
-            _state.value = _state.value.copy(shutterOpen = false, shutterDay = null, sheetCaptureId = null)
-        }
-        // An armed delete is about one photograph. Carried to the next page it would
-        // be one tap from deleting the wrong one, so travel disarms it — the same
-        // rule the two-tap delete exists for.
-        if (_state.value.entryDeleteArmed) entryDeleteArmedOff()
-        // "Today" is a promise about a date, not just a page: arriving on it reads
-        // the calendar's today, even if the last thing looked at was the 14th.
-        if (route == Route.Home) {
-            _state.value.trip?.let { trip ->
-                val day = clock.today().coerceInto(trip)
-                if (day != _state.value.today) scope.launch { runCatching { refreshDay(day) } }
-            }
-        }
-        // A move between the four places starts a fresh stack; a move into a page
-        // pushes the place it came from. One rule, stated once, so Back means the
-        // same thing on every surface.
-        _state.value = _state.value.copy(
-            route = route,
-            history = if (route.isDestination()) {
-                // Landing on a place still gives Back one move: to the place you
-                // came from, if it was a place.
-                if (current.isDestination() && current != route) listOf(current) else emptyList()
-            } else {
-                (current.takeIf { current != Route.Onboarding && current != Route.NewTrip }
-                    ?.let { _state.value.history + it } ?: _state.value.history)
-                    .takeLast(MAX_HISTORY)
-            },
-        )
-        if (route == Route.Trips) refreshTrips()
-        if (route == Route.Stats) {
-            _state.value = _state.value.copy(spendingLoaded = false)
-            scope.launch { runCatching { loadSpendingRecords() }.onFailure(::report) }
-        }
-    }
+    public fun go(route: Route) = tripState.run { this@AppModel.goImpl(route) }
 
-    /**
-     * One step back, or false when there is nowhere left to go.
-     *
-     * Returning false is the signal the shell needs: with an empty stack the
-     * platform's own Back (leave the app) is the right answer, and swallowing it
-     * to do nothing is how an app gets a reputation for ignoring the gesture.
-     */
-    public fun back(): Boolean {
-        if (_state.value.route == Route.Onboarding) {
-            if (_state.value.busy) return true
-            if (_state.value.onboardingStep > 0) {
-                onboardingPage(_state.value.onboardingStep - 1)
-                return true
-            }
-            if (_state.value.onboardingReturnToSettings) {
-                _state.value = _state.value.copy(route = Route.Preferences, onboardingReturnToSettings = false)
-                return true
-            }
-        }
-        refreshCalendar()
-        val state = _state.value
-        // Whatever is open over the page is what Back closes first. That is the
-        // platform's own expectation, and it is also the reason the overlays are
-        // state rather than routes: one gesture, one meaning.
-        if (state.sheetCaptureId != null) {
-            closeSheet()
-            return true
-        }
-        if (state.shutterOpen) {
-            closeShutter()
-            return true
-        }
-        // Same rule for Back: leaving the photograph puts the delete away.
-        if (state.entryDeleteArmed) entryDeleteArmedOff()
-        // The reminder question is answered, not navigated past: Back closes it and
-        // records the answer, exactly like **NOT FOR ME**.
-        if (state.reminderSheetOpen) {
-            closeReminderSheet()
-            return true
-        }
-        val target = state.history.lastOrNull() ?: return false
-        _state.value = state.copy(route = target, history = state.history.dropLast(1), shutterDay = null)
-        // The place being returned to owns its own figures; re-read them rather
-        // than showing what it looked like before the page that was open on top.
-        val trip = state.trip
-        if (trip != null) scope.launch {
-            runCatching { loadTripDays(trip) }
-            if (target == Route.Stats) runCatching { loadSpendingRecords() }.onFailure(::report)
-        }
-        return true
-    }
+    public fun back(): Boolean = tripState.run { this@AppModel.backImpl() }
 
-    /**
-     * Fold or unfold the hanging rail.
-     *
-     * A view preference, so it is not persisted: reopening the app returns to the
-     * full spread, which is the composition the app was designed to be read in.
-     */
-    public fun toggleRail() {
-        _state.value = _state.value.copy(railDocked = !_state.value.railDocked)
-    }
+    public fun toggleRail() = tripState.run { this@AppModel.toggleRailImpl() }
 
-    /**
-     * Make another trip the active one.
-     *
-     * Switching is a read, not a write: it re-binds the pages to a trip already on
-     * disk. Nothing is moved or merged, because nothing here has a home other than
-     * the device it was written on.
-     */
-    public fun switchTrip(id: String) {
-        val target = _state.value.trips.firstOrNull { it.id == id } ?: return
-        scope.launch {
-            _state.value = _state.value.copy(busy = true)
-            runCatching { bindTrip(target) }.onFailure { error ->
-                report(error)
-                _state.value = _state.value.copy(
-                    busy = false,
-                    draft = _state.value.draft.copy(
-                        error = "That trip could not be opened. " +
-                            (error.message ?: "Unknown error"),
-                    ),
-                )
-            }
-            _state.value = _state.value.copy(busy = false)
-        }
-    }
+    public fun switchTrip(id: String) = tripState.run { this@AppModel.switchTripImpl(id) }
 
     /** Re-read the register: after a trip is created, closed or deleted. */
-    public fun refreshTrips() {
-        scope.launch {
-            runCatching {
-                val register = store.trips()
-                val metrics = register.associate { trip ->
-                    val cards = store.dayCards(trip.id)
-                    trip.id to TripRegisterMetrics(cards.size, cards.count { !it.isClosed })
-                }
-                _state.value = _state.value.copy(trips = register, tripRegisterMetrics = metrics)
-            }.onFailure(::report)
-        }
-    }
+    public fun refreshTrips() = tripState.run { this@AppModel.refreshTripsImpl() }
 
     /**
      * The shutter, with the one guard the whole closed-trip matrix rests on.
@@ -2503,143 +676,39 @@ public class AppModel(
      * frame. A closed trip has nothing to add, so the guard lives here rather than
      * in five pages that each have to remember it.
      */
-    /**
-     * The shutter, opened over whatever is showing.
-     *
-     * No navigation happens here, and that is the whole point: the old shutter was a
-     * route, so keeping a receipt cost three screens — the page you were on, the
-     * viewfinder, and the frame. Two of those were the same nothing, and the one you
-     * wanted to come back to had to be rebuilt on the way back.
-     *
-     * With no trip, or a closed one, there is nothing a photograph could belong to,
-     * so the explanation page is still the right answer rather than a camera that
-     * files into nowhere.
-     */
-    public fun openCapture(day: LocalDay? = null) {
-        val trip = _state.value.trip
-        if (trip == null) { go(Route.Capture); return }
-        if (!trip.acceptsCaptures) {
-            say("This trip is ${trip.phase.name.lowercase()}. Reopen it or cancel closing to use the shutter.")
-            go(Route.TripCard(trip.id))
-            return
-        }
-        // Which day this photograph will belong to. The page the shutter was opened
-        // from can name it — the record for Tuesday asks for Tuesday — and the answer
-        // is never a day in the future, because there is nothing there to photograph.
-        val filing = RecordDates.chosenOrFiling(
-            chosen = day,
-            today = clock.today(),
-            start = trip.startDate,
-            end = trip.endDate,
-        )
-        if (filing == null) {
-            // The journey has not begun. A shutter here would file into a day that
-            // does not exist yet, so it does not open.
-            say("This journey starts on ${trip.startDate.iso}. There is nothing to photograph yet.")
-            return
-        }
-        _state.value = _state.value.copy(
-            shutterOpen = true,
-            shutterDay = filing,
-            captureError = null,
-        )
-    }
+    public fun openCapture(day: LocalDay? = null) = captureState.run { this@AppModel.openCaptureImpl(day) }
 
-    /**
-     * Whether a day has happened, for a page that has to know before it offers a
-     * control. The record's one rule, in one line, so no page re-implements it.
-     */
-    public fun hasHappened(day: LocalDay?): Boolean =
-        day != null && RecordDates.isFiled(day, clock.today())
+    public fun hasHappened(day: LocalDay?): Boolean = captureState.run { this@AppModel.hasHappenedImpl(day) }
 
-    /**
-     * The days the shutter may file into, newest first.
-     *
-     * The day sheet is this list and nothing else, which is why a future day is not
-     * merely refused there — it is absent, so there is nothing to press.
-     */
-    public fun daysOpenForFiling(): List<LocalDay> {
-        val trip = _state.value.trip ?: return emptyList()
-        return RecordDates.openDays(clock.today(), trip.startDate, trip.endDate).asReversed()
-    }
+    public fun daysOpenForFiling(): List<LocalDay> = captureState.run { this@AppModel.daysOpenForFilingImpl() }
 
-    /**
-     * Files the open shutter into another day of the trip.
-     *
-     * Only days that have happened are on offer, so this cannot move the shutter
-     * forward: a day in the future, or a day outside the trip, is ignored and the
-     * shutter keeps the day it had.
-     */
-    public fun chooseShutterDay(day: LocalDay) {
-        val trip = _state.value.trip ?: return
-        val allowed = RecordDates.chosenOrFiling(
-            chosen = day,
-            today = clock.today(),
-            start = trip.startDate,
-            end = trip.endDate,
-        ) ?: return
-        if (allowed != day) return
-        _state.value = _state.value.copy(shutterDay = allowed)
-    }
+    public fun chooseShutterDay(day: LocalDay) = captureState.run { this@AppModel.chooseShutterDayImpl(day) }
 
     /** Put the camera away without taking anything. */
-    public fun closeShutter() {
-        _state.value = _state.value.copy(shutterOpen = false, shutterDay = null, captureError = null)
-    }
+    public fun closeShutter() = captureState.run { this@AppModel.closeShutterImpl() }
 
     /** Put the sheet away. The photograph stays in the record, where it was filed. */
-    public fun closeSheet() {
-        _state.value = _state.value.copy(sheetCaptureId = null)
-    }
+    public fun closeSheet() = captureState.run { this@AppModel.closeSheetImpl() }
 
-    /**
-     * Show a day without leaving the page.
-     *
-     * The Days tab picks a date out of a strip, which is a *look*, not a move: the
-     * page it is looking at is the same page. Routing to the record and back for
-     * every date would make a strip into a maze.
-     */
-    public fun viewDay(day: LocalDay) {
-        scope.launch { runCatching { refreshDay(day) }.onFailure(::report) }
-    }
+    public fun viewDay(day: LocalDay) = tripState.run { this@AppModel.viewDayImpl(day) }
 
-    public fun openRecord(day: LocalDay? = null) {
-        scope.launch {
-            val trip = _state.value.trip
-            if (trip != null) {
-                _state.value = _state.value.copy(dayCards = store.dayCards(trip.id))
-            }
-            if (day != null) refreshDay(day)
-            go(Route.Record(day))
-        }
-    }
+    public fun openRecord(day: LocalDay? = null) = ledgerState.run { this@AppModel.openRecordImpl(day) }
 
     // -- evening reminder ---------------------------------------------------
 
     public fun openReminderSheet() = reminderState.openReminderSheet()
-    private fun offerReminderOnce() = reminderState.offerReminderOnce()
+    internal fun offerReminderOnce() = reminderState.offerReminderOnce()
     public fun closeReminderSheet() = reminderState.closeReminderSheet()
     public fun setReminderHour(hour: Int) = reminderState.setReminderHour(hour)
     public fun enableReminder() = reminderState.enableReminder()
     public fun disableReminder() = reminderState.disableReminder()
-    private fun armSystemReminder(reminder: Reminder) = reminderState.armSystemReminder(reminder)
-    private fun currentReminderNote(): String? = reminderState.currentReminderNote()
+    internal fun armSystemReminder(reminder: Reminder) = reminderState.armSystemReminder(reminder)
+    internal fun currentReminderNote(): String? = reminderState.currentReminderNote()
     public fun refreshCalendar() = reminderState.refreshCalendar()
-    private fun startReminderLoop() = reminderState.startReminderLoop()
+    internal fun startReminderLoop() = reminderState.startReminderLoop()
 
     /** What the notice bar's action does, by kind. */
-    public fun noticeAction() {
-        if (_state.value.notice?.actionLabel == null) return
-        when (_state.value.notice?.kind) {
-            NoticeKind.CLOSE_DAY -> {
-                dismissNotice()
-                openCloseDay(_state.value.today)
-            }
-
-            NoticeKind.RESTORE -> restoreDeletedEntry()
-            NoticeKind.UNDO, null -> undoLastEdit()
-        }
-    }
+    public fun noticeAction() = ledgerState.run { this@AppModel.noticeActionImpl() }
 
     // -- internals ---------------------------------------------------------
 
@@ -2650,446 +719,64 @@ public class AppModel(
     // figures as one line of text, and after that each phone is on its own.
 
     /** The code that carries this trip to another phone, or null when there is no trip. */
-    public fun tripCode(): String? {
-        val trip = _state.value.trip ?: return null
-        return runCatching {
-            ShareCodes.encodeTrip(
-                ShareCodes.Plan(
-                    start = trip.startDate,
-                    end = trip.endDate,
-                    baseCurrency = trip.baseCurrency,
-                    budgetMinor = trip.budgetMinor,
-                ),
-            )
-        }.getOrNull()
-    }
+    public fun tripCode(): String? = shareState.run { this@AppModel.tripCodeImpl() }
 
-    /**
-     * True when the trip has a budget that a code cannot carry.
-     *
-     * Thirty-two bits of minor units is about four crore; a budget above that is left
-     * out of the code rather than rounded, and the sharing page says so instead of
-     * letting the other phone quietly acquire a cheaper trip.
-     */
-    public fun tripCodeDroppedBudget(): Boolean {
-        val trip = _state.value.trip ?: return false
-        if (trip.budgetMinor == null) return false
-        val code = tripCode() ?: return false
-        return ShareCodes.decodeTripOrNull(code)?.budgetMinor == null
-    }
+    public fun tripCodeDroppedBudget(): Boolean = shareState.run { this@AppModel.tripCodeDroppedBudgetImpl() }
 
-    public fun copyTripCode() {
-        val code = tripCode() ?: return
-        val copied = clipboard?.copy(code) == true
-        _state.value = _state.value.copy(codeCopied = copied)
-        if (copied) say("The trip code is on the clipboard.")
-    }
+    public fun copyTripCode() = shareState.run { this@AppModel.copyTripCodeImpl() }
 
-    /**
-     * The line that hands one day's figures to somebody else.
-     *
-     * Only a finished day, and only amounts the person confirmed: a photograph still
-     * waiting for a figure is not a figure to hand over. Null when the day has nothing
-     * in it, which is a real answer and one the page states.
-     */
-    public fun ledgerCodeFor(day: LocalDay): String? {
-        val trip = _state.value.trip ?: return null
-        val captures = _state.value.dayCapturesAll[day.iso].orEmpty()
-            .filter { it.countsTowardTotal }
-            .filter { it.amountMinor != null && it.currency != null }
-        if (captures.isEmpty()) return null
-        val name = settings.displayName.trim().ifEmpty { "me" }
-        return runCatching {
-            ShareCodes.encodeLedger(
-                ShareCodes.Ledger(
-                    traveller = name,
-                    entries = captures.map { capture ->
-                        ShareCodes.Entry(
-                            day = capture.localDate,
-                            amountMinor = capture.amountMinor ?: 0L,
-                            currency = capture.currency ?: trip.baseCurrency,
-                            category = capture.category,
-                            merchantInitials = initialsOf(capture.merchant),
-                        )
-                    },
-                ),
-            )
-        }.getOrNull()
-    }
+    public fun ledgerCodeFor(day: LocalDay): String? = shareState.run { this@AppModel.ledgerCodeForImpl(day) }
 
-    public fun copyLedgerCode(day: LocalDay) {
-        val code = ledgerCodeFor(day)
-        if (code == null) {
-            // A button that copies nothing and says nothing is the one thing this app
-            // does not do. Say why there is no line to hand over.
-            say("That day has no confirmed figures to hand over yet.")
-            return
-        }
-        val copied = clipboard?.copy(code) == true
-        _state.value = _state.value.copy(codeCopied = copied)
-        if (copied) say("The day is on the clipboard — send the whole line.")
-    }
+    public fun copyLedgerCode(day: LocalDay) = shareState.run { this@AppModel.copyLedgerCodeImpl(day) }
 
     /** Opening the join page: a blank code, and nothing remembered from last time. */
-    public fun openJoinTrip() {
-        _state.value = _state.value.copy(joinCode = "", joinName = "", joinPlan = null, joinError = null)
-        go(Route.JoinTrip)
-    }
+    public fun openJoinTrip() = shareState.run { this@AppModel.openJoinTripImpl() }
 
     /** Types a code, and says what it is the moment it reads. */
-    public fun editJoinCode(text: String) {
-        _state.value = _state.value.copy(
-            joinCode = text,
-            joinPlan = ShareCodes.decodeTripOrNull(text),
-            joinError = ShareCodes.tripProblem(text),
-        )
-    }
+    public fun editJoinCode(text: String) = shareState.run { this@AppModel.editJoinCodeImpl(text) }
 
-    public fun editJoinName(text: String) {
-        _state.value = _state.value.copy(joinName = text)
-    }
+    public fun editJoinName(text: String) = shareState.run { this@AppModel.editJoinNameImpl(text) }
 
-    /**
-     * Creates the trip the code describes.
-     *
-     * A joined trip is an ordinary trip in every respect - it gets its own day cards,
-     * its own shutter and its own card - because the plan is data, not a subscription.
-     * Nothing here will ever update when the other phone does something.
-     */
-    public fun joinTrip() {
-        val plan = _state.value.joinPlan ?: return
-        val name = _state.value.joinName.trim().ifEmpty { "the shared trip" }
-        scope.launch {
-            val trip = Trip(
-                receiptRequiredCategories = com.ariadne.model.ReceiptPolicy.newTripDefaults,
-                id = newId(),
-                name = name,
-                startDate = plan.start,
-                endDate = plan.end,
-                baseCurrency = plan.baseCurrency,
-                homeCurrency = settings.homeCurrency,
-                budgetMinor = plan.budgetMinor,
-            )
-            runCatching {
-                store.createTrip(trip)
-                _state.value = _state.value.copy(joinCode = "", joinName = "", joinPlan = null, joinError = null)
-                bindTrip(trip)
-                // The join page is behind this trip now, not under it: Back from Home
-                // should leave the app, not offer to join the same trip again.
-                _state.value = _state.value.copy(history = emptyList())
-                say("Joined “$name”. The plan is yours now — nothing syncs.")
-            }.onFailure(::report)
-        }
-    }
+    public fun joinTrip() = shareState.run { this@AppModel.joinTripImpl() }
 
     /** The hand-off page: both directions, in one place. */
-    public fun openHandoff() {
-        _state.value = _state.value.copy(ledgerPaste = "", ledgerPreview = null, ledgerError = null, codeCopied = false)
-        go(Route.Handoff)
-    }
+    public fun openHandoff() = shareState.run { this@AppModel.openHandoffImpl() }
 
     /** Types or pastes a traveller's line, and says what it says. */
-    public fun editLedgerPaste(text: String) {
-        _state.value = _state.value.copy(
-            ledgerPaste = text,
-            ledgerPreview = ShareCodes.decodeLedgerOrNull(text),
-            ledgerError = ShareCodes.ledgerProblem(text),
-        )
-    }
+    public fun editLedgerPaste(text: String) = shareState.run { this@AppModel.editLedgerPasteImpl(text) }
 
-    /**
-     * Stores a traveller's figures beside this trip.
-     *
-     * The same line pasted twice is refused by its fingerprint rather than added
-     * twice: a code can be handed over more than once, and a doubled total is the
-     * first thing that would make this feature untrustworthy.
-     */
-    public fun addPastedLedger() {
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) { say("Reopen the trip before changing traveller entries."); return }
-        val ledger = _state.value.ledgerPreview ?: return
-        val fingerprint = ShareCodes.fingerprint(_state.value.ledgerPaste)
-        scope.launch {
-            runCatching {
-                if (store.travellerByCode(trip.id, fingerprint) != null) {
-                    _state.value = _state.value.copy(ledgerError = "That ledger is already on this trip.")
-                    return@runCatching
-                }
-                val traveller = Traveller(
-                    id = newId(),
-                    tripId = trip.id,
-                    name = ledger.traveller,
-                    addedAt = clock.nowMillis(),
-                    codeFingerprint = fingerprint,
-                    entries = ledger.entries.map { entry ->
-                        TravellerEntry(
-                            day = entry.day,
-                            amountMinor = entry.amountMinor,
-                            currency = entry.currency,
-                            category = entry.category,
-                            merchantInitials = entry.merchantInitials,
-                        )
-                    },
-                )
-                store.addTraveller(traveller)
-                _state.value = _state.value.copy(ledgerPaste = "", ledgerPreview = null, ledgerError = null)
-                loadTravellers(trip)
-                say("${ledger.traveller}’s figures are here — ${ledger.entries.size} lines.")
-            }.onFailure(::report)
-        }
-    }
+    public fun addPastedLedger() = shareState.run { this@AppModel.addPastedLedgerImpl() }
 
     /** Takes a traveller off this trip. Their rows go; yours were never touched. */
-    public fun removeTraveller(id: String) {
-        val trip = _state.value.trip ?: return
-        if (trip.isClosed) { say("Reopen the trip before changing traveller entries."); return }
-        scope.launch {
-            runCatching {
-                val name = _state.value.travellers.firstOrNull { it.id == id }?.name
-                store.removeTraveller(id)
-                loadTravellers(trip)
-                if (name != null) say("$name’s figures are off the trip.")
-            }.onFailure(::report)
-        }
-    }
+    public fun removeTraveller(id: String) = shareState.run { this@AppModel.removeTravellerImpl(id) }
 
     /** Two initials for a merchant, so a handed-over line stays a line. */
-    private fun initialsOf(merchant: String?): String? {
-        val words = merchant.orEmpty().split(' ', '-', '.', ',', '/').filter { it.isNotBlank() }
-        if (words.isEmpty()) return null
-        return words.take(2).joinToString("") { word -> word.first().uppercase() }
-    }
+    internal fun initialsOf(merchant: String?): String? = shareState.run { this@AppModel.initialsOfImpl(merchant) }
 
-    /**
-     * Converts somebody else's figures into the trip's money for one window.
-     *
-     * The same rule as the record's own total, in the same place: an amount with no
-     * rate is named in its own currency and is never added to one in another.
-     */
-    private fun sharesFor(
+    internal fun sharesFor(
         travellers: List<Traveller>,
         trip: Trip,
         day: LocalDay?,
-    ): List<TravellerShare> = travellers.mapNotNull { traveller ->
-        val entries = traveller.entriesOn(day)
-        if (entries.isEmpty()) return@mapNotNull null
-        var base = 0L
-        val unconverted = mutableMapOf<String, Long>()
-        entries.forEach { entry ->
-            val conversion = fx.convert(
-                Money.ofMinor(entry.amountMinor),
-                entry.currency,
-                trip.baseCurrency,
-                entry.day,
-            )
-            if (conversion.applied) {
-                base += conversion.amount.minorUnits
-            } else {
-                unconverted[entry.currency.code] = (unconverted[entry.currency.code] ?: 0L) + entry.amountMinor
-            }
-        }
-        TravellerShare(traveller = traveller, baseMinor = base, unconverted = unconverted)
-    }
+    ): List<TravellerShare> = shareState.run { this@AppModel.sharesForImpl(travellers, trip, day) }
 
-    private suspend fun loadTravellers(trip: Trip) {
-        val travellers = runCatching { store.travellers(trip.id) }.getOrDefault(emptyList())
-        _state.value = _state.value.copy(
-            travellers = travellers,
-            travellerShares = sharesFor(travellers, trip, null),
-            travellerSharesForDay = sharesFor(travellers, trip, _state.value.today),
-        )
-        loadTripDays(trip)
-    }
+    internal suspend fun loadTravellers(trip: Trip) = shareState.run { this@AppModel.loadTravellersImpl(trip) }
 
     /** Ignore or restore a pattern for this session; changing the choice recomputes the forecast. */
-    public fun dismissRecurringPattern(merchant: String, currency: CurrencyCode) {
-        val trip = _state.value.trip ?: return
-        val key = com.ariadne.model.recurringPatternKey(trip.id, merchant, currency) ?: return
-        _state.value = _state.value.copy(dismissedRecurringPatterns = _state.value.dismissedRecurringPatterns + key, tripProjection = null)
-        scope.launch { loadTripDays(trip) }
-    }
+    public fun dismissRecurringPattern(merchant: String, currency: CurrencyCode) = ledgerState.run { this@AppModel.dismissRecurringPatternImpl(merchant, currency) }
 
-    public fun restoreRecurringPatterns() {
-        val trip = _state.value.trip ?: return
-        _state.value = _state.value.copy(dismissedRecurringPatterns = _state.value.dismissedRecurringPatterns.filterNot { it.tripId == trip.id }.toSet(), tripProjection = null)
-        scope.launch { loadTripDays(trip) }
-    }
+    public fun restoreRecurringPatterns() = ledgerState.run { this@AppModel.restoreRecurringPatternsImpl() }
 
-    /**
-     * The whole trip in one pass: two queries, grouped by day.
-     *
-     * The timeline shows every day with its own band, so loading only the open day
-     * would leave the others claiming "no photographs here" — a statement the app
-     * has not earned the right to make. Figures are converted through the same FX
-     * table the ritual uses.
-     */
-    private suspend fun loadTripDays(trip: Trip) {
-        val all = store.capturesForTrip(trip.id)
-        val lines = store.recordLines(trip.id)
-        _state.value = _state.value.copy(recordLines = lines, tripSummary = com.ariadne.fx.TripSummary.of(
-            trip, all, store.dayCards(trip.id), lines, store.travellers(trip.id), fx))
-        val byDay = all.groupBy { it.localDate.iso }
-        val figures = byDay.mapValues { (_, captures) ->
-            Tally(fx, trip.baseCurrency)
-                // No date argument: each capture converts at its own pinned rate,
-                // or at the rate table for its own day. Passing the first capture's
-                // day here is what made the timeline disagree with the day page.
-                .total(captures.filter { it.countsTowardTotal })
-                .baseTotal.minorUnits
-        }
-        val confirmed = all.filter { it.countsTowardTotal }
-        val tripTally = Tally(fx, trip.baseCurrency).total(confirmed)
-        val homeAmounts = confirmed.mapNotNull { spendingAmountInHome(it, trip, settings.homeCurrency) }
-        val closedDayTotals = store.dayCards(trip.id).filter { it.isClosed }.associate { day ->
-            day.localDate to (figures[day.localDate.iso] ?: 0L)
-        }
-        val today = clock.today()
-        val allConverted = tripTally.unconvertedCount == 0
-        val recurringInputs = com.ariadne.model.recurringExpenses(confirmed, today).filter { pattern ->
-            com.ariadne.model.recurringPatternKey(trip.id, pattern.merchant, pattern.currency) !in _state.value.dismissedRecurringPatterns
-        }.mapNotNull { pattern ->
-            val matching = confirmed.filter {
-                it.currency == pattern.currency && it.localDate <= today &&
-                    com.ariadne.model.MerchantMemory.key(it.merchant) == com.ariadne.model.MerchantMemory.key(pattern.merchant)
-            }
-            val last = matching.filter { it.localDate == pattern.lastDate }.singleOrNull() ?: return@mapNotNull null
-            val latest = Tally(fx, trip.baseCurrency).total(listOf(last))
-            if (latest.unconvertedCount != 0 || latest.baseTotal.minorUnits <= 0L) return@mapNotNull null
-            val samples = mutableMapOf<LocalDay, Long>()
-            var invalid = false
-            matching.filter { it.localDate in closedDayTotals }.forEach { capture ->
-                val result = Tally(fx, trip.baseCurrency).total(listOf(capture))
-                val amount = result.baseTotal.minorUnits
-                val previous = samples[capture.localDate] ?: 0L
-                if (result.unconvertedCount != 0 || amount < 0 || amount > Long.MAX_VALUE - previous) invalid = true
-                else samples[capture.localDate] = previous + amount
-            }
-            if (invalid) null else com.ariadne.model.RecurringProjectionInput(pattern.lastDate, pattern.intervalDays,
-                latest.baseTotal.minorUnits, samples)
-        }
-        val projection = com.ariadne.model.recurringProjection(trip, today, closedDayTotals,
-            tripTally.baseTotal.minorUnits, recurringInputs, allConverted)
-            ?: com.ariadne.model.TripProjection.estimate(trip, today, closedDayTotals,
-                tripTally.baseTotal.minorUnits, allConverted)
-        _state.value = _state.value.copy(
-            tripProjection = projection,
-            dayCapturesAll = byDay.mapKeys { it.key },
-            dayFigures = figures,
-            tripUnconverted = tripTally.unconverted.mapKeys { it.key.code }.mapValues { it.value },
-            tripPerCurrency = tripTally.perCurrency.mapKeys { it.key.code }.mapValues { it.value },
-            tripTotalMinor = tripTally.baseTotal.minorUnits,
-            tripHomeTotalMinor = homeAmounts.sum(),
-            tripHomeUnconvertedCount = confirmed.size - homeAmounts.size,
-        )
-    }
+    internal suspend fun loadTripDays(trip: Trip) = ledgerState.run { this@AppModel.loadTripDaysImpl(trip) }
 
     /** Loads finished amounts across trips for the date-filtered Stats report. */
-    private suspend fun loadSpendingRecords() {
-        val trips = store.trips()
-        val home = settings.homeCurrency
-        val records = trips.flatMap { trip ->
-            store.confirmedForTrip(trip.id).filter { it.countsTowardTotal }.mapNotNull { capture ->
-                val raw = capture.amountMinor ?: return@mapNotNull null
-                val currency = capture.currency ?: return@mapNotNull null
-                SpendingRecord(
-                    date = capture.localDate,
-                    category = capture.category,
-                    homeMinor = spendingAmountInHome(capture, trip, home),
-                    sourceMinor = raw,
-                    sourceCurrency = currency,
-                )
-            }
-        }.sortedBy { LocalDay.toEpochDay(it.date) }
-        _state.value = _state.value.copy(
-            spendingRecords = records,
-            spendingHomeCurrency = home,
-            spendingLoaded = true,
-        )
-    }
+    internal suspend fun loadSpendingRecords() = ledgerState.run { this@AppModel.loadSpendingRecordsImpl() }
 
     /** Converts first at the receipt's saved trip rate, then to the home currency. */
-    private fun spendingAmountInHome(capture: Capture, trip: Trip, home: CurrencyCode): Long? {
-        if (!capture.countsTowardTotal) return null
-        val raw = capture.amountMinor ?: return null
-        val source = capture.currency ?: return null
-        val date = capture.rateDate ?: capture.localDate
-        if (source == home) return raw
+    internal fun spendingAmountInHome(capture: Capture, trip: Trip, home: CurrencyCode): Long? = ledgerState.run { this@AppModel.spendingAmountInHomeImpl(capture, trip, home) }
 
-        if (capture.rateFrozen && capture.rateScaled == null && source != trip.baseCurrency) return null
-        val sourceMoney = Money.ofMinor(raw)
-        val tripBase = if (source == trip.baseCurrency) {
-            sourceMoney
-        } else {
-            val intoTrip = capture.rateScaled?.let {
-                fx.convertAt(sourceMoney, source, trip.baseCurrency, it)
-            } ?: fx.convert(sourceMoney, source, trip.baseCurrency, date)
-            if (!intoTrip.applied) return fx.convert(sourceMoney, source, home, date)
-                .takeIf { it.applied }?.amount?.minorUnits
-            intoTrip.amount
-        }
-        if (trip.baseCurrency == home) return tripBase.minorUnits
-        return fx.convert(tripBase, trip.baseCurrency, home, date)
-            .takeIf { it.applied }?.amount?.minorUnits
-            ?: fx.convert(sourceMoney, source, home, date)
-                .takeIf { it.applied }?.amount?.minorUnits
-    }
+    internal suspend fun refreshDay(day: LocalDay) = ledgerState.run { this@AppModel.refreshDayImpl(day) }
 
-    private suspend fun refreshDay(day: LocalDay) {
-        val trip = _state.value.trip ?: return
-        // Nightfall is trip-and-day scoped; the global open-capture queue is only for background work.
-        val editingId = _state.value.current?.id
-        val editingAmount = _state.value.amountInput
-        val editingCurrency = _state.value.amountInputCurrency
-        val captures = store.capturesForDay(trip.id, day).sortedBy { it.createdAt }
-        val stack = captures.filter {
-            it.state == CaptureState.QUEUED ||
-                it.state == CaptureState.EXTRACTING ||
-                it.state == CaptureState.NEEDS_AMOUNT ||
-                it.state == CaptureState.NEEDS_CONFIRMATION ||
-                it.state == CaptureState.FAILED || it.integrityIssues.isNotEmpty() || it.unsettled
-        }
-        val confirmed = captures.filter { it.countsTowardTotal }
-        val tally = Tally(fx, trip.baseCurrency).total(confirmed)
-        val homeAmounts = confirmed.mapNotNull { spendingAmountInHome(it, trip, settings.homeCurrency) }
-        val indexNow = _state.value.stackIndex.coerceIn(0, (stack.size - 1).coerceAtLeast(0))
-        _state.value = _state.value.copy(
-            today = day,
-            dayCaptures = captures,
-            ocrCandidates = captures.associate { it.id to extraction.candidatesFor(it.id) },
-            stack = stack,
-            stackIndex = indexNow,
-            dayTotalMinor = tally.baseTotal.minorUnits,
-            dayCurrency = trip.baseCurrency.code,
-            dayHomeTotalMinor = homeAmounts.sum(),
-            dayHomeUnconvertedCount = confirmed.size - homeAmounts.size,
-            dayPerCurrency = tally.perCurrency.mapKeys { it.key.code }.mapValues { it.value },
-            dayUnconverted = tally.unconverted.mapKeys { it.key.code }.mapValues { it.value },
-            dayRateDates = tally.rateDates.mapKeys { it.key.code }.mapValues { it.value.iso },
-            // Aggregated here, from the same finished captures the trip total is
-            // computed from, and not by a SQL GROUP BY that returned one row per
-            // currency. Stats and Home now add up the same money or neither does.
-            categoryTotals = com.ariadne.fx.CategoryTotals.of(
-                captures = store.confirmedForTrip(trip.id),
-                fx = fx,
-                baseCurrency = trip.baseCurrency,
-            ),
-            // Somebody else's figures, quoted beside the day rather than merged into
-            // it: the same conversion rule, and the same refusal to add an amount that
-            // has no rate.
-            travellerSharesForDay = sharesFor(_state.value.travellers, trip, day),
-        )
-        loadTripDays(trip)
-        _state.value = _state.value.copy(
-            amountInputCurrency = editingCurrency.takeIf { stack.getOrNull(indexNow)?.id == editingId },
-            amountInput = if (stack.getOrNull(indexNow)?.id == editingId && editingAmount.isNotEmpty()) editingAmount else stack.getOrNull(indexNow)
-                ?.takeIf { it.amountMinor != null }
-                ?.let { c -> c.amountMinor?.let { Money.ofMinor(it).format(c.currency ?: trip.baseCurrency, false) } }
-                ?: "",
-        )
-        if (_state.value.route == Route.Stats) loadSpendingRecords()
-    }
-
-    private fun LocalDay.coerceInto(trip: Trip): LocalDay = when {
+    internal fun LocalDay.coerceInto(trip: Trip): LocalDay = when {
         this < trip.startDate -> trip.startDate
         this > trip.endDate -> trip.endDate
         else -> this
