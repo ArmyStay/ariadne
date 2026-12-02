@@ -191,6 +191,18 @@ ALLOWED = {
         "I couldn't find a price in that. Try saying the amount, such as ‘twelve fifty’.":
             "a voice reply: the speech model is English-only, so its answers stay English",
     },
+    "app/ui/pages/TripCardPage.kt": {
+        "BEGIN_CLOSE": "an audit kind as the store writes it, mapped to a key before drawing",
+        "FINISH_SETTLED": "an audit kind as the store writes it, mapped to a key before drawing",
+        "FINISH_UNSETTLED": "an audit kind as the store writes it, mapped to a key before drawing",
+        "CANCEL_CLOSE": "an audit kind as the store writes it, mapped to a key before drawing",
+        "REOPEN": "an audit kind as the store writes it, mapped to a key before drawing",
+        "DELETED": "an audit kind as the store writes it, mapped to a key before drawing",
+        "closed-trip": "a filename slug fallback, not words",
+        "Ariadne-$safeSlug-card.png": "a filename built from the brand and the trip's name",
+        " UTC · ": "the time-zone label, the same abbreviation everywhere",
+        "ARIADNE · ": "the brand wordmark",
+    },
     "app/ui/pages/JoinPage.kt": {
         "AR1-K7QM-2X9B-4HDR-8TQP": "an example share code, not words",
     },
