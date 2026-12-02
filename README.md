@@ -56,8 +56,8 @@ IndexedDB and says so if it has fallen back to memory.
 kept record. Timeline is the trip and its days. Stats is the breakdown. More holds settings,
 export and the trips list. Nothing hides behind a gesture.
 
-**4 · Make a trip.** More → *New trip*: a name, two dates, the currency you spend in and the
-one you think in. Try a trip that starts next week — it has no shutter until it starts, and
+**4 · Make a trip.** More → Trips → *Start a trip*: a name, two dates, the currency you spend
+in and the one you think in. Try a trip that starts next week — it has no shutter until it starts, and
 says why.
 
 **5 · Photograph three things.** The shutter in the dock, with the phone already in hand. No
