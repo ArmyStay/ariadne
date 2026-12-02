@@ -56,6 +56,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
 import com.ariadne.app.AppUiState
 import com.ariadne.app.DataArchiveExporter
 import com.ariadne.app.Route
