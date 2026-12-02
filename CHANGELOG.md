@@ -2,7 +2,7 @@
 
 Version numbers apply to code and release candidates, not a claim of store approval.
 
-## 1.1.0 — Unreleased
+## 1.1.0 — 2026-12-02
 
 ### Added
 - Preview-first day reconciliation; persisted Active/Closing/Closed trip lifecycle, explicit unsettled closure and audited reopening. Static trip summary, reimbursement tags, local CSV/text export and closed-trip PNG.
@@ -27,6 +27,12 @@ Version numbers apply to code and release candidates, not a claim of store appro
 - Sample-trip reminder overlay intercepting the centre dock action.
 - Android migration CI shell invocation and test-APK fixture loading.
 - Release notes incorrectly describing a release-signed APK as a debug build.
+- **The shared UI compiles again.** The i18n merge left `CapturePage` declaring
+  `language()` twice and `SecondaryPages`/`TabPages` calling `AppTextKey` and
+  `language()` with neither imported, so every CI job failed before running a test;
+  `Language.count` now carries every hole its sentences use.
+- The release workflow publishes the APK under the stable `ariadne.apk` name as well as
+  the versioned one, so `releases/latest/download/ariadne.apk` stops 404ing per release.
 
 ### Still limited
 - Browser trips, rates, settings and photographs persist in IndexedDB (see README); the service worker caches the app, it does not store records.
