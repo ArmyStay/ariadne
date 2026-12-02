@@ -23,6 +23,13 @@ package kotlin.test
 annotation class Test
 KT
 cp "$T/harness/Runner.kt" "$OUT/Runner.kt"
+# The twelve catalogues are generated from one table; the table is checked as data
+# here, because the Compose half of the app is not compiled by this gate.
+python3 "$ROOT/tools/i18n_test.py"
+python3 "$ROOT/tools/i18n/build.py" --check
+# A translated string drawn from a function with no language is a compile error
+# only the Compose typecheck would find, and that needs Gradle and a network.
+python3 "$ROOT/tools/i18n/scope_check.py"
 # Compile the actual model without Compose. Extract unchanged boundary interfaces
 # instead of replacing application logic or silently substituting a fake clock library.
 python3 - "$ROOT" "$OUT" <<'PY_CONTRACTS'
@@ -41,7 +48,7 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
 "$T/kotlinc/bin/kotlinc" -nowarn -jvm-target 17 -Xallow-kotlin-package -cp "$CP" \
   "${SOURCES[@]}" "$OUT/Test.kt" "$OUT/Runner.kt" "$OUT/Clock.kt" "$OUT/Reminders.kt" \
   "$ROOT"/core/store/src/commonMain/kotlin/com/ariadne/store/{Store,InMemoryStore,PhotoPaths}.kt \
-  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DataArchiveCodec,PngCodec,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft,OnboardingPreferences,OnboardingCopy}.kt \
+  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{AppCopy,Language,PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DataArchiveCodec,PngCodec,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft,OnboardingPreferences,OnboardingCopy}.kt \
   "$ROOT"/ui/app/src/jvmTest/kotlin/com/ariadne/app/ui/pages/TripCardPngTest.kt \
   "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/DesktopFiles.kt \
   "$ROOT"/tools/adversarial/*.kt "$ROOT"/tools/adversarial/stubs/*.kt \
@@ -57,7 +64,7 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
   -d "$OUT/classes"
 # A hard process deadline catches even a non-cooperative parser/worker hang.
 timeout 120 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
-  com.ariadne.model.LocalIntelligenceTest com.ariadne.model.CaptureIntegrityTest com.ariadne.model.SettlingTest com.ariadne.fx.TripSummaryTest com.ariadne.audit.SettlingIntegrationTest com.ariadne.audit.LocalIntelligenceIntegrationTest com.ariadne.audit.CaptureIntegrityIntegrationTest com.ariadne.audit.OnboardingTest com.ariadne.audit.OfflineVoiceTest com.ariadne.audit.PresentationAdversarialTest com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
+  com.ariadne.model.LocalIntelligenceTest com.ariadne.model.CaptureIntegrityTest com.ariadne.model.SettlingTest com.ariadne.fx.TripSummaryTest com.ariadne.audit.SettlingIntegrationTest com.ariadne.audit.LocalIntelligenceIntegrationTest com.ariadne.audit.CaptureIntegrityIntegrationTest com.ariadne.audit.OnboardingTest com.ariadne.audit.CoreFlowCopyTest com.ariadne.audit.OfflineVoiceTest com.ariadne.audit.PresentationAdversarialTest com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
   com.ariadne.audit.ReceiptAdversarialTest com.ariadne.audit.QueueAdversarialTest \
   com.ariadne.audit.PhotoLifecycleTest com.ariadne.audit.ExtractionAdversarialTest com.ariadne.audit.ModelAdversarialTest \
   com.ariadne.extract.ReceiptParserFixtureTest com.ariadne.extract.ReceiptParserTrapTest \

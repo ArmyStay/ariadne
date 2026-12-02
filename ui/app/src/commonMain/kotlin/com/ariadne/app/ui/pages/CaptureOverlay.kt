@@ -144,17 +144,11 @@ public fun CaptureOverlay(
     var showGlasses by remember { mutableStateOf(false) }
     var showDays by remember { mutableStateOf(false) }
 
-    // The camera used to be dark in every theme, because a viewfinder wants a dark
-    // ground around it. That is still true of the frame itself — an image reads best
-    // against something darker than it — but it is not true of the page, which sat
-    // this dark while the rest of the book was warm paper, and looked like a different
-    // app. On light paper the well is now the page's own stock with the frame inset on
-    // it; at night it is the dark ground it always was.
-    val camBg = if (paper.isNight) Bone.CaptureWell else paper.bg
-    val camSurface = if (paper.isNight) Bone.CaptureSurface else paper.raised
-    val camEdge = if (paper.isNight) Color.White.copy(alpha = 0.16f) else paper.edgeStrong
-    val camInk = if (paper.isNight) Bone.CaptureInk else paper.ink
-    val camSoft = if (paper.isNight) Color.White.copy(alpha = 0.70f) else paper.inkSoft
+    val camBg = Color(0xFF0B0E14)
+    val camSurface = Color(0xFF151A23)
+    val camEdge = Color.White.copy(alpha = 0.16f)
+    val camInk = Color(0xFFF3F6FA)
+    val camSoft = Color.White.copy(alpha = 0.70f)
 
     BoxWithConstraints(Modifier.fillMaxSize().background(camBg)) {
         val across = wide || maxWidth > maxHeight
@@ -380,7 +374,7 @@ private fun GlassesButton(
 private fun GlassesPanel(paper: Paper, wearable: WearableCapture?, onClose: () -> Unit) {
     val connected = wearable?.connected == true
     val state = wearable?.status ?: "Not on this device"
-    val sheetRadius = Bone.RadiusMedium
+    val sheetRadius = 24.dp
     val sheetInset = 18.dp
     val actionRadius = nestedCornerRadius(sheetRadius, sheetInset)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
@@ -469,7 +463,7 @@ private fun FrameBox(
     Box(
         modifier
             .clip(frameShape)
-            .background(Bone.CaptureLens)
+            .background(Color(0xFF06080C))
             .border(Bone.Hairline, Color.White.copy(alpha = 0.14f), frameShape)
             .semantics { contentDescription = "Viewfinder. Tap to keep the photograph." }
             .tap("Keep the photograph") { onFire() },

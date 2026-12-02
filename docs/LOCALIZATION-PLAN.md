@@ -1,10 +1,37 @@
 # Approved offline interface localization — outstanding work
 
-This is an implementation plan, **not a claim that the app is already translated**.
-The new setup flow now has twelve bundled catalogues, script-font subsets, RTL setup,
-a persisted language choice, and a Settings editor. A non-English selection explicitly
-warns that other app screens may still appear in English. It is **not** presented as
-finished full-app localization. See [ONBOARDING.md](ONBOARDING.md).
+**Status: the copy layer is finished and green; the screens it was wired into are not in the tree.**
+
+On 2026-12-02 the interface was restored to PR #46 (`2ef0df0`), on the owner's instruction.
+That put back that pull request's pages, and it undid the wiring that the sections below
+describe: the catalogues, the generated Kotlin, the gates and the tests are all still here
+and still passing, but at this commit **no page draws from them** — `TabPages.kt`,
+`StatsPage.kt`, `SecondaryPages.kt`, `CurrencyPicker.kt` and `OnboardingPage.kt` are PR #46's
+versions again, and the app is English-only on screen. The wiring is one commit back, at
+`f3d3743`, and is re-applied file by file onto the restored layout rather than merged
+wholesale. The one exception is `EntryChips.kt`, which is PR #47's file and does draw
+translated category names where a screen passes a language.
+
+Everything from here down describes the finished copy layer, not the current screen state.
+
+Done, and checked on every pull request: Home, Timeline, Stats, More and Add expense draw
+every one of the app's own words from a bundled catalogue in all twelve languages below
+(in the commit before the restore).
+201 keys, in `tools/i18n/keys.txt`; the catalogues are `tools/i18n/catalogues.py`; the
+Kotlin is generated from them by `tools/i18n/build.py`, and the gate fails if the
+committed file is stale or a catalogue is incomplete.
+
+Still English, deliberately and visibly: **legal wording (Privacy, Terms)**, the evening
+reminder sheet, the assistant's spoken replies, the Android document picker, validation
+messages outside Add expense, and "How Ariadne works". The pages among those that are
+reachable show one sentence — translated — that says the screen is still in English
+(`EnglishOnlyNotice`), rather than leaving a reader to guess whether the app lost their
+setting.
+
+Not started: locale-aware number and date formatting for translated pages, native-speaker
+review of the translated copy, and screenshots of every route in long-word German/Polish,
+Arabic RTL and CJK/Indic scripts. The setup flow's own translation is described in
+[ONBOARDING.md](ONBOARDING.md).
 
 ## User-approved scope
 
@@ -44,22 +71,29 @@ text occurrences / 859 unique literal or template fragments**. These are candida
 all Android native dialogs, domain display labels, plural/date grammar or all platform
 messages. This is why swapping a handful of labels is not “translate the entire app.”
 
-Still required:
-1. Extract explicit keyed UI messages; separate user data and internal identifiers.
-2. Complete all twelve bundled catalogues, including dialogs, accessibility labels,
-   validation, reminders, empty/error states, categories/currencies, privacy and terms.
-3. Extend the existing persisted setting (migration 8, settings/export/browser adapters)
-   from its current clearly labelled setup coverage to full-app coverage.
-4. Resolve messages at display time, including model notices, so switching language does
-   not leave queued English messages. Preserve interpolation parameters and implement
-   locale-aware plural/date/number formatting without changing stored canonical values.
-5. Arabic RTL layout and directional icons; preserve LTR currency codes, ISO input,
-   identifiers and appropriate text direction for user-entered notes. Verify Tamil/Hindi,
-   Arabic and CJK font shaping and fallback on each target.
-6. Coverage/placeholder/plural gates for every catalogue; actual screenshots of every
-   route in long-text German/Polish, Arabic RTL and CJK/Indic scripts; native speaker
-   review of legal/safety wording. Never use silent English fallback as proof of coverage.
+What was required, and where it stands: (1) keyed messages and a separate `AppTextKey` per
+string — done for the core flow; (2) complete catalogues — done for those keys, and the
+gate refuses a partial one; (3) the persisted setting already existed and now drives these
+pages too; (4) display-time resolution — done, with one-pass `{placeholder}` substitution,
+but locale-aware plurals/dates are still open; (5) RTL — the setup flow mirrors, the core
+flow is not yet checked in Arabic; (6) the coverage/placeholder gates exist and run on every
+PR; screenshots and native review do not.
 
-The Settings language control and onboarding catalogues are implemented in source.
-Full-app catalogues, translated runtime notices, first-trip form localization, and
-full-app RTL/font coverage remain **unfinished**. English voice notes remain English.
+What is actually left, in the order it should be taken:
+
+1. **Legal and the reminder sheet.** These need a person qualified to sign the wording off,
+   not a translation pass. Until then they stay English and labelled.
+2. **The remaining screens** — Capture, Record, Detail, Trip card, Trips, Search, Close day,
+   Budget, Import, the setup trip form. Same mechanism, more keys: `keys.txt` grows, twelve
+   columns follow, and `build.py --check` keeps them honest.
+3. **Number and date formatting.** Totals currently use the same digit grouping in every
+   language. Arabic and Hindi readers expect their own grouping and separators for
+   *display* while stored values stay canonical — the same rule the currencies already
+   follow.
+4. **Native-speaker review** of the 201 translated strings, especially the two sentences
+   that describe what leaves the phone.
+5. **Screenshots per route per script**, which `tools/demo-browser/check.mjs` can produce
+   and nothing yet runs for the translated languages.
+
+English voice notes remain English: the bundled model is English, and inventing a
+translation of what it heard would be a claim the app cannot keep.

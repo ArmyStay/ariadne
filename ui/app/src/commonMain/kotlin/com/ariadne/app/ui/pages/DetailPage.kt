@@ -1,13 +1,28 @@
 package com.ariadne.app.ui.pages
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,36 +35,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,26 +58,20 @@ import com.ariadne.app.ui.LocalKeyboardUp
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
-import com.ariadne.design.DayMark
-import com.ariadne.design.Eyebrow
-import com.ariadne.design.Glyph
-import com.ariadne.design.Icon
 import com.ariadne.design.Label
-import com.ariadne.design.Money
+import com.ariadne.design.Numeral
 import com.ariadne.design.OutlineAction
-import com.ariadne.design.PageTitle
+import com.ariadne.design.Masthead
 import com.ariadne.design.Paper
-import com.ariadne.design.PillTone
 import com.ariadne.design.QuietAction
-import com.ariadne.design.RowTitle
 import com.ariadne.design.RuledKeypad
 import com.ariadne.design.Rule
-import com.ariadne.design.StatusTag
 import com.ariadne.design.Title
-import com.ariadne.design.tap
+import com.ariadne.model.Category
+import com.ariadne.model.CurrencyCatalog
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.symbol
-import com.ariadne.model.CurrencyCatalog
+import com.ariadne.design.tap
 
 /**
  * Page — one capture, open in the hand.
@@ -154,16 +146,20 @@ public fun DetailPage(
     }
 
     if (capture != null && !readOnly && armed) {
-        DeleteSheet(
-            paper = paper,
-            busy = state.busy,
-            title = "Delete this photograph?",
-            sentence = "Its photo and figures leave the record.",
-            undo = "You can put it back for fifteen seconds, while this app stays open.",
-            confirm = "Delete the photograph",
-            onKeep = { if (!state.busy) model.armEntryDeletion() },
-            onDelete = { model.deleteEntryNow() },
-        )
+        Dialog(onDismissRequest = { if (!state.busy) model.armEntryDeletion() }) {
+            Column(Modifier.widthIn(max = 420.dp).fillMaxWidth()
+                .background(paper.bg).border(Bone.Hairline, paper.edgeStrong)
+                .verticalScroll(rememberScrollState()).padding(24.dp)) {
+                Title("Delete this photograph?", paper, size = 27.sp)
+                Spacer(Modifier.height(16.dp))
+                Body("Its photo and figures will leave the record. You can restore them from the " +
+                    "notification for 15 seconds, while this app stays open.", paper, size = 14.sp)
+                Spacer(Modifier.height(24.dp))
+                OutlineAction("Keep photograph", paper, { model.armEntryDeletion() }, enabled = !state.busy)
+                Spacer(Modifier.height(12.dp))
+                Action(if (state.busy) "Deleting…" else "Delete photograph", paper, { model.deleteEntryNow() }, enabled = !state.busy)
+            }
+        }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
@@ -185,33 +181,37 @@ public fun DetailPage(
                 )
                 .padding(horizontal = if (wide) Bone.MarginWide else Bone.Margin, vertical = 22.dp),
         ) {
-            // One arrow, at the top left, where it is on every other page. The × and
-            // the bin that used to sit here were the second and third ways off this
-            // page: the × did what the arrow does, and the bin was a destructive
-            // control parked beside a reading surface. Deleting is now the quiet line
-            // at the foot of the page, which is where a person is when they have
-            // finished reading and decided they do not want the thing.
-            BackButton(
-                paper,
-                description = "Close the photograph",
-                onClick = {
-                    focusManager.clearFocus(force = true)
-                    keyboard?.hide()
-                    model.closeDetail()
+            Masthead(
+                number = "",
+                eyebrow = capture?.localDate?.humanDate() ?: "Photograph",
+                title = "The photograph",
+                paper = paper,
+                italic = true,
+                trailing = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (capture != null && !readOnly) {
+                            DetailControl(paper, delete = true) {
+                                focusManager.clearFocus(force = true)
+                                keyboard?.hide()
+                                model.armEntryDeletion()
+                            }
+                        }
+                        DetailControl(paper, delete = false) {
+                            focusManager.clearFocus(force = true)
+                            keyboard?.hide()
+                            model.closeDetail()
+                        }
+                    }
                 },
             )
-            Spacer(Modifier.height(18.dp))
-            Eyebrow(capture?.localDate?.humanDate() ?: "Photograph", paper)
-            Spacer(Modifier.height(8.dp))
-            PageTitle("The photograph", paper)
-            Spacer(Modifier.height(18.dp))
-            Rule(paper, color = paper.ink)
-            Spacer(Modifier.height(20.dp))
+
+            Spacer(Modifier.height(24.dp))
 
             if (capture == null) {
                 Body(
                     "That photograph is not in the record any more.",
                     paper,
+                    serif = true,
                     color = paper.inkSoft,
                     size = 16.sp,
                 )
@@ -227,7 +227,7 @@ public fun DetailPage(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(44.dp)) {
                     Column(Modifier.weight(1f)) {
                         key(capture.id, capture.state) {
-                            Photograph(capture, paper)
+                            Photograph(capture.state.name, capture.photoPath, capture.merchant, paper)
                         }
                     }
                     Column(Modifier.weight(1f)) {
@@ -242,7 +242,7 @@ public fun DetailPage(
                                 model = model,
                                 paper = paper,
                                 currency = currency,
-                                tripCurrency = state.trip?.baseCurrency?.code,
+                                options = currencyOptions,
                                 keypad = amountEditing && !LocalKeyboardUp.current,
                                 amountEditing = amountEditing,
                                 onToggleAmount = toggleAmount,
@@ -269,7 +269,12 @@ public fun DetailPage(
                             PhotoLine(capture, paper)
                         } else {
                             key(capture.id, capture.state) {
-                                Photograph(capture, paper)
+                                Photograph(
+                                    capture.state.name,
+                                    capture.photoPath,
+                                    capture.merchant,
+                                    paper,
+                                )
                             }
                         }
                         Spacer(Modifier.height(20.dp))
@@ -284,7 +289,7 @@ public fun DetailPage(
                                 model = model,
                                 paper = paper,
                                 currency = currency,
-                                tripCurrency = state.trip?.baseCurrency?.code,
+                                options = currencyOptions,
                                 keypad = false,
                                 amountEditing = amountEditing,
                                 onToggleAmount = toggleAmount,
@@ -307,240 +312,31 @@ public fun DetailPage(
                 }
             }
 
-            // The bar sits at the foot of the page, above nothing: the same bar Add
-            // Expense uses, so finishing a photograph and finishing an expense are the
-            // same gesture in the same place. It never scrolls away.
-            if (capture != null && !readOnly) {
-                DetailSaveBar(
-                    capture = capture,
-                    paper = paper,
-                    busy = state.busy,
-                    wide = wide,
-                    onSave = {
-                        focusManager.clearFocus(force = true)
-                        keyboard?.hide()
-                        model.saveDetail()
-                    },
-                    onKeepWithoutAmount = {
-                        focusManager.clearFocus(force = true)
-                        keyboard?.hide()
-                        model.saveDetail(keepWithoutAmount = true)
-                    },
-                )
-            }
-
             if (wide) Spacer(Modifier.height(28.dp))
         }
     }
 }
 
-/**
- * Finishing the page: one filled bar, one quiet line beside it.
- *
- * Save is the bar, because adding a figure is what this page is for. "Keep without an
- * amount" is a text button on the same row rather than a second bar: it is a legitimate
- * outcome — a market stall with no receipt, a gift — but it is not the common one, and
- * two filled bars would be two equal answers to a question with one right answer.
- *
- * When the row still holds an unconfirmed figure the bar is absent on purpose: the
- * page's own *"Is it ₹1,240?"* question is the decision, and two ways to accept the
- * same number would be a race.
- */
+/** Two separate, labelled controls: the X always closes; the bin opens a warning. */
 @Composable
-private fun DetailSaveBar(
-    capture: com.ariadne.model.Capture,
-    paper: Paper,
-    busy: Boolean,
-    wide: Boolean,
-    onSave: () -> Unit,
-    onKeepWithoutAmount: () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth()) {
-        Spacer(Modifier.height(12.dp))
-        Rule(paper, color = paper.edgeStrong)
-        Spacer(Modifier.height(12.dp))
-        if (!capture.hasUnconfirmedAmount) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                QuietAction("Keep without an amount", paper, onKeepWithoutAmount, color = paper.inkMid)
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.widthIn(min = if (wide) 220.dp else 168.dp)) {
-                    Action(
-                        if (busy) "Saving…" else "Save",
-                        paper,
-                        onSave,
-                        accent = true,
-                        enabled = !busy,
-                        corner = Bone.RadiusFull,
-                    )
-                }
+private fun DetailControl(paper: Paper, delete: Boolean, onClick: () -> Unit) {
+    val description = if (delete) "Delete photograph" else "Close photograph"
+    Box(Modifier.size(44.dp).tap(description) { onClick() }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(18.dp)) {
+            val ink = paper.inkMid
+            val stroke = 1.6.dp.toPx()
+            val w = size.width; val h = size.height
+            if (delete) {
+                drawLine(ink, Offset(w * .15f, h * .25f), Offset(w * .85f, h * .25f), stroke)
+                drawLine(ink, Offset(w * .35f, h * .1f), Offset(w * .65f, h * .1f), stroke)
+                drawLine(ink, Offset(w * .25f, h * .35f), Offset(w * .3f, h * .9f), stroke)
+                drawLine(ink, Offset(w * .75f, h * .35f), Offset(w * .7f, h * .9f), stroke)
+                drawLine(ink, Offset(w * .3f, h * .9f), Offset(w * .7f, h * .9f), stroke)
+                drawLine(ink, Offset(w * .5f, h * .4f), Offset(w * .5f, h * .75f), stroke)
+            } else {
+                drawLine(ink, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), stroke)
+                drawLine(ink, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), stroke)
             }
-            Spacer(Modifier.height(6.dp))
-            Body(
-                "Without a figure, add it at Close Day — or never.",
-                paper,
-                color = paper.inkFaint,
-                size = 12.sp,
-                lineHeight = 17.sp,
-            )
-        }
-    }
-}
-
-/**
- * The bottom sheet that asks before a photograph goes.
- *
- * A sheet, not a dialog: a dialog in the middle of the screen interrupts a page, and
- * this question is about the thing the page is showing. It rises from the foot, states
- * one sentence about what happens, offers the fifteen-second undo, and puts the two
- * answers in reading order — keep first, because the safe choice should be the one a
- * thumb finds without aiming.
- *
- * The destructive line is indigo, not red: this book has no red (see `docs/DESIGN.md`),
- * and a colour used for nothing else means the warning lands harder than turning the
- * whole screen a traffic colour would.
- */
-@Composable
-private fun DeleteSheet(
-    paper: Paper,
-    busy: Boolean,
-    title: String,
-    sentence: String,
-    undo: String,
-    confirm: String,
-    onKeep: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val sheetShape = RoundedCornerShape(topStart = Bone.RadiusMedium, topEnd = Bone.RadiusMedium)
-    // The scrim is not a button. A dimmed page that closes a sheet when it is touched
-    // anywhere is a full-screen unlabelled control, and a person with a screen reader
-    // cannot find it — so the sheet carries its own way out and the scrim stays inert.
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Bone.Scrim),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Column(
-            Modifier
-                .widthIn(max = 480.dp)
-                .fillMaxWidth()
-                .clip(sheetShape)
-                .background(paper.raised, sheetShape)
-                .border(Bone.Hairline, paper.edge, sheetShape)
-                .padding(horizontal = Bone.Margin, vertical = 20.dp),
-        ) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier
-                        .width(36.dp)
-                        .height(4.dp)
-                        .clip(CircleShape)
-                        .background(paper.edgeStrong, CircleShape),
-                )
-            }
-            Spacer(Modifier.height(18.dp))
-            Title(title, paper, size = 24.sp, italic = true)
-            Spacer(Modifier.height(10.dp))
-            Body(sentence, paper, color = paper.inkMid, size = 15.sp, lineHeight = 22.sp)
-            Spacer(Modifier.height(4.dp))
-            Body(undo, paper, color = paper.inkFaint, size = 13.sp, lineHeight = 19.sp)
-            Spacer(Modifier.height(20.dp))
-            OutlineAction("Keep the photograph", paper, onKeep, enabled = !busy, corner = Bone.RadiusFull)
-            Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                QuietAction(
-                    if (busy) "Deleting…" else confirm,
-                    paper,
-                    { if (!busy) onDelete() },
-                    color = paper.blue,
-                )
-            }
-        }
-    }
-}
-
-/**
- * The whole photograph, in the hand.
- *
- * Pinch to zoom and drag to move, doubled-tap not offered: two fingers put a receipt's
- * total at reading size and one tap puts the page back. No chrome beyond one close mark,
- * because the picture is the point, and the close mark is 48dp so it can be found in the
- * dark at the end of a day.
- */
-@Composable
-private fun PhotoZoom(
-    photoPath: String,
-    caption: String,
-    paper: Paper,
-    onClose: () -> Unit,
-) {
-    var scale by remember(photoPath) { mutableStateOf(1f) }
-    var offset by remember(photoPath) { mutableStateOf(Offset.Zero) }
-    // The frame's own size, so a drag can be stopped at its edge rather than letting the
-    // picture be pushed off the screen and lost.
-    var frame by remember(photoPath) { mutableStateOf(Offset.Zero) }
-    val gesture = rememberTransformableState { zoom, pan, _ ->
-        scale = (scale * zoom).coerceIn(1f, 6f)
-        // At 1× the picture sits still: a drag with nothing to reveal only makes the
-        // frame wobble.
-        offset = if (scale <= 1.01f) {
-            Offset.Zero
-        } else {
-            Offset(offset.x + pan.x, offset.y + pan.y).let {
-                Offset(it.x.coerceIn(-frame.x, frame.x), it.y.coerceIn(-frame.y, frame.y))
-            }
-        }
-    }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Bone.Ink.copy(alpha = 0.96f))
-            .tap("Close the photograph") { onClose() },
-    ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(12.dp)
-                .onSizeChanged { frame = Offset(it.width * 0.5f, it.height * 0.5f) }
-                // `transformable` is a gesture modifier with semantics of its own, which
-                // is why it is used here rather than a raw pointer detector.
-                .transformable(gesture),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = offset.x
-                        translationY = offset.y
-                    },
-            ) {
-                PhotoPreview(
-                    photoPath = photoPath,
-                    caption = caption,
-                    paper = paper,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-        Box(
-            Modifier
-                .align(Alignment.TopEnd)
-                .padding(12.dp)
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(Bone.Ink.copy(alpha = 0.55f), CircleShape)
-                .border(Bone.Hairline, Bone.PaperRaised.copy(alpha = 0.4f), CircleShape)
-                .tap("Close the photograph") { onClose() },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Glyph.Remove, paper, size = 18.dp, color = Bone.PaperRaised)
         }
     }
 }
@@ -566,75 +362,42 @@ private fun PhotoLine(capture: com.ariadne.model.Capture, paper: Paper) {
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            RowTitle(title, paper, size = 15.sp)
+            Title(title, paper, size = 15.sp)
             Spacer(Modifier.height(2.dp))
-            Body("typing · the photograph is safe", paper, color = paper.inkFaint, size = 12.sp)
+            Label("typing · the photograph is safe", paper, color = paper.inkFaint)
         }
     }
 }
 
-/**
- * The photograph, at the size a photograph is.
- *
- * 4:3 and 20dp corners, exactly as the capture sheet prints a frame, so the picture on
- * this page is recognisably the same object the shutter produced. It fills the width on
- * a phone and caps itself on a wide window rather than stretching into a letterbox.
- *
- * Two marks sit on the plate: a "Needs amount" chip when the row has no figure — the one
- * thing about this picture that is still unresolved — and, when the file cannot be read,
- * the tile from [PhotoPreview] with its retry.
- *
- * Tapping it opens the full-screen view ([PhotoZoom]) rather than doing nothing: a
- * receipt is a document, and the reason someone opens it is to read a line the app did
- * not read for them.
- */
 @Composable
-private fun Photograph(capture: com.ariadne.model.Capture, paper: Paper) {
-    var zoomed by remember(capture.id) { mutableStateOf(false) }
-    var attempt by remember(capture.id) { mutableStateOf(0) }
-    val title = com.ariadne.model.MerchantName.receiptTitle(capture.merchant)
-    val plateShape = RoundedCornerShape(Bone.RadiusMedium)
+private fun Photograph(
+    stateName: String,
+    photoPath: String,
+    merchant: String?,
+    paper: Paper,
+) {
     Column(Modifier.fillMaxWidth()) {
-        Box(
-            Modifier
-                .widthIn(max = 560.dp)
-                .fillMaxWidth()
-                .clip(plateShape)
-                .background(paper.sunk)
-                .border(Bone.Hairline, paper.edge, plateShape),
-        ) {
-            Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
-                key(attempt) {
-                    PhotoPreview(
-                        photoPath = capture.photoPath,
-                        caption = title,
-                        paper = paper,
-                        modifier = Modifier.fillMaxSize(),
-                        onRetry = { attempt += 1 },
-                    )
-                }
-                if (capture.photoPath.isNotBlank()) {
-                    // The whole plate is the target; the label says what the tap does.
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .tap("Open the photograph full screen") { zoomed = true },
-                    )
-                }
-                val needsAmount = capture.amountMinor == null && !capture.markedNoAmount
-                if (needsAmount) {
-                    Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.TopStart) {
-                        StatusTag("Needs amount", paper, tone = PillTone.Quiet, mark = DayMark.Open)
-                    }
-                }
-            }
+        // One plate geometry in the whole book: 1:1, hairline, no rounding. It was
+        // 4:5 here, 16:10 on a phone, 16:9 in the triage card and 1.4:1 on a wide
+        // frame, which meant the same photograph was a different object on every
+        // page. Square matches the viewfinder, so the shutter and the print are
+        // visibly the same frame.
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).border(Bone.Hairline, paper.edge)) {
+            PhotoPreview(
+                photoPath = photoPath,
+                // The same name the row and the search result carry, so a screen
+                // reader describes one photograph one way throughout.
+                caption = com.ariadne.model.MerchantName.receiptTitle(merchant),
+                paper = paper,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
-        if (zoomed && capture.photoPath.isNotBlank()) {
-            PhotoZoom(capture.photoPath, title, paper) { zoomed = false }
-        }
+        Spacer(Modifier.height(10.dp))
+        Label(stateName.replace('_', ' '), paper, color = paper.inkFaint)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Fields(
     capture: com.ariadne.model.Capture,
@@ -646,7 +409,7 @@ private fun Fields(
     model: AppModel,
     paper: Paper,
     currency: CurrencyCode,
-    tripCurrency: String?,
+    options: List<String>,
     keypad: Boolean,
     amountEditing: Boolean,
     onToggleAmount: () -> Unit,
@@ -657,55 +420,36 @@ private fun Fields(
     val state = capture
     Column(Modifier.fillMaxWidth()) {
         CaptureIntegrityControls(capture, model, paper, readOnly, attach = true)
-
-        // ── the figure ──────────────────────────────────────────────────────────
-        // The number is the page's subject, so it is set as type on the paper rather
-        // than in a box: the symbol at about a third of the figure's size and in the
-        // same face, so "8,000 ฿" reads as one amount and not as a label plus a number.
-        // Tapping the figure opens the pad; the pencil beside it is the same promise in
-        // a smaller voice, because an invisible tap target is not an affordance.
+        // The figure, set as type rather than as a box: it is the page's subject.
         Label("Amount", paper, color = paper.inkSoft)
-        Spacer(Modifier.height(8.dp))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .tap("Edit the amount", enabled = !readOnly && !capture.hasUnconfirmedAmount) { onToggleAmount() },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Money(currency.symbol(), paper, color = paper.inkSoft, size = 22.sp)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth().tap("Edit amount", enabled = !readOnly && !capture.hasUnconfirmedAmount) {
+            onToggleAmount()
+        }, verticalAlignment = Alignment.Bottom) {
+            Numeral(currency.symbol(), paper, color = paper.inkSoft, size = 20.sp)
             Spacer(Modifier.width(8.dp))
-            Money(
+            Numeral(
                 typedAmount.ifEmpty { "0" },
                 paper,
-                size = 42.sp,
-                color = if (typedAmount.isEmpty()) paper.inkGhost else paper.ink,
+                size = 44.sp,
+                weight = FontWeight.Medium,
             )
-            if (!readOnly && !capture.hasUnconfirmedAmount) {
-                Spacer(Modifier.width(10.dp))
-                Icon(Glyph.Edit, paper, size = 15.dp, color = paper.inkFaint)
-            }
         }
         if (!readOnly && !capture.hasUnconfirmedAmount) {
-            Body(
-                if (amountEditing) "Tap the figure again when you are done." else "Tap the figure to change it.",
-                paper,
-                color = paper.inkFaint,
-                size = 12.sp,
-                lineHeight = 17.sp,
-            )
+            QuietAction(if (amountEditing) "Done entering amount" else "Edit amount", paper, onToggleAmount,
+                color = paper.inkSoft)
         }
         if (capture.state.isOpen && !readOnly) {
-            Spacer(Modifier.height(10.dp))
             OcrAmountChoices(candidates, paper, model::chooseDetailAmountCandidate)
         }
         if (capture.hasUnconfirmedAmount && !readOnly) {
             val extractedAmount = com.ariadne.model.Money.parseOrNull(typedAmount, currency)?.formatWithSymbol(currency)
             if (extractedAmount != null) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 Body(
                     "Is it $extractedAmount?",
                     paper,
+                    serif = true,
                     color = paper.inkSoft,
                     size = 15.sp,
                 )
@@ -718,9 +462,9 @@ private fun Fields(
                 })
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
         Rule(paper)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp))
         if (keypad && !readOnly) {
             if (!capture.hasUnconfirmedAmount) {
                 RuledKeypad(
@@ -734,47 +478,22 @@ private fun Fields(
             Spacer(Modifier.height(10.dp))
         }
 
-        // ── the money ───────────────────────────────────────────────────────────
-        PartHead("The money", paper)
-        Spacer(Modifier.height(10.dp))
-        CurrencyPicker(
-            selected = currency.code,
-            paper = paper,
-            tripCurrency = tripCurrency,
-            enabled = !readOnly,
-        ) { code -> model.changeDetailCurrency(code) }
-        Spacer(Modifier.height(24.dp))
-        Label("Paid by", paper, color = paper.inkSoft)
-        Spacer(Modifier.height(10.dp))
-        PaidByChips(capture.paymentMethod, paper, enabled = !readOnly) {
-            model.choosePayment(it, capture.id)
-        }
-        Spacer(Modifier.height(24.dp))
-        Label("Reimbursable", paper, color = paper.inkSoft)
-        Spacer(Modifier.height(10.dp))
-        ReimbursableChips(capture.reimbursable, paper, enabled = !readOnly) {
-            model.setReimbursable(capture.id, it)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { code ->
+                CurrencyChip(
+                    code,
+                    paper,
+                    selected = code == currency.code,
+                    enabled = !readOnly,
+                ) {
+                    model.changeDetailCurrency(code)
+                }
+            }
         }
 
-        // ── what it was ─────────────────────────────────────────────────────────
-        Spacer(Modifier.height(24.dp))
-        PartHead("What it was", paper)
-        Spacer(Modifier.height(10.dp))
-        // A claim, never a guess. Tap the same chip again to clear it.
-        CategoryChips(category, paper, enabled = !readOnly) { model.chooseCategory(it) }
-        Spacer(Modifier.height(8.dp))
-        Body(
-            "Optional. Nothing is ever sorted for you.",
-            paper,
-            color = paper.inkFaint,
-            size = 12.sp,
-            lineHeight = 17.sp,
-        )
+        Spacer(Modifier.height(28.dp))
 
-        // ── the words ───────────────────────────────────────────────────────────
-        Spacer(Modifier.height(24.dp))
-        PartHead("The words", paper)
-        Spacer(Modifier.height(10.dp))
+        // Merchant: one line, written over the hairline rather than boxed.
         LineField(
             label = "Where",
             value = merchant,
@@ -782,8 +501,26 @@ private fun Fields(
             paper = paper,
             enabled = !readOnly,
             onChange = model::editDetailMerchant,
+            serif = false,
         )
+
         Spacer(Modifier.height(20.dp))
+
+        // Category: a claim, never a guess. Tap the same chip again to clear it.
+        Label("What it was", paper, color = paper.inkSoft)
+        Spacer(Modifier.height(10.dp))
+        CategoryChips(category, paper, enabled = !readOnly) { model.chooseCategory(it) }
+        Spacer(Modifier.height(8.dp))
+        Label(
+            "optional · nothing is sorted for you",
+            paper,
+            color = paper.inkFaint,
+            tracking = 1.2.sp,
+            size = 9.sp,
+        )
+
+        Spacer(Modifier.height(24.dp))
+
         LineField(
             label = "Remember it by",
             value = typedNote,
@@ -791,6 +528,7 @@ private fun Fields(
             paper = paper,
             enabled = !readOnly,
             onChange = model::editDetailNote,
+            serif = true,
         )
 
         Spacer(Modifier.height(28.dp))
@@ -805,28 +543,14 @@ private fun Fields(
                 lineHeight = 18.sp,
             )
         } else {
-            QuietAction("Leave it open", paper, { model.openRecord(capture.localDate) }, color = paper.inkSoft)
-            // Deleting is the quietest thing on the page and the last thing on it: a
-            // plain sentence, one line of text, no icon, and no red — there is no red
-            // in this book (see `docs/DESIGN.md`).
-            Spacer(Modifier.height(20.dp))
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                QuietAction(
-                    "Delete this photograph",
-                    paper,
-                    { model.armEntryDeletion() },
-                    color = paper.inkFaint,
-                )
+            if (!capture.hasUnconfirmedAmount) {
+                Action("Save", paper, { model.saveDetail() }, accent = true)
+                Spacer(Modifier.height(10.dp))
+                OutlineAction("Keep it without an amount", paper, { model.saveDetail(keepWithoutAmount = true) })
             }
+            Spacer(Modifier.height(10.dp))
+            QuietAction("Leave it open", paper, { model.openRecord(capture.localDate) }, color = paper.inkSoft)
         }
-    }
-}
-
-/** A section heading inside the page: sans, semibold, 17sp — never a tracked eyebrow. */
-@Composable
-private fun PartHead(text: String, paper: Paper) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        RowTitle(text, paper, size = 17.sp, modifier = Modifier.weight(1f))
     }
 }
 
@@ -838,9 +562,10 @@ internal fun LineField(
     placeholder: String,
     paper: Paper,
     onChange: (String) -> Unit,
+    serif: Boolean,
     enabled: Boolean = true,
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
-    textSize: androidx.compose.ui.unit.TextUnit = 19.sp,
+    textSize: androidx.compose.ui.unit.TextUnit = if (serif) 22.sp else 18.sp,
     singleLine: Boolean = true,
 ) {
     val focusManager = LocalFocusManager.current
@@ -858,17 +583,19 @@ internal fun LineField(
         Label(label, paper, color = paper.inkSoft)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth()) {
-            // Placeholder, printed value and typed value are the same type at the same
-            // weight, so opening a field does not reshuffle the line: the word the
-            // person wrote stays where their eye left it, in the same shape.
             if (value.isEmpty()) {
-                Body(placeholder, paper, color = paper.inkFaint, size = textSize)
+                Title(placeholder, paper, size = textSize, color = paper.inkFaint)
             }
             // A closed trip's fields are printed, not typed: the same type in the
             // same place, without a cursor, because a cursor promises a change.
             if (!enabled) {
                 if (value.isNotEmpty()) {
-                    Body(value, paper, color = paper.inkMid, size = textSize)
+                    Title(
+                        value,
+                        paper,
+                        size = textSize,
+                        color = paper.inkMid,
+                    )
                 }
             } else BasicTextField(
                 value = value,
@@ -877,10 +604,7 @@ internal fun LineField(
                 minLines = if (singleLine) 1 else 3,
                 maxLines = if (singleLine) 1 else 6,
                 textStyle = TextStyle(
-                    // One face for a line of typed text: a field the person is about
-                    // to edit should not change shape when they open it. The serif is
-                    // for a masthead that is read, not for a line that is written.
-                    fontFamily = Bone.Sans,
+                    fontFamily = if (serif) Bone.Serif else Bone.Sans,
                     fontSize = textSize,
                     color = paper.ink,
                 ),
@@ -899,5 +623,104 @@ internal fun LineField(
         }
         Spacer(Modifier.height(10.dp))
         Rule(paper, color = paper.edgeStrong)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CategoryChips(
+    selected: Category?,
+    paper: Paper,
+    enabled: Boolean = true,
+    onSelect: (Category) -> Unit,
+) {
+    // Two rows of three on a phone: the whole vocabulary visible at once, no menu.
+    val rows = Category.entries.chunked(3)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.forEach { row ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { category ->
+                    val chosen = category == selected
+                    // The chip stays a small printed tag; the tap target around it
+                    // is a finger's width. Density and reach are separate decisions.
+                    Box(
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .tap("Choose ${category.label}", enabled = enabled) { onSelect(category) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier
+                                .background(
+                                    // A chosen chip is filled, not tinted: the same
+                                    // mark the currency chips already use, so a row of
+                                    // chips reads the same way wherever it appears.
+                                    if (chosen) paper.ink else paper.raised,
+                                    androidx.compose.foundation.shape.RoundedCornerShape(1.dp),
+                                )
+                                .border(
+                                    Bone.Hairline,
+                                    if (chosen) paper.ink else paper.edge,
+                                    androidx.compose.foundation.shape.RoundedCornerShape(1.dp),
+                                )
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            Label(
+                                category.label,
+                                paper,
+                                color = if (chosen) paper.onBlue else paper.inkSoft,
+                                size = 9.sp,
+                                tracking = 1.5.sp,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CurrencyChip(
+    code: String,
+    paper: Paper,
+    selected: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val chipRadius = com.ariadne.design.LocalContainerInnerRadius.current ?: 1.dp
+    val chipShape = androidx.compose.foundation.shape.RoundedCornerShape(chipRadius)
+    Box(
+        Modifier
+            .heightIn(min = 48.dp)
+            .tap("Choose currency $code", enabled = enabled && !selected) { onClick() }
+            .semantics {
+                contentDescription = when {
+                    selected -> "Currency $code, the one on this photograph"
+                    enabled -> "Currency $code"
+                    else -> "Currency $code, not changeable on a closed trip"
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .background(if (selected) paper.ink else paper.raised, chipShape)
+                .border(Bone.Hairline, if (selected) paper.ink else paper.edge, chipShape)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            Label(
+                code,
+                paper,
+                // An unactionable chip is still readable, and stops looking pressable.
+                color = when {
+                    selected -> paper.onBlue
+                    enabled -> paper.inkMid
+                    else -> paper.inkFaint
+                },
+                size = 9.sp,
+                tracking = 1.4.sp,
+            )
+        }
     }
 }

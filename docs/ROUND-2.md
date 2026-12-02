@@ -90,9 +90,11 @@ competing second action. `c1f589a`.
 
 Grouped `MoreGroup` / `MoreRow` list in the order a traveller thinks: *Trips ·
 Categories · Language & currency · The evening reminder* | *Export & backup · How
-Ariadne works · Privacy* | `Ariadne 1.1.0`. "How Ariadne works" is a real page now
-(`Route.HowItWorks`) rather than a mood-board: *The ritual*, *The three states of a
-day*, *What it will not do*, each sentence a claim the code can back. The version
+Ariadne works · Privacy* | `Ariadne 1.1.0`. "How Ariadne works" was a page with its own
+route in this round: *The ritual*, *The three states of a day*, *What it will not do*,
+each sentence a claim the code can back. The interface was later restored to PR #46
+(`2ef0df0`), which does not have that route, so this paragraph describes the round and
+not the current tree. The version
 footer reads from `AppVersion`, which `tools/release-version-check.sh` holds identical
 to `version.properties`. Seven unused More composables were deleted. `503ecb3`,
 `03ff3c4`.

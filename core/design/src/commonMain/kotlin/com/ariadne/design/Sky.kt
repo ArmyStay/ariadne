@@ -5,14 +5,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -44,42 +41,15 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 public fun GlobeSky(paper: Paper, modifier: Modifier = Modifier, opacity: Float = 1f) {
-    // Night has nothing for a white wash to sit on: the same drawing at a fifth of the
-    // ink reads as a ghost of the page rather than as a light rectangle in a dark room.
-    val weight = (if (paper.isNight) 0.18f else 0.92f) * opacity
     Image(
         painter = painterResource(Res.drawable.globe_hero),
         contentDescription = null,
-        // Full bleed: the picture is the ground of the masthead, so it runs to the
-        // page's edge and its own edge is faded to nothing by an alpha mask. A keyed
-        // transparency is a cut edge wherever the wash is denser than the paper, and
-        // on the wide window it was exactly that — a visible rectangle under the type.
-        modifier = modifier
-            .graphicsLayer { this.alpha = weight }
-            .drawWithContent {
-                // Fade the last fifth of the height and the last fifth of the width
-                // into the stock, so the wash ends where the page does rather than
-                // where a bitmap does.
-                drawContent()
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        0f to Color.Transparent,
-                        0.72f to Color.Transparent,
-                        1f to paper.bg,
-                    ),
-                    blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
-                )
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        0f to paper.bg,
-                        0.18f to Color.Transparent,
-                        0.82f to Color.Transparent,
-                        1f to paper.bg,
-                    ),
-                    blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
-                )
-            },
+        modifier = modifier,
         contentScale = ContentScale.FillBounds,
+        // Night has nothing for a white wash to sit on: the same drawing at a
+        // fifth of the ink reads as a ghost of the same page rather than as a
+        // light rectangle in a dark room.
+        alpha = (if (paper.isNight) 0.18f else 0.92f) * opacity,
     )
 }
 

@@ -58,13 +58,12 @@ public fun Eyebrow(
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (!number.isNullOrBlank()) {
-            EyebrowLabel(number, paper, color = paper.inkFaint)
+            Label(number, paper, color = paper.inkFaint, size = Bone.label, tracking = Bone.labelTracking)
             Spacer(Modifier.width(10.dp))
             Box(Modifier.width(18.dp).height(Bone.Hairline).background(paper.edgeStrong))
             Spacer(Modifier.width(10.dp))
         }
-        // The one place capitals are allowed: 11sp, 1.5sp, medium — see [EyebrowLabel].
-        EyebrowLabel(text, paper, color = color)
+        Label(text, paper, color = color, size = Bone.label, tracking = Bone.labelTracking)
     }
 }
 
@@ -99,18 +98,7 @@ public fun Tick(paper: Paper, width: Dp = 28.dp, color: Color = paper.ink) {
     )
 }
 
-/**
- * A field name or a tab: sans, medium, 12sp, sentence case.
- *
- * This used to shout. Every field name, every button, every chip and every dock label
- * was set in capitals at 10sp with 1.5sp of tracking, so a page of six controls read as
- * six announcements and there was no quiet left for the one word that mattered. Capitals
- * now belong to [EyebrowLabel] alone — 11sp, tracked, one per page — and everything a
- * person presses or reads as a name is written the way they would say it.
- *
- * [tracking] survives only so a caller can ask for the old voice deliberately. Nothing
- * in the app should.
- */
+/** Uppercase, tracked, 10px. Every field name, every tab, every eyebrow. */
 @Composable
 public fun Label(
     text: String,
@@ -121,7 +109,7 @@ public fun Label(
     tracking: TextUnit = Bone.labelTracking,
 ) {
     Text(
-        text = text,
+        text = text.uppercase(),
         style = TextStyle(
             fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
             fontSize = size,
@@ -190,19 +178,13 @@ public fun Title(
 ) {
     // Italic serif is reserved for display/accent words (>= 24sp) and never tracked negative.
     val useItalic = italic && size.value >= 24f
-    // And the display serif is reserved for display sizes. Below 24sp this is a card
-    // title, a row name, a day label or a section heading — the things that are read
-    // many times per page — and the high-contrast serif set small reads as a masthead
-    // that has been shrunk until it is hard to read rather than as a name. Sans,
-    // semibold, from the same family as the body: one book, two voices.
-    val displayFace = size.value >= 24f
     Text(
         text = text,
         style = TextStyle(
-            fontFamily = LocalReadingTypeface.current ?: if (displayFace) Bone.Serif else Bone.Sans,
+            fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
             fontSize = size,
-            fontWeight = if (displayFace) FontWeight.Normal else FontWeight.SemiBold,
             lineHeight = lineHeight,
+            fontWeight = FontWeight.Normal,
             fontStyle = if (useItalic) FontStyle.Italic else FontStyle.Normal,
             fontFeatureSettings = if (tnum) "tnum" else null,
             letterSpacing = when {
@@ -334,21 +316,18 @@ public fun Action(
             .padding(horizontal = 20.dp, vertical = 17.dp),
         contentAlignment = Alignment.Center,
     ) {
-        // Sentence case, 15sp semibold: the filled action is a sentence a person acts
-        // on, not a placard. 11sp capitals with 2sp of tracking made every button in
-        // the app shout at the same volume, including the ones that were not important.
         if (icon == null) {
             Text(
-                text = text,
+                text = text.uppercase(),
                 style = TextStyle(
                     fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                    fontSize = 15.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.1.sp,
+                    letterSpacing = 2.sp,
                 ),
                 color = fg,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
             )
         } else {
             androidx.compose.foundation.layout.Row(
@@ -357,15 +336,15 @@ public fun Action(
                 Icon(icon, paper, size = 17.dp, color = fg)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = text,
+                    text = text.uppercase(),
                     style = TextStyle(
                         fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                        fontSize = 15.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.1.sp,
+                        letterSpacing = 2.sp,
                     ),
                     color = fg,
-                    maxLines = 2,
+                    maxLines = 1,
                 )
             }
         }
@@ -395,18 +374,16 @@ public fun OutlineAction(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            // Sentence case and 15sp: a second action is a sentence a person reads,
-            // not a placard. Capitals and 2sp of tracking are the eyebrow's voice.
-            text = text,
+            text = text.uppercase(),
             style = TextStyle(
                 fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                fontSize = 15.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                letterSpacing = 0.1.sp,
+                letterSpacing = 2.sp,
             ),
             color = if (enabled) paper.ink else paper.inkFaint,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
         )
     }
 }
@@ -437,11 +414,10 @@ public fun QuietAction(
         contentAlignment = Alignment.CenterStart,
     ) {
         Column {
-            // 13sp sentence case over a full-weight rule. It read as a caption before
-            // because it was set as one: 10sp capitals, 1.4sp apart, which is the
-            // eyebrow's voice and not a control's. The rule under it is what makes it
-            // pressable, and a rule is cheap.
-            Label(text, paper, color = c, size = 13.sp, tracking = 0.1.sp)
+            // 11sp and a full-weight rule. At 10sp with a 1dp mark this read as a
+            // caption rather than as something you can press, which is exactly why
+            // the top of every page felt dead.
+            Label(text, paper, color = c, size = 11.sp, tracking = 1.4.sp)
             if (underline) {
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.width(if (text.length > 8) 44.dp else 26.dp).height(1.5.dp).background(c))
@@ -567,99 +543,38 @@ public fun Pill(
 public enum class PillTone { Quiet, Blue, Ink }
 
 /**
- * A state a row wears: "Closed", "Counted", "Open", "Today", "Upcoming".
+ * A status word in a wash: "SETTLED", "IN THE RECORD", "2 TO SETTLE".
  *
  * [Pill] is a ruled tag — a rectangle with an edge, which is what a printed index
- * puts beside a comma. This is the other mark: the state of a day, set as a stamp
- * beside its date rather than as something to press.
- *
- * Five states, five treatments, because one grey capsule for all of them was a
- * capsule that told nobody anything:
- *
- * | State | Mark |
- * | --- | --- |
- * | Closed | navy tint, with a tick |
- * | Counted | navy outline, with a tick |
- * | Open | plain outline |
- * | Today | solid navy, white text |
- * | Upcoming | muted text, no mark at all |
- *
- * Sentence case, not capitals: capitals are for eyebrows now (see [EyebrowLabel]).
+ * puts beside a comma. This is the other mark: the state a row *wears*, set in a
+ * soft rounded wash with no edge at all, so it reads as a stamp under a date
+ * rather than as something to press. It is the only rounded rectangle in the
+ * book, and it exists for this one job.
  */
 @Composable
 public fun StatusTag(
     text: String,
     paper: Paper,
     tone: PillTone = PillTone.Blue,
-    /** The state being worn. [DayMark.Upcoming] draws no pill. */
-    mark: DayMark = DayMark.Open,
 ) {
-    if (mark == DayMark.Upcoming) {
-        // A day that has not happened yet is not badged. A badge would say "this is
-        // a state of the record"; the honest mark for the future is plain quiet text.
-        Label(
-            text,
-            paper,
-            color = paper.inkFaint,
-            size = 11.sp,
-            tracking = 0.sp,
-        )
-        return
+    val bg = when (tone) {
+        PillTone.Quiet -> paper.sunk
+        PillTone.Blue -> paper.blueWash
+        PillTone.Ink -> paper.ink
     }
-    val pillShape = shape(Bone.RadiusFull)
-    val (bg, edge, fg) = when (mark) {
-        DayMark.Closed -> Triple(paper.blueWash, paper.blueWash, paper.blue)
-        DayMark.Counted -> Triple(Color.Transparent, paper.blueEdge, paper.blue)
-        // Today is the one solid fill in the book: the navy the panel is printed on,
-        // with white on it. A day you are living is the darkest chip on the page, which
-        // is exactly the weight it should have — no second hue is needed to say it.
-        DayMark.Today -> Triple(paper.navy, paper.navy, paper.onBlue)
-
-        DayMark.Open -> when (tone) {
-            PillTone.Quiet -> Triple(Color.Transparent, paper.edge, paper.inkSoft)
-            PillTone.Blue -> Triple(Color.Transparent, paper.blueEdge, paper.blue)
-            PillTone.Ink -> Triple(paper.ink, paper.ink, paper.onBlue)
-        }
-        DayMark.Upcoming -> Triple(Color.Transparent, Color.Transparent, paper.inkFaint)
+    val fg = when (tone) {
+        PillTone.Quiet -> paper.inkSoft
+        PillTone.Blue -> paper.blue
+        PillTone.Ink -> paper.onBlue
     }
-    Row(
+    Box(
         Modifier
-            .clip(pillShape)
-            .background(bg, pillShape)
-            .then(if (edge == Color.Transparent) Modifier else Modifier.border(Bone.Hairline, edge, pillShape))
+            .background(bg, shape(7.dp))
             .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (mark == DayMark.Closed || mark == DayMark.Counted) {
-            // A tick, drawn rather than typed: a "✓" glyph falls back to whatever the
-            // platform has and lands at the wrong weight beside 11sp text.
-            androidx.compose.foundation.Canvas(Modifier.size(11.dp)) {
-                val ink = paper.blue
-                val w = size.width
-                val h = size.height
-                val stroke = 1.6.dp.toPx()
-                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.12f, h * 0.55f), androidx.compose.ui.geometry.Offset(w * 0.42f, h * 0.86f), stroke)
-                drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.42f, h * 0.86f), androidx.compose.ui.geometry.Offset(w * 0.9f, h * 0.16f), stroke)
-            }
-            Spacer(Modifier.width(5.dp))
-        }
-        Text(
-            text = text,
-            style = TextStyle(
-                fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-                fontSize = 11.sp,
-                fontWeight = if (mark == DayMark.Today) FontWeight.SemiBold else FontWeight.Medium,
-                letterSpacing = 0.sp,
-                lineHeight = 14.sp,
-            ),
-            color = fg,
-            maxLines = 1,
-        )
+        Label(text, paper, color = fg, size = 9.sp, tracking = 1.4.sp)
     }
 }
-
-/** The five marks a day can wear, matching [StatusTag]'s five treatments. */
-public enum class DayMark { Closed, Counted, Open, Today, Upcoming }
 
 /** A row of a matrix: a name on the left, a figure on the right, hairline under. */
 @Composable

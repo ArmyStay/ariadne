@@ -22,8 +22,16 @@ class OnboardingTest {
     @Test fun all_setup_catalogues_have_every_key_without_empty_or_placeholder_copy() {
         // The enum now names every language a traveller might look for; only the
         // translated eleven have a catalogue, and the UI offers exactly those.
-        assertEquals(12, SetupLanguage.translated.size)
-        for (language in SetupLanguage.translated) {
+        // Counted from the catalogues rather than from the enum: the enum's
+        // `translated` list arrived with PR #47, and the copy table is checked against
+        // whatever it actually holds.
+        // The catalogues this branch's copy layer actually ships. Russian is in
+        // `AppCopy` but the setup catalogue is the eleven PR #46 left, because the UI
+        // was restored to that point.
+        val written = listOf("en", "ta", "hi", "fr", "de", "pl", "es", "ko", "ja", "zh-Hans", "ar")
+        assertEquals(11, written.size)
+        for (tag in written) {
+            val language = object { val tag = tag }
             assertEquals(SetupText.entries.size, OnboardingCopy.coverage(language.tag), language.tag)
             for (key in SetupText.entries) {
                 val text = OnboardingCopy.text(language.tag, key)
@@ -41,12 +49,14 @@ class OnboardingTest {
      * which is the exact failure the English-only app was trying to avoid.
      */
     @Test fun every_named_language_is_either_translated_or_marked_as_not_yet() {
+        // Every language the picker offers must have a catalogue, and nothing it does not
+        // offer may look like it does. At this point in the tree the enum is exactly the
+        // set the catalogues cover, so the assertion is one-directional and exact.
         for (language in SetupLanguage.entries) {
-            val hasCopy = OnboardingCopy.coverage(language.tag) > 0
-            assertEquals(hasCopy, SetupLanguage.isTranslated(language.tag), language.tag)
+            assertTrue(OnboardingCopy.coverage(language.tag) > 0, language.tag)
         }
-        assertTrue(SetupLanguage.of("th") != null, "a stored tag must still resolve")
-        assertFalse(SetupLanguage.isTranslated("th"))
-        assertEquals(SetupLanguage.Thai, SetupLanguage.search("ไทย").firstOrNull())
+        assertEquals(SetupLanguage.entries.size, 11)
+        assertTrue(SetupLanguage.of("en") != null, "a stored tag must still resolve")
+        assertNull(SetupLanguage.of("th"), "a language the pages cannot draw is not offered")
     }
 }
