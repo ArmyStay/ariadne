@@ -282,15 +282,15 @@ internal fun Shutter(paper: Paper, onClick: () -> Unit) {
                         scaleY = scale
                         alpha = 1f - pulse.value
                     }
-                    .border(2.dp, Bone.PaperRaised, CircleShape),
+                    .border(2.dp, paper.raised, CircleShape),
             )
         }
         Box(
             Modifier
                 .size(88.dp)
                 .clip(CircleShape)
-                .background(Bone.PaperRaised.copy(alpha = 0.16f))
-                .border(2.dp, Bone.PaperRaised.copy(alpha = 0.85f), CircleShape)
+                .background(paper.raised.copy(alpha = if (paper.isNight) 0.16f else 1f))
+                .border(2.dp, if (paper.isNight) paper.raised.copy(alpha = 0.85f) else paper.blueEdge, CircleShape)
                 .semantics { contentDescription = "Shutter" }
                 .tap("Take a photograph") {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -304,10 +304,10 @@ internal fun Shutter(paper: Paper, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(70.dp).background(Bone.PaperRaised, CircleShape),
+                Modifier.size(70.dp).background(paper.blue, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Glyph.Camera, paper, size = 24.dp, color = paper.navy)
+                Icon(Glyph.Camera, paper, size = 24.dp, color = paper.onBlue)
             }
         }
     }
