@@ -60,7 +60,18 @@ in `vercel.json`, and Vercel picks them up because the file sits beside `index.h
   will refuse to update it in place; uninstalling to force the change deletes local trips, so
   export a ZIP first (`docs/RELEASE-AND-RECOVERY.md`).
 - **The mock-glasses path needs a debug build.** `mock_glasses` is gated on `BuildConfig.DEBUG`,
-  so the release APK cannot drive it; build from source for that walkthrough step.
+  so a release APK cannot drive it; build from source for that walkthrough step.
+- **The release workflow needs four secrets.** `release.yml` stops at `Missing release signing
+  configuration` when `ARIADNE_KEYSTORE_BASE64`, `ARIADNE_STORE_PASSWORD`, `ARIADNE_KEY_ALIAS`
+  or `ARIADNE_KEY_PASSWORD` is absent — that is what the `v1.1.0` tag hit. With no APK attached
+  to a newer release, `latest` keeps resolving to the previous one, and this page keeps offering
+  it. Either add the secrets and re-run the workflow on the existing tag, or upload a local build:
+
+  ```bash
+  ./gradlew :app:android:assembleDebug
+  gh release create v1.1.0 app/android/build/outputs/apk/debug/android-debug.apk#ariadne.apk \
+    --title "Ariadne v1.1.0" --notes-file docs/releases/v1.1.0.md --latest
+  ```
 - **iOS is not covered.** There is no file to tap; TestFlight or the App Store would need a
   paid account, and the README already says iOS is built from source.
 - **The gate:** `python3 download/verify.py` checks that the page links the latest alias,
