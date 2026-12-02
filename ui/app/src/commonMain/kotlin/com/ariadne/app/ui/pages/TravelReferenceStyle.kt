@@ -24,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.language
 import com.ariadne.design.*
 
 /** Read-only geometry for browser interaction tests. No test-only navigation or state mutation. */
@@ -37,8 +39,9 @@ internal fun TravelHeading(text: String, paper: Paper, modifier: Modifier = Modi
 
 @Composable
 internal fun TravelBrand(paper: Paper, page: Int? = null, onBack: (() -> Unit)? = null) {
+    val t = language()
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) Box(Modifier.size(44.dp).tap("Back", onClick = onBack), contentAlignment = Alignment.Center) {
+        if (onBack != null) Box(Modifier.size(44.dp).tap(t.text(AppTextKey.Back), onClick = onBack), contentAlignment = Alignment.Center) {
             Icon(Glyph.Back, paper, size = 23.dp, color = paper.blue)
         } else {
             Icon(Glyph.Shutter, paper, size = 18.dp, color = paper.blue)

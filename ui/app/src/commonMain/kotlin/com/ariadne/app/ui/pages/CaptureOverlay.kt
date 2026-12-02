@@ -135,8 +135,8 @@ public fun CaptureOverlay(
     val hint = when {
         glassesCapturing || camera?.capturing == true -> t.text(AppTextKey.CapTakingPhoto)
         glassesReady -> t.text(AppTextKey.CapTakeWithGlasses)
-        camera?.available == true -> camera.status.takeUnless { it == "Camera ready" } ?: t.text(AppTextKey.CapTapFrame)
-        else -> camera?.status ?: t.text(AppTextKey.CapUseLibraryOrManual)
+        camera?.available == true -> camera.status.takeUnless { it == "Camera ready" }?.let { t.text(it) } ?: t.text(AppTextKey.CapTapFrame)
+        else -> camera?.status?.let { t.text(it) } ?: t.text(AppTextKey.CapUseLibraryOrManual)
     }
     val waiting = if (state.tripPending.isEmpty()) {
         t.text(AppTextKey.CapNothingWaiting)

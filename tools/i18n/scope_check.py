@@ -7,9 +7,12 @@ script, and nothing caught it. `tools/kotlin-syntax-check.sh` parses and says 0 
 Compose typecheck would, and that needs Gradle and a network.
 
 The scan is deliberately conservative: it tracks function declarations by indentation and
-a closing brace, and it treats `language()` declared anywhere earlier in the enclosing
-function as covering it. If it cannot tell, it reports — a false positive here costs one
-line of code, a false negative costs a red CI run after a twelve-minute build.
+a closing brace, and it treats a language as in scope when the enclosing function
+either declares `val t = language()` (or `val t = LocalLanguage.current`, the same
+thing where a `language` parameter shadows the function) or takes `t: Language` as a
+parameter (the pattern the stats page uses to pass one language down to its leaves). If it cannot tell, it
+reports — a false positive here costs one line of code, a false negative costs a red
+CI run after a twelve-minute build.
 """
 import pathlib
 import re
@@ -19,6 +22,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FUN = re.compile(r'^(\s*)(?:@\w+(?:\([^)]*\))?\s*)*(?:public |private |internal |override )?fun\s+(\w+)')
 USE = re.compile(r'\bt\.(text|count)\(')
+# The line a (possibly multi-line) parameter list ends on: `) {`, `): Type =`, `) =`.
+PARAMS_END = re.compile(r'\)\s*(\{|:|=|$)')
+TAKES_LANGUAGE = re.compile(r'\bt\s*:\s*(?:Language|com\.ariadne\.app\.Language)\b')
 
 
 def strip_comments(text):
@@ -46,11 +52,23 @@ def strip_comments(text):
 def uses_outside_scope(text):
     stack = []
     problems = []
+    params = None  # the parameter list of the function being declared, as text
     for number, line in enumerate(strip_comments(text).splitlines(), 1):
+        if params is not None:
+            params += "\n" + line
+            if PARAMS_END.search(line):
+                if stack and TAKES_LANGUAGE.search(params):
+                    stack[-1]['t'] = True
+                params = None
         m = FUN.match(line)
         if m:
             stack.append({'name': m.group(2), 'indent': len(m.group(1)), 't': False})
-        if stack and 'val t = language()' in line:
+            params = line
+            if PARAMS_END.search(line):
+                if TAKES_LANGUAGE.search(line):
+                    stack[-1]['t'] = True
+                params = None
+        if stack and ('val t = language()' in line or 'val t = LocalLanguage.current' in line):
             stack[-1]['t'] = True
         if USE.search(line) and not any(fn['t'] for fn in stack):
             problems.append((number, line.strip()[:90],
