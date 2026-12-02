@@ -49,8 +49,17 @@ class OfflineVoiceTest {
         assertFalse(source.contains("AlertDialog"), "Voice dictation must render in Ariadne's Compose Ink overlay, not stock AlertDialog")
         assertFalse(source.contains("http")); assertTrue(source.contains("SpeechService("))
         assertTrue(source.contains("60_000")); assertTrue(source.contains("noBackupFilesDir"))
-        val home = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/VoiceUi.kt").readText().substringAfter("internal fun HomeVoicePanel(")
-        assertFalse(home.contains("saveManualEntry")); assertFalse(home.contains("SpokenExpense.parse"))
-        assertTrue(home.contains("openManualEntryWithVoice"))
+        // Home used to route its microphone through `HomeVoicePanel`, a composable whose
+        // whole body closed itself and navigated. That panel is gone: the assertion that
+        // matters was never its existence, it was that Home has no second save path and
+        // no second parser, and that the microphone ends up on the shared manual page.
+        val home = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/TabPages.kt").readText()
+            .substringAfter("public fun HomePage(")
+            .substringBefore("@Composable\nprivate fun HomeTopBar(")
+        assertFalse(home.contains("saveManualEntry"), "Home must not save; the shared manual page does")
+        assertFalse(home.contains("SpokenExpense.parse"), "Home must not parse speech; the manual page does")
+        assertTrue(home.contains("openManualEntryWithVoice"), "the microphone opens the shared manual page")
+        val voice = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/VoiceUi.kt").readText()
+        assertFalse(voice.contains("fun HomeVoicePanel("), "the redirect panel is gone, not kept as a shim")
     }
 }

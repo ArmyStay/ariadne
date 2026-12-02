@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Text
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +66,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.TimelinePhase
 import com.ariadne.app.timelinePhase
@@ -80,9 +82,11 @@ import com.ariadne.app.humanShort
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
+import com.ariadne.design.Optical
 import com.ariadne.design.ScrollRail
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
+import com.ariadne.design.LocalReadingTypeface
 import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.NavRow
 import com.ariadne.design.nestedCornerRadius
@@ -111,14 +115,12 @@ import com.ariadne.design.Tick
 import com.ariadne.design.Title
 import com.ariadne.design.Fade
 import com.ariadne.design.TravelGlobeArtwork
+import com.ariadne.model.CurrencyCatalog
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.DayCounts
 import com.ariadne.model.DayState
 import com.ariadne.model.DaySummary
-import com.ariadne.model.PaceScope
-import com.ariadne.model.dailyPace
 import com.ariadne.model.dayStateOf
-import com.ariadne.model.elapsedDays
 import com.ariadne.model.homeDayLine
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
@@ -208,17 +210,14 @@ internal fun TabPage(
 public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Boolean) {
     val trip = state.trip
     val closedTrip = trip?.takeIf { it.isClosed }
-    var voiceOpen by remember { mutableStateOf(false) }
+    // The home microphone goes straight to the shared manual-entry page, which starts
+    // listening itself. It used to open a panel whose whole content was "close me and
+    // navigate", so this is one composable and one state variable fewer.
     TabPage(
         paper,
         wide,
         railDocked = state.railDocked,
         onToggleRail = { model.toggleRail() },
-        overlay = if (voiceOpen) {
-            { HomeVoicePanel(state, model, paper) { voiceOpen = false } }
-        } else {
-            null
-        },
         rail = {
             if (trip != null) {
                 // A trip that has not begun has no "today" inside it: the date in
@@ -320,13 +319,6 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             return@TabPage
         }
 
-        // One pace, one arithmetic. The divisor is the days of *this trip* that have
-        // been lived — the same function Stats calls over the same scope, so the two
-        // pages can no longer quote different figures for the same money.
-        val paceToday = state.today ?: trip.startDate
-        val tripScope = PaceScope.Trip(trip.startDate, trip.endDate)
-        val paceDays = elapsedDays(tripScope, paceToday)
-        val dailyPaceMinor = dailyPace(state.tripTotalMinor, tripScope, paceToday)
         // The Home hero's second line: what is on the day, never a word borrowed from
         // another screen's vocabulary. "Today settled" beside a Close Day button on a
         // day holding nothing was the sentence this replaces.
@@ -351,7 +343,6 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             amount = Money.ofMinor(state.tripTotalMinor).formatWithSymbol(trip.baseCurrency),
             todayAmount = Money.ofMinor(state.dayTotalMinor)
                 .formatWithSymbol(CurrencyCode.of(state.dayCurrency)),
-            dailyPace = "${Money.ofMinor(dailyPaceMinor).formatWithSymbol(trip.baseCurrency)} a day over $paceDays ${if (paceDays == 1) "day" else "days"}",
             budgetFraction = budgetFraction,
             budgetLine = budgetLine,
             status = if (!model.hasHappened(state.today)) "The trip has not started yet" else dayLine,
@@ -373,63 +364,70 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             onOpenWaiting = { model.go(Route.Record(state.today)) },
         )
         Spacer(Modifier.height(14.dp))
+        // One wide pill and the microphone beside it, which is the row this page had
+        // before it was split into two equal cards: "Add manually" and "Voice note"
+        // side by side made the microphone look like a second door to the same room
+        // when it is the same page with the listening already started.
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            HomeQuickActionCard(
-                title = "Add manually",
-                subtitle = "Amount & note",
-                glyph = Glyph.Edit,
+            HomeAddCard(
                 paper = paper,
                 modifier = Modifier.weight(1f),
                 onClick = { model.go(Route.ManualEntry) },
             )
-            HomeQuickActionCard(
-                title = "Voice note",
-                subtitle = "Speak expense",
-                glyph = Glyph.Mic,
+            MicDisc(
                 paper = paper,
-                modifier = Modifier.weight(1f),
+                listening = false,
+                description = "Speak an expense instead of typing it",
+                extent = 56.dp,
                 onClick = { model.openManualEntryWithVoice() },
             )
         }
         Spacer(Modifier.height(20.dp))
 
+        // ── The Trip ─────────────────────────────────────────────────────────
+        //
+        // A heading with the trip's own dates on the right, and under it the four
+        // destinations in the book's row language: a serif name, a tracked caption
+        // that says what is behind it, and a chevron. This is the page's table of
+        // contents, and it is one card rather than three, because four rows of the
+        // same shape read as an index and three cards read as a feed.
+        MarkHead("The Trip", paper, trailing = formatHumanRange(trip.startDate, trip.endDate), topGap = 26.dp)
         Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
             val closedDays = state.dayCards.count { it.isClosed }
-            // A row's fact belongs on the right, in the column a ledger puts it in:
-            // "2 of 7 days closed" as a whole sentence under the name made three
-            // rows of prose where three figures would do.
-            HomeShortcut(
+            HomeLedgerRow(
+                glyph = Glyph.Trip,
+                title = "Trips",
+                caption = if (state.trips.size == 1) "the register" else "${state.trips.size} in the register",
+                paper = paper,
+                onClick = { model.go(Route.Trips) },
+            )
+            Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+            HomeLedgerRow(
                 glyph = Glyph.Date,
                 title = "Timeline",
-                detail = "The journey, day by day",
-                value = "$closedDays of ${state.dayCards.size}",
-                spokenValue = "$closedDays of ${state.dayCards.size} days closed",
+                caption = "$closedDays of ${state.dayCards.size} days closed",
                 paper = paper,
                 onClick = { model.go(Route.Days) },
             )
             Rule(paper, color = paper.edge.copy(alpha = 0.7f))
-            HomeShortcut(
+            HomeLedgerRow(
                 glyph = Glyph.Record,
-                title = "Today's record",
-                detail = todayCounts.summary,
-                value = if (todayCounts.kept == 0) "0 kept" else "${todayCounts.kept} kept",
-                spokenValue = todayCounts.summary,
+                title = "The record",
+                caption = if (todayCounts.kept == 0) "nothing kept today" else "${todayCounts.kept} kept today",
                 paper = paper,
                 onClick = { model.go(Route.Record(state.today)) },
             )
             Rule(paper, color = paper.edge.copy(alpha = 0.7f))
-            HomeShortcut(
-                glyph = Glyph.Trip,
-                title = "Your trips",
-                detail = "Everything on this device",
-                value = "${state.trips.size}",
-                spokenValue = if (state.trips.size == 1) "1 trip on device" else "${state.trips.size} trips on device",
+            HomeLedgerRow(
+                glyph = Glyph.Search,
+                title = "Search what you kept",
+                caption = "by shop, price, day",
                 paper = paper,
-                onClick = { model.go(Route.Trips) },
+                onClick = { model.go(Route.Search) },
             )
         }
         Spacer(Modifier.height(22.dp))
@@ -558,17 +556,23 @@ private fun HomeHero(
     wide: Boolean,
     compact: Boolean,
 ) {
-    val heroHeight = when {
-        compact && wide -> 182.dp
-        compact -> 158.dp
-        wide -> 196.dp
-        else -> 170.dp
+    // The block ends where the title does. It used to be a fixed 158–190dp with the
+    // words centred in it, which left a hole between the eyebrow and a long trip
+    // name that the name itself could not fill: "korea" sat under the rule with a
+    // gap big enough to look like a missing element. The height is now the height of
+    // what is in it, and the artwork is what gets the space back.
+    // One number, used twice: as the type size and as the height the block reserves.
+    // `titleSize.value + 74f` was neither — `.value` is the number the caller wrote, so
+    // the sum was a raw float that `height()` cannot take, and it was only a height by
+    // coincidence of 1sp equalling 1dp at font scale 1. A large-text phone would have
+    // grown the type and not the box.
+    val titleSp = when {
+        title.length > 18 -> if (wide) 46 else 36
+        title.length > 12 -> if (wide) 54 else 42
+        else -> if (wide) 64 else 52
     }
-    val titleSize = when {
-        title.length > 18 -> if (wide) 46.sp else 36.sp
-        title.length > 12 -> if (wide) 54.sp else 42.sp
-        else -> if (wide) 64.sp else 52.sp
-    }
+    val titleSize = titleSp.sp
+    val heroHeight = if (compact) titleSp.dp + (if (wide) 66.dp else 62.dp) else titleSp.dp + 74.dp
     Box(
         Modifier
             .fillMaxWidth()
@@ -651,8 +655,8 @@ private fun HomeHero(
             )
         }
         Column(
-            Modifier.fillMaxSize().padding(top = 6.dp),
-            verticalArrangement = Arrangement.Center,
+            Modifier.align(Alignment.BottomStart).fillMaxWidth(),
+            verticalArrangement = Arrangement.Bottom,
         ) {
             Title(
                 title,
@@ -661,7 +665,7 @@ private fun HomeHero(
                 italic = true,
                 lineHeight = titleSize * 1.02f,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(5.dp))
             Body(
                 subtitle,
                 paper,
@@ -678,7 +682,6 @@ private fun HomeHero(
 private fun HomeBalancePanel(
     amount: String,
     todayAmount: String,
-    dailyPace: String,
     budgetFraction: Float?,
     budgetLine: String?,
     status: String,
@@ -717,6 +720,9 @@ private fun HomeBalancePanel(
             edgeFade = Fade.Horizontal,
             paper = paper.copy(ground = navy),
             grain = true,
+            // The panel is navy in both themes, so it keeps the daylight painting:
+            // the night one in here would be a dark picture on a dark card.
+            night = false,
         )
         Column(
             Modifier
@@ -811,16 +817,11 @@ private fun HomeBalancePanel(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    // The pace is a figure, so it is white like every other figure on
-                    // the panel; the word above it steps back to the soft white, which
-                    // is the hierarchy the panel already uses for "Spent so far".
-                    Body(
-                        "Daily pace",
-                        paper,
-                        color = Color.White.copy(alpha = 0.82f),
-                        size = 12.sp,
-                    )
-                    Body(dailyPace, paper, color = Color.White, size = 13.sp, lineHeight = 18.sp, tnum = true)
+                    // "Daily pace" and the per-day figure under it are gone. On a
+                    // panel whose whole job is one large number, a second, smaller
+                    // figure two lines down was the thing that made it read as a
+                    // dashboard rather than a balance. The estimate is still on Stats,
+                    // and the sentence that is left is the one a person acts on.
                     Body(status, paper, color = Color.White.copy(alpha = 0.80f), size = 12.sp, lineHeight = 17.sp)
                 }
                 HomeCloseDayAction(
@@ -874,77 +875,97 @@ private fun HomeCloseDayAction(
     }
 }
 
+/**
+ * The way in for an expense that has no photograph.
+ *
+ * One row, wide enough to be the obvious next tap after the balance: a filled navy
+ * disc with a plus, the sentence a person would say, and a hairline panel around the
+ * whole thing. The corner is the panel radius rather than a pill — this is a piece of
+ * the page, not a floating chip — and the height is the 56 dp a thumb wants.
+ */
 @Composable
-private fun HomeQuickActionCard(
-    title: String,
-    subtitle: String,
-    glyph: Glyph,
+private fun HomeAddCard(
     paper: Paper,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(Bone.RadiusMedium)
+    // A pill, not a panel: this is the one control on the page that floats between
+    // the balance and the ledger, and the fully round ends are what say "press me"
+    // rather than "this is a section". The filled disc inside stays the darkest
+    // thing on the row so the eye lands on the plus first.
+    val shape = RoundedCornerShape(Bone.RadiusFull)
     Row(
         modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = 58.dp)
             .clip(shape)
             .background(paper.raised, shape)
-            .border(Bone.Hairline, paper.edge, shape)
-            .tap(title) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .border(Bone.Hairline, paper.edgeStrong, shape)
+            .tap("Add an expense manually") { onClick() }
+            .padding(start = 7.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
-                .size(36.dp)
-                .background(paper.blueWash, CircleShape)
-                .border(Bone.Hairline, paper.blueEdge, CircleShape),
+                .size(42.dp)
+                .background(if (paper.isNight) paper.blue else paper.ink, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(glyph, paper, size = 17.dp, color = paper.blue)
+            Icon(Glyph.Plus, paper, size = 17.dp, color = paper.onBlue)
         }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Body(title, paper, color = paper.ink, size = 13.sp, lineHeight = 17.sp)
-            Body(subtitle, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 15.sp)
-        }
+        Spacer(Modifier.width(14.dp))
+        RowTitle("Add an expense manually", paper, size = 16.sp)
     }
 }
 
+/**
+ * One line of the home index.
+ *
+ * A serif name at 19sp over a tracked caption, a hairline glyph in the margin and a
+ * chevron at the far edge — the shape the page has had since it was a plate, and the
+ * one a printed contents page uses. The caption carries the fact (how many days are
+ * closed, how many are kept today) rather than a separate figure column, because on
+ * this page the fact belongs under the name it describes.
+ */
 @Composable
-private fun HomeShortcut(
+private fun HomeLedgerRow(
     glyph: Glyph,
     title: String,
-    detail: String,
+    caption: String,
     paper: Paper,
     onClick: () -> Unit,
-    /** The live figure for the right-hand column ("2 of 7", "0 kept"). */
-    value: String? = null,
-    /** What a screen reader should read for that figure, when the short form is terse. */
-    spokenValue: String? = null,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .tap(if (spokenValue != null) "$title, $spokenValue" else title) { onClick() }
-            .padding(vertical = 11.dp),
+            .heightIn(min = 60.dp)
+            .tap("$title, $caption") { onClick() }
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(glyph, paper, size = 19.dp, color = paper.inkSoft)
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            // A row's name is a card title: sans, semibold, 17sp. The serif is for
-            // headlines, and a list of five serif names read as five headlines.
-            RowTitle(title, paper, size = 17.sp)
-            Spacer(Modifier.height(2.dp))
-            Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+            // The row's name is set in the display serif, deliberately and locally.
+            // `Title` steps down to sans below 24sp to keep body text legible, and it
+            // is right to: but a contents page is not body text, and four serif names
+            // over four tracked captions is the shape this page was drawn with.
+            Text(
+                title,
+                color = paper.ink,
+                fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
+                fontSize = 19.sp,
+                lineHeight = 23.sp,
+                letterSpacing = Optical.italicTracking,
+            )
+            Spacer(Modifier.height(3.dp))
+            Label(
+                caption.uppercase(),
+                paper,
+                color = paper.inkFaint,
+                size = 9.sp,
+                tracking = 1.3.sp,
+            )
         }
-        if (value != null) {
-            Spacer(Modifier.width(10.dp))
-            Numeral(value, paper, color = paper.inkMid, size = 13.sp, weight = FontWeight.Medium)
-        }
-        Spacer(Modifier.width(4.dp))
         Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
     }
 }
@@ -1442,7 +1463,6 @@ public fun PreferencesPage(
     lastFailure: String? = null,
 ) {
     var editingName by rememberSaveable { mutableStateOf(false) }
-    var manageRates by rememberSaveable { mutableStateOf(false) }
 
     TabPage(
         paper,
@@ -1507,6 +1527,16 @@ public fun PreferencesPage(
                 paper = paper,
                 onChoose = { model.editTripCurrency(it) },
             )
+            // Language lives here, in the page's own row shape, and only here. It used
+            // to appear a second time immediately below, inside the setup card — a
+            // different typeface, a different field, and its own Save button — so the
+            // page offered two answers to one question in two designs. The setup card
+            // is for first run; after that a preference is a row, not a form.
+            LanguageField(
+                language = state.appLanguage,
+                paper = paper,
+                onChoose = { model.confirmSetup(it, state.homeCurrency, fromSettings = true) },
+            )
             SettingsRow(
                 glyph = Glyph.Date,
                 title = "Evening reminder",
@@ -1516,15 +1546,14 @@ public fun PreferencesPage(
             )
         }
 
-        Spacer(Modifier.height(12.dp))
-        SetupPreferencesSection(state, model, paper)
-
         PreferencesGroup("Exchange Rates", "Offline conversion", paper) {
             val inUse = model.currenciesInUse()
-            val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
-                .filter { it != state.trip?.baseCurrency?.code }
-                .distinct()
-            val savedCount = foreign.count { model.rateLabel(it) != null }
+            val base = state.trip?.baseCurrency?.code ?: state.homeCurrency
+            // The list is what the trip asked for, not five guesses. A currency added
+            // here is fetched with the rest and stays until it is removed, so the rate
+            // is already on file the day a receipt in that currency turns up.
+            val listed = model.trackedRateCodes().filter { it != base }
+            val savedCount = listed.count { model.rateLabel(it) != null }
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1534,7 +1563,11 @@ public fun PreferencesPage(
                     Title("Saved rates", paper, size = 17.sp)
                     Spacer(Modifier.height(2.dp))
                     Body(
-                        if (savedCount == 0) "No foreign rates pinned yet" else "$savedCount currency ${if (savedCount == 1) "rate" else "rates"} pinned locally",
+                        when {
+                            listed.isEmpty() -> "Nothing to convert yet — every total is in $base"
+                            savedCount == 0 -> "${listed.size} listed, none priced yet"
+                            else -> "$savedCount of ${listed.size} priced · against $base"
+                        },
                         paper,
                         color = paper.inkSoft,
                         size = 12.sp,
@@ -1543,51 +1576,150 @@ public fun PreferencesPage(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.canFetchRates) {
-                        PillButton("Update rates", paper) { model.refreshRates() }
+                        PillButton(if (state.fetchingRates) "Fetching…" else "Update rates", paper) { model.refreshRates() }
                     }
-                    PillButton(if (manageRates) "Hide" else "Edit", paper) { manageRates = !manageRates }
                 }
             }
 
-            if (manageRates) {
-                Rule(paper, color = paper.edge)
-                var openCode by remember { mutableStateOf<String?>(null) }
-                if (foreign.isEmpty()) {
+            // ── add a currency ────────────────────────────────────────────────────
+            //
+            // A text field and a list, because "the rates I need" is not a fixed set of
+            // five. The catalogue supplies names; any three-letter code is accepted,
+            // because the picker is not the authority on which currencies exist — the
+            // person holding the receipt is.
+            var query by rememberSaveable { mutableStateOf("") }
+            var addOpen by rememberSaveable { mutableStateOf(false) }
+            Rule(paper, color = paper.edge)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .tap(if (addOpen) "Close currency search" else "Add a currency to the rate list") { addOpen = !addOpen }
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(if (addOpen) Glyph.Remove else Glyph.Plus, paper, size = 15.dp, color = paper.blue)
+                Spacer(Modifier.width(10.dp))
+                Body(if (addOpen) "Close" else "Add a currency", paper, color = paper.blue, size = 14.sp)
+                Spacer(Modifier.weight(1f))
+                Label("${CurrencyCatalog.all.size} named", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
+            }
+            if (addOpen) {
+                CurrencySearchLine(query, paper) { query = it.take(40) }
+                Spacer(Modifier.height(4.dp))
+                val typed = query.trim().uppercase()
+                val matches = CurrencyCatalog.search(query, limit = if (query.isBlank()) 6 else 8)
+                    .filter { it.code != base && it.code !in listed }
+                matches.forEach { option ->
+                    CurrencyRow(
+                        option = option,
+                        selected = false,
+                        paper = paper,
+                        note = CurrencyCatalog.describe(option.code)?.let { model.rateLabel(option.code) },
+                        onTap = {
+                            model.trackCurrency(option.code)
+                            query = ""
+                            addOpen = false
+                        },
+                    )
+                }
+                // A code the catalogue has never heard of is still a code. Offer it
+                // rather than answering "no match" to a fact.
+                val unknown = typed.takeIf { it.length == 3 && it.all { c -> c in 'A'..'Z' } }
+                    ?.takeIf { CurrencyCatalog.of(it) == null && it != base && it !in listed }
+                if (unknown != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Body(
+                        "$unknown is not in this build's list. It can still be added — a receipt's " +
+                            "currency is read whatever the list holds.",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
+                    )
                     Spacer(Modifier.height(8.dp))
-                    Body("Everything so far is already in the base currency.", paper, color = paper.inkSoft, size = 12.sp)
-                } else {
-                    foreign.forEachIndexed { index, code ->
-                        key(code) {
-                            RateRow(
-                                code = code,
-                                label = model.rateLabel(code),
-                                effectiveDate = model.rateDateLabel(code),
-                                used = inUse.contains(code),
-                                paper = paper,
-                                base = state.trip?.baseCurrency?.code ?: "INR",
-                                open = openCode == code,
-                                onOpen = { openCode = code },
-                                onDone = { openCode = null },
-                                onSet = { text ->
-                                    val accepted = model.setFxRate(code, text)
-                                    if (accepted) openCode = null
-                                    accepted
-                                },
-                                onClear = {
-                                    model.clearFxRate(code)
-                                    openCode = null
-                                },
-                            )
-                        }
-                        if (index < foreign.lastIndex) Rule(paper, color = paper.edge)
+                    OutlineAction("Add $unknown", paper, { model.trackCurrency(unknown); query = ""; addOpen = false }, corner = Bone.RadiusFull)
+                }
+                if (matches.isEmpty() && unknown == null && query.isNotBlank()) {
+                    Body(
+                        "Nothing matches “$query”. Type a three-letter code to add it anyway.",
+                        paper,
+                        color = paper.inkFaint,
+                        size = 12.sp,
+                        lineHeight = 17.sp,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+
+            // ── the list, with its rates ──────────────────────────────────────────
+            Rule(paper, color = paper.edge)
+            var openCode by remember { mutableStateOf<String?>(null) }
+            if (listed.isEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Body(
+                    "Everything so far is already in $base. Add a currency above to keep its rate before you travel.",
+                    paper,
+                    color = paper.inkSoft,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
+                )
+            } else {
+                listed.forEachIndexed { index, code ->
+                    key(code) {
+                        RateRow(
+                            code = code,
+                            label = model.rateLabel(code),
+                            effectiveDate = model.rateDateLabel(code),
+                            used = inUse.contains(code),
+                            paper = paper,
+                            base = base,
+                            open = openCode == code,
+                            onOpen = { openCode = code },
+                            onDone = { openCode = null },
+                            onSet = { text ->
+                                val accepted = model.setFxRate(code, text)
+                                if (accepted) openCode = null
+                                accepted
+                            },
+                            onClear = {
+                                model.clearFxRate(code)
+                                openCode = null
+                            },
+                            onRemove = { model.untrackCurrency(code) },
+                        )
                     }
+                    if (index < listed.lastIndex) Rule(paper, color = paper.edge)
                 }
             }
 
             if (state.rateError != null) {
-                Spacer(Modifier.height(8.dp))
-                Body(state.rateError, paper, color = paper.inkMid, size = 12.sp)
+                Spacer(Modifier.height(10.dp))
+                Body(
+                    state.rateError!!,
+                    paper,
+                    color = if (state.rateError!!.startsWith("Rates could not") || state.rateError!!.contains("No published"))
+                        paper.blue else paper.inkMid,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
+                )
+                if (state.rateError!!.startsWith("Rates could not") && state.canFetchRates) {
+                    Spacer(Modifier.height(6.dp))
+                    QuietAction("Try again", paper, { model.refreshRates() }, color = paper.blue)
+                }
             }
+            Spacer(Modifier.height(4.dp))
+            Body(
+                if (state.canFetchRates) {
+                    "Rates come from frankfurter.dev — reference rates from central banks, a few times a day. " +
+                        "Only the pairs above are asked for, and only when you press Update. A saved rate keeps working offline."
+                } else {
+                    "This build cannot reach the network, so rates are entered by hand. A saved rate keeps working offline."
+                },
+                paper,
+                color = paper.inkFaint,
+                size = 11.sp,
+                lineHeight = 16.sp,
+            )
         }
 
         PreferencesGroup("Local Data", "Private on device", paper) {
@@ -1714,9 +1846,13 @@ private fun PrefPaper(
     theme: Settings.Theme,
     onChoose: (Settings.Theme) -> Unit,
 ) {
+    // Named for what they do, not for the metaphor. "Paper" and "Night" were lovely and
+    // asked somebody to learn the book's vocabulary to change a setting; Light and Dark
+    // are the two words every phone already uses, and System is what it is. The
+    // metaphor survives in the note underneath, where there is room for it.
     val options = listOf(
-        Settings.Theme.LIGHT to "Paper",
-        Settings.Theme.DARK to "Night",
+        Settings.Theme.LIGHT to "Light",
+        Settings.Theme.DARK to "Dark",
         Settings.Theme.SYSTEM to "System",
     )
     val note = when (theme) {
@@ -1760,6 +1896,7 @@ private fun RateRow(
     onDone: () -> Unit,
     onSet: (String) -> Boolean,
     onClear: () -> Unit,
+    onRemove: () -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
     var refused by remember { mutableStateOf(false) }
@@ -1790,6 +1927,11 @@ private fun RateRow(
             if (label != null) {
                 QuietAction("Clear", paper, onClear, color = paper.inkFaint)
             }
+            // Removing a currency from the list is not the same as clearing its rate:
+            // one forgets a figure, the other stops asking for it. Two verbs, adjacent,
+            // and neither is hidden behind the other.
+            Spacer(Modifier.width(12.dp))
+            QuietAction("Remove", paper, onRemove, color = paper.inkFaint)
         }
         Spacer(Modifier.height(8.dp))
         if (!open) {

@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: python3 tools/source_check.py
+      - run: python3 tools/imports.py --verbose
       - run: ./tools/bootstrap-toolchain.sh
       - run: bash tools/kotlin-syntax-check.sh
       - run: ./tools/adversarial-check.sh
@@ -79,9 +80,16 @@ jobs:
         run: |
           set -o pipefail
           [ -f "$RUNNER_TEMP/build.log" ] || exit 0
-          summary=$(sed 's|file:///home/runner/work/ariadne/ariadne/||' "$RUNNER_TEMP/build.log" \
-            | grep -E "^e: |FAILED|AssertionError|expected:|Expected|Caused by:|What went wrong|> Task .*FAILED|demo-check|a11y-check" \
-            | head -40 | paste -sd '\n' -)
+          # One summariser, shared with the release job, so the two cannot drift apart.
+          # The old inline grep kept "* What went wrong:" and dropped the indented reason
+          # under it, which is the line that names the failing task.
+          summary=$(python3 - "$RUNNER_TEMP/build.log" <<'PY_SUMMARY'
+          import sys
+          sys.path.insert(0, "tools")
+          from ci_failure_summary import summary
+          print(summary(open(sys.argv[1], errors="replace").read()))
+          PY_SUMMARY
+          )
           if [ -z "$summary" ]; then
             summary=$(tail -n 25 "$RUNNER_TEMP/build.log")
           fi
@@ -113,10 +121,21 @@ jobs:
       - name: Build and inspect the release variant without production secrets
         run: |
           set -o pipefail
-          bash tools/release-smoke.sh 2>&1 | tee release-smoke.log
+          bash tools/release-smoke.sh > release-smoke.log 2>&1 || status=$?
+          # Print the log before failing, so a job whose full log cannot be downloaded
+          # (results-receiver 500s are common) still shows the actual compiler line.
+          tail -c 60000 release-smoke.log
+          exit ${status:-0}
       - name: Release compilation diagnostics
         if: failure()
         run: python3 tools/ci_failure_summary.py release-smoke.log
+      - name: Preserve the release log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-smoke-${{ github.sha }}
+          path: release-smoke.log
+          if-no-files-found: warn
 
   android-migration:
     name: Android database upgrade (API ${{ matrix.api }})

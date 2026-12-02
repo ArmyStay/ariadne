@@ -116,6 +116,9 @@ public class AppModel(
      * does not work, however well it is written.
      */
     public var fxRates: List<com.ariadne.model.Rate> = emptyList()
+
+    /** Currencies added by hand to the rate list; see [trackedRateCodes]. */
+    private var rateTracked: List<String> = emptyList()
         private set
 
     private var settings = Settings()
@@ -163,7 +166,11 @@ public class AppModel(
             return
         }
         val base = trip.baseCurrency
-        val quotes = (currenciesInUse() + settings.homeCurrency.code)
+        // Everything the trip might need a rate for, not just what it has already spent
+        // in: a rate saved before the trip reaches the country is the difference between
+        // the first receipt being counted and being held for a pair that does not exist.
+        // One request covers the whole list.
+        val quotes = (currenciesInUse() + settings.homeCurrency.code + trackedRateCodes())
             .distinct()
             .mapNotNull { CurrencyCode.parseOrNull(it) }
             .filter { it != base }
@@ -175,7 +182,7 @@ public class AppModel(
         // Set this before launching: two taps in the same frame must not enqueue
         // two identical outbound requests.
         fetchingRates = true
-        _state.value = _state.value.copy(rateError = "Fetching rates…")
+        _state.value = _state.value.copy(rateError = "Fetching rates…", fetchingRates = true)
         scope.launch {
             try {
                 val body = runCatching { source.get(url) }.getOrNull()
@@ -194,12 +201,24 @@ public class AppModel(
                     _state.value = _state.value.copy(rateError = "Rates could not be saved.")
                     return@launch
                 }
-                _state.value = _state.value.copy(rateError = "Rates updated.")
+                // Name what came back, and separately name what did not: "Rates updated"
+                // over a request where three pairs were silently dropped is the sentence
+                // that had people pressing the button again and again.
+                val priced = parsed.rates.map { it.quote.code }.toSet()
+                val unpriced = quotes.filter { it.code !in priced }.map { it.code }
+                _state.value = _state.value.copy(
+                    rateError = if (unpriced.isEmpty()) {
+                        "Rates updated · ${parsed.rates.size} ${if (parsed.rates.size == 1) "pair" else "pairs"} on ${parsed.day.iso}"
+                    } else {
+                        "Updated ${parsed.rates.size} of ${quotes.size}. No published rate for ${unpriced.joinToString(", ")}."
+                    },
+                )
                 _state.value.today?.let { refreshDay(it) }
                 loadTripDays(trip)
                 loadSpendingRecords()
             } finally {
                 fetchingRates = false
+                _state.value = _state.value.copy(fetchingRates = false)
             }
         }
     }
@@ -505,6 +524,19 @@ public class AppModel(
                 )
                 store.insert(capture)
                 if (amount != null) pinRate(capture, capture.amountMinor, currency)
+                var noticed: String? = null
+                if (amount != null && currency != trip.baseCurrency && fx.rateOrNull(currency, trip.baseCurrency, day) == null) {
+                    // Before the refresh that fills Home and Stats: a rate fetched after
+                    // those reads would leave this expense out of the figures it was
+                    // just added to, for the rest of the session.
+                    val fetched = ensureRate(currency, day)
+                    if (fetched) {
+                        pinRate(capture, capture.amountMinor, currency)
+                    } else {
+                        noticed = "No saved rate for ${currency.code}, so this is not in the trip total yet. " +
+                            "Set one in Settings, or fetch again when you are online."
+                    }
+                }
                 index.rebuild(store.confirmedForTrip(trip.id))
                 refreshDay(day)
                 loadTripDays(trip)
@@ -515,6 +547,7 @@ public class AppModel(
                 say(
                     when {
                         held -> "Saved for review; not included in totals. Open the expense to resolve it."
+                        noticed != null -> "Saved. $noticed"
                         amount == null -> "Kept without an amount. Add the figure at Close Day."
                         else -> "Manual expense saved."
                     },
@@ -1485,6 +1518,50 @@ public class AppModel(
     }
 
     /** Every foreign currency this trip's captures actually used. */
+    /**
+     * The currencies this trip has asked the app to keep a rate for.
+     *
+     * Session state, not a table: it is the list behind the settings list, and its job
+     * is to let somebody add a currency before there is a receipt in it. Two currencies
+     * that matter are always included whether or not they were added — the home
+     * currency, because every page quotes a home estimate, and the trip's base, because
+     * it is what everything else is converted into.
+     */
+    public fun trackedRateCodes(): List<String> =
+        (rateTracked + _state.value.homeCurrency + (_state.value.trip?.baseCurrency?.code ?: ""))
+            .filter { it.length == 3 }
+            .distinct()
+
+    /**
+     * Add a currency to the rate list.
+     *
+     * Accepts any three letters rather than only the catalogue's: the catalogue is what
+     * the *picker* offers, and a traveller holding a receipt in a currency it does not
+     * name should still be able to ask for a rate for it. If the pair can be priced, a
+     * receipt in that currency starts counting the moment it is typed.
+     */
+    public fun trackCurrency(code: String) {
+        val parsed = CurrencyCode.parseOrNull(code.trim().uppercase()) ?: return
+        val base = _state.value.trip?.baseCurrency
+        if (parsed == base) {
+            _state.value = _state.value.copy(rateError = "${parsed.code} is this trip's own currency; every total is already in it.")
+            return
+        }
+        if (parsed.code in rateTracked) {
+            _state.value = _state.value.copy(rateError = "${parsed.code} is already on the list.")
+            return
+        }
+        rateTracked = rateTracked + parsed.code
+        _state.value = _state.value.copy(rateError = null)
+        refreshRates()
+    }
+
+    /** Take a currency off the rate list. A saved rate is kept; this is the list, not the table. */
+    public fun untrackCurrency(code: String) {
+        val normalized = code.trim().uppercase()
+        rateTracked = rateTracked - normalized
+    }
+
     public fun currenciesInUse(): List<String> {
         val base = _state.value.trip?.baseCurrency?.code ?: return emptyList()
         return (_state.value.dayCapturesAll.values.flatten() + _state.value.dayCaptures)
@@ -1725,6 +1802,47 @@ public class AppModel(
      * when the rate table moves. No rate available is recorded as such: the amount
      * stays, and the total names it as unconverted instead of quietly pretending.
      */
+    /**
+     * Fill in the one rate a foreign expense is missing.
+     *
+     * The trip's headline figure is in the trip's base currency, so an expense in
+     * another currency only lands in it when a rate for that pair exists. Until now the
+     * rate had to exist *before* the expense was typed: the manual form saved the row,
+     * the conversion silently returned "not applied", and a $5 coffee was missing from
+     * the total and from Stats with nothing on either page to say why. So: if the
+     * person typed an amount in a currency with no saved rate, fetch the pair while they
+     * wait, and only then let the save continue.
+     *
+     * Deliberately narrow.
+     *
+     *   - **Nothing is guessed.** A provider that fails, or answers without this pair,
+     *     leaves no rate behind and the expense is still saved — un-converted, and
+     *     named as un-converted by the pages that count it.
+     *   - **The row is written before the request.** A save is a promise; the network is
+     *     not. If the fetch fails the person has their expense and loses nothing.
+     *   - **Only the pair asked for.** Not "refresh all rates": one expense should not
+     *     rewrite the rate table for a trip.
+     *   - **No provider, no request.** The desktop and browser builds have no rate
+     *     source, and on those this returns immediately.
+     */
+    private suspend fun ensureRate(from: CurrencyCode, day: LocalDay): Boolean {
+        val trip = _state.value.trip ?: return false
+        val source = rateSource ?: return false
+        val base = trip.baseCurrency
+        if (from == base) return false
+        if (fx.rateOrNull(from, base, day) != null) return false
+        val url = com.ariadne.fx.Frankfurter.url(base, listOf(from)) ?: return false
+        return runCatching {
+            val body = source.get(url)
+            val parsed = com.ariadne.fx.Frankfurter.parse(body, base) ?: return@runCatching false
+            if (parsed.rates.isEmpty()) return@runCatching false
+            parsed.rates.forEach { store.upsertRate(it) }
+            fxRates = store.allRates()
+            fx = FxTable(fxRates)
+            true
+        }.onFailure(::report).getOrDefault(false)
+    }
+
     private suspend fun pinRate(capture: Capture, amountMinor: Long?, currency: CurrencyCode) {
         val trip = _state.value.trip ?: return
         if (amountMinor == null || currency == trip.baseCurrency) {
@@ -1748,6 +1866,11 @@ public class AppModel(
         val currency = _state.value.amountInputCurrency ?: capture.currency ?: _state.value.trip?.baseCurrency ?: CurrencyCode.of("INR")
         val parsed = if (noAmount) null else Money.parseOrNull(_state.value.amountInput, currency)
         scope.launch {
+            // The same rule as the manual form: a figure in a currency with no rate is
+            // fetched before the totals are recomputed, not after. This is the path the
+            // receipt in hand goes through, so it is the one that made "I typed $5 and
+            // Home still says ₹0" happen most often.
+            if (!noAmount && parsed != null) ensureRate(currency, capture.localDate)
             if (!outbox.editCapture(capture.id, confirm = true, noAmount = noAmount) {
                 store.updateDetails(
                     id = capture.id,
@@ -1761,6 +1884,7 @@ public class AppModel(
             }) return@launch
             val day = capture.localDate
             refreshDay(day)
+            _state.value.trip?.let { trip -> runCatching { loadTripDays(trip) } }
             if (store.findById(capture.id)?.integrityIssues?.isNotEmpty() == true) {
                 say("Saved for review, not counted. Check the flag on this expense.")
                 return@launch

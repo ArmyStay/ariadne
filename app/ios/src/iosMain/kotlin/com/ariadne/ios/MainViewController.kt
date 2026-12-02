@@ -82,7 +82,7 @@ private class IosServices(private val media: IosMediaBridge) : PlatformServices 
 
 
     override val rateDisclosure: String =
-        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.app. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
+        "Only when you choose Fetch exchange rates now, Ariadne requests rates from frankfurter.dev. The provider receives currency pairs and your IP address; the pairs can reveal currencies used on your trip. Saved rates remain available offline."
 
     override fun rateSource(): com.ariadne.fx.RateSource? =
         IosRateSource(media).takeIf { media.fetchRates != null }

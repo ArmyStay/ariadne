@@ -87,21 +87,30 @@ What is on, and why:
 | `org.gradle.parallel` | `true` | 12 modules, 4 targets: the graph is wide |
 | `org.gradle.caching` | `true` | local build cache; CI can be pointed at a remote one with one flag |
 | `org.gradle.jvmargs` | `-Xmx3g -XX:MaxMetaspaceSize=1g` | Compose + K2 needs the heap; 3 GB is the smallest that has not OOM'd with all four targets configured |
-| `org.gradle.configuration-cache` | `true` (was `false`) | see below |
+| `org.gradle.configuration-cache` | `false` | turned on, broke every Gradle job, turned back off |
 | `android.nonTransitiveRClass` | `true` | smaller `R` classes, faster incremental Android compiles |
 | `kotlin.native.ignoreDisabledTargets` | `true` | a Linux host must not fail on `iosArm64` |
 
-**Configuration cache.** It was switched off. Nothing in this build reads the
-environment during *execution* — which is the only thing the cache forbids — so the
-configuration phase (seconds warm, tens of seconds cold) is now skipped on every
-invocation after the first.
+**Configuration cache: off, because it was tried and it broke the build.** It was turned
+on in `74c5f19` on the argument that nothing here reads the environment during
+*execution*, which is the only thing the cache forbids. That argument was correct and
+irrelevant: the cache also refuses values it cannot serialise, and the Compose Gradle
+plugin's hot-reload runtime builds its runtime configuration lazily during configuration
+(`ComposeHotReloadRuntime.getComposeHotReloadRuntimeConfiguration`). Gradle recorded that
+as a problem, and the parallel configuration cache turned the problem into a failure.
 
-There is one real caveat and it is handled, not hidden: Gradle records an environment
-variable read during configuration as an input, but a build configured *without*
-`ARIADNE_KEYSTORE_PATH` and then run *with* it may reuse the cached configuration. The
-release job therefore passes `--no-configuration-cache` explicitly (`.github/workflows/
-release.yml`), so signing can never come from a cached configuration. The same rule
-applies to anyone signing locally with the environment rather than `keystore.properties`.
+The failure mode is worth remembering, because it is not the one people expect: `shared
+tests`, the APK build and the release build all failed *while configuring*, in seconds,
+before any test or compilation ran — and the log line that explains it is a stack trace
+into Gradle internals, not a Kotlin error. `main` was red from that merge onward.
+
+Turning it back on is a real option and needs real evidence: a Compose version whose
+plugin is configuration-cache safe (or a build without the hot-reload runtime), and a
+full four-target run with `--configuration-cache-problems=fail`. Until then the setting
+stays `false`, and the release workflow keeps passing `--no-configuration-cache`
+explicitly (`.github/workflows/release.yml`) so signing cannot come from a stale cached
+configuration — the one caveat that was real when the cache was on, and still true of any
+future attempt.
 
 **Kotlin compiler daemon, not a new JVM per module.**
 `kotlin.compiler.execution.strategy=daemon` is the default; it is stated here because CI

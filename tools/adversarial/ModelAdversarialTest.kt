@@ -215,9 +215,18 @@ class ModelAdversarialTest {
             rig.model.refreshRates()
             rig.model.refreshRates()
             assertEquals(1, networkCalls)
-            assertTrue(requestedUrl.contains("to=THB,USD")) // used currency plus the selected home currency
-            response.complete("""{"date":"2026-11-28","rates":{"THB":0.25,"USD":0.9}}""")
-            assertEquals("Rates updated.", rig.model.state.value.rateError)
+            // One request carries every pair: the currencies the trip has used, the
+            // selected home currency, and nothing else guessed.
+            assertTrue(requestedUrl.contains("quotes=THB,USD"), requestedUrl)
+            assertTrue(requestedUrl.startsWith("https://api.frankfurter.dev/v2/rates?base="), requestedUrl)
+            response.complete(
+                """
+                [{"date":"2026-11-28","base":"INR","quote":"THB","rate":0.25},
+                 {"date":"2026-11-28","base":"INR","quote":"USD","rate":0.9}]
+                """.trimIndent(),
+            )
+            val done = rig.model.state.value.rateError.orEmpty()
+            assertTrue(done.startsWith("Rates updated"), done)
             assertEquals(1, networkCalls)
         } finally { rig.close() }
     }

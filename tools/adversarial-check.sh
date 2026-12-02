@@ -3,6 +3,9 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 python3 "$ROOT/tools/source_check.py"
+# Import resolution: a stale or missing import is the one compile error a parser
+# cannot see, and it is the one that keeps reaching CI.
+python3 "$ROOT/tools/imports.py"
 python3 "$ROOT/tools/source_check_test.py"
 python3 "$ROOT/tools/android_build_config_test.py"
 T="${ARIADNE_TOOLS:-$HOME/.cache/tools}"
