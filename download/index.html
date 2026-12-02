@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ariadne — get the app</title>
+<meta name="description" content="Ariadne: a trip's spending, remembered as photographs. Install the Android build, or open the browser demo.">
+<meta name="theme-color" content="#F8FAFC">
+<link rel="icon" href="ariadne-icon.png">
+<style>
+  :root {
+    --paper: #F8FAFC;
+    --raised: #FFFFFF;
+    --sunk: #F1F4F7;
+    --edge: #E2E8F0;
+    --ink: #1F1F20;
+    --ink-mid: #334155;
+    --ink-soft: #475569;
+    --ink-faint: #5F6B7A;
+    --blue: #1C3155;
+    --blue-press: #13243E;
+    --blue-wash: #E9EEF6;
+    --blue-edge: #B9C7DC;
+    --paper-trip: #F5F2E7;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    padding: 28px 20px 64px;
+  }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 18px;
+  }
+  .mark { width: 72px; height: 72px; display: block; margin-bottom: 22px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400; font-size: 38px; line-height: 1.15;
+    letter-spacing: -.01em; margin: 0 0 12px;
+  }
+  .lede { font-family: Georgia, serif; font-size: 18px; color: var(--ink-mid); margin: 0 0 30px; }
+  hr { border: 0; border-top: 1px solid var(--edge); margin: 30px 0; }
+  .card {
+    background: var(--raised); border: 1px solid var(--edge);
+    border-radius: 14px; padding: 22px; margin: 0 0 18px;
+  }
+  .card.is-here { border-color: var(--blue-edge); box-shadow: 0 1px 0 var(--blue-wash); }
+  .card-paper { background: var(--paper-trip); border-color: #E6E0CE; }
+  h2 {
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600; margin: 0 0 10px;
+  }
+  p { margin: 0 0 12px; color: var(--ink-soft); }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--ink); font-weight: 600; }
+  .button {
+    display: inline-block; width: 100%; text-align: center;
+    background: var(--blue); color: #fff; text-decoration: none;
+    font-weight: 600; font-size: 16px;
+    padding: 15px 20px; border-radius: 10px; margin: 4px 0 12px;
+    transition: background .15s ease;
+  }
+  .button:hover { background: var(--blue-press); }
+  .button:focus-visible { outline: 3px solid var(--blue-edge); outline-offset: 2px; }
+  .button.quiet {
+    background: transparent; color: var(--blue);
+    border: 1px solid var(--blue-edge); font-weight: 500;
+  }
+  .button.quiet:hover { background: var(--blue-wash); }
+  .meta { font-size: 13px; color: var(--ink-faint); }
+  ol { margin: 10px 0 0; padding-left: 20px; color: var(--ink-soft); }
+  ol li { margin: 0 0 7px; }
+  .note {
+    font-size: 13px; color: var(--ink-faint);
+    background: var(--sunk); border-radius: 10px; padding: 14px 16px; margin: 0 0 18px;
+  }
+  footer { font-size: 13px; color: var(--ink-faint); margin-top: 34px; }
+  footer a, .meta a, p a { color: var(--blue); }
+  a { text-underline-offset: 2px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+  @media (min-width: 560px) { h1 { font-size: 44px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img class="mark" src="ariadne-icon.png" width="72" height="72" alt="Ariadne">
+  <p class="eyebrow">Get the app</p>
+  <h1>A trip's spending,<br>remembered as photographs.</h1>
+  <p class="lede">One shutter press in the shop, the figures settled at the end of the day.
+  No account, no server.</p>
+
+  <section class="card" id="android" aria-labelledby="android-title">
+    <h2 id="android-title">Android · install the app</h2>
+    <a class="button" id="apk"
+       href="https://github.com/ArmyStay/ariadne/releases/latest/download/ariadne.apk"
+       rel="noopener">Download Ariadne <span class="meta" style="color:#C9D6EA">(~120 MB)</span></a>
+    <p class="meta">Android 10 or newer. It is sideloaded, so Android will ask you to allow installs
+    from this browser the first time. The build is signed with a debug key — fine for trying it,
+    not a store release.</p>
+    <ol>
+      <li>Tap <strong>Download</strong>. The file arrives as <strong>ariadne.apk</strong>.</li>
+      <li>Open it from the download notification, or from <strong>Files → Downloads</strong>.</li>
+      <li>If asked, allow <strong>Install unknown apps</strong> for Chrome, then tap <strong>Install</strong>.</li>
+      <li>Open Ariadne and take the daily trip. Camera, library, voice and glasses live in this build.</li>
+    </ol>
+  </section>
+
+  <section class="card" id="ios" aria-labelledby="ios-title" hidden>
+    <h2 id="ios-title">iPhone · an APK cannot install here</h2>
+    <p>iOS builds are made from source in Xcode — there is no file to tap. Use the browser demo on
+    this phone instead; it runs the same shared UI, without the camera, voice or glasses.</p>
+  </section>
+
+  <section class="card card-paper" id="web" aria-labelledby="web-title">
+    <h2 id="web-title">Any browser · no install at all</h2>
+    <p>The same app, in a tab. It keeps trips in this browser and needs no account.</p>
+    <a class="button quiet"
+       href="https://armystay.github.io/ariadne/?seed=demo">Open the demo</a>
+    <p class="meta">Starts on a trip already under way. The record lives in this tab's storage.</p>
+  </section>
+
+  <p class="note">The download link always points at the newest release asset on GitHub, so this page
+  never goes stale and never hosts the 120 MB file itself. Source, release notes and checksums are in
+  the <a href="https://github.com/ArmyStay/ariadne">repository</a>.</p>
+
+  <hr>
+  <footer>
+    Apache-2.0 · built for the Kotlin Multiplatform Contest ·
+    <a href="https://github.com/ArmyStay/ariadne/releases">all releases</a>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/.test(ua);
+    var android = document.getElementById('android');
+    var ios = document.getElementById('ios');
+    var web = document.getElementById('web');
+    var wrap = document.querySelector('main');
+
+    if (isIOS) {
+      ios.hidden = false;
+      android.hidden = true;
+      wrap.insertBefore(ios, web);
+    } else if (isAndroid) {
+      android.classList.add('is-here');
+    }
+
+    // ?auto=1 downloads without a second tap. It is opt-in because a page that
+    // starts a 120 MB download on load is hostile on a metered connection.
+    var auto = new URLSearchParams(location.search).get('auto') === '1';
+    if (auto && isAndroid && !isIOS) {
+      setTimeout(function () { location.href = document.getElementById('apk').href; }, 350);
+    }
+  })();
+</script>
+</body>
+</html>
