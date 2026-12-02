@@ -47,6 +47,7 @@ import com.ariadne.design.Body
 import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
 import com.ariadne.design.Label
+import com.ariadne.design.NightBackdrop
 import com.ariadne.design.Paper
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
@@ -144,13 +145,24 @@ public fun CaptureOverlay(
     var showGlasses by remember { mutableStateOf(false) }
     var showDays by remember { mutableStateOf(false) }
 
-    val camBg = Color(0xFF0B0E14)
-    val camSurface = Color(0xFF151A23)
-    val camEdge = Color.White.copy(alpha = 0.16f)
-    val camInk = Color(0xFFF3F6FA)
-    val camSoft = Color.White.copy(alpha = 0.70f)
+    // The camera is a page like any other: white paper in the day, dark stock at
+    // night. It used to be pinned to a near-black palette, so switching the theme
+    // changed everything behind it and left the camera itself dark.
+    val camBg = if (paper.isNight) Color(0xFF0B0E14) else paper.bg
+    val camSurface = if (paper.isNight) Color(0xFF151A23) else paper.raised
+    val camEdge = if (paper.isNight) Color.White.copy(alpha = 0.16f) else paper.edge
+    val camInk = if (paper.isNight) Color(0xFFF3F6FA) else paper.ink
+    val camSoft = if (paper.isNight) Color.White.copy(alpha = 0.70f) else paper.inkSoft
 
     BoxWithConstraints(Modifier.fillMaxSize().background(camBg)) {
+        // The same weather as the rest of the book: the drawn scanner wash by
+        // day, the dark folded stock by night. The camera is a page, not a
+        // permanently black room.
+        if (paper.isNight) {
+            NightBackdrop(paper, Modifier.fillMaxSize())
+        } else {
+            ScannerBackdrop(paper, Modifier.fillMaxSize())
+        }
         val across = wide || maxWidth > maxHeight
         val portraitFrameHeight = (maxHeight - 310.dp).coerceIn(220.dp, 560.dp)
 
@@ -770,7 +782,7 @@ private fun ImportPhotoCard(
             Modifier
                 .size(44.dp)
                 .clip(thumbShape)
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(if (paper.isNight) Color.White.copy(alpha = 0.08f) else paper.sunk)
                 .padding(thumbInset),
             contentAlignment = Alignment.Center,
         ) {
@@ -789,7 +801,7 @@ private fun ImportPhotoCard(
 private fun FigureNote(paper: Paper, camSoft: Color, error: String?) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         error?.let {
-            Body(it, paper, color = Color.White, size = 12.sp, lineHeight = 17.sp, align = TextAlign.Center)
+            Body(it, paper, color = paper.ink, size = 12.sp, lineHeight = 17.sp, align = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
         }
         Body(

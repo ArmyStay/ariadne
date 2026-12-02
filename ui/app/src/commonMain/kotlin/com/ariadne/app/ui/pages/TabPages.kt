@@ -212,7 +212,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 // the rail is the day it starts, and it says so.
                 RailFigure(
                     if (model.hasHappened(state.today)) "today" else "starts",
-                    state.today?.humanShort() ?: "—",
+                    state.today?.iso ?: "—",
                     paper,
                     13.sp,
                 )
@@ -241,33 +241,16 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             }
         },
     ) {
-        HomeTopBar(
-            displayName = state.displayName,
-            paper = paper,
-            onOpenTrips = { model.go(Route.Trips) },
-            onOpenSearch = { model.go(Route.Search) },
-        )
-        Spacer(Modifier.height(8.dp))
         HomeHero(
-            title = trip?.displayTitle()
-                ?: if (state.trips.isEmpty()) "Somewhere New" else "Choose a Trip",
-            subtitle = trip?.let {
-                val totalDays = dayRange(it.startDate, it.endDate).size
-                val dayNum = state.today?.let { today ->
-                    if (today >= it.startDate && today <= it.endDate) {
-                        it.startDate.daysUntil(today) + 1
-                    } else null
-                }
-                if (dayNum != null) "${formatHumanRange(it.startDate, it.endDate)} · Day $dayNum of $totalDays"
-                else "${formatHumanRange(it.startDate, it.endDate)} · $totalDays days"
-            } ?: "Plan · Track · Spend",
+            title = trip?.name?.lowercase()
+                ?: if (state.trips.isEmpty()) "somewhere new" else "choose a trip",
             paper = paper,
             wide = wide,
             compact = trip != null,
         )
 
         if (trip == null) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(28.dp))
             Body(
                 if (state.trips.isEmpty()) {
                     "A journey, from its first day to its last. Photographs now; figures at nightfall."
@@ -275,15 +258,16 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                     "Every trip on this device is closed. Open one from the register, or begin another."
                 },
                 paper,
+                serif = true,
                 color = paper.inkSoft,
-                size = 15.sp,
-                lineHeight = 23.sp,
+                size = 18.sp,
+                lineHeight = 27.sp,
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(30.dp))
             Action("Create a trip", paper, { model.startEmptyTrip() }, accent = true)
             Spacer(Modifier.height(12.dp))
             if (state.trips.isEmpty()) {
-                OutlineAction("Open the trip register", paper, { model.go(Route.Trips) })
+                QuietAction("Open the trip register", paper, { model.go(Route.Trips) }, color = paper.inkSoft)
             }
             return@TabPage
         }
@@ -291,16 +275,17 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
         // A finished trip is read, not photographed. Home says so and offers the
         // two real places: its card, and the register where another trip begins.
         if (closedTrip != null) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(26.dp))
             Body(
                 "This trip is closed. Nothing new can be filed against it; the record " +
                     "and the card stay exactly as they were.",
                 paper,
+                serif = true,
                 color = paper.inkSoft,
-                size = 15.sp,
-                lineHeight = 23.sp,
+                size = 18.sp,
+                lineHeight = 27.sp,
             )
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(28.dp))
             Action("See the card", paper, { model.go(Route.TripCard(closedTrip.id)) }, accent = true)
             Spacer(Modifier.height(12.dp))
             OutlineAction("The register", paper, { model.go(Route.Trips) })
@@ -313,34 +298,16 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 today > trip.endDate -> dayRange(trip.startDate, trip.endDate).size
                 else -> trip.startDate.daysUntil(today) + 1
             }
-        }?.coerceAtLeast(1) ?: 1
-        val dailyPaceMinor = state.tripTotalMinor / elapsedDays
-        val budgetMinor = trip.budgetMinor
-        val budgetFraction = if (budgetMinor != null && budgetMinor > 0L) {
-            (state.tripTotalMinor.toFloat() / budgetMinor.toFloat()).coerceIn(0f, 1f)
-        } else null
-        val budgetLine = if (budgetMinor != null && budgetMinor > 0L) {
-            val remaining = budgetMinor - state.tripTotalMinor
-            val totalFmt = Money.ofMinor(budgetMinor).formatWithSymbol(trip.baseCurrency)
-            if (remaining >= 0L) {
-                "of $totalFmt budget · ${Money.ofMinor(remaining).formatWithSymbol(trip.baseCurrency)} left"
-            } else {
-                "of $totalFmt budget · ${Money.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency)} over"
-            }
-        } else null
-
+        } ?: 0
+        val dailyAverage = if (elapsedDays > 0) {
+            "Avg. ${Money.ofMinor(state.tripTotalMinor / elapsedDays).formatWithSymbol(trip.baseCurrency)} / day"
+        } else {
+            "Average per day: —"
+        }
         HomeBalancePanel(
-            amount = Money.ofMinor(state.tripTotalMinor).formatWithSymbol(trip.baseCurrency),
-            todayAmount = Money.ofMinor(state.dayTotalMinor)
-                .formatWithSymbol(CurrencyCode.of(state.dayCurrency)),
-            dailyPace = "${Money.ofMinor(dailyPaceMinor).formatWithSymbol(trip.baseCurrency)} / day",
-            budgetFraction = budgetFraction,
-            budgetLine = budgetLine,
-            status = when {
-                !model.hasHappened(state.today) -> "Trip not started yet"
-                state.stack.isEmpty() -> "Today settled"
-                else -> "${state.stack.size} waiting to review"
-            },
+            amount = Money.ofMinor(state.tripTotalMinor)
+                .formatWithSymbol(trip.baseCurrency),
+            status = dailyAverage,
             homeAmount = if (trip.baseCurrency == CurrencyCode.of(state.homeCurrency)) null else if (state.tripHomeTotalMinor == 0L && state.tripHomeUnconvertedCount > 0) {
                 "No home estimate yet"
             } else {
@@ -352,31 +319,42 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             onCloseDay = { model.openCloseDay(state.today) },
         )
         Spacer(Modifier.height(14.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HomeQuickActionCard(
-                title = "Add manually",
-                subtitle = "Amount & note",
-                glyph = Glyph.Edit,
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                HomeManualEntry(paper) { model.go(Route.ManualEntry) }
+            }
+            Spacer(Modifier.width(10.dp))
+            MicDisc(
                 paper = paper,
-                modifier = Modifier.weight(1f),
-                onClick = { model.go(Route.ManualEntry) },
-            )
-            HomeQuickActionCard(
-                title = "Voice note",
-                subtitle = "Speak expense",
-                glyph = Glyph.Mic,
+                listening = false,
+                description = "Add an expense by voice",
+                extent = 52.dp,
+            ) { model.openManualEntryWithVoice() }
+        }
+        Spacer(Modifier.height(18.dp))
+        HomeTripHeading(
+            start = trip.startDate,
+            end = trip.endDate,
+            paper = paper,
+        )
+        Spacer(Modifier.height(8.dp))
+
+        // The shelf, first: everything else on this page is about the trip you are
+        // in, and this is the way out of it.
+        Reveal(0) {
+            HomeShortcut(
+                glyph = Glyph.Trip,
+                title = "Trips",
+                detail = if (state.trips.size <= 1) "the register" else "${state.trips.size} in the register",
                 paper = paper,
-                modifier = Modifier.weight(1f),
-                onClick = { model.openManualEntryWithVoice() },
+                onClick = { model.go(Route.Trips) },
             )
         }
-        Spacer(Modifier.height(20.dp))
+        Rule(paper, color = paper.edge.copy(alpha = 0.7f))
 
-        Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
+        // The index settles in, one row behind the next. Each row is a Reveal, so
+        // the page arrives as a composed set rather than as a block that appears.
+        Reveal(1) {
             HomeShortcut(
                 glyph = Glyph.Date,
                 title = "Timeline",
@@ -384,38 +362,40 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 paper = paper,
                 onClick = { model.go(Route.Days) },
             )
-            Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        }
+        Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        Reveal(2) {
             HomeShortcut(
                 glyph = Glyph.Record,
-                title = "Today's record",
+                title = "The record",
                 detail = "${state.dayCaptures.size} kept today",
                 paper = paper,
                 onClick = { model.go(Route.Record(state.today)) },
             )
-            Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        }
+        Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        Reveal(3) {
             HomeShortcut(
-                glyph = Glyph.Trip,
-                title = "Your trips",
-                detail = if (state.trips.size <= 1) "1 trip on device" else "${state.trips.size} trips on device",
+                glyph = Glyph.Search,
+                title = "Search what you kept",
+                detail = "by shop, price, day",
                 paper = paper,
-                onClick = { model.go(Route.Trips) },
+                onClick = { model.go(Route.Search) },
             )
         }
-        Spacer(Modifier.height(22.dp))
-        MarkHead("Recent entries", paper, trailing = "across this trip", topGap = 4.dp)
+        Spacer(Modifier.height(24.dp))
+        SectionHead("III", "recent records", paper, trailing = "across this trip")
         val recent = state.dayCapturesAll.values.flatten()
             .sortedByDescending { it.createdAt }
             .take(4)
         if (recent.isEmpty()) {
-            Leaf(paper = paper, inset = 16.dp, radius = Bone.RadiusMedium) {
-                Body(
-                    "No expenses recorded yet. Tap the shutter below to photograph a receipt, or add an expense manually above.",
-                    paper,
-                    color = paper.inkSoft,
-                    size = 13.sp,
-                    lineHeight = 19.sp,
-                )
-            }
+            Body(
+                "Photographs and manual expenses will appear here as you keep them.",
+                paper,
+                color = paper.inkFaint,
+                size = 12.sp,
+                lineHeight = 18.sp,
+            )
         } else {
             recent.forEach { capture ->
                 Row(
@@ -423,7 +403,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                         .fillMaxWidth()
                         .tap("Open this photograph") { model.openDetail(capture.id) }
                         .semantics {
-                            contentDescription = "Open ${model.titleOf(capture)}, ${capture.localDate.humanShort()}"
+                            contentDescription = "Open ${model.titleOf(capture)}, ${capture.localDate.iso}"
                         }
                         .padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -444,7 +424,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                     Column(Modifier.weight(1f)) {
                         Title(model.titleOf(capture), paper, size = 15.sp)
                         Spacer(Modifier.height(3.dp))
-                        Label(capture.localDate.humanShort(), paper, color = paper.inkFaint, size = 9.sp)
+                        Label(capture.localDate.iso, paper, color = paper.inkFaint, size = 9.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                     Numeral(
@@ -470,6 +450,325 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             lineHeight = 19.sp,
         )
         Spacer(Modifier.height(96.dp))
+    }
+}
+
+@Composable
+private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolean) {
+    val heroHeight = when {
+        compact && wide -> 218.dp
+        compact -> 190.dp
+        wide -> 218.dp
+        else -> 190.dp
+    }
+    val titleSize = when {
+        title.length > 18 -> if (wide) 48.sp else 38.sp
+        title.length > 12 -> if (wide) 56.sp else 46.sp
+        else -> if (wide) 72.sp else 62.sp
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val bleed = 12.dp.roundToPx()
+                val expandedWidth = constraints.maxWidth + bleed
+                val placeable = measurable.measure(
+                    constraints.copy(minWidth = expandedWidth, maxWidth = expandedWidth),
+                )
+                layout(constraints.maxWidth, placeable.height) {
+                    placeable.place(0, 0)
+                }
+            }
+            .height(heroHeight)
+            .drawWithContent {
+                val bleed = 12.dp.toPx()
+                clipRect(left = 0f, top = 0f, right = size.width + bleed, bottom = size.height) {
+                    this@drawWithContent.drawContent()
+                }
+            },
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            TravelGlobeArtwork(
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopEnd,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    // Keep the full artwork ratio behind the hero. The
+                    // required-size child is centred by Compose, so this offset
+                    // places its plane and globe limb in the visible band.
+                    .offset(y = 72.dp)
+                    .requiredSize(
+                        width = if (wide) 350.dp else 310.dp,
+                        height = if (wide) 657.dp else 581.dp,
+                    ),
+                opacity = if (paper.isNight) 0.3f else 0.92f,
+            )
+        }
+        Box(Modifier.fillMaxSize()) {
+            // Protect the trip name without veiling the plane.
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(
+                        0f to paper.bg.copy(alpha = 0.99f),
+                        0.45f to paper.bg.copy(alpha = 0.94f),
+                        0.66f to paper.bg.copy(alpha = 0.28f),
+                        0.84f to Color.Transparent,
+                        1f to Color.Transparent,
+                    ),
+                ),
+            )
+            // Let the globe dissolve into the page at the bottom of the hero.
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to paper.bg.copy(alpha = 0.94f),
+                            0.08f to paper.bg.copy(alpha = 0.62f),
+                            0.20f to paper.bg.copy(alpha = 0.14f),
+                            0.30f to Color.Transparent,
+                            0.48f to Color.Transparent,
+                            0.66f to paper.bg.copy(alpha = 0.08f),
+                            0.80f to paper.bg.copy(alpha = 0.30f),
+                            0.92f to paper.bg.copy(alpha = 0.68f),
+                            1f to paper.bg,
+                        ),
+                    ),
+                ),
+            )
+            // The art washes past the scroll rail, then into the page stock.
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(
+                        colorStops = arrayOf(
+                            0f to Color.Transparent,
+                            0.72f to Color.Transparent,
+                            0.84f to paper.bg.copy(alpha = 0.10f),
+                            0.93f to paper.bg.copy(alpha = 0.42f),
+                            1f to paper.bg.copy(alpha = 0.88f),
+                        ),
+                    ),
+                ),
+            )
+        }
+        Column(Modifier.fillMaxSize().padding(top = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label("01", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.6.sp)
+                Spacer(Modifier.width(10.dp))
+                Box(
+                    Modifier
+                        .width(18.dp)
+                        .height(Bone.Hairline)
+                        .background(paper.edgeStrong),
+                )
+                Spacer(Modifier.width(10.dp))
+                Label("Ariadne", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
+            }
+            Spacer(Modifier.height(if (wide) 22.dp else 18.dp))
+            Title(
+                title,
+                paper,
+                size = titleSize,
+                italic = true,
+                lineHeight = titleSize * 0.98f,
+                modifier = Modifier.offset(y = 2.dp),
+            )
+            Spacer(Modifier.height(1.dp))
+            Label(
+                "Plan · Track · Spend",
+                paper,
+                color = paper.inkFaint,
+                size = 10.sp,
+                tracking = 1.5.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeBalancePanel(
+    amount: String,
+    status: String,
+    homeAmount: String?,
+    homeNote: String?,
+    paper: Paper,
+    wide: Boolean,
+    onCloseDay: () -> Unit,
+) {
+    // The panel and the pressed blue are one value, so the two darks on this page
+    // cannot drift apart in a later edit.
+    val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .then(
+                if (wide) {
+                    Modifier
+                } else {
+                    Modifier.layout { measurable, constraints ->
+                        val bleed = 6.dp.roundToPx()
+                        val expandedWidth = constraints.maxWidth + bleed * 2
+                        val placeable = measurable.measure(
+                            constraints.copy(minWidth = expandedWidth, maxWidth = expandedWidth),
+                        )
+                        layout(constraints.maxWidth, placeable.height) {
+                            placeable.place(-bleed, 0)
+                        }
+                    }
+                },
+            )
+            .fillMaxWidth()
+            .shadow(8.dp, shape)
+            .clip(shape)
+            .background(navy),
+    ) {
+        TravelGlobeArtwork(
+            contentScale = ContentScale.Crop,
+            alignment = BiasAlignment(horizontalBias = 1f, verticalBias = 0.42f),
+            modifier = Modifier.matchParentSize(),
+            opacity = 0.18f,
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(7.dp).background(Color.White, CircleShape))
+                Spacer(Modifier.width(9.dp))
+                Body("Spent so far", paper, color = Color.White, size = 13.sp)
+            }
+            Spacer(Modifier.height(1.dp))
+            Title(
+                amount,
+                paper,
+                color = Color.White,
+                size = if (amount.length > 14) 34.sp else if (wide) 46.sp else 40.sp,
+            )
+            if (homeAmount != null) {
+                Spacer(Modifier.height(1.dp))
+                Body(homeAmount, paper, color = Color.White.copy(alpha = 0.76f), size = 10.sp, lineHeight = 14.sp)
+                if (homeNote != null) {
+                    Body(homeNote, paper, color = Color.White.copy(alpha = 0.56f), size = 9.sp, lineHeight = 12.sp)
+                }
+            }
+            Spacer(Modifier.height(3.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Body(status, paper, color = Color.White.copy(alpha = 0.68f), size = 12.sp)
+                Spacer(Modifier.weight(1f))
+                HomeCloseDayAction(paper, onCloseDay)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit) {
+    val outline = Color.White.copy(alpha = 0.72f)
+    val shape = RoundedCornerShape(2.dp)
+    Row(
+        Modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .border(1.dp, outline, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Body("Review today", paper, color = Color.White, size = 12.sp)
+        Spacer(Modifier.width(7.dp))
+        Icon(Glyph.Chevron, paper, color = Color.White, size = 14.dp)
+    }
+}
+
+@Composable
+private fun HomeManualEntry(paper: Paper, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(shape)
+            .background(paper.blueWash)
+            .border(1.dp, paper.blueEdge, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(24.dp).background(paper.blue, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Body("+", paper, color = paper.onBlue, size = 18.sp, lineHeight = 20.sp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Body("Add an expense manually", paper, color = paper.blue, size = 13.sp)
+    }
+}
+
+@Composable
+private fun HomeTripHeading(start: LocalDay, end: LocalDay, paper: Paper) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Label("II", paper, color = paper.inkFaint, size = 9.sp, tracking = 1.4.sp)
+                Spacer(Modifier.width(10.dp))
+                Title("The Trip", paper, size = 19.sp)
+            }
+            Spacer(Modifier.width(10.dp))
+            Label(homeTripDateRange(start, end), paper, color = paper.inkSoft, size = 9.sp)
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(
+            Modifier
+                .padding(start = 22.dp)
+                .width(68.dp)
+                .height(Bone.Hairline)
+                .background(paper.edgeStrong),
+        )
+    }
+}
+
+private fun homeTripDateRange(start: LocalDay, end: LocalDay): String {
+    fun month(day: LocalDay): String = when (day.month) {
+        1 -> "Jan"; 2 -> "Feb"; 3 -> "Mar"; 4 -> "Apr"; 5 -> "May"; 6 -> "Jun"
+        7 -> "Jul"; 8 -> "Aug"; 9 -> "Sep"; 10 -> "Oct"; 11 -> "Nov"; else -> "Dec"
+    }
+
+    val startYear = if (start.year == end.year) "" else " ${start.year}"
+    return "${start.day} ${month(start)}$startYear — ${end.day} ${month(end)} ${end.year}"
+}
+
+@Composable
+private fun HomeShortcut(
+    glyph: Glyph,
+    title: String,
+    detail: String,
+    paper: Paper,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(glyph, paper, size = 19.dp, color = paper.inkFaint)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Title(title, paper, size = 16.sp)
+            Spacer(Modifier.height(2.dp))
+            Label(detail, paper, color = paper.inkFaint, size = 8.sp, tracking = 0.8.sp)
+        }
+        Body("›", paper, color = paper.inkFaint, size = 22.sp)
     }
 }
 
@@ -516,299 +815,6 @@ private fun HomeTopBar(
         ) {
             Icon(Glyph.Search, paper, size = 16.dp, color = paper.inkMid)
         }
-    }
-}
-
-@Composable
-private fun HomeHero(
-    title: String,
-    subtitle: String,
-    paper: Paper,
-    wide: Boolean,
-    compact: Boolean,
-) {
-    val heroHeight = when {
-        compact && wide -> 182.dp
-        compact -> 158.dp
-        wide -> 196.dp
-        else -> 170.dp
-    }
-    val titleSize = when {
-        title.length > 18 -> if (wide) 46.sp else 36.sp
-        title.length > 12 -> if (wide) 54.sp else 42.sp
-        else -> if (wide) 64.sp else 52.sp
-    }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .layout { measurable, constraints ->
-                val bleed = 12.dp.roundToPx()
-                val expandedWidth = constraints.maxWidth + bleed
-                val placeable = measurable.measure(
-                    constraints.copy(minWidth = expandedWidth, maxWidth = expandedWidth),
-                )
-                layout(constraints.maxWidth, placeable.height) {
-                    placeable.place(0, 0)
-                }
-            }
-            .height(heroHeight)
-            .drawWithContent {
-                val bleed = 12.dp.toPx()
-                clipRect(left = 0f, top = 0f, right = size.width + bleed, bottom = size.height) {
-                    this@drawWithContent.drawContent()
-                }
-            },
-    ) {
-        Box(Modifier.fillMaxSize()) {
-            TravelGlobeArtwork(
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.TopEnd,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(y = 58.dp)
-                    .requiredSize(
-                        width = if (wide) 340.dp else 290.dp,
-                        height = if (wide) 638.dp else 544.dp,
-                    ),
-                opacity = if (paper.isNight) 0.24f else 0.78f,
-            )
-        }
-        Box(Modifier.fillMaxSize()) {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        0f to paper.bg.copy(alpha = 0.99f),
-                        0.48f to paper.bg.copy(alpha = 0.94f),
-                        0.70f to paper.bg.copy(alpha = 0.34f),
-                        0.88f to Color.Transparent,
-                        1f to Color.Transparent,
-                    ),
-                ),
-            )
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to paper.bg.copy(alpha = 0.92f),
-                            0.12f to paper.bg.copy(alpha = 0.48f),
-                            0.30f to Color.Transparent,
-                            0.66f to paper.bg.copy(alpha = 0.14f),
-                            0.88f to paper.bg.copy(alpha = 0.68f),
-                            1f to paper.bg,
-                        ),
-                    ),
-                ),
-            )
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        colorStops = arrayOf(
-                            0f to Color.Transparent,
-                            0.74f to Color.Transparent,
-                            0.90f to paper.bg.copy(alpha = 0.42f),
-                            1f to paper.bg.copy(alpha = 0.90f),
-                        ),
-                    ),
-                ),
-            )
-        }
-        Column(
-            Modifier.fillMaxSize().padding(top = 6.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Title(
-                title,
-                paper,
-                size = titleSize,
-                italic = true,
-                lineHeight = titleSize * 1.02f,
-            )
-            Spacer(Modifier.height(6.dp))
-            Body(
-                subtitle,
-                paper,
-                color = paper.inkSoft,
-                size = 13.sp,
-                lineHeight = 18.sp,
-                tnum = true,
-            )
-        }
-    }
-}
-
-@Composable
-private fun HomeBalancePanel(
-    amount: String,
-    todayAmount: String,
-    dailyPace: String,
-    budgetFraction: Float?,
-    budgetLine: String?,
-    status: String,
-    homeAmount: String?,
-    homeNote: String?,
-    paper: Paper,
-    wide: Boolean,
-    onCloseDay: () -> Unit,
-) {
-    val navy = if (paper.isNight) paper.bluePressed else Color(0xFF0F1F39)
-    val panelRadius = Bone.RadiusMedium
-    val panelVerticalInset = 18.dp
-    val shape = RoundedCornerShape(panelRadius)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .shadow(if (paper.isNight) 0.dp else 6.dp, shape)
-            .clip(shape)
-            .background(navy),
-    ) {
-        TravelGlobeArtwork(
-            contentScale = ContentScale.Crop,
-            alignment = BiasAlignment(horizontalBias = 1f, verticalBias = 0.42f),
-            modifier = Modifier.matchParentSize(),
-            opacity = 0.16f,
-        )
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = panelVerticalInset),
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).background(Color.White.copy(alpha = 0.85f), CircleShape))
-                    Spacer(Modifier.width(8.dp))
-                    Label("Spent so far", paper, color = Color.White.copy(alpha = 0.82f))
-                }
-                Body("Today $todayAmount", paper, color = Color.White.copy(alpha = 0.78f), size = 12.sp, tnum = true)
-            }
-            Spacer(Modifier.height(6.dp))
-            Title(
-                amount,
-                paper,
-                color = Color.White,
-                size = if (amount.length > 14) 34.sp else if (wide) 46.sp else 40.sp,
-                tnum = true,
-            )
-            if (homeAmount != null) {
-                Spacer(Modifier.height(2.dp))
-                Body(homeAmount, paper, color = Color.White.copy(alpha = 0.76f), size = 11.sp, lineHeight = 15.sp, tnum = true)
-                if (homeNote != null) {
-                    Body(homeNote, paper, color = Color.White.copy(alpha = 0.56f), size = 10.sp, lineHeight = 14.sp)
-                }
-            }
-            if (budgetFraction != null && budgetLine != null) {
-                Spacer(Modifier.height(10.dp))
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(Bone.RadiusFull))
-                        .background(Color.White.copy(alpha = 0.18f)),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(budgetFraction)
-                            .fillMaxHeight()
-                            .background(Color.White.copy(alpha = 0.90f), RoundedCornerShape(Bone.RadiusFull)),
-                    )
-                }
-                Spacer(Modifier.height(5.dp))
-                Body(budgetLine, paper, color = Color.White.copy(alpha = 0.76f), size = 11.sp, lineHeight = 15.sp, tnum = true)
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Body("Daily pace $dailyPace", paper, color = Color.White.copy(alpha = 0.86f), size = 12.sp, tnum = true)
-                    Body(status, paper, color = Color.White.copy(alpha = 0.64f), size = 11.sp)
-                }
-                HomeCloseDayAction(paper, onCloseDay, corner = nestedCornerRadius(panelRadius, panelVerticalInset))
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit, corner: Dp = 2.dp) {
-    val outline = Color.White.copy(alpha = 0.72f)
-    val shape = RoundedCornerShape(corner)
-    Row(
-        Modifier
-            .heightIn(min = 44.dp)
-            .clip(shape)
-            .border(1.dp, outline, shape)
-            .tap("Close today") { onClick() }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Body("Close Day", paper, color = Color.White, size = 12.sp)
-        Spacer(Modifier.width(6.dp))
-        Icon(Glyph.Chevron, paper, color = Color.White, size = 14.dp)
-    }
-}
-
-@Composable
-private fun HomeQuickActionCard(
-    title: String,
-    subtitle: String,
-    glyph: Glyph,
-    paper: Paper,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(Bone.RadiusMedium)
-    Row(
-        modifier
-            .heightIn(min = 64.dp)
-            .clip(shape)
-            .background(paper.raised, shape)
-            .border(Bone.Hairline, paper.edge, shape)
-            .tap(title) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier
-                .size(36.dp)
-                .background(paper.blueWash, CircleShape)
-                .border(Bone.Hairline, paper.blueEdge, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(glyph, paper, size = 17.dp, color = paper.blue)
-        }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Body(title, paper, color = paper.ink, size = 13.sp, lineHeight = 17.sp)
-            Body(subtitle, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 15.sp)
-        }
-    }
-}
-
-@Composable
-private fun HomeShortcut(
-    glyph: Glyph,
-    title: String,
-    detail: String,
-    paper: Paper,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .tap(title) { onClick() }
-            .padding(vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(glyph, paper, size = 19.dp, color = paper.inkSoft)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Title(title, paper, size = 17.sp)
-            Spacer(Modifier.height(2.dp))
-            Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
-        }
-        Icon(Glyph.Chevron, paper, size = 14.dp, color = paper.inkFaint)
     }
 }
 
