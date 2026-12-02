@@ -72,15 +72,6 @@ public sealed interface Route {
 
     public data object Terms : Route
 
-    /**
-     * How the book works: the ritual, the record, and the things it refuses to do.
-     *
-     * Reached from More by the row that used to be missing — the app explains itself on
-     * the first page and then never again, so a person three weeks into a trip had no
-     * way to re-read what "Closed" means or why nothing is synced.
-     */
-    public data object HowItWorks : Route
-
     /** 2. First run: what this is, in one page. */
     public data object Onboarding : Route
 
@@ -103,16 +94,6 @@ public sealed interface Route {
 
     /** Legacy route retained as a Timeline alias. */
     public data object Trip : Route
-
-    /**
-     * The day's budget editor: reached from "Set a budget" on Home, and from the
-     * pace card on Stats when a trip has no fence to measure itself against.
-     *
-     * A route rather than a sheet because it is a small page with one field and a
-     * sentence explaining what a fence is for, and because a trip can be given one
-     * at any point in its run rather than only when it is created.
-     */
-    public data object Budget : Route
 
     /** 4. The shutter. */
     public data object Capture : Route
@@ -245,26 +226,6 @@ public data class SpendingRecord(
     public val homeMinor: Long?,
     public val sourceMinor: Long,
     public val sourceCurrency: CurrencyCode,
-    /**
-     * Which trip the amount belongs to, so Stats can report on the current trip by
-     * default and offer "All trips" as the other scope rather than the only one.
-     */
-    public val tripId: String? = null,
-)
-
-/**
- * A photograph on a trip that has no figure yet.
- *
- * It is deliberately *not* a [SpendingRecord]: it has no amount to convert, so it can
- * never be part of a total, and calling it an "unconverted amount" — which is what
- * Stats used to do — told a person their rupee receipt needed an exchange rate. It
- * needs a figure, which is a different sentence and a different button.
- */
-public data class WaitingRecord(
-    public val captureId: String,
-    public val tripId: String?,
-    public val date: LocalDay,
-    public val merchant: String?,
 )
 
 public data class AppUiState(
@@ -353,12 +314,6 @@ public data class AppUiState(
     public val categoryTotals: List<CategoryTotal> = emptyList(),
     /** Finished expenses across every trip for the Stats date-range dashboard. */
     public val spendingRecords: List<SpendingRecord> = emptyList(),
-
-    /**
-     * Photographs that still have no figure, for the Stats sentence that offers to
-     * add one. Kept apart from [spendingRecords] because nothing here is money yet.
-     */
-    public val spendingWaiting: List<WaitingRecord> = emptyList(),
     public val spendingHomeCurrency: CurrencyCode = CurrencyCode.of("INR"),
     public val spendingLoaded: Boolean = false,
     /**
@@ -430,15 +385,6 @@ public data class AppUiState(
     /** How rates reach this target. */
     public val rateDisclosure: String = "Rates are entered manually and kept in the current preview session.",
     public val canFetchRates: Boolean = false,
-
-    /**
-     * True while an outbound rate request is in flight.
-     *
-     * Held in state as well as in a private field because the button that starts the
-     * request has to be able to say "Fetching…": a control that looks identical before
-     * and after a press is how somebody presses it four times.
-     */
-    public val fetchingRates: Boolean = false,
 
     /**
      * The last error the app caught, as one line, for the diagnostic on

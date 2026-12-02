@@ -80,8 +80,6 @@ public enum class Glyph {
     Heart,
     /** A studio microphone capsule on a stand: spoken expense note. */
     Mic,
-    /** Two crossed strokes: add, at the weight of the row it sits on. */
-    Plus,
 }
 
 @Composable
@@ -197,34 +195,10 @@ private fun DrawScope.drawGlyph(glyph: Glyph, color: Color, stroke: Float) {
         }
 
         Glyph.Place -> {
-            // A map pin, drawn as a real pin: a round head on a tapering point.
-            //
-            // It used to be a straight-sided teardrop at the same weight as the
-            // suitcase beside it, and at 18dp it read as a badge — two rounded boxes
-            // in a column, one of which happened to be pointier. The head is a
-            // circle, the point is two lines meeting it tangentially, and the hole
-            // in the head is where the pin was pushed in.
-            drawCircle(
-                color,
-                radius = w * 0.26f,
-                center = Offset(w * 0.50f, h * 0.36f),
-                style = s,
-            )
-            drawLine(
-                color,
-                Offset(w * 0.26f, h * 0.48f),
-                Offset(w * 0.50f, h * 0.92f),
-                stroke,
-                cap = androidx.compose.ui.graphics.StrokeCap.Round,
-            )
-            drawLine(
-                color,
-                Offset(w * 0.74f, h * 0.48f),
-                Offset(w * 0.50f, h * 0.92f),
-                stroke,
-                cap = androidx.compose.ui.graphics.StrokeCap.Round,
-            )
-            drawCircle(color, radius = w * 0.07f, center = Offset(w * 0.50f, h * 0.36f), style = s)
+            path(false, 0.50f, 0.88f, 0.24f, 0.52f, 0.24f, 0.38f)
+            // A teardrop: circle over a point, drawn as two arcs' worth of path.
+            path(true, 0.24f, 0.38f, 0.24f, 0.20f, 0.76f, 0.20f, 0.76f, 0.38f, 0.50f, 0.88f)
+            circle(0.50f, 0.38f, 0.09f)
         }
 
         Glyph.Budget -> {
@@ -355,11 +329,6 @@ private fun DrawScope.drawGlyph(glyph: Glyph, color: Color, stroke: Float) {
         Glyph.Edit -> {
             path(true, 0.24f, 0.76f, 0.30f, 0.58f, 0.68f, 0.20f, 0.80f, 0.32f, 0.42f, 0.70f)
             line(0.24f, 0.76f, 0.42f, 0.70f)
-        }
-
-        Glyph.Plus -> {
-            line(0.50f, 0.24f, 0.50f, 0.76f)
-            line(0.24f, 0.50f, 0.76f, 0.50f)
         }
 
         Glyph.Mic -> {

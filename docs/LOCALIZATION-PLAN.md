@@ -1,9 +1,22 @@
 # Approved offline interface localization — outstanding work
 
-**Status: the core flow is translated into twelve languages; the rest is not, and says so.**
+**Status: the copy layer is finished and green; the screens it was wired into are not in the tree.**
+
+On 2026-12-02 the interface was restored to PR #46 (`2ef0df0`), on the owner's instruction.
+That put back that pull request's pages, and it undid the wiring that the sections below
+describe: the catalogues, the generated Kotlin, the gates and the tests are all still here
+and still passing, but at this commit **no page draws from them** — `TabPages.kt`,
+`StatsPage.kt`, `SecondaryPages.kt`, `CurrencyPicker.kt` and `OnboardingPage.kt` are PR #46's
+versions again, and the app is English-only on screen. The wiring is one commit back, at
+`f3d3743`, and is re-applied file by file onto the restored layout rather than merged
+wholesale. The one exception is `EntryChips.kt`, which is PR #47's file and does draw
+translated category names where a screen passes a language.
+
+Everything from here down describes the finished copy layer, not the current screen state.
 
 Done, and checked on every pull request: Home, Timeline, Stats, More and Add expense draw
-every one of the app's own words from a bundled catalogue in all twelve languages below.
+every one of the app's own words from a bundled catalogue in all twelve languages below
+(in the commit before the restore).
 201 keys, in `tools/i18n/keys.txt`; the catalogues are `tools/i18n/catalogues.py`; the
 Kotlin is generated from them by `tools/i18n/build.py`, and the gate fails if the
 committed file is stale or a catalogue is incomplete.

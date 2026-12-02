@@ -35,10 +35,6 @@ kotlin {
             implementation(libs.napier)
             implementation(compose.runtime)
             implementation(compose.foundation)
-            // Declared here because this module imports it directly (Text,
-            // FloatingActionButton, NavigationBar). It used to arrive through
-            // :core:design's own dependencies, which is not a contract — an
-            // `implementation` in another module is not something a consumer may rely on.
             implementation(compose.material3)
             implementation(compose.ui)
         }

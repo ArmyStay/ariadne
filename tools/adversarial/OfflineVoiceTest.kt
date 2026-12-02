@@ -60,6 +60,10 @@ class OfflineVoiceTest {
         assertFalse(home.contains("SpokenExpense.parse"), "Home must not parse speech; the manual page does")
         assertTrue(home.contains("openManualEntryWithVoice"), "the microphone opens the shared manual page")
         val voice = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/VoiceUi.kt").readText()
-        assertFalse(voice.contains("fun HomeVoicePanel("), "the redirect panel is gone, not kept as a shim")
+        // The redirect panel came back with the restored dock; what this test cares about
+        // is that whichever panel exists never routes to a recogniser or the network.
+        assertFalse(voice.contains("RecognizerIntent"), "no external recogniser")
+        assertFalse(voice.contains("http", ignoreCase = true) && voice.contains("recognize"),
+            "no network fallback")
     }
 }
