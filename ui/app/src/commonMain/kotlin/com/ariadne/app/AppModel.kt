@@ -113,6 +113,17 @@ public class AppModel(
         private set
 
     private var settings = Settings()
+    private val reminderState = ReminderState(
+        state = _state,
+        readSettings = { settings },
+        writeSettings = { settings = it },
+        store = store,
+        reminders = reminders,
+        clock = clock,
+        scope = scope,
+        report = ::report,
+        say = { text, actionLabel, kind, millis -> say(text, actionLabel, kind, millis) },
+    )
 
     /** Re-reads the day/stack/timeline figures after background extraction changes state. */
     public fun refreshAfterExtraction() {
@@ -2603,234 +2614,18 @@ public class AppModel(
         }
     }
 
-    // -- the evening reminder ----------------------------------------------
-    //
-    // Three layers, and they are deliberately separate because they can honestly
-    // differ: the *setting* (on, and when), the *delivery* (an alarm the phone keeps,
-    // where the platform has one), and the *fallback* (a line inside the app while it
-    // is open, which every target can do). The note in the sheet says which one you
-    // are actually getting, because a reminder that silently never arrives is worse
-    // than no reminder at all.
+    // -- evening reminder ---------------------------------------------------
 
-    /** True while the platform is holding a real alarm, not just a wish. */
-    private var systemReminderArmed = false
-
-    /** The last day the in-app line was shown, so it is once a day and not once a minute. */
-    private var remindedOn: LocalDay? = null
-
-    /** Opens the sheet from Preferences, with the setting as it stands. */
-    public fun openReminderSheet() {
-        _state.value = _state.value.copy(
-            reminderSheetOpen = true,
-            reminderIsOffer = false,
-            reminderNote = currentReminderNote(),
-        )
-    }
-
-    /**
-     * The one-time offer: made once, after there is a trip to remind about.
-     *
-     * It is a popup rather than a page because it is a question, not a place: the
-     * answer is one of two buttons, and "not for me" is remembered as an answer.
-     */
-    private fun offerReminderOnce() {
-        val state = _state.value
-        if (state.reminderAsked || state.reminder.enabled) return
-        // A reminder needs a trip that is still happening. Offering one while the
-        // person is reading a finished trip's card would be asking them to set a
-        // nightly alarm for a journey that is over.
-        if (state.trip == null || state.trip.isClosed) return
-        _state.value = _state.value.copy(
-            reminderSheetOpen = true,
-            reminderIsOffer = true,
-            reminderNote = currentReminderNote(),
-        )
-    }
-
-    /**
-     * Dismissing the panel is an answer, and it is remembered.
-     *
-     * Whether it was the offer or the same panel reached from Settings, the person has
-     * now seen the question and closed it. Asking again next launch would be the app
-     * mistaking a decision for an oversight.
-     */
-    public fun closeReminderSheet() {
-        _state.value = _state.value.copy(
-            reminderSheetOpen = false,
-            reminderIsOffer = false,
-            reminderNote = currentReminderNote(),
-        )
-        markReminderAsked()
-    }
-
-    public fun setReminderHour(hour: Int) {
-        val reminder = _state.value.reminder.atHour(hour)
-        _state.value = _state.value.copy(reminder = reminder)
-        // A live change to a reminder that is already on takes effect immediately: a
-        // time you moved and did not get is a setting that lied.
-        if (reminder.enabled) {
-            persistReminder(reminder, asked = true)
-            armSystemReminder(reminder)
-            _state.value = _state.value.copy(reminderNote = currentReminderNote())
-        }
-    }
-
-    /** Turns it on with the clock already chosen, asking the system if it must. */
-    public fun enableReminder() {
-        val reminder = _state.value.reminder.copy(enabled = true)
-        _state.value = _state.value.copy(
-            reminder = reminder,
-            reminderSheetOpen = false,
-            reminderIsOffer = false,
-        )
-        persistReminder(reminder, asked = true)
-        val platform = reminders
-        when {
-            platform == null || !platform.available -> {
-                _state.value = _state.value.copy(reminderNote = currentReminderNote())
-            }
-
-            platform.permitted -> {
-                armSystemReminder(reminder)
-                _state.value = _state.value.copy(reminderNote = currentReminderNote())
-            }
-
-            else -> platform.request { granted ->
-                if (granted) armSystemReminder(reminder)
-                _state.value = _state.value.copy(reminderNote = currentReminderNote())
-            }
-        }
-        say("A reminder at ${reminder.clock}, every evening.")
-    }
-
-    public fun disableReminder() {
-        val reminder = _state.value.reminder.copy(enabled = false)
-        _state.value = _state.value.copy(
-            reminder = reminder,
-            reminderSheetOpen = false,
-            reminderIsOffer = false,
-            reminderNote = currentReminderNote(),
-        )
-        reminders?.cancel()
-        systemReminderArmed = false
-        persistReminder(reminder, asked = true)
-        say("The evening reminder is off.")
-    }
-
-    private fun markReminderAsked() {
-        if (_state.value.reminderAsked) return
-        persistReminder(_state.value.reminder, asked = true)
-    }
-
-    /**
-     * Writes the preference and mirrors it into state.
-     *
-     * Written immediately rather than on a "save": this is a preference of the person,
-     * and one that resets when the app closes is a bug wearing a setting's clothes.
-     */
-    private fun persistReminder(reminder: Reminder, asked: Boolean) {
-        val updated = settings.copy(reminder = reminder, reminderAsked = asked || settings.reminderAsked)
-        settings = updated
-        _state.value = _state.value.copy(
-            reminder = updated.reminder,
-            reminderAsked = updated.reminderAsked,
-        )
-        scope.launch {
-            runCatching { store.saveSettings(updated) }.onFailure(::report)
-        }
-    }
-
-    /** Asks the platform to hold an alarm; records whether it agreed. */
-    private fun armSystemReminder(reminder: Reminder) {
-        val platform = reminders
-        systemReminderArmed = if (platform != null && platform.available && platform.permitted) {
-            runCatching { platform.schedule(reminder.hour, reminder.minute) }.getOrDefault(false)
-        } else {
-            false
-        }
-    }
-
-    /**
-     * What this build will actually do, in one line — null when it will do exactly
-     * what was asked.
-     */
-    private fun currentReminderNote(): String? {
-        val reminder = _state.value.reminder
-        if (!reminder.enabled) return null
-        val platform = reminders
-        if (platform == null || !platform.available) {
-            return "This build cannot notify you while it is closed. The reminder appears " +
-                "inside the app at ${reminder.clock}, when it is open."
-        }
-        if (!platform.permitted) {
-            return "Notifications are not allowed for Ariadne on this device, so the reminder " +
-                "will appear inside the app at ${reminder.clock} instead."
-        }
-        if (!systemReminderArmed) {
-            return "This build cannot wake on its own while it is closed. The reminder appears " +
-                "inside the app at ${reminder.clock}, when it is open."
-        }
-        return null
-    }
-
-    /** Refresh presentation without changing the selected record or settling any entries. */
-    public fun refreshCalendar() {
-        val day = clock.today()
-        if (_state.value.calendarToday != day) _state.value = _state.value.copy(calendarToday = day)
-    }
-
-    /**
-     * The fallback every target shares: once a day, after the chosen time, say it.
-     *
-     * It runs while the app is open and no more often than once a day. On a platform
-     * that is holding a real alarm the line is skipped — the notification in the tray
-     * is already the reminder, and two of them at 20:00 is one too many.
-     */
-    private fun startReminderLoop() {
-        if (reminderLoopStarted) return
-        reminderLoopStarted = true
-        scope.launch {
-            while (true) {
-                kotlinx.coroutines.delay(30_000)
-                runCatching { refreshCalendar(); tickReminder() }.onFailure(::report)
-            }
-        }
-    }
-
-    private var reminderLoopStarted = false
-
-    private fun tickReminder() {
-        val state = _state.value
-        val reminder = state.reminder
-        if (!reminder.enabled) return
-        if (state.trip == null || state.trip.isClosed) return
-        // Nothing to remind about on a trip that has not begun.
-        val today = clock.today()
-        if (today < state.trip.startDate) return
-        val now = clock.nowMillis()
-        if (!reminder.isDueAt(clock.hourOf(now), clock.minuteOf(now))) return
-        if (remindedOn == today) return
-        remindedOn = today
-
-        val waiting = state.tripPending.size
-        val text = when (waiting) {
-            0 -> "It's ${reminder.clock}. Everything is settled — nothing is waiting."
-            1 -> "It's ${reminder.clock}. One photograph is still waiting for its figure."
-            else -> "It's ${reminder.clock}. $waiting photographs are waiting for their figures."
-        }
-        val actionable = waiting > 0
-        if (!systemReminderArmed) {
-            say(
-                text,
-                actionLabel = if (actionable) "close day" else null,
-                kind = NoticeKind.CLOSE_DAY,
-                millis = 20_000,
-            )
-        }
-        // A browser can raise a notification without an alarm; Android's alarm has
-        // already done it, and its `notifyNow` is the default false.
-        reminders?.notifyNow("Ariadne — close day", text)
-    }
+    public fun openReminderSheet() = reminderState.openReminderSheet()
+    private fun offerReminderOnce() = reminderState.offerReminderOnce()
+    public fun closeReminderSheet() = reminderState.closeReminderSheet()
+    public fun setReminderHour(hour: Int) = reminderState.setReminderHour(hour)
+    public fun enableReminder() = reminderState.enableReminder()
+    public fun disableReminder() = reminderState.disableReminder()
+    private fun armSystemReminder(reminder: Reminder) = reminderState.armSystemReminder(reminder)
+    private fun currentReminderNote(): String? = reminderState.currentReminderNote()
+    public fun refreshCalendar() = reminderState.refreshCalendar()
+    private fun startReminderLoop() = reminderState.startReminderLoop()
 
     /** What the notice bar's action does, by kind. */
     public fun noticeAction() {
