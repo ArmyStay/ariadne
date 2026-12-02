@@ -32,11 +32,12 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual([], problem)
 
     def test_generated_kotlin_is_current(self):
-        # The committed enum and the catalogue must be the same artefact. If someone edits
-        # the Kotlin by hand the next generation erases it; this says so now, not later.
-        rendered = build.render(self.pairs, self.cats)
-        self.assertEqual(rendered, build.TARGET.read_text(encoding="utf-8"),
-                         "ui/app/.../AppCopy.kt is stale; run tools/i18n/build.py")
+        self.assertEqual(build.render_accessor(), build.TARGET.read_text(encoding="utf-8"),
+                         "AppCopy.kt is stale; run tools/i18n/build.py")
+        self.assertEqual(build.render_keys(self.pairs), build.KEY_TARGET.read_text(encoding="utf-8"),
+                         "AppTextKey.kt is stale; run tools/i18n/build.py")
+        self.assertEqual(build.render(self.pairs, self.cats), build.CATALOGUE_TARGET.read_text(encoding="utf-8"),
+                         "AppCopyCatalogues.kt is stale; run tools/i18n/build.py")
 
     def test_compose_resources_are_current_and_cover_every_key(self):
         for path, expected in build.render_resources(self.pairs, self.cats).items():

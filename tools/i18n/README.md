@@ -10,13 +10,15 @@ row per key with all twelve renderings side by side, read by `screens.py`. Add a
 key as a new TSV row (key, then English, Tamil, Hindi, French, German, Polish, Spanish,
 Korean, Japanese, Simplified Chinese, Arabic, Russian, tab-separated).
 
-    py tools/i18n/build.py          # rewrite AppCopy.kt and Compose string resources
-    py tools/i18n/build.py --check  # fail if the committed file is stale
+    py tools/i18n/build.py          # rewrite AppCopy, key/table Kotlin, and Compose resources
+    py tools/i18n/build.py --check  # fail if any generated output is stale
 
 Edit the appropriate source catalogue, never the generated Kotlin or XML. The XML files
 under `ui/app/src/commonMain/composeResources/values*/strings.xml` are generated from the
-same keys and translations. `AppCopy` remains the synchronous compatibility accessor used
-by existing UI and non-composable code; its named `{placeholder}` contract is preserved.
+same keys and translations. `AppCopy.kt` stays as a small synchronous compatibility
+accessor for the existing UI and non-composable code; the generated catalogue data and
+key enum live in `AppCopyCatalogues.kt` and `AppTextKey.kt`. Named `{placeholder}` values
+are preserved in both representations.
 
 ## What draws a translation
 

@@ -1,4 +1,4 @@
-"""Render ui/app/.../AppCopy.kt from keys.txt and catalogues.py, and check the result.
+"""Render Compose resources and the synchronous catalogue bridge from i18n sources.
 
     python3 tools/i18n/build.py            # write the Kotlin
     python3 tools/i18n/build.py --check    # fail if the committed Kotlin is stale
@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 KEY_FILE = ROOT / "tools/i18n/keys.txt"
 TARGET = ROOT / "ui/app/src/commonMain/kotlin/com/ariadne/app/AppCopy.kt"
+KEY_TARGET = ROOT / "ui/app/src/commonMain/kotlin/com/ariadne/app/AppTextKey.kt"
+CATALOGUE_TARGET = ROOT / "ui/app/src/commonMain/kotlin/com/ariadne/app/AppCopyCatalogues.kt"
 RESOURCE_ROOT = ROOT / "ui/app/src/commonMain/composeResources"
 
 sys.path.insert(0, str(ROOT / "tools/i18n"))
@@ -95,8 +97,18 @@ def problems(pairs, cats):
     return found
 
 
-def render(pairs, cats):
+def render_keys(pairs):
     members = "\n".join(f"    {key}," for key, _ in pairs)
+    return f'''package com.ariadne.app
+
+/** Generated catalogue keys. Keep their order in sync with the checked i18n sources. */
+public enum class AppTextKey {{
+{members}
+}}
+'''
+
+
+def render(pairs, cats):
     # One `by lazy` block per language. A single property initialiser would put every
     # string of every language into `<clinit>`, and the JVM caps a method's bytecode at
     # 64 KiB — a catalogue of this size does not fit (kotlinc: "Method too large").
@@ -130,18 +142,14 @@ def render(pairs, cats):
  * a language this app has not written out gets English, not a blank screen — and the
  * fallback is visible in Settings, which shows what each language covers.
  */
-public enum class AppTextKey {{
-{members}
-}}
-
-public object AppCopy {{
+internal object AppCopyCatalogues {{
 {lists}
     private val catalogues: Map<String, List<String>> by lazy {{ mapOf(
 {entries},
     ) }}
 
     /** The stored tag, reduced to the twelve this app writes out. */
-    public fun language(tag: String): String {{
+    fun language(tag: String): String {{
         val bare = tag.replace('_', '-')
         val known = catalogues.keys.firstOrNull {{ it == bare }}
         if (known != null) return known
@@ -151,13 +159,26 @@ public object AppCopy {{
     }}
 
     /** The translation, or English when the key is missing. Never blank. */
-    public fun text(language: String, key: AppTextKey): String =
+    fun text(language: String, key: AppTextKey): String =
         catalogues[language(language)]?.getOrNull(key.ordinal)
             ?: catalogues.getValue("en")[key.ordinal]
 
     /** How many keys each language covers, for the Settings list. */
-    public fun coverage(language: String): Int = catalogues[language(language)]?.size ?: 0
+    fun coverage(language: String): Int = catalogues[language(language)]?.size ?: 0
 }}
+'''
+
+
+def render_accessor():
+    """Keep the established AppCopy API as a small bridge to the generated catalogue."""
+    return '''package com.ariadne.app
+
+/** Synchronous compatibility accessor for the catalogue-backed interface copy. */
+public object AppCopy {
+    public fun language(tag: String): String = AppCopyCatalogues.language(tag)
+    public fun text(language: String, key: AppTextKey): String = AppCopyCatalogues.text(language, key)
+    public fun coverage(language: String): Int = AppCopyCatalogues.coverage(language)
+}
 '''
 
 
@@ -179,7 +200,7 @@ def render_resources(pairs, cats):
         for (key, _), value in zip(pairs, cats[language]):
             # Keep the named {placeholder} contract intact. `formatted=false` prevents
             # Android/Compose's positional formatter from interpreting percent signs
-            # in ordinary copy; AppCopy remains the synchronous named-argument bridge.
+            # in ordinary copy; Language still applies named placeholder values.
             rows.append(
                 f'    <string name="{resource_name(key)}" formatted="false">'
                 f'{xml_escape(value, quote=False)}</string>'
@@ -206,12 +227,20 @@ def main(argv):
         print("\n".join(found[:40]))
         print(f"{len(found)} problems; nothing written")
         return 1
-    rendered = render(pairs, cats)
+    rendered_keys = render_keys(pairs)
+    rendered_catalogues = render(pairs, cats)
+    rendered_accessor = render_accessor()
     resources = render_resources(pairs, cats)
     if "--check" in argv:
-        current = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
-        if current != rendered:
-            print(f"{TARGET.relative_to(ROOT)} is stale; run tools/i18n/build.py")
+        expected = {
+            KEY_TARGET: rendered_keys,
+            CATALOGUE_TARGET: rendered_catalogues,
+            TARGET: rendered_accessor,
+        }
+        stale_kotlin = [path.relative_to(ROOT) for path, content in expected.items()
+                        if not path.exists() or path.read_text(encoding="utf-8") != content]
+        if stale_kotlin:
+            print(f"Generated Kotlin is stale ({', '.join(map(str, stale_kotlin))}); run tools/i18n/build.py")
             return 1
         stale = [path for path, content in resources.items()
                  if not (RESOURCE_ROOT / path).exists()
@@ -222,12 +251,14 @@ def main(argv):
         print(f"i18n: {len(pairs)} keys × {len(LANGUAGES)} languages, generated file current")
         return 0
     TARGET.parent.mkdir(parents=True, exist_ok=True)
-    TARGET.write_text(rendered, encoding="utf-8")
+    KEY_TARGET.write_text(rendered_keys, encoding="utf-8")
+    CATALOGUE_TARGET.write_text(rendered_catalogues, encoding="utf-8")
+    TARGET.write_text(rendered_accessor, encoding="utf-8")
     for path, content in resources.items():
         target = RESOURCE_ROOT / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
-    print(f"wrote {TARGET.relative_to(ROOT)} and {len(resources)} Compose resource files: {len(pairs)} keys × {len(LANGUAGES)} languages")
+    print(f"wrote AppCopy accessors, catalogue table, keys, and {len(resources)} Compose resource files: {len(pairs)} keys × {len(LANGUAGES)} languages")
     return 0
 
 

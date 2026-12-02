@@ -292,7 +292,7 @@ def strip_comments(text):
 
 def enum_members():
     """The keys the generated enum declares, in order."""
-    text = build.TARGET.read_text(encoding="utf-8")
+    text = build.KEY_TARGET.read_text(encoding="utf-8")
     body = re.search(r"public enum class AppTextKey \{(.*?)\n\}", text, re.S).group(1)
     return {name.strip() for name in body.split(",") if name.strip()}
 
@@ -307,7 +307,7 @@ def check_keys(members, files):
     for path in files:
         if not any(str(path).startswith(str(root)) for root in KEY_SOURCES):
             continue
-        if path.name == "AppCopy.kt":
+        if path.name in ("AppCopy.kt", "AppCopyCatalogues.kt", "AppTextKey.kt"):
             continue
         code = strip_comments(path.read_text(encoding="utf-8"))
         for match in KEY_REF.finditer(code):
