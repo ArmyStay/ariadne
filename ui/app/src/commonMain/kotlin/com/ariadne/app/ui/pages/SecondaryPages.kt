@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.semantics.selected
 import com.ariadne.app.LegalContent
-import com.ariadne.app.AppTextKey
-import com.ariadne.app.categoryKey
-import com.ariadne.app.language
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
@@ -59,6 +56,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppTextKey
+import com.ariadne.app.categoryKey
+import com.ariadne.app.language
 import com.ariadne.app.AppUiState
 import com.ariadne.app.DataArchiveExporter
 import com.ariadne.app.Route
@@ -633,10 +633,11 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
                     Label(t.text(AppTextKey.AddCategory), paper, color = paper.inkSoft)
                     Spacer(Modifier.height(8.dp))
                     ManualCategories(category, paper) { categoryName = if (category == it) null else it.name }
-                    if (category != null && category in state.trip.receiptRequiredCategories) {
+                    val requiredCategory = category?.takeIf { it in state.trip.receiptRequiredCategories }
+                    if (requiredCategory != null) {
                         Spacer(Modifier.height(8.dp))
                         Body(
-                            t.text(AppTextKey.AddReceiptRequired, "category" to t.text(categoryKey(category))),
+                            t.text(AppTextKey.AddReceiptRequired, "category" to t.text(categoryKey(requiredCategory))),
                             paper,
                             color = paper.inkSoft,
                             size = 12.sp,

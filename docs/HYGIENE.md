@@ -73,6 +73,21 @@ hygiene commit with all named gates green, followed by a separate fixes commit. 
 path's use remains ambiguous, preserve it in `attic/` with an `attic/README.md` note
 rather than deleting it.
 
+## Follow-up audit
+
+The earlier inventory was tied to `fcbf831`. A later byte-for-byte check confirmed that
+`core/extract/bin/jvmMain/tessdata/eng.traineddata` duplicates the runtime resource at
+`core/extract/src/jvmMain/resources/tessdata/eng.traineddata`; the duplicate was removed
+with approval. The retained resource is present in `extract-jvm.jar` as
+`tessdata/eng.traineddata`.
+
+The repository scan found no tracked `.klib` files and no `.klib` files in the local
+`.gradle`, `.kotlin`, or `build` directories. No Markdown files were deleted: the
+existing audit did not establish any as safely unused. The focused
+`:core:extract:jvmTest` and `:core:extract:jvmJar` tasks passed. The desktop test task
+remains blocked by unrelated compilation errors in `ui/app`; no changes were made to
+those files.
+
 ## Exact grep evidence, per candidate
 
 The verbatim output below is HTML-escaped only for display (including embedded Markdown links),
