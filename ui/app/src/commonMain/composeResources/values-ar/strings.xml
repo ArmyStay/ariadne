@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} إدخالات فيها تفاصيل للتحقق:</string>
     <string name="card_expense" formatted="false">مصروف</string>
     <string name="card_open_entry" formatted="false">فتح الإدخال</string>
-    <string name="card_save_spreadsheet" formatted="false">حفظ جدول المصروفات (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">المصروفات المسوّاة فعليًا فقط. لا تُضمَّن صور الإيصالات في الجدول.</string>
+    <string name="card_save_spreadsheet" formatted="false">حفظ CSV لبرنامج Excel</string>
+    <string name="card_spreadsheet_note" formatted="false">يمكن فتح ملف CSV هذا في Excel. يتضمن المصروفات المسوّاة فقط ولا يتضمن صور الإيصالات.</string>
     <string name="card_preparing_pdf" formatted="false">جارٍ تحضير PDF…</string>
     <string name="card_save_pdf" formatted="false">حفظ PDF مع الإيصالات</string>
     <string name="card_pdf_note" formatted="false">يشمل المصروفات المسوّاة فعليًا وصور إيصالاتها المتاحة. صورة غير مقروءة توقف التصدير.</string>
+    <string name="card_employee_report_title" formatted="false">تقرير مصروفات الموظف</string>
+    <string name="card_employee_report_help" formatted="false">أعِد تقريرًا لمشاركته مع صاحب العمل. اختر ملف CSV متوافقًا مع Excel أو PDF يتضمن الإيصالات.</string>
+    <string name="card_view_all_review_entries" formatted="false">عرض كل الإدخالات</string>
     <string name="card_pdf_android_only" formatted="false">PDF مع الإيصالات متاح حاليًا على Android فقط. صدّر الأرشيف المحلي لصور الإيصالات على الأجهزة الأخرى.</string>
     <string name="card_keep_or_share" formatted="false">احتفظ بنسختك أو شاركها</string>
     <string name="card_files_local" formatted="false">تُحفظ الملفات محليًا عبر جهازك؛ لا يرفعها Ariadne أبدًا. يحتوي CSV على إدخالاتك فقط — عامل خلايا التاجر كنص عادي في الجداول.</string>

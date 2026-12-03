@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} entrées ont des détails à vérifier :</string>
     <string name="card_expense" formatted="false">Dépense</string>
     <string name="card_open_entry" formatted="false">Ouvrir l'entrée</string>
-    <string name="card_save_spreadsheet" formatted="false">Enregistrer le tableur des frais (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">Les dépenses réellement réglées seulement. Les photos de reçus ne sont pas intégrées au tableur.</string>
+    <string name="card_save_spreadsheet" formatted="false">Enregistrer le CSV pour Excel</string>
+    <string name="card_spreadsheet_note" formatted="false">Ce CSV s’ouvre dans Excel. Il contient uniquement les dépenses réglées ; les photos des reçus sont exclues.</string>
     <string name="card_preparing_pdf" formatted="false">Préparation du PDF…</string>
     <string name="card_save_pdf" formatted="false">Enregistrer le PDF avec reçus</string>
     <string name="card_pdf_note" formatted="false">Inclut les dépenses réellement réglées et leurs images de reçus disponibles. Une photo illisible arrête l'export.</string>
+    <string name="card_employee_report_title" formatted="false">Rapport de frais pour l’employeur</string>
+    <string name="card_employee_report_help" formatted="false">Préparez un rapport à partager avec votre employeur. Choisissez un CSV compatible avec Excel ou un PDF avec reçus.</string>
+    <string name="card_view_all_review_entries" formatted="false">Voir toutes les entrées</string>
     <string name="card_pdf_android_only" formatted="false">Le PDF avec reçus n'est disponible que sur Android pour l'instant. Exportez l'archive locale pour les photos de reçus sur d'autres appareils.</string>
     <string name="card_keep_or_share" formatted="false">GARDEZ OU PARTAGEZ VOTRE COPIE</string>
     <string name="card_files_local" formatted="false">Les fichiers sont enregistrés localement par votre appareil ; Ariadne ne les téléverse jamais. Le CSV ne contient que vos entrées — traitez les cellules de commerçant comme du texte brut dans les tableurs.</string>

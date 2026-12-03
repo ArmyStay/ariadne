@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} प्रविष्टियों में जाँचने के विवरण हैं:</string>
     <string name="card_expense" formatted="false">खर्च</string>
     <string name="card_open_entry" formatted="false">प्रविष्टि खोलें</string>
-    <string name="card_save_spreadsheet" formatted="false">खर्च स्प्रेडशीट सहेजें (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">केवल वास्तविक निपटाए गए खर्च। रसीद फ़ोटो स्प्रेडशीट में नहीं जोड़े जाते।</string>
+    <string name="card_save_spreadsheet" formatted="false">Excel के लिए CSV सहेजें</string>
+    <string name="card_spreadsheet_note" formatted="false">इस CSV को Excel में खोला जा सकता है। इसमें केवल निपटाए गए खर्च शामिल हैं; रसीद फ़ोटो शामिल नहीं हैं।</string>
     <string name="card_preparing_pdf" formatted="false">PDF तैयार हो रहा है…</string>
     <string name="card_save_pdf" formatted="false">रसीदों के साथ PDF सहेजें</string>
     <string name="card_pdf_note" formatted="false">वास्तविक निपटाए गए खर्च और उनकी उपलब्ध रसीद छवियाँ शामिल हैं। अपठनीय फ़ोटो निर्यात रोक देती है।</string>
+    <string name="card_employee_report_title" formatted="false">कर्मचारी खर्च रिपोर्ट</string>
+    <string name="card_employee_report_help" formatted="false">अपने नियोक्ता के साथ साझा करने के लिए रिपोर्ट बनाएँ। Excel-संगत CSV या रसीदों वाला PDF चुनें।</string>
+    <string name="card_view_all_review_entries" formatted="false">सभी प्रविष्टियाँ देखें</string>
     <string name="card_pdf_android_only" formatted="false">रसीदों के साथ PDF फ़िलहाल केवल Android पर उपलब्ध है। अन्य डिवाइसों पर रसीद फ़ोटो के लिए स्थानीय संग्रह निर्यात करें।</string>
     <string name="card_keep_or_share" formatted="false">अपनी प्रति रखें या साझा करें</string>
     <string name="card_files_local" formatted="false">फ़ाइलें आपके डिवाइस पर ही सहेजी जाती हैं; Ariadne उन्हें कभी अपलोड नहीं करता। CSV में केवल आपकी प्रविष्टियाँ हैं — स्प्रेडशीट में व्यापारी कोशिकाओं को सादा पाठ मानें।</string>

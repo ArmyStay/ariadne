@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} Einträge haben zu prüfende Details:</string>
     <string name="card_expense" formatted="false">Ausgabe</string>
     <string name="card_open_entry" formatted="false">Eintrag öffnen</string>
-    <string name="card_save_spreadsheet" formatted="false">Ausgabentabelle speichern (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">Nur tatsächlich abgerechnete Ausgaben. Belegfotos sind nicht in die Tabelle eingebettet.</string>
+    <string name="card_save_spreadsheet" formatted="false">CSV für Excel speichern</string>
+    <string name="card_spreadsheet_note" formatted="false">Diese CSV-Datei lässt sich in Excel öffnen. Sie enthält nur abgerechnete Ausgaben; Belegfotos sind nicht enthalten.</string>
     <string name="card_preparing_pdf" formatted="false">PDF wird erstellt…</string>
     <string name="card_save_pdf" formatted="false">PDF mit Belegen speichern</string>
     <string name="card_pdf_note" formatted="false">Enthält tatsächlich abgerechnete Ausgaben und ihre verfügbaren Belegbilder. Ein unlesbares Foto stoppt den Export.</string>
+    <string name="card_employee_report_title" formatted="false">Spesenabrechnung für den Arbeitgeber</string>
+    <string name="card_employee_report_help" formatted="false">Erstelle einen Bericht zum Teilen mit deinem Arbeitgeber. Wähle eine Excel-kompatible CSV-Datei oder ein PDF mit Belegen.</string>
+    <string name="card_view_all_review_entries" formatted="false">Alle Einträge ansehen</string>
     <string name="card_pdf_android_only" formatted="false">PDF mit Belegen ist derzeit nur auf Android verfügbar. Exportieren Sie für Belegfotos auf anderen Geräten das lokale Archiv.</string>
     <string name="card_keep_or_share" formatted="false">IHRE KOPIE BEHALTEN ODER TEILEN</string>
     <string name="card_files_local" formatted="false">Dateien werden lokal über Ihr Gerät gespeichert; Ariadne lädt sie nie hoch. CSV enthält nur Ihre Einträge — behandeln Sie Händlerspalten in Tabellen als reinen Text.</string>

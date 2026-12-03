@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} wpisów ma szczegóły do sprawdzenia:</string>
     <string name="card_expense" formatted="false">Wydatek</string>
     <string name="card_open_entry" formatted="false">Otwórz wpis</string>
-    <string name="card_save_spreadsheet" formatted="false">Zapisz arkusz wydatków (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">Tylko rzeczywiście rozliczone wydatki. Zdjęcia paragonów nie są osadzane w arkuszu.</string>
+    <string name="card_save_spreadsheet" formatted="false">Zapisz CSV do Excela</string>
+    <string name="card_spreadsheet_note" formatted="false">Ten plik CSV można otworzyć w Excelu. Zawiera tylko rozliczone wydatki; zdjęcia paragonów nie są dołączane.</string>
     <string name="card_preparing_pdf" formatted="false">Przygotowywanie PDF…</string>
     <string name="card_save_pdf" formatted="false">Zapisz PDF z paragonami</string>
     <string name="card_pdf_note" formatted="false">Zawiera rzeczywiście rozliczone wydatki i dostępne zdjęcia paragonów. Nieczytelne zdjęcie przerywa eksport.</string>
+    <string name="card_employee_report_title" formatted="false">Raport wydatków pracowniczych</string>
+    <string name="card_employee_report_help" formatted="false">Przygotuj raport do przekazania pracodawcy. Wybierz plik CSV zgodny z Excelem lub PDF z paragonami.</string>
+    <string name="card_view_all_review_entries" formatted="false">Zobacz wszystkie wpisy</string>
     <string name="card_pdf_android_only" formatted="false">PDF z paragonami jest obecnie dostępny tylko na Androidzie. Eksportuj lokalne archiwum, aby otrzymać zdjęcia paragonów na innych urządzeniach.</string>
     <string name="card_keep_or_share" formatted="false">ZACHOWAJ LUB UDOSTĘPNIJ SWOJĄ KOPIĘ</string>
     <string name="card_files_local" formatted="false">Pliki są zapisywane lokalnie przez Twoje urządzenie; Ariadne nigdy ich nie przesyła. CSV zawiera tylko Twoje wpisy — w arkuszach traktuj komórki sprzedawcy jako zwykły tekst.</string>

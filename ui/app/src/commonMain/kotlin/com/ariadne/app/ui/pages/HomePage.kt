@@ -197,19 +197,13 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             onCloseDay = { model.openCloseDay(state.today) },
         )
         Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                HomeManualEntry(paper) { model.go(Route.ManualEntry) }
-            }
-            Spacer(Modifier.width(10.dp))
-            MicDisc(
-                paper = paper,
-                listening = false,
-                description = t.text(AppTextKey.NavAddVoiceExpense),
-                extent = 52.dp,
-            ) { model.openManualEntryWithVoice() }
-        }
-        Spacer(Modifier.height(18.dp))
+        HomeManualEntry(
+            paper = paper,
+            onClick = { model.go(Route.ManualEntry) },
+            onVoiceClick = model::openManualEntryWithVoice,
+            voiceDescription = t.text(AppTextKey.NavAddVoiceExpense),
+        )
+        Spacer(Modifier.height(22.dp))
         HomeTripHeading(
             start = trip.startDate,
             end = trip.endDate,
@@ -228,7 +222,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 onClick = { model.go(Route.Trips) },
             )
         }
-        Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        Spacer(Modifier.height(4.dp))
 
         // The index settles in, one row behind the next. Each row is a Reveal, so
         // the page arrives as a composed set rather than as a block that appears.
@@ -241,7 +235,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 onClick = { model.go(Route.Days) },
             )
         }
-        Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        Spacer(Modifier.height(4.dp))
         Reveal(2) {
             HomeShortcut(
                 glyph = Glyph.Record,
@@ -251,7 +245,7 @@ public fun HomePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
                 onClick = { model.go(Route.Record(state.today)) },
             )
         }
-        Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        Spacer(Modifier.height(4.dp))
         Reveal(3) {
             HomeShortcut(
                 glyph = Glyph.Search,
@@ -336,7 +330,7 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
     val t = language()
     val heroHeight = when {
         compact && wide -> 218.dp
-        compact -> 190.dp
+        compact -> 157.dp
         wide -> 218.dp
         else -> 190.dp
     }
@@ -442,7 +436,7 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
                 Spacer(Modifier.width(10.dp))
                 Label("Ariadne", paper, color = paper.inkSoft, size = 9.sp, tracking = 1.6.sp)
             }
-            Spacer(Modifier.height(if (wide) 22.dp else 18.dp))
+            Spacer(Modifier.height(if (wide) 22.dp else if (compact) 10.dp else 18.dp))
             Title(
                 title,
                 paper,
@@ -513,7 +507,7 @@ private fun HomeBalancePanel(
                 .fillMaxWidth()
                 .padding(horizontal = 22.dp, vertical = 16.dp),
         ) {
-            Row(Modifier.offset(y = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(Color.White, CircleShape))
                 Spacer(Modifier.width(9.dp))
                 Body(t.text(AppTextKey.SpentSoFar), paper, color = Color.White, size = 13.sp)
@@ -563,29 +557,48 @@ private fun HomeCloseDayAction(paper: Paper, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HomeManualEntry(paper: Paper, onClick: () -> Unit) {
+private fun HomeManualEntry(
+    paper: Paper,
+    onClick: () -> Unit,
+    onVoiceClick: () -> Unit,
+    voiceDescription: String,
+) {
     val t = language()
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(Bone.RadiusFull)
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .height(50.dp)
             .clip(shape)
-            .background(paper.blueWash)
-            .border(1.dp, paper.blueEdge, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.Center,
+            .background(paper.raised.copy(alpha = 0.82f))
+            .border(1.dp, paper.edgeStrong, shape)
+            .padding(horizontal = 9.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(24.dp).background(paper.blue, CircleShape),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier.weight(1f).fillMaxSize()
+                .tap(t.text(AppTextKey.HomeAddManually), onClick = onClick)
+                .padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Body("+", paper, color = paper.onBlue, size = 18.sp, lineHeight = 20.sp)
+            Box(
+                Modifier.size(26.dp).background(paper.blue, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Body("+", paper, color = paper.onBlue, size = 19.sp, lineHeight = 20.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Body(t.text(AppTextKey.HomeAddManually), paper, color = paper.blue, size = 14.sp)
         }
-        Spacer(Modifier.width(12.dp))
-        Body(t.text(AppTextKey.HomeAddManually), paper, color = paper.blue, size = 13.sp)
+        Spacer(Modifier.width(6.dp))
+        MicDisc(
+            paper = paper,
+            listening = false,
+            description = voiceDescription,
+            extent = 36.dp,
+            onClick = onVoiceClick,
+        )
     }
 }
 
@@ -627,15 +640,25 @@ private fun HomeShortcut(
     paper: Paper,
     onClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(18.dp)
     Row(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 58.dp)
+            .clip(shape)
+            .background(paper.raised.copy(alpha = 0.92f), shape)
+            .border(Bone.Hairline, paper.edge.copy(alpha = 0.8f), shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 11.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(glyph, paper, size = 19.dp, color = paper.inkFaint)
-        Spacer(Modifier.width(16.dp))
+        Box(
+            Modifier.size(36.dp).background(paper.blueWash, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(glyph, paper, size = 18.dp, color = paper.blue)
+        }
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Title(title, paper, size = 16.sp)
             Spacer(Modifier.height(2.dp))

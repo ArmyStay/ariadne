@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} பதிவுகளில் சரிபார்க்க வேண்டிய விவரங்கள் உள்ளன:</string>
     <string name="card_expense" formatted="false">செலவு</string>
     <string name="card_open_entry" formatted="false">பதிவைத் திற</string>
-    <string name="card_save_spreadsheet" formatted="false">செலவு விரிதாளைச் சேமி (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">உண்மையாக ஒப்பிடப்பட்ட செலவுகள் மட்டும். ரசீதுப் புகைப்படங்கள் விரிதாளில் இணைக்கப்படாது.</string>
+    <string name="card_save_spreadsheet" formatted="false">Excel-க்கான CSV-ஐச் சேமி</string>
+    <string name="card_spreadsheet_note" formatted="false">இந்த CSV-ஐ Excel-ல் திறக்கலாம். தீர்வு செய்யப்பட்ட செலவுகள் மட்டும் அடங்கும்; ரசீதுப் படங்கள் சேர்க்கப்படாது.</string>
     <string name="card_preparing_pdf" formatted="false">PDF தயாராகிறது…</string>
     <string name="card_save_pdf" formatted="false">ரசீதுகளுடன் PDF ஐச் சேமி</string>
     <string name="card_pdf_note" formatted="false">உண்மையாக ஒப்பிடப்பட்ட செலவுகள் மற்றும் அவற்றின் கிடைக்கும் ரசீதுப் படங்கள் அடங்கும். படிக்க முடியாத புகைப்படம் ஏற்றுமதியை நிறுத்தும்.</string>
+    <string name="card_employee_report_title" formatted="false">அலுவலகச் செலவு அறிக்கை</string>
+    <string name="card_employee_report_help" formatted="false">உங்கள் முதலாளியுடன் பகிர செலவு அறிக்கையைத் தயாரிக்கவும். Excel-ல் திறக்கக்கூடிய CSV அல்லது ரசீதுகளுடன் PDF-ஐத் தேர்வு செய்யவும்.</string>
+    <string name="card_view_all_review_entries" formatted="false">அனைத்து பதிவுகளையும் காண்க</string>
     <string name="card_pdf_android_only" formatted="false">ரசீதுகளுடன் PDF தற்போது Android இல் மட்டுமே கிடைக்கும். பிற சாதனங்களில் ரசீதுப் புகைப்படங்களுக்கு உள்ளமைக் காப்பகத்தை ஏற்றுமதி செய்யுங்கள்.</string>
     <string name="card_keep_or_share" formatted="false">உங்கள் பிரதியை வைத்துக்கொள்ளுங்கள் அல்லது பகிருங்கள்</string>
     <string name="card_files_local" formatted="false">கோப்புகள் உங்கள் சாதனத்திலேயே சேமிக்கப்படுகின்றன; Ariadne அவற்றை ஒருபோதும் பதிவேற்றாது. CSV உங்கள் பதிவுகளை மட்டுமே கொண்டுள்ளது — விரிதாள்களில் விற்பனையாளர் செல்களை வெறும் உரையாகக் கருதுங்கள்.</string>

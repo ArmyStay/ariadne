@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} записей содержат сведения для проверки:</string>
     <string name="card_expense" formatted="false">Расход</string>
     <string name="card_open_entry" formatted="false">Открыть запись</string>
-    <string name="card_save_spreadsheet" formatted="false">Сохранить таблицу расходов (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">Только фактически урегулированные расходы. Фото чеков не встраиваются в таблицу.</string>
+    <string name="card_save_spreadsheet" formatted="false">Сохранить CSV для Excel</string>
+    <string name="card_spreadsheet_note" formatted="false">Этот CSV можно открыть в Excel. В нём только урегулированные расходы; фотографии чеков не включены.</string>
     <string name="card_preparing_pdf" formatted="false">Подготовка PDF…</string>
     <string name="card_save_pdf" formatted="false">Сохранить PDF с чеками</string>
     <string name="card_pdf_note" formatted="false">Включает фактически урегулированные расходы и доступные изображения чеков. Нечитаемое фото останавливает экспорт.</string>
+    <string name="card_employee_report_title" formatted="false">Отчёт о расходах сотрудника</string>
+    <string name="card_employee_report_help" formatted="false">Подготовьте отчёт для работодателя. Выберите CSV, совместимый с Excel, или PDF с чеками.</string>
+    <string name="card_view_all_review_entries" formatted="false">Посмотреть все записи</string>
     <string name="card_pdf_android_only" formatted="false">PDF с чеками пока доступен только на Android. Для фото чеков на других устройствах экспортируйте локальный архив.</string>
     <string name="card_keep_or_share" formatted="false">СОХРАНИТЕ ИЛИ ПОДЕЛИТЕСЬ КОПИЕЙ</string>
     <string name="card_files_local" formatted="false">Файлы сохраняются локально на вашем устройстве; Ariadne никогда их не загружает. CSV содержит только ваши записи — в таблицах считайте ячейки продавца простым текстом.</string>

@@ -98,7 +98,7 @@ public fun CurrencyField(
                     tracking = 1.1.sp,
                 )
             }
-            Numeral(code, paper, size = 18.sp, weight = FontWeight.Medium, color = paper.ink)
+            Body(code, paper, color = paper.inkSoft, size = 13.sp, tnum = true)
             Spacer(Modifier.width(8.dp))
             Icon(Glyph.Edit, paper, size = 14.dp, color = paper.inkFaint)
         }

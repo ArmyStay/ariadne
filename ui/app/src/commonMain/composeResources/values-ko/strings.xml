@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count}개 항목에 확인할 세부 정보가 있습니다:</string>
     <string name="card_expense" formatted="false">지출</string>
     <string name="card_open_entry" formatted="false">항목 열기</string>
-    <string name="card_save_spreadsheet" formatted="false">지출 시트 저장 (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">실제 정산된 지출만 포함됩니다. 영수증 사진은 시트에 포함되지 않습니다.</string>
+    <string name="card_save_spreadsheet" formatted="false">Excel용 CSV 저장</string>
+    <string name="card_spreadsheet_note" formatted="false">이 CSV는 Excel에서 열 수 있습니다. 정산된 지출만 포함하며 영수증 사진은 포함되지 않습니다.</string>
     <string name="card_preparing_pdf" formatted="false">PDF 준비 중…</string>
     <string name="card_save_pdf" formatted="false">영수증 포함 PDF 저장</string>
     <string name="card_pdf_note" formatted="false">실제 정산된 지출과 사용 가능한 영수증 이미지가 포함됩니다. 읽을 수 없는 사진이 있으면 내보내기가 중단됩니다.</string>
+    <string name="card_employee_report_title" formatted="false">직원 경비 보고서</string>
+    <string name="card_employee_report_help" formatted="false">고용주와 공유할 보고서를 준비하세요. Excel 호환 CSV 또는 영수증이 포함된 PDF를 선택하세요.</string>
+    <string name="card_view_all_review_entries" formatted="false">모든 항목 보기</string>
     <string name="card_pdf_android_only" formatted="false">영수증 포함 PDF는 현재 Android에서만 사용할 수 있습니다. 다른 기기에서 영수증 사진을 보려면 로컬 보관 파일을 내보내세요.</string>
     <string name="card_keep_or_share" formatted="false">사본을 보관하거나 공유하세요</string>
     <string name="card_files_local" formatted="false">파일은 기기에 로컬로 저장되며 Ariadne는 절대 업로드하지 않습니다. CSV에는 내 항목만 들어 있으며 — 스프레드시트에서 가게 셀은 일반 텍스트로 취급하세요.</string>

@@ -2,6 +2,7 @@ package com.ariadne.app.ui.pages
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +18,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.CircleShape
 import com.ariadne.app.SpendingRecord
 import com.ariadne.app.StatsWindow
 import com.ariadne.app.AppModel
@@ -50,7 +55,9 @@ import com.ariadne.app.humanDate
 import com.ariadne.design.Bone
 import com.ariadne.design.Body
 import com.ariadne.design.Eyebrow
+import com.ariadne.design.Glyph
 import com.ariadne.design.FlightSky
+import com.ariadne.design.Icon
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
 import com.ariadne.design.Numeral
@@ -60,6 +67,7 @@ import com.ariadne.design.RailFigure
 import com.ariadne.design.QuietAction
 import com.ariadne.design.Rule
 import com.ariadne.design.SegmentedControl
+import com.ariadne.design.SectionHead
 import com.ariadne.design.Title
 import com.ariadne.design.animatedLong
 import com.ariadne.design.tap
@@ -283,8 +291,6 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
 
             Spacer(Modifier.height(16.dp))
             ExpenseReportReadiness(state, model, paper, t)
-            Spacer(Modifier.height(16.dp))
-            OnDeviceIntelligence(paper, t)
         }
         if (state.spendingLoaded && records.isEmpty()) {
             Spacer(Modifier.height(16.dp))
@@ -814,66 +820,119 @@ private fun MerchantSpending(
 @Composable
 private fun ExpenseReportReadiness(state: AppUiState, model: AppModel, paper: Paper, t: Language) {
     val trip = state.trip
+    var reviewExpanded by remember(trip?.id) { mutableStateOf(false) }
     val exporter = LocalDataArchiveExporter.current
     val tripCaptures = trip?.let { current ->
         state.dayCapturesAll.values.asSequence().flatten().filter { it.tripId == current.id }.toList()
     }.orEmpty()
     val reviewItems = reviewBusinessExpenses(tripCaptures)
 
-    StatsPanel(paper) {
-        Title(t.text(AppTextKey.CardBusinessReview), paper, size = 21.sp)
-        Spacer(Modifier.height(4.dp))
-        Body(t.text(AppTextKey.CardReviewOptional), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
-        if (trip == null) {
-            Spacer(Modifier.height(10.dp))
-            Body(t.text(AppTextKey.SettingsNoTripOpen), paper, color = paper.inkSoft, size = 13.sp)
-            return@StatsPanel
-        }
+    if (trip != null) {
+        Title(t.text(AppTextKey.CardBeforeYouSubmit), paper, size = 21.sp, lineHeight = 26.sp)
         Spacer(Modifier.height(10.dp))
-        Label(t.text(AppTextKey.SettingsCurrentTrip), paper, color = paper.inkFaint)
-        Body("${trip.displayTitle()} · ${trip.baseCurrency.code}", paper, color = paper.ink, size = 14.sp)
-        if (state.tripPending.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Body(
-                t.count(state.tripPending.size, AppTextKey.CardPendingOne, AppTextKey.CardPendingMany),
-                paper,
-                color = paper.inkSoft,
-                size = 12.sp,
-                lineHeight = 18.sp,
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        if (reviewItems.isEmpty()) {
-            Body(t.text(AppTextKey.CardNoMissing), paper, color = paper.inkSoft, size = 13.sp)
-        } else {
-            Body(
-                t.count(reviewItems.size, AppTextKey.CardEntriesOne, AppTextKey.CardEntriesMany),
-                paper,
-                color = paper.inkSoft,
-                size = 13.sp,
-            )
-            reviewItems.take(5).forEach { item ->
-                Spacer(Modifier.height(9.dp))
-                Rule(paper, color = paper.edge)
-                Spacer(Modifier.height(7.dp))
+        StatsPanel(paper, inset = 14.dp) {
+            if (reviewItems.isEmpty()) {
+                Body(t.text(AppTextKey.CardNoMissing), paper, color = paper.inkSoft, size = 13.sp)
+            } else {
+                val reviewLabel = t.count(reviewItems.size, AppTextKey.CardEntriesOne, AppTextKey.CardEntriesMany)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                        .tap(if (reviewExpanded) t.text(AppTextKey.SettingsHide) else reviewLabel) {
+                            reviewExpanded = !reviewExpanded
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Body(
+                        if (reviewExpanded) t.text(AppTextKey.SettingsHide) else reviewLabel,
+                        paper,
+                        color = paper.blue,
+                        size = 13.sp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        Glyph.Chevron,
+                        paper,
+                        size = 14.dp,
+                        color = paper.blue,
+                        modifier = Modifier.rotate(if (reviewExpanded) 90f else 0f),
+                    )
+                }
+                if (reviewExpanded) {
+                    Rule(paper, color = paper.edge)
+                    reviewItems.take(5).forEachIndexed { index, item ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Body(
+                                    "${item.capture.localDate.localizedShortDate()} · ${item.capture.merchant ?: t.text(AppTextKey.CardExpense)}",
+                                    paper,
+                                    size = 13.sp,
+                                    lineHeight = 18.sp,
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Body(
+                                    item.issues.joinToString(" · ") { t.text(it) },
+                                    paper,
+                                    color = paper.inkSoft,
+                                    size = 11.sp,
+                                    lineHeight = 15.sp,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Row(
+                                Modifier.heightIn(min = 44.dp)
+                                    .clip(RoundedCornerShape(Bone.RadiusFull))
+                                    .border(Bone.Hairline, paper.blueEdge, RoundedCornerShape(Bone.RadiusFull))
+                                    .tap(t.text(AppTextKey.CardOpenEntry)) { model.openDetail(item.capture.id) }
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Label(t.text(AppTextKey.CardOpenEntry), paper, color = paper.blue, size = 9.sp)
+                                Spacer(Modifier.width(3.dp))
+                                Icon(Glyph.Chevron, paper, size = 12.dp, color = paper.blue)
+                            }
+                        }
+                        if (index < reviewItems.take(5).lastIndex) Rule(paper, color = paper.edge)
+                    }
+                    if (reviewItems.size > 5) {
+                        QuietAction(t.text(AppTextKey.CardViewAllReviewEntries), paper, {
+                            model.go(com.ariadne.app.Route.TripCard(trip.id))
+                        })
+                    }
+                }
+            }
+            if (state.tripPending.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
                 Body(
-                    "${item.capture.localDate.localizedShortDate()} · ${item.capture.merchant ?: t.text(AppTextKey.CardExpense)}",
+                    t.count(state.tripPending.size, AppTextKey.CardPendingOne, AppTextKey.CardPendingMany),
                     paper,
-                    size = 13.sp,
+                    color = paper.inkSoft,
+                    size = 12.sp,
+                    lineHeight = 17.sp,
                 )
-                Body(item.issues.joinToString(" · ") { t.text(it) }, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
-                QuietAction(t.text(AppTextKey.CardOpenEntry), paper, { model.openDetail(item.capture.id) })
             }
-            if (reviewItems.size > 5) {
-                QuietAction(t.text(AppTextKey.CardTheTripCard), paper, { model.go(com.ariadne.app.Route.TripCard(trip.id)) })
-            }
+            Spacer(Modifier.height(8.dp))
+            Body(t.text(AppTextKey.CardReviewOptional), paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
         }
-        Spacer(Modifier.height(12.dp))
+    }
+
+    Spacer(Modifier.height(24.dp))
+    Title(t.text(AppTextKey.CardEmployeeReportTitle), paper, size = 24.sp, lineHeight = 29.sp)
+    Spacer(Modifier.height(4.dp))
+    Body(t.text(AppTextKey.CardEmployeeReportHelp), paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp)
+    Spacer(Modifier.height(12.dp))
+    StatsPanel(paper) {
+        if (trip == null) {
+            Body(t.text(AppTextKey.SettingsNoTripOpen), paper, color = paper.inkSoft, size = 13.sp)
+            Spacer(Modifier.height(10.dp))
+        }
         OutlineAction(
             t.text(AppTextKey.CardSaveSpreadsheet),
             paper,
             { model.exportBusinessCsv(exporter) },
-            enabled = exporter != null && !state.busy,
+            enabled = trip != null && exporter != null && !state.busy,
         )
         Spacer(Modifier.height(4.dp))
         Body(t.text(AppTextKey.CardSpreadsheetNote), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
@@ -883,28 +942,13 @@ private fun ExpenseReportReadiness(state: AppUiState, model: AppModel, paper: Pa
                 if (state.busy) t.text(AppTextKey.CardPreparingPdf) else t.text(AppTextKey.CardSavePdf),
                 paper,
                 { model.exportBusinessPdf(exporter) },
-                enabled = !state.busy,
+                enabled = trip != null && !state.busy,
             )
             Spacer(Modifier.height(4.dp))
             Body(t.text(AppTextKey.CardPdfNote), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         } else {
             Body(t.text(AppTextKey.CardPdfAndroidOnly), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         }
-    }
-}
-
-@Composable
-private fun OnDeviceIntelligence(paper: Paper, t: Language) {
-    StatsPanel(paper) {
-        Title(t.text(AppTextKey.StatsOnDeviceTitle), paper, size = 21.sp)
-        Spacer(Modifier.height(10.dp))
-        Body(t.text(AppTextKey.StatsOnDeviceOcr), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
-        Spacer(Modifier.height(10.dp))
-        Rule(paper, color = paper.edge)
-        Spacer(Modifier.height(10.dp))
-        Body(t.text(AppTextKey.StatsOnDeviceVoice), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
-        Spacer(Modifier.height(10.dp))
-        Body(t.text(AppTextKey.StatsRulesNotMl), paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
     }
 }
 

@@ -62,6 +62,7 @@ import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
+import com.ariadne.design.LocalReadingTypeface
 import com.ariadne.design.Numeral
 import com.ariadne.design.OutlineAction
 import com.ariadne.design.Masthead
@@ -604,6 +605,8 @@ internal fun LineField(
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
     textSize: androidx.compose.ui.unit.TextUnit = if (serif) 22.sp else 18.sp,
     singleLine: Boolean = true,
+    minLines: Int = if (singleLine) 1 else 3,
+    maxLines: Int = if (singleLine) 1 else 6,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -621,7 +624,11 @@ internal fun LineField(
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth()) {
             if (value.isEmpty()) {
-                Title(placeholder, paper, size = textSize, color = paper.inkFaint)
+                if (serif) {
+                    Title(placeholder, paper, size = textSize, color = paper.inkFaint)
+                } else {
+                    Body(placeholder, paper, size = textSize, color = paper.inkFaint, lineHeight = textSize * 1.35f)
+                }
             }
             // A closed trip's fields are printed, not typed: the same type in the
             // same place, without a cursor, because a cursor promises a change.
@@ -638,10 +645,10 @@ internal fun LineField(
                 value = value,
                 onValueChange = onChange,
                 singleLine = singleLine,
-                minLines = if (singleLine) 1 else 3,
-                maxLines = if (singleLine) 1 else 6,
+                minLines = minLines,
+                maxLines = maxLines,
                 textStyle = TextStyle(
-                    fontFamily = if (serif) Bone.Serif else Bone.Sans,
+                    fontFamily = LocalReadingTypeface.current ?: if (serif) Bone.Serif else Bone.Sans,
                     fontSize = textSize,
                     color = paper.ink,
                 ),

@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} entradas tienen detalles que comprobar:</string>
     <string name="card_expense" formatted="false">Gasto</string>
     <string name="card_open_entry" formatted="false">Abrir entrada</string>
-    <string name="card_save_spreadsheet" formatted="false">Guardar hoja de gastos (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">Solo los gastos realmente liquidados. Las fotos de recibos no se incrustan en la hoja.</string>
+    <string name="card_save_spreadsheet" formatted="false">Guardar CSV para Excel</string>
+    <string name="card_spreadsheet_note" formatted="false">Este CSV se puede abrir en Excel. Solo incluye gastos liquidados; no incluye fotos de recibos.</string>
     <string name="card_preparing_pdf" formatted="false">Preparando PDF…</string>
     <string name="card_save_pdf" formatted="false">Guardar PDF con recibos</string>
     <string name="card_pdf_note" formatted="false">Incluye los gastos realmente liquidados y sus imágenes de recibo disponibles. Una foto ilegible detiene la exportación.</string>
+    <string name="card_employee_report_title" formatted="false">Informe de gastos para empleados</string>
+    <string name="card_employee_report_help" formatted="false">Prepara un informe para compartir con tu empleador. Elige un CSV compatible con Excel o un PDF con recibos.</string>
+    <string name="card_view_all_review_entries" formatted="false">Ver todas las entradas</string>
     <string name="card_pdf_android_only" formatted="false">El PDF con recibos solo está disponible en Android por ahora. Exporta el archivo local para las fotos de recibos en otros dispositivos.</string>
     <string name="card_keep_or_share" formatted="false">CONSERVA O COMPARTE TU COPIA</string>
     <string name="card_files_local" formatted="false">Los archivos se guardan localmente en tu dispositivo; Ariadne nunca los sube. El CSV contiene solo tus entradas — trata las celdas de comercio como texto sin formato.</string>

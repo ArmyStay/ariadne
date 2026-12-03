@@ -114,7 +114,7 @@ public fun PreferencesPage(
 ) {
     val t = language()
     var editingName by rememberSaveable { mutableStateOf(false) }
-    var manageRates by rememberSaveable { mutableStateOf(true) }
+    var manageRates by remember { mutableStateOf(false) }
 
     TabPage(
         paper,

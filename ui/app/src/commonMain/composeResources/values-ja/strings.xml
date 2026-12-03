@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count}件の項目に確認すべき詳細があります:</string>
     <string name="card_expense" formatted="false">支出</string>
     <string name="card_open_entry" formatted="false">項目を開く</string>
-    <string name="card_save_spreadsheet" formatted="false">経費シートを保存（CSV）</string>
-    <string name="card_spreadsheet_note" formatted="false">実際に精算された支出のみ。レシート写真はシートに埋め込まれません。</string>
+    <string name="card_save_spreadsheet" formatted="false">Excel用 CSV を保存</string>
+    <string name="card_spreadsheet_note" formatted="false">このCSVはExcelで開けます。精算済みの支出のみを含み、レシート画像は含まれません。</string>
     <string name="card_preparing_pdf" formatted="false">PDFを準備中…</string>
     <string name="card_save_pdf" formatted="false">レシート付きPDFを保存</string>
     <string name="card_pdf_note" formatted="false">実際に精算された支出と利用可能なレシート画像を含みます。読み取れない写真があると書き出しは中止されます。</string>
+    <string name="card_employee_report_title" formatted="false">従業員経費レポート</string>
+    <string name="card_employee_report_help" formatted="false">勤務先に提出するレポートを作成します。Excel対応CSVまたはレシート付きPDFを選べます。</string>
+    <string name="card_view_all_review_entries" formatted="false">すべての項目を見る</string>
     <string name="card_pdf_android_only" formatted="false">レシート付きPDFは現在Androidのみで利用できます。他の端末ではレシート写真のためにローカルアーカイブを書き出してください。</string>
     <string name="card_keep_or_share" formatted="false">コピーを保管または共有</string>
     <string name="card_files_local" formatted="false">ファイルは端末内に保存され、Ariadneがアップロードすることはありません。CSVにはあなたの項目だけが含まれます——表計算では店名セルを単なるテキストとして扱ってください。</string>

@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -228,8 +227,14 @@ internal fun SetupButton(text: String, paper: Paper, enabled: Boolean = true, on
     val buttonShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 10.dp)
     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(buttonShape).background(if (enabled) paper.blue else paper.sunk, buttonShape)
         .tap(text, enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = if (enabled) paper.onBlue else paper.inkFaint, fontSize = 16.sp, fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
-            fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Body(
+            text,
+            paper,
+            color = if (enabled) paper.onBlue else paper.inkFaint,
+            size = 16.sp,
+            align = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -245,8 +250,9 @@ internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: 
     var language by rememberSaveable(state.appLanguage) { mutableStateOf(state.appLanguage) }
     var languagesOpen by rememberSaveable { mutableStateOf(false) }
     val copy: (SetupText) -> String = { OnboardingCopy.text(language, it) }
-    CompositionLocalProvider(LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
-        LocalReadingTypeface provides OnboardingTypeface(language)) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
+    ) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsRow(
                 glyph = Glyph.Edit,

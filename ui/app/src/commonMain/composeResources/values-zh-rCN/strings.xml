@@ -933,11 +933,14 @@
     <string name="card_entries_many" formatted="false">{count} 条记录有需要核对的细节：</string>
     <string name="card_expense" formatted="false">支出</string>
     <string name="card_open_entry" formatted="false">打开条目</string>
-    <string name="card_save_spreadsheet" formatted="false">保存支出表格 (CSV)</string>
-    <string name="card_spreadsheet_note" formatted="false">仅含实际结清的支出。收据照片不会嵌入表格。</string>
+    <string name="card_save_spreadsheet" formatted="false">保存 Excel 用 CSV</string>
+    <string name="card_spreadsheet_note" formatted="false">此 CSV 可用 Excel 打开。仅包含已结清的支出，不含收据照片。</string>
     <string name="card_preparing_pdf" formatted="false">正在准备 PDF…</string>
     <string name="card_save_pdf" formatted="false">保存含收据的 PDF</string>
     <string name="card_pdf_note" formatted="false">包含实际结清的支出及其可用的收据图片。无法读取的照片会中止导出。</string>
+    <string name="card_employee_report_title" formatted="false">员工费用报表</string>
+    <string name="card_employee_report_help" formatted="false">准备一份可分享给雇主的报表。选择兼容 Excel 的 CSV 或附带收据的 PDF。</string>
+    <string name="card_view_all_review_entries" formatted="false">查看所有条目</string>
     <string name="card_pdf_android_only" formatted="false">含收据的 PDF 目前仅在 Android 上可用。其他设备请导出本地归档以获取收据照片。</string>
     <string name="card_keep_or_share" formatted="false">保存或分享你的副本</string>
     <string name="card_files_local" formatted="false">文件通过你的设备保存在本地；Ariadne 绝不上传。CSV 只包含你的条目——在电子表格中请将商家单元格视为纯文本。</string>

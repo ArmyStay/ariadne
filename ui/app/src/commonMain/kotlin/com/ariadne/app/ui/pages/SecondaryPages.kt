@@ -100,7 +100,7 @@ private fun MoreDestination(glyph: Glyph, title: String, detail: String, paper: 
             Icon(glyph, paper, size = 23.dp, color = paper.blue)
         }
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = 19.sp, lineHeight = 24.sp)
+            Title(title, paper, size = 18.sp, lineHeight = 23.sp)
             Spacer(Modifier.height(3.dp))
             Body(detail, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
@@ -113,10 +113,10 @@ private fun MoreSection(title: String, paper: Paper, subtitle: String? = null) {
     Row(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
         Box(Modifier.padding(top = 4.dp).width(3.dp).height(18.dp).background(paper.blue, CircleShape))
         Column {
-            Title(title, paper, size = 24.sp, lineHeight = 28.sp)
+            Title(title, paper, size = 22.sp, lineHeight = 27.sp)
             if (subtitle != null) {
                 Spacer(Modifier.height(3.dp))
-                Body(subtitle, paper, color = paper.inkSoft, size = 13.sp)
+                Body(subtitle, paper, color = paper.inkSoft, size = 14.sp)
             }
         }
     }
@@ -147,7 +147,7 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Title(t.text(AppTextKey.MoreTitle), paper, italic = true, size = if (wide) 64.sp else 56.sp, lineHeight = 64.sp)
             Spacer(Modifier.height(7.dp))
             Body(t.text(AppTextKey.MoreJourneyPrefs), paper,
-                color = paper.inkSoft, size = 14.sp, lineHeight = 21.sp)
+                color = paper.inkSoft, size = 15.sp, lineHeight = 22.sp)
             Spacer(Modifier.height(32.dp))
             MoreContextStrip(state, paper) {
                 val trip = state.trip
@@ -249,7 +249,6 @@ private fun MoreContextStrip(state: AppUiState, paper: Paper, onClick: () -> Uni
 
 @Composable
 private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Paper, modifier: Modifier, onClick: () -> Unit) {
-    val t = language()
     val shape = RoundedCornerShape(22.dp)
     Row(modifier.heightIn(min = 88.dp).shadow(4.dp, shape).clip(shape).background(paper.raised)
         .border(Bone.Hairline, paper.edge, shape).tap(title, onClick = onClick)
@@ -260,9 +259,9 @@ private fun MoreShortcut(glyph: Glyph, title: String, detail: String, paper: Pap
             Icon(glyph, paper, size = 20.dp, color = paper.blue)
         }
         Column(Modifier.weight(1f)) {
-            Title(title, paper, size = if (title == t.text(AppTextKey.MoreTripsRow)) 19.sp else 16.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(4.dp))
-            Body(detail, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 16.sp)
+            Title(title, paper, size = 18.sp, lineHeight = 23.sp)
+            Spacer(Modifier.height(3.dp))
+            Body(detail, paper, color = paper.inkSoft, size = 13.sp, lineHeight = 18.sp)
         }
         Icon(Glyph.Chevron, paper, size = 11.dp, color = paper.blue)
     }
@@ -307,45 +306,37 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
     var message by rememberSaveable { mutableStateOf("") }
     var topic by rememberSaveable { mutableStateOf(t.text(AppTextKey.FeedbackProblem)) }
     LaunchedEffect(Unit) { model.clearFeedbackCopy() }
-    Leaf(paper = paper, radius = 22.dp, inset = 16.dp, tint = paper.blueWash, edge = paper.blueEdge.copy(alpha = 0.65f)) {
+    Leaf(paper = paper, radius = 22.dp, inset = 14.dp, tint = paper.blueWash, edge = paper.blueEdge.copy(alpha = 0.65f)) {
         val innerShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 6.dp)
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (maxWidth >= 400.dp) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                    Title(t.text(AppTextKey.FeedbackCardTitle), paper, size = 24.sp, lineHeight = 28.sp, modifier = Modifier.weight(0.9f))
-                    Body(t.text(AppTextKey.FeedbackCardPrompt), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp, modifier = Modifier.weight(1.1f))
-                }
-            } else {
-                Title(t.text(AppTextKey.FeedbackCardTitle), paper, size = 26.sp, lineHeight = 30.sp)
-                Spacer(Modifier.height(6.dp))
-                Body(t.text(AppTextKey.FeedbackCardPrompt), paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp)
-            }
-        }
-        Spacer(Modifier.height(16.dp))
+        Title(t.text(AppTextKey.FeedbackCardTitle), paper, size = 22.sp, lineHeight = 27.sp)
+        Spacer(Modifier.height(4.dp))
+        Body(t.text(AppTextKey.FeedbackCardPrompt), paper, color = paper.inkSoft, size = 14.sp, lineHeight = 20.sp)
+        Spacer(Modifier.height(12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(AppTextKey.FeedbackProblem, AppTextKey.FeedbackSuggestion, AppTextKey.FeedbackSomethingElse).forEach { choiceKey ->
                 val choice = t.text(choiceKey)
-                Box(Modifier.heightIn(min = 44.dp).clip(innerShape)
+                Box(Modifier.heightIn(min = 42.dp).clip(innerShape)
                     .background(if (topic == choice) paper.ink else paper.raised, innerShape)
                     .border(Bone.Hairline, if (topic == choice) paper.ink else paper.edge, innerShape)
                     .tap(t.text(AppTextKey.FeedbackTopicAccessible, "topic" to choice)) { topic = choice; model.clearFeedbackCopy() }
-                    .semantics { selected = topic == choice }.padding(horizontal = 12.dp, vertical = 12.dp)) {
-                    Body(choice, paper, color = if (topic == choice) paper.onBlue else paper.inkMid, size = 12.sp)
+                    .semantics { selected = topic == choice }.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                    Body(choice, paper, color = if (topic == choice) paper.onBlue else paper.inkMid, size = 13.sp)
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
         LineField(t.text(AppTextKey.FeedbackYourNote), message, t.text(AppTextKey.FeedbackPromptHint), paper,
-            onChange = { message = it.take(2000); model.clearFeedbackCopy() }, serif = false, textSize = 16.sp, singleLine = false)
-        Spacer(Modifier.height(16.dp))
+            onChange = { message = it.take(2000); model.clearFeedbackCopy() }, serif = false, textSize = 15.sp,
+            singleLine = false, minLines = 2, maxLines = 4)
+        Spacer(Modifier.height(12.dp))
         OutlineAction(if (state.feedbackCopied) t.text(AppTextKey.FeedbackCopiedReady) else t.text(AppTextKey.FeedbackCopy), paper,
             { model.copyFeedbackNote(message, topic) }, enabled = message.isNotBlank())
         state.feedbackCopyError?.let {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Body(it, paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
         }
-        Spacer(Modifier.height(12.dp))
-        Body(t.text(AppTextKey.FeedbackPrivacyNote), paper, color = paper.inkFaint, size = 11.sp, lineHeight = 17.sp)
+        Spacer(Modifier.height(10.dp))
+        Body(t.text(AppTextKey.FeedbackPrivacyNote), paper, color = paper.inkFaint, size = 12.sp, lineHeight = 17.sp)
     }
 }
 
