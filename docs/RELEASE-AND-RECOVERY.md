@@ -90,6 +90,26 @@ an explicitly disposable CI key, verifies the release variant, then deletes its 
    fingerprint in release records and use the same key for subsequent updates (or use a
    documented, tested platform signing-key rotation).
 
+### Publishing a build made on a laptop
+
+The tag/workflow route needs the four signing secrets above. When they are not configured the
+workflow stops at `Missing release signing configuration`, no release is created, and
+`releases/latest/download/ariadne.apk` keeps serving the previous release. A build produced
+locally can be attached to the tag instead, under both file names the download page expects:
+
+```bash
+./gradlew :app:android:assembleDebug          # or assembleRelease with keystore.properties
+cp app/android/build/outputs/apk/debug/android-debug.apk ariadne.apk
+cp ariadne.apk "ariadne-1.1.0.apk"
+sha256sum ariadne.apk "ariadne-1.1.0.apk" > SHA256SUMS
+gh release create v1.1.0 ariadne.apk "ariadne-1.1.0.apk" SHA256SUMS \
+  --verify-tag --title "Ariadne v1.1.0" --notes-file docs/releases/v1.1.0.md --latest
+```
+
+`--latest` is what moves the download page and the redirects onto the new files. A locally built
+debug APK is the same kind of artifact 1.0.0 shipped; say so in the release notes rather than
+implying it is a production-signed build.
+
 ### Existing debug APK users
 
 A production-signed APK with the same application ID **cannot update** an installation

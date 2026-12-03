@@ -20,6 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: python3 tools/source_check.py
+      # The download page ships to a host whose free tier rejects a 120 MB
+      # upload; the gate proves it links the release asset and no binary.
+      - run: python3 download/verify.py
       - run: python3 tools/imports.py --verbose
       # The twelve catalogues and the generated Kotlin they produce.
       - run: python3 tools/i18n/build.py --check
