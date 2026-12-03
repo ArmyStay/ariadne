@@ -1,33 +1,15 @@
-# Ariadne — the interface, surface by surface, as built
+# Ariadne — product, design and interface reference
 
-**What this document is.** A source-level description of the Ariadne interface and
-flows. The navigation and route details below reflect the current Home / Timeline /
-Stats / More structure, manual entry, profile settings, and local data export. Device
-layout and platform save/share behavior still need human verification.
+This is the consolidated source-level reference for Ariadne's product behavior, design
+language, and interface flows. It is not a roadmap or a changelog. The detailed surface
+inventory was last fully reconciled on 2026-11-27 and has not been re-audited line by
+line since then; confirm current behavior against the source and the
+[automated checks](TESTING.md). Device and visual verification still require the
+[human checklist](HUMAN-TASKS.md).
 
-**Audited at** `de61c29` (the documentation consolidation), 2026-11-27. **Second revision:** every
-surface lists its blocks in order, with the exact words on every label, button, pill,
-placeholder, empty state and note, and the control each one calls. **Third revision
-(phase 8):** the timeline was rebuilt to the journey reference — globe backdrop,
-`MarkHead` sections, a ledger spine of days — and §5.4 was rewritten. **Fourth
-revision (phase 9):** the photograph sheet was rebuilt to the receipt-viewer reference —
-a torn card holding the photograph, an ink primary — and §5.8 was rewritten. **Fifth
-revision (phase 10):** the shutter was rebuilt to the travel-scanner reference — a drawn
-wash of blue, a plate with crop marks, the glasses in a capsule, a blue disc for a
-shutter — and §5.9 was rewritten. **Sixth revision (phase 11):** the glasses became one
-mark in the corner with a single setup panel, the shutter fires through them when they
-are paired, the amount can be said out loud, and the photograph page stopped scrolling;
-§5.8 and §5.9 were rewritten. **Seventh revision:** the shutter names the day it files
-into and offers a day sheet that stops at today, the browser gained a real file chooser,
-and the record's Capture action carries the day being read — §5.9, §5.17 and §8 were
-updated.
-
-**What it is not.** Not a roadmap or a changelog. The screenshots offer a limited look
-at the seeded browser demo on a phone; they do not verify every surface described here.
-The screenshots that do exist are under
-`docs/shots/current/` (Home and Record phone screenshots), `docs/shots/loop/` (six
-source frames), and `docs/shots/demo-loop.gif` (the seeded browser demo sequence).
-The older screenshot archive was removed because it showed superseded UI.
+Screenshots are generated from the current source with `tools/run-preview.sh --shots`.
+Generated frames are not maintained as proof that every described surface has passed
+visual or device review.
 
 **How strings are quoted here.** Exactly as they appear in the source. Two rules of the
 design system change how they appear on screen and are worth stating once:
@@ -273,7 +255,7 @@ rewriting expense amounts.
 
 **Try a sample trip** and **Join with a code** remain secondary actions on the first-trip
 form. The explicit browser reviewer link `?seed=demo` can still open sample data directly.
-Existing users with trips are not forced through setup again. See [ONBOARDING-REFERENCES.md](ONBOARDING-REFERENCES.md).
+Existing users with trips are not forced through setup again.
 
 ### 3.1b Two phones, one ledger
 
@@ -304,7 +286,7 @@ Camera permission is requested on first entry on Android, not at app launch. Den
 leaves Library and **Skip photo · enter manually** usable; the latter opens the shared
 manual editor with the selected date and creates no record until Save. The date sheet
 only offers elapsed days within the trip. Failed sensor/glasses captures create no
-placeholder expense. See `docs/CAPTURE-VERIFICATION.md` for verification limits.
+placeholder expense. See [TESTING.md](TESTING.md) for automated verification limits.
 
 ### 3.3 Settling a day
 
@@ -426,7 +408,7 @@ catalogues and script-font subsets are bundled, and the core flow — Home, Time
 More and Add expense — draws its own words from the same twelve catalogues
 (`tools/i18n/`, 201 keys). Legal wording, the reminder sheet, the assistant's replies and
 the Android document picker remain English and are labelled as such on screen.
-[LOCALIZATION-PLAN.md](LOCALIZATION-PLAN.md) lists what is left.
+Human review of localized text remains on the checklist in [HUMAN-TASKS.md](HUMAN-TASKS.md).
 Exact rendered fidelity must be reviewed against the new screenshots, not older checks.
 
 ### 5.1b Join a trip — `JoinPage.kt`, no bar
@@ -526,7 +508,7 @@ indicator. A spoken price is parsed into a proposed amount and must be confirmed
 fills the amount field; the expense itself is still saved only when **Add Expense** is
 pressed. Speech without a recognizable price is appended to Notes and remains editable.
 Cancel, permission denial, leaving the page and backgrounding stop the recording. See
-`docs/OFFLINE-VOICE.md` for model, storage, memory and verification limits.
+See [HUMAN-TASKS.md](HUMAN-TASKS.md#android-device-checks) for device verification limits.
 
 **No trip.** The Home text explains either first-run or all-trips-closed state, then
 **CREATE A TRIP** (`startEmptyTrip()`). With no trips, **OPEN THE TRIP REGISTER** is
@@ -959,7 +941,7 @@ wide windows retain a constrained reading width and draggable scroll gutter.
 - three metrics remain side by side on regular phone sizes. Narrow widths move metrics
   below the photo/name row; large text stacks them. Names and money can wrap;
 - ten bundled generic travel photos cycle by full-register position before filtering
-  or highlighting. Photos work offline. See `docs/TRIP-STOCK-PHOTOS.md` for provenance,
+  or highlighting. Photos work offline.
   licensing and assignment details;
 - cards continue to call `switchTrip()`. Both the top plus and outlined **Add a New Trip**
   action call `startNewTrip()`. Empty registers and empty filter results have explicit
@@ -979,7 +961,7 @@ Traveller entries are quoted in a separate **THEIRS** block and never enter **YO
 
 Export controls are at the bottom: **Save CSV**, **Save text ledger**, **Copy text
 ledger**, and **Save card PNG** for a closed trip. They are user-initiated and do not
-upload. See `docs/SETTLING.md` for pure reducers, snapshots, CSV semantics and tests.
+upload. See [TESTING.md](TESTING.md) for automated test scope.
 
 ### 5.15 Search — `SearchPage.kt`, stacked
 
@@ -1256,9 +1238,10 @@ respect reduced motion and settle on the first frame when it is on.
 **Insets and length.** The shell applies window insets; tab pages end with a 96–104dp
 spacer so the bar and FAB never cover the last row.
 
-**Not verified.** No layout has been measured, no contrast ratio has been computed, and
-no surface has been read at 200% text. Two screens have been seen on a phone
-(`docs/shots/current/`); everything else below is read from the source. See §11.
+**Not verified.** Physical-device layout and 200% text behavior have not been reviewed
+for every surface. The palette contrast check is automated, but it does not establish
+screen-reader or device usability. This inventory is read from source; see §11 and
+[HUMAN-TASKS.md](HUMAN-TASKS.md).
 
 ---
 
@@ -1276,7 +1259,8 @@ dialog. Library is a separate action wherever a picker is supplied; manual entry
 available without a camera or picker. Android asks for camera access at first entry and
 offers Allow camera / Permission settings after denial. Browser/desktop still have
 no live camera binding. The native iPhone host supplies camera, picker and Meta SDK bindings;
-see `docs/IPHONE.md` for build/device verification limits. On Wasm, trips, rates, settings
+see [BUILD.md](BUILD.md) and [HUMAN-TASKS.md](HUMAN-TASKS.md#ios-device-and-accessibility-checks)
+for build and device-verification limits. On Wasm, trips, rates, settings
 and photographs survive reloads through IndexedDB when available. If the browser blocks
 IndexedDB, the app uses session memory and says records will not survive a reload. No
 target fetches rates online. Every target now has a clipboard
@@ -1307,36 +1291,58 @@ device with a recogniser app, which is the only reason it is ever absent.
 
 ---
 
-## 10. Where the code and its own copy disagree
+## 10. Scope notes
 
 1. **Exchange rates are fixed for this MVP.** No exchange-rate API client or runtime
    fetch path remains. Rates use the bundled fixed table; manual corrections stay local.
-2. **Stats' "by currency, before conversion" reads `state.perCurrency`**, which
-   `refreshDay()` fills from *the opened day* — so under a trip-wide total it can show a
-   day's money. Recorded, not fixed.
-3. **Home's rail and the Today badge count different scopes** — `stack.size` (the opened
-   day) versus `tripPending` (every pending capture in the trip). They disagree on a trip
-   with older unsettled days. Recorded, not fixed.
+2. **Currency rows are scoped to the page:** Record uses `dayPerCurrency`; the trip
+   summary uses `tripPerCurrency`. Neither should be described as the other scope.
+3. **Pending counts are trip-wide on Home and the dock.** Home separately labels the
+   current day's stack count; these are two intentionally different figures.
 
 ---
 
 ## 11. Verification status
 
-| Claim | Status | Checked by |
-| --- | --- | --- |
-| shared tests (JVM suites, all modules) | passing on every push | `ci.yml` → `jvmTest` |
-| Android compiles | passing on every push | `ci.yml` → `:app:android:assembleDebug` |
-| desktop compiles | passing on every push | `ci.yml` → `:app:desktop:compileKotlinJvm` |
-| iOS compiles (simulator + device arm64) | passing on every push | `ci.yml` → macOS job |
-| browser compiles and builds its distribution | passing on every push | `ci.yml` and `pages.yml` |
-| the browser app is deployed | published as a Pages artifact on every push to `main` | `pages.yml` |
-| the codec (trip plan and ledger, both directions) | passing on every push since 27 Nov 2026, `main` + this branch | `:core:model:jvmTest` → `ShareCodeTest` |
-| `FlowCheck` (stack, overlays, undo, the sheet's pair) | written, runnable offline; **not part of CI** | `tools/flow-check.sh` |
-| every press is one a screen reader can make | yes, in source: `Modifier.tap` everywhere but two scrims | `tools/a11y-check.sh` in `ci.yml` |
-| TalkBack actually makes that press | **not yet** | human, on a device |
-| the page drawn on a real screen | yes: two stills from a phone in `docs/shots/current/` | human |
-| measured — spacing, contrast, 200% text | **not yet** | `tools/verify-ui.sh` + `tools/shoot.sh` |
+This file is a product reference, not a run ledger. Current automated checks and their
+limits are in [TESTING.md](TESTING.md); physical-device, accessibility, and visual
+verification still needed are in [HUMAN-TASKS.md](HUMAN-TASKS.md). The documentation
+claim gate checks routes, host hooks, permissions, paths, and relative links, but it
+does not validate every prose statement.
 
-`tools/claim-check.sh` guards the mechanical half of this page: every `Route` and every
-`window.ariadne*` hook named here must exist in the code, and every relative link must
-resolve.
+## 12. Design language
+
+- **Palette:** paper and ink establish the page; blue is reserved for the primary
+  action or the one emphasized state; destructive actions use a distinct restrained
+  treatment. Light and night themes use the same semantic tokens.
+- **Type:** serif display/title text contrasts with sans-serif labels and body copy;
+  numeric expense values use tabular figures. Labels use tracked uppercase, while
+  titles and body copy remain in sentence case.
+- **Structure:** hairlines, measured spacing, and restrained geometry carry hierarchy.
+  Cards and photo plates have distinct roles; decoration must not compete with a
+  decision or figure.
+- **Interaction:** actions are explicit and reachable, the primary action is visually
+  unambiguous, and reduced-motion preferences are respected.
+- **Legibility:** `tools/contrast-check.py` measures the palette pairs used by the app
+  against its text/mark thresholds. That source check does not replace large-text or
+  screen-reader review on a device.
+
+`core/design/src/commonMain/kotlin/com/ariadne/design/` is the implementation source
+for palette, typography, shapes, components, and motion.
+
+## 13. Expense intelligence and business reporting
+
+Analysis stays local and deterministic. Suggestions are advisory; they do not change
+the ledger, decide reimbursement eligibility, or turn projections into actual expenses.
+
+| Area | Implemented behavior | Remaining limit |
+| --- | --- | --- |
+| Budget awareness | Closed-day projections include their sample count; unusual-day notices use a personal history baseline. | Individual-expense follow-up and incomplete-amount handling need further review. |
+| Recurring expenses | Repeated confirmed entries can inform future projections; historical charges are removed from the baseline to avoid double counting. | Ignore/restore choices are session-only; persistence and broader device verification remain open. |
+| Receipt assistance | OCR amount candidates and merchant memory are advisory; same-trip/same-day possible duplicates can be reviewed. | Tax/category suggestions and broader cross-day duplicate matching are not complete. |
+| Business reports | Actuals-only CSV and Android PDF-with-receipts are available; unfinished entries are excluded from report totals. | PDF export is not implemented on other targets and still needs device verification. |
+| Natural-language search | A bounded English grammar handles supported categories, dates, and explicit-currency amount comparisons; ordinary text search remains available. | This is not general language understanding; ambiguity and broader localization remain open. |
+| Slow phones and networks | Photo inputs are bounded; Android OCR is on-device with a timeout; queued work retries locally. The web service worker caches versioned assets, not receipt data. | Physical low-end-device and throttled-network profiling has not been performed. The expense/OCR flow has no app-level HTTP client, so the app has no response-header control. |
+
+The outstanding work and the required human checks are consolidated in
+[HUMAN-TASKS.md](HUMAN-TASKS.md).

@@ -3,7 +3,7 @@ description: A reproducible problem in Ariadne
 body:
   - type: markdown
     attributes:
-      value: Do not post private receipts, exports, passwords or signing keys. Use SECURITY.md for vulnerabilities.
+      value: Do not post private receipts, exports, passwords or signing keys. Use docs/SECURITY.md for vulnerabilities.
   - type: input
     id: version
     attributes:

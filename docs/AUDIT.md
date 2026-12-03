@@ -2,7 +2,7 @@
 
 Reviewed base: `fcbf831f43b95b07fe44299f97dc445bb2dc8748`. Work remains on
 `arena/f6c10c9f-ariadne`. The supplied [original audit](https://github.com/ArmyStay/ariadne/blob/main/docs/AUDIT.md)
-and [hygiene report](https://github.com/ArmyStay/ariadne/blob/main/docs/HYGIENE.md) were
+and accompanying hygiene review were
 retrieved from GitHub because they were not in the branch's base snapshot.
 
 **Authority:** the user's request to rerun the review and implement the two reports
@@ -215,7 +215,7 @@ Source allowBackup remains false. ReminderReceiver remains unexported. MainActiv
 launcher, with no app VIEW/URI deep-link filter. Source declares no fine/coarse location,
 microphone or storage permissions. The original report's exported DAT registration service
 and protected AndroidX receiver require a real merged-APK/IPC review, not speculative
-removal of SDK components. `?seed=demo` is the Wasm in-memory demo, not an Android deep link.
+removal of SDK components. `?seed=demo` is the Wasm demo, not an Android deep link.
 Android photos are under filesDir; ZIP/PNG exports, clipboard and system input providers
 are intentional boundaries. An entirely-local/no-network claim for all optional features
 is therefore not supportable.
@@ -250,11 +250,11 @@ hardware OCR quality and full on-device process death remain unverified.
 
 ## Agent 6 — hygiene
 
-See [HYGIENE.md](HYGIENE.md): the original inventory plus independent, full-tree grep
-output for 57 candidate paths and byte-identical Git-blob groups. The extra `.tmp/`
-screenshots and convention-loaded editor settings are covered. Protected routes, helper
-APIs, preview/gates, resources and mwdat dependencies remain intact. No source files were
-moved, no modules/packages were reorganized, and no existing tests/baselines were removed.
+The hygiene review's original inventory covered 57 candidate paths and byte-identical
+Git-blob groups. The extra `.tmp/` screenshots and convention-loaded editor settings
+were covered. Protected routes, helper APIs, preview/gates, resources and mwdat
+dependencies remain intact. No source files were moved, no modules/packages were
+reorganized, and no existing tests/baselines were removed.
 
 There is **no hygiene deletion commit**: the report recommends keeping the referenced or
 ambiguous candidates, and the six required cleanup gates cannot go green in this sandbox.

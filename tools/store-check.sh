@@ -9,7 +9,7 @@
 #   tools/store-check.sh
 #
 # Needs: a JDK 21 in $ARIADNE_TOOLS (default ~/.cache/tools) and a few SQLDelight
-# jars in $ARIADNE_TOOLS/sdl — see RUN.md, or just run it and read what's missing.
+# jars in $ARIADNE_TOOLS/sdl — see docs/BUILD.md, or run it to see what's missing.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 T="${ARIADNE_TOOLS:-$HOME/.cache/tools}"
@@ -21,7 +21,7 @@ fail() { echo "store-check: $*" >&2; exit 1; }
 [ -d "$T/jdk21" ] || fail "no JDK at $T/jdk21"
 [ -d "$T/kotlinc" ] || fail "no kotlinc at $T/kotlinc"
 for j in runtime-jvm sqlite-driver jdbc-driver coroutines-ext sqlite-jdbc; do
-  [ -f "$SD/$j.jar" ] || fail "missing $SD/$j.jar (see RUN.md, 'store jars')"
+  [ -f "$SD/$j.jar" ] || fail "missing $SD/$j.jar (see docs/BUILD.md)"
 done
 
 CP=""

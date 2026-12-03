@@ -1,17 +1,24 @@
-# Gradle: the build, and what each line is protecting
+# Build and run
 
-This file exists because the build is the part of the repository nobody reads until it
-is slow or broken, and because several decisions in it look arbitrary until you know
-what they cost. Every claim here is about a file in this repository; nothing is a
-general opinion about Gradle.
+This is the single guide for local prerequisites, building and running Ariadne, the web
+demo, and the Gradle configuration. Dependency versions live in
+[`gradle/libs.versions.toml`](../gradle/libs.versions.toml); this guide describes how to
+use that configuration, not a second version catalogue.
 
-**What was measured.** There is no Gradle, no Android SDK and no device in the sandbox
-this was written in, so nothing below is a benchmark: the evidence is `git grep` over the
-dependency catalogue and the source tree (which is how the unused declarations were
-found — "declared and never imported" is a fact, not an estimate) and the configuration
-itself. Where a change is expected to help without a number to prove it, the text says
-so rather than inventing a percentage. The one command that turns any of this into
-measurement is in §6, and it needs the machine that has the SDK.
+## Quick start
+
+Use JDK 21 and the checked-in Gradle wrapper. Android builds also need Android SDK
+Platform 37 and platform tools; `local.properties` is git-ignored.
+
+```bash
+./gradlew jvmTest
+./gradlew :app:android:assembleDebug
+./gradlew :app:desktop:run
+./gradlew :app:wasm:wasmJsBrowserDevelopmentRun
+```
+
+On Windows, use `.\gradlew.bat` from PowerShell. The `tools/*.sh` checks require Bash
+(Git for Windows or WSL). Full iOS host builds require macOS, Xcode and XcodeGen.
 
 ## 1. What is declared, and where
 
@@ -34,10 +41,10 @@ those are the ones that go stale silently:
 | `net.java.dev.jna:jna:5.18.1@aar` | `app/android` | hardcoded; JNA is pulled by Vosk and pinning it here risks a mismatch | catalogue alias `jna`, with a comment that it exists only for Vosk |
 | `net.sourceforge.tess4j:tess4j:5.12.0` | `app/desktop` | hardcoded; it is also the desktop module's only OCR fallback | catalogue alias `tess4j` |
 
-Version numbers that are current but worth naming, because they are new enough that a
-reader should not "helpfully" downgrade them: Kotlin 2.4.21, Compose Multiplatform
-1.12.2, AGP 9.5.3 (built-in Kotlin; there is no `kotlin-android` plugin in this build
-and adding one breaks it), SQLDelight 2.4.1, Gradle 9.9.2.
+Read current toolchain and library versions from the Gradle wrapper properties and
+version catalogue rather than copying version numbers into this guide. AGP's built-in
+Kotlin integration is part of this build configuration; do not add a separate Android
+Kotlin plugin without checking the current Gradle setup.
 
 `android-compileSdk = 37` with `targetSdk = 36` is deliberate and should stay: the
 compile SDK is what the APIs are checked against, the target SDK is what the platform's
@@ -148,3 +155,51 @@ binary. The honest lever is running the iOS leg once per PR rather than per push
 `tools/store-check.sh`, `tools/test-domain.sh`, `tools/flow-check.sh` and
 `tools/entry-check.sh` are deliberately **not** Gradle: they run without an Android SDK
 and without a 3 GB daemon, which is why they are what runs on a machine that is not CI.
+
+## 7. Platform setup and run commands
+
+| Target | Requirements | Build or run |
+| --- | --- | --- |
+| Android | JDK 21, Android SDK Platform 37; `minSdk` 29 and `targetSdk` 36 | `./gradlew :app:android:assembleDebug`; install with `./gradlew :app:android:installDebug` |
+| Desktop | JDK 21 | `./gradlew :app:desktop:run` |
+| Browser (Wasm) | JDK 21; Gradle downloads the required Node toolchain | `./gradlew :app:wasm:wasmJsBrowserDevelopmentRun` |
+| iOS | macOS, Xcode, XcodeGen (`brew install xcodegen`) | `bash tools/ios-build.sh simulator`; use `device` for an unsigned device build and `test` with `IOS_SIMULATOR_ID` for XCTest |
+
+For Android, set `ANDROID_HOME` or add `sdk.dir=/path/to/Android/sdk` to the ignored
+`local.properties` file in the repository root. The Android SDK version pins and Meta
+Wearables dependencies are maintained in the version catalogue and
+[`app/android/build.gradle.kts`](../app/android/build.gradle.kts).
+
+The shared Compose UI can also be previewed without Gradle after its local toolchain is
+available:
+
+```bash
+./tools/run-preview.sh
+./tools/run-preview.sh --phone --night
+./tools/run-preview.sh --shots build/preview-shots
+```
+
+This preview uses the shared UI and an in-memory store; it is not a platform build or a
+substitute for device testing. See [`TESTING.md`](TESTING.md) for automated checks and
+[`HUMAN-TASKS.md`](HUMAN-TASKS.md) for the remaining device and release work.
+
+## 8. Browser demo
+
+The Wasm app mounts the same shared router and screens as the native targets. It uses
+IndexedDB for local records when available, with an in-memory fallback when the browser
+blocks it; browser OCR is unavailable. The web service worker caches versioned app
+assets, not receipt data or API responses. The expense/OCR flow has no app-level HTTP
+client, so the app has no response-header control.
+
+To check a locally built production distribution:
+
+```bash
+./gradlew :app:wasm:wasmJsBrowserDistribution
+./tools/demo-check.sh
+python3 tools/demo_site_test.py
+```
+
+The Pages workflow additionally tests the staged site and browser routes before
+deployment. A passing build or route smoke test does not prove visual correctness; review
+the rendered pages and responsive layouts separately. Pages publishes from `main`, not
+from an unmerged branch.
