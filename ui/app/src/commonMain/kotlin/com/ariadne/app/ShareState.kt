@@ -222,7 +222,9 @@ internal class ShareState {
     internal fun AppModel.exportBusinessCsvImpl(exporter: DataArchiveExporter?) {
         val trip = _state.value.trip ?: return
         if (exporter == null) { say("File export is unavailable here."); return }
+        if (_state.value.busy) return
         scope.launch {
+            _state.value = _state.value.copy(busy = true)
             try {
                 val rows = store.capturesForTrip(trip.id)
                 val text = com.ariadne.model.LedgerExport.businessCsv(rows)
@@ -230,6 +232,7 @@ internal class ShareState {
                 say(if (saved) "Expense spreadsheet saved locally." else "Save cancelled or unavailable.")
             } catch (failure: CancellationException) { throw failure }
             catch (failure: Exception) { report(failure); say("The expense spreadsheet could not be saved.") }
+            finally { _state.value = _state.value.copy(busy = false) }
         }
     }
 

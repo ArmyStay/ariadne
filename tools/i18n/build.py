@@ -28,6 +28,7 @@ from dates import DATE_KEYS, CATALOGUES as DATE_COPY  # noqa: E402
 from platform_copy import PLATFORM_KEYS, CATALOGUES as PLATFORM_COPY  # noqa: E402
 from feedback import FEEDBACK_KEYS, CATALOGUES as FEEDBACK_COPY  # noqa: E402
 from screens import SCREEN_KEYS, CATALOGUES as SCREEN_COPY  # noqa: E402
+from stats_extra import STATS_EXTRA_KEYS, CATALOGUES as STATS_EXTRA_COPY  # noqa: E402
 
 PLACEHOLDER = re.compile(r"\{([A-Za-z][A-Za-z0-9]*)\}")
 
@@ -40,7 +41,7 @@ def keys():
             continue
         key, _, source = line.partition("\t")
         out.append((key.strip(), source))
-    return out + SETTINGS_KEYS + NAVIGATION_KEYS + MORE_FLOW_KEYS + MORE_EXTRA_KEYS + DATE_KEYS + PLATFORM_KEYS + FEEDBACK_KEYS + SCREEN_KEYS
+    return out + SETTINGS_KEYS + NAVIGATION_KEYS + MORE_FLOW_KEYS + MORE_EXTRA_KEYS + DATE_KEYS + PLATFORM_KEYS + FEEDBACK_KEYS + SCREEN_KEYS + STATS_EXTRA_KEYS
 
 
 def catalogues():
@@ -55,6 +56,7 @@ def catalogues():
         merged[language] = merged[language] + PLATFORM_COPY[language]
         merged[language] = merged[language] + FEEDBACK_COPY[language]
         merged[language] = merged[language] + SCREEN_COPY[language]
+        merged[language] = merged[language] + STATS_EXTRA_COPY[language]
     return merged
 
 

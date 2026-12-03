@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">如果以后可能需要恢复此行程，请先导出 ZIP 档案。</string>
     <string name="settings_delete_permanently" formatted="false">永久删除</string>
     <string name="settings_keep_trip" formatted="false">保留行程</string>
-    <string name="settings_paper" formatted="false">纸张</string>
+    <string name="settings_paper" formatted="false">浅色</string>
     <string name="settings_night" formatted="false">夜间</string>
     <string name="settings_system" formatted="false">系统</string>
-    <string name="settings_paper_note" formatted="false">任何光线下都呈现温暖纸色</string>
+    <string name="settings_paper_note" formatted="false">浅色主题的清爽纸色</string>
     <string name="settings_night_note" formatted="false">适合昏暗机舱和夜间查看的夜间纸色</string>
     <string name="settings_system_note" formatted="false">跟随设备的浅色或深色设置</string>
     <string name="settings_back_more" formatted="false">返回更多</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">重新打开</string>
     <string name="audit_deleted" formatted="false">已删除</string>
     <string name="card_kept_locally" formatted="false">保存在设备本地</string>
+    <string name="stats_by_merchant" formatted="false">支出最高的商家</string>
+    <string name="stats_no_merchant_spend" formatted="false">已确认的支出包含商家名称后，会显示商家总额。</string>
+    <string name="stats_on_device_title" formatted="false">设备端智能功能</string>
+    <string name="stats_on_device_ocr" formatted="false">收据 OCR：Android 使用 ML Kit（拉丁文、天城文、日文、韩文和中文）；iOS 使用 Apple Vision；桌面使用 Tesseract。浏览器不支持 OCR。</string>
+    <string name="stats_on_device_voice" formatted="false">离线语音转文字：Android 内置 Vosk 英语模型。音频保留在此设备上。</string>
+    <string name="stats_rules_not_ml" formatted="false">商家类别记忆、预算预测、异常支出日提示和周期性支出模式使用确定性规则，而非机器学习。</string>
 </resources>

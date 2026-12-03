@@ -38,6 +38,7 @@ import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
 import com.ariadne.design.Label
 import com.ariadne.design.LocalTextTranslation
+import com.ariadne.design.LocalReadingTypeface
 import com.ariadne.design.Motion
 import com.ariadne.design.Numeral
 import com.ariadne.design.Optical
@@ -175,7 +176,7 @@ private fun CurrencySearch(query: String, paper: Paper, onChange: (String) -> Un
                 onValueChange = onChange,
                 singleLine = true,
                 textStyle = TextStyle(
-                    fontFamily = Bone.Sans,
+                    fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Normal,
                     letterSpacing = Optical.bodyTracking,

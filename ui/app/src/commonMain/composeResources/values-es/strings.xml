@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">Exporta primero un archivo ZIP si quizá quieras recuperar este viaje.</string>
     <string name="settings_delete_permanently" formatted="false">Eliminar permanentemente</string>
     <string name="settings_keep_trip" formatted="false">Conservar viaje</string>
-    <string name="settings_paper" formatted="false">Papel</string>
+    <string name="settings_paper" formatted="false">Claro</string>
     <string name="settings_night" formatted="false">Noche</string>
     <string name="settings_system" formatted="false">Sistema</string>
-    <string name="settings_paper_note" formatted="false">Papel cálido con cualquier luz</string>
+    <string name="settings_paper_note" formatted="false">Papel fresco del tema claro</string>
     <string name="settings_night_note" formatted="false">Papel nocturno para cabinas oscuras y revisiones al anochecer</string>
     <string name="settings_system_note" formatted="false">Sigue el tema claro u oscuro del dispositivo</string>
     <string name="settings_back_more" formatted="false">Volver a Más</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">reabrir</string>
     <string name="audit_deleted" formatted="false">eliminado</string>
     <string name="card_kept_locally" formatted="false">Guardado localmente en el dispositivo</string>
+    <string name="stats_by_merchant" formatted="false">Mayores gastos por comercio</string>
+    <string name="stats_no_merchant_spend" formatted="false">Los totales aparecen cuando los gastos confirmados incluyen un comercio.</string>
+    <string name="stats_on_device_title" formatted="false">Inteligencia en el dispositivo</string>
+    <string name="stats_on_device_ocr" formatted="false">OCR de recibos: ML Kit en Android (latino, devanagari, japonés, coreano y chino); Apple Vision en iOS; Tesseract en escritorio. OCR no disponible en el navegador.</string>
+    <string name="stats_on_device_voice" formatted="false">Voz sin conexión: modelo inglés Vosk incluido en Android. El audio permanece en este dispositivo.</string>
+    <string name="stats_rules_not_ml" formatted="false">La memoria de categorías por comercio, las previsiones de presupuesto, avisos de días inusuales y patrones recurrentes usan reglas deterministas, no aprendizaje automático.</string>
 </resources>

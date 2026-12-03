@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">यदि आपको यह यात्रा वापस चाहिए हो तो पहले ZIP आर्काइव निर्यात करें।</string>
     <string name="settings_delete_permanently" formatted="false">स्थायी रूप से हटाएँ</string>
     <string name="settings_keep_trip" formatted="false">यात्रा रखें</string>
-    <string name="settings_paper" formatted="false">पेपर</string>
+    <string name="settings_paper" formatted="false">हल्का</string>
     <string name="settings_night" formatted="false">रात</string>
     <string name="settings_system" formatted="false">सिस्टम</string>
-    <string name="settings_paper_note" formatted="false">हर रोशनी में गर्म काग़ज़ जैसा रंग</string>
+    <string name="settings_paper_note" formatted="false">हल्की थीम में ठंडे कागज़ का रंग</string>
     <string name="settings_night_note" formatted="false">कम रोशनी और शाम की समीक्षा के लिए रात का पेपर</string>
     <string name="settings_system_note" formatted="false">डिवाइस की लाइट या डार्क सेटिंग का अनुसरण करता है</string>
     <string name="settings_back_more" formatted="false">More पर वापस जाएँ</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">फिर से खोलना</string>
     <string name="audit_deleted" formatted="false">हटाया गया</string>
     <string name="card_kept_locally" formatted="false">डिवाइस पर स्थानीय रूप से रखा गया</string>
+    <string name="stats_by_merchant" formatted="false">खर्च के अनुसार प्रमुख व्यापारी</string>
+    <string name="stats_no_merchant_spend" formatted="false">पुष्ट खर्चों में व्यापारी का नाम होने पर कुल योग दिखेंगे।</string>
+    <string name="stats_on_device_title" formatted="false">डिवाइस पर चलने वाली बुद्धिमत्ता</string>
+    <string name="stats_on_device_ocr" formatted="false">रसीद OCR: Android पर ML Kit (लैटिन, देवनागरी, जापानी, कोरियाई और चीनी); iOS पर Apple Vision; डेस्कटॉप पर Tesseract। ब्राउज़र में OCR उपलब्ध नहीं है।</string>
+    <string name="stats_on_device_voice" formatted="false">ऑफ़लाइन वाक्-से-पाठ: Android पर शामिल Vosk अंग्रेज़ी मॉडल। ऑडियो इसी डिवाइस पर रहता है।</string>
+    <string name="stats_rules_not_ml" formatted="false">व्यापारी-श्रेणी स्मृति, बजट अनुमान, असामान्य दिन की सूचनाएँ और बार-बार होने वाले खर्च के पैटर्न निश्चित नियमों पर चलते हैं, मशीन लर्निंग पर नहीं।</string>
 </resources>

@@ -166,7 +166,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
 
         Spacer(Modifier.height(16.dp))
         // Compact trip summary card at the top of the timeline.
-        Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+        Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusSmall) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -186,7 +186,7 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
                             localizedDateRange(trip.startDate, trip.endDate),
                         ).joinToString(" · "),
                         paper,
-                        color = paper.inkSoft,
+                        color = paper.inkSoft.copy(alpha = 0.95f),
                         size = 12.sp,
                         lineHeight = 17.sp,
                     )

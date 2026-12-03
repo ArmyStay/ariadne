@@ -53,6 +53,72 @@ public fun interface Language {
     public companion object {
         /** Template holes that are always whole numbers where they are filled. */
         private val Counted = setOf("count", "line", "index", "digit")
+        private val Placeholder = Regex("\\{([A-Za-z][A-Za-z0-9]*)\\}")
+
+        private data class SourceTemplate(
+            val key: AppTextKey,
+            val pattern: String,
+            val holes: List<String>,
+            val literal: Int,
+            val anchor: String,
+        ) {
+            val regex: Regex by lazy { Regex(pattern, RegexOption.IGNORE_CASE) }
+        }
+
+        private val exactAppSourceKeys: Map<String, AppTextKey> by lazy {
+            val keys = mutableMapOf<String, AppTextKey>()
+            for (key in AppTextKey.entries) {
+                val source = AppCopy.text("en", key).lowercase()
+                if (source !in keys) keys[source] = key
+            }
+            keys
+        }
+
+        private val exactSetupSourceKeys: Map<String, SetupText> by lazy {
+            val keys = mutableMapOf<String, SetupText>()
+            for (key in SetupText.entries) {
+                val source = OnboardingCopy.text("en", key).lowercase()
+                if (source !in keys) keys[source] = key
+            }
+            keys
+        }
+
+        private val sourceTemplates: List<SourceTemplate> by lazy {
+            AppTextKey.entries.mapNotNull { key ->
+                val template = AppCopy.text("en", key)
+                val holes = Placeholder.findAll(template).toList()
+                if (holes.isEmpty()) return@mapNotNull null
+
+                val literals = mutableListOf<String>()
+                val pattern = buildString {
+                    append('^')
+                    var cursor = 0
+                    holes.forEach { hole ->
+                        val literal = template.substring(cursor, hole.range.first)
+                        literals += literal
+                        append(Regex.escape(literal))
+                        append("(.+?)")
+                        cursor = hole.range.last + 1
+                    }
+                    val suffix = template.substring(cursor)
+                    literals += suffix
+                    append(Regex.escape(suffix))
+                    append('$')
+                }
+                val anchor = literals
+                    .filter { literal -> literal.any(Char::isLetter) }
+                    .maxByOrNull(String::length)
+                    ?: return@mapNotNull null
+
+                SourceTemplate(
+                    key = key,
+                    pattern = pattern,
+                    holes = holes.map { it.groupValues[1] },
+                    literal = literals.sumOf(String::length),
+                    anchor = anchor,
+                )
+            }
+        }
 
         /** English only, for tests and for the pages that run before a language exists. */
         public val English: Language = Language { key -> AppCopy.text("en", key) }
@@ -63,9 +129,8 @@ public fun interface Language {
                 override fun text(key: AppTextKey): String = AppCopy.text(resolved, key)
 
                 override fun text(source: String): String {
-                    val exactKey = AppTextKey.entries.firstOrNull {
-                        AppCopy.text("en", it).equals(source, ignoreCase = true)
-                    }
+                    val sourceKey = source.lowercase()
+                    val exactKey = exactAppSourceKeys[sourceKey]
                     if (exactKey != null) return text(exactKey)
 
                     // Preserve values in familiar sentences such as "5 days" and
@@ -75,49 +140,36 @@ public fun interface Language {
                     // a template must bring a word of its own. Of those that fit,
                     // the one with the most words of its own wins, and a hole that
                     // swallows a sentence break is prose, not a value.
-                    val placeholder = Regex("\\{([A-Za-z][A-Za-z0-9]*)\\}")
                     var bestKey: AppTextKey? = null
                     var bestValues: Array<Pair<String, String>>? = null
                     var bestLiteral = 0
-                    for (key in AppTextKey.entries) {
-                        val template = AppCopy.text("en", key)
-                        val holes = placeholder.findAll(template).toList()
-                        if (holes.isEmpty()) continue
-                        val literalText = placeholder.replace(template, "")
-                        val literal = literalText.length
-                        if (literal <= bestLiteral || literalText.none { it.isLetter() }) continue
-                        val pattern = buildString {
-                            append('^')
-                            var cursor = 0
-                            holes.forEach { hole ->
-                                append(Regex.escape(template.substring(cursor, hole.range.first)))
-                                append("(.+?)")
-                                cursor = hole.range.last + 1
-                            }
-                            append(Regex.escape(template.substring(cursor)))
-                            append('$')
+                    for (candidate in sourceTemplates) {
+                        if (
+                            candidate.literal <= bestLiteral ||
+                            candidate.literal + candidate.holes.size > source.length ||
+                            !source.contains(candidate.anchor, ignoreCase = true)
+                        ) {
+                            continue
                         }
-                        val match = Regex(pattern, RegexOption.IGNORE_CASE).matchEntire(source) ?: continue
-                        if ((1..holes.size).any { ". " in match.groupValues[it] }) continue
+                        val match = candidate.regex.matchEntire(source) ?: continue
+                        if ((1..candidate.holes.size).any { ". " in match.groupValues[it] }) continue
                         // A counted hole is a number at every call site; prose that
                         // merely ends in "days" is not a count of anything.
-                        if (holes.withIndex().any { (index, hole) ->
-                                hole.groupValues[1] in Counted && !match.groupValues[index + 1].all { it.isDigit() }
+                        if (candidate.holes.withIndex().any { (index, hole) ->
+                                hole in Counted && !match.groupValues[index + 1].all { it.isDigit() }
                             }
                         ) {
                             continue
                         }
-                        bestKey = key
-                        bestValues = holes.mapIndexed { index, hole ->
-                            hole.groupValues[1] to match.groupValues[index + 1]
+                        bestKey = candidate.key
+                        bestValues = candidate.holes.mapIndexed { index, hole ->
+                            hole to match.groupValues[index + 1]
                         }.toTypedArray()
-                        bestLiteral = literal
+                        bestLiteral = candidate.literal
                     }
                     bestKey?.let { key -> return fill(AppCopy.text(resolved, key), bestValues!!) }
 
-                    val setupKey = SetupText.entries.firstOrNull {
-                        OnboardingCopy.text("en", it).equals(source, ignoreCase = true)
-                    }
+                    val setupKey = exactSetupSourceKeys[sourceKey]
                     return setupKey?.let { OnboardingCopy.text(resolved, it) } ?: source
                 }
             }

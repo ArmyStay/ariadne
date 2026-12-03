@@ -74,11 +74,13 @@ public fun Leaf(
     inset: Dp = 18.dp,
     radius: Dp = LeafRadius,
     tint: Color? = null,
+    surfaceAlpha: Float = 1f,
     edge: Color = paper.edge,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(radius)
     val childRadius = nestedCornerRadius(radius, inset)
+    val surface = tint ?: paper.raised
     androidx.compose.runtime.CompositionLocalProvider(LocalContainerInnerRadius provides childRadius) {
         Column(
             modifier
@@ -98,7 +100,7 @@ public fun Leaf(
                     }
                 )
                 .clip(shape)
-                .background(tint ?: paper.raised)
+                .background(surface.copy(alpha = surface.alpha * surfaceAlpha))
                 .border(Bone.Hairline, edge, shape)
                 .padding(inset),
             content = content,

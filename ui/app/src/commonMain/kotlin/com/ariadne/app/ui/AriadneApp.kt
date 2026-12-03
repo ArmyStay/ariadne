@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -65,8 +66,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.ariadne.app.AppModel
+import com.ariadne.app.AppCopy
 import com.ariadne.app.AppTextKey
 import com.ariadne.app.Language
+import com.ariadne.app.LocalLanguage
 import com.ariadne.app.language
 import com.ariadne.app.Route
 import com.ariadne.app.ui.pages.CaptureOverlay
@@ -163,9 +166,10 @@ private fun AriadneContent(
     onShutter: () -> Unit,
     onBack: (@Composable (enabled: Boolean, onBack: () -> Unit) -> Unit)?,
 ) {
-    val t = language()
     LaunchedEffect(Unit) { model.start() }
     val state by model.state.collectAsState()
+    val uiLanguage = remember(state.appLanguage) { Language.of(state.appLanguage) }
+    val t = uiLanguage
     // Night paper is the same design on dark stock, not a second theme: the
     // palette has lived in :core:design from the start, and this is the one place
     // that decides which half of it the app is printed on.
@@ -177,8 +181,14 @@ private fun AriadneContent(
     }
     val paper = if (night) Paper.Night else Paper.Light
     val route = state.route
-    val uiLanguage = Language.of(state.appLanguage)
-    val layoutDirection = if (state.appLanguage == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+    val textTranslation = remember(uiLanguage) {
+        { source: String -> uiLanguage.text(source) }
+    }
+    val layoutDirection = if (AppCopy.language(state.appLanguage) == "ar") {
+        LayoutDirection.Rtl
+    } else {
+        LayoutDirection.Ltr
+    }
 
     // Back, before the frame is drawn: the stack is the single source of truth for
     // whether there is anywhere to go, and the platform closes the app when there
@@ -205,7 +215,8 @@ private fun AriadneContent(
     // this they answered in the stock purple.
     AriadneTheme(paper) {
     CompositionLocalProvider(
-        LocalTextTranslation provides { source -> uiLanguage.text(source) },
+        LocalLanguage provides uiLanguage,
+        LocalTextTranslation provides textTranslation,
         LocalLayoutDirection provides layoutDirection,
         LocalMotionPreference provides MotionPreference(reducedMotion),
         LocalKeyboardUp provides keyboardUp,
@@ -684,7 +695,7 @@ private fun NoticeBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Label(
-                notice.text,
+                t.text(notice.text),
                 paper,
                 color = paper.inkSoft,
                 size = 10.sp,

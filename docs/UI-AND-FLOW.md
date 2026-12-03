@@ -900,29 +900,32 @@ daily average and all-time figure so large values cannot compete for one row. Se
 gaps and row padding are more generous, budget captions stack, and the bottom spacer is
 reduced. Date labels and range selection have their own space.
 
-1. **Summary:** spend in the selected period and average per day. Limited ranges also
-   show the all-time total across trips. All-time average uses calendar days from the
-   first expense through today; fixed ranges use seven or thirty days.
-2. **Trip budget:** when the active trip has a budget, a ruled progress line shows the
-   current trip's full spend against its budget, with the remaining or over-budget amount
-   in the trip's base currency.
-3. **Where your money went:** a segmented donut totals converted period spend, followed
-   by ranked rows with category, amount, entry count, and percentage. Only categories
-   with actual spending appear; `Uncategorised` appears only when uncategorised entries
-   have spending. The section remains visible with an explanation when rates are missing
-   or there is no spend in the range.
-4. **By currency:** the original amounts and expense counts, grouped by the currency in
-   which they were entered. Different currencies are never added together.
-5. **Spending over time:** monthly totals (up to the most recent twelve months) for
+1. **Summary and snapshot:** period spend, daily average, all-time context, entry count,
+   days with spending, largest converted expense, and any amounts excluded for missing
+   rates. All-time average uses calendar days from the first expense through today;
+   fixed ranges use seven or thirty days.
+2. **Merchant spending:** the five highest merchant totals in the selected date range,
+   converted to the shared home currency. Blank merchant names are not invented, and
+   entries without a saved conversion rate are excluded from amounts.
+3. **Trip budget and pace:** when the active trip has a budget, the card shows current
+   spend, a progress line, the prominent amount left or over, daily allowance, and the
+   deterministic end-of-trip projection when enough settled days are available.
+4. **Local patterns:** recurring-spend observations and unusually high days are
+   deterministic heuristics, not machine learning. They remain tied to the active trip.
+5. **Where your money went and by currency:** ranked category totals use converted
+   period spend; the currency list keeps original amounts separate.
+6. **Spending over time:** monthly totals (up to the most recent twelve months) for
    `All time`, or daily totals for shorter ranges. Empty days remain in the daily plot so
    gaps are legible.
-6. **The figures strip** (`StatsFigureRow`), directly under the total: busiest day (its
-   figure and date), largest single expense, days in the view, and days with spending
-   out of the trip's elapsed days — or trips on device when the scope is all trips. Every
-   number is read from the records already in frame; none of them is a second query.
-7. **Export,** at the foot of the page: a `Keep a copy of this record` card with
-   **Export archive** and **Restore**, both opening `Route.DataExport`. Export belongs
-   here beside the figures it contains; More keeps a shortcut to the same page.
+7. **Business report readiness:** review issues for the active trip, open affected
+   entries, and save an Excel-compatible CSV or a PDF when the platform supports it.
+   Export applies to the active trip, not every trip on the device.
+8. **On-device intelligence:** the page discloses the OCR engines by platform and the
+   bundled offline Android Vosk voice model, and distinguishes those ML systems from
+   deterministic spending rules. The browser build has no OCR.
+
+Stats panels use a lightly translucent raised-paper surface; the report and local-model
+disclosures follow the same treatment and remain readable in both themes.
 
 **Backdrop.** Stats now carries the same globe as the timeline — cropped to the top
 corner and dissolved downwards — instead of bare stock. It is the page's only picture and

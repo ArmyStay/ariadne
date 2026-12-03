@@ -1,6 +1,7 @@
 package com.ariadne.app.ui.pages
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +38,6 @@ import com.ariadne.app.AppUiState
 import com.ariadne.app.Route
 import com.ariadne.app.displayTitle
 import com.ariadne.app.language
-import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.Label
@@ -114,7 +114,7 @@ public fun PreferencesPage(
 ) {
     val t = language()
     var editingName by rememberSaveable { mutableStateOf(false) }
-    var manageRates by rememberSaveable { mutableStateOf(false) }
+    var manageRates by rememberSaveable { mutableStateOf(true) }
 
     TabPage(
         paper,
@@ -127,21 +127,6 @@ public fun PreferencesPage(
             Label(t.text(AppTextKey.SettingsNoAccount), paper, color = paper.inkFaint, size = 9.sp, tracking = 1.2.sp)
         },
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                Modifier
-                    .heightIn(min = 48.dp)
-                    .tap(t.text(AppTextKey.SettingsBackMore)) {
-                        if (!model.back()) model.go(Route.More)
-                    }
-                    .padding(vertical = 8.dp),
-            ) {
-                Label(t.text(AppTextKey.SettingsBackMore), paper, color = paper.inkMid, size = 10.sp, tracking = 1.4.sp)
-                Spacer(Modifier.height(4.dp))
-                Box(Modifier.width(60.dp).height(Bone.Hairline).background(paper.inkMid))
-            }
-        }
-        Spacer(Modifier.height(8.dp))
         Masthead(
             number = "04",
             eyebrow = "Ariadne",
@@ -208,7 +193,11 @@ public fun PreferencesPage(
 
         PreferencesGroup(t.text(AppTextKey.SettingsExchangeRates), t.text(AppTextKey.SettingsManualRates), paper) {
             val inUse = model.currenciesInUse()
-            val foreign = (inUse + state.homeCurrency + listOf("THB", "USD", "EUR", "GBP", "JPY"))
+            val base = state.trip?.baseCurrency?.code ?: "INR"
+            val commonRates = (listOf("USD", "EUR", "GBP", "JPY", "THB", "AUD", "CAD", "SGD", "AED", "CHF", "INR"))
+                .filter { it != base }
+                .take(10)
+            val foreign = (inUse + state.homeCurrency + commonRates)
                 .filter { it != state.trip?.baseCurrency?.code }
                 .distinct()
             val savedCount = foreign.count { model.rateLabel(it) != null }
@@ -257,7 +246,7 @@ public fun PreferencesPage(
                                 effectiveDate = model.rateDateLabel(code),
                                 used = inUse.contains(code),
                                 paper = paper,
-                                base = state.trip?.baseCurrency?.code ?: "INR",
+                                base = base,
                                 open = openCode == code,
                                 onOpen = { openCode = code },
                                 onDone = { openCode = null },
@@ -362,7 +351,7 @@ public fun PreferencesPage(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Title(t.text(AppTextKey.SettingsDeleteTrip), paper, size = 17.sp, color = paper.inkMid)
+                            Title(t.text(AppTextKey.SettingsDeleteTrip), paper, size = 17.sp, color = paper.destructive)
                             Spacer(Modifier.height(2.dp))
                             Body(
                                 t.text(AppTextKey.SettingsDeleteDescription),
@@ -372,10 +361,10 @@ public fun PreferencesPage(
                                 lineHeight = 17.sp,
                             )
                         }
-                        Icon(Glyph.Remove, paper, size = 16.dp, color = paper.inkSoft)
+                        Icon(Glyph.Remove, paper, size = 16.dp, color = paper.destructive)
                     }
                 } else {
-                    Label(t.text(AppTextKey.SettingsConfirmDelete), paper, color = paper.blue)
+                    Label(t.text(AppTextKey.SettingsConfirmDelete), paper, color = paper.destructive)
                     Spacer(Modifier.height(6.dp))
                     Body(
                         t.text(AppTextKey.SettingsExportBeforeDelete),
@@ -387,7 +376,7 @@ public fun PreferencesPage(
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.weight(1f)) {
-                            Action(t.text(AppTextKey.SettingsDeletePermanently), paper, { model.deleteTripNow() }, enabled = !state.busy, corner = Bone.RadiusFull)
+                            DestructiveAction(t.text(AppTextKey.SettingsDeletePermanently), paper, enabled = !state.busy) { model.deleteTripNow() }
                         }
                         Box(Modifier.weight(1f)) {
                             OutlineAction(t.text(AppTextKey.SettingsKeepTrip), paper, { model.armTripDeletion() }, corner = Bone.RadiusFull)
@@ -398,6 +387,23 @@ public fun PreferencesPage(
         }
 
         Spacer(Modifier.height(48.dp))
+    }
+}
+
+@Composable
+private fun DestructiveAction(text: String, paper: Paper, enabled: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(Bone.RadiusFull)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clip(shape)
+            .background(paper.destructiveWash, shape)
+            .border(Bone.Hairline, paper.destructive, shape)
+            .tap(text, enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Label(text, paper, color = paper.destructive, tracking = 1.sp)
     }
 }
 

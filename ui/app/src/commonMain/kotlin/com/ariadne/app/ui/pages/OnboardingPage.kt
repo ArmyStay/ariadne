@@ -268,7 +268,13 @@ internal fun SetupPreferencesSection(state: AppUiState, model: AppModel, paper: 
                             .padding(horizontal = 30.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Body(item.nativeName, paper, modifier = Modifier.weight(1f))
+                        Text(
+                            item.nativeName,
+                            color = paper.ink,
+                            fontSize = 16.sp,
+                            fontFamily = OnboardingTypeface(item.tag),
+                            modifier = Modifier.weight(1f),
+                        )
                         if (item.tag == language) Body("✓", paper, color = paper.blue)
                     }
                     if (index < SetupLanguage.entries.lastIndex) Rule(paper, color = paper.edge)

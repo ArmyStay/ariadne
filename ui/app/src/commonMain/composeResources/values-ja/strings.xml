@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">旅行を復元する可能性がある場合は先にZIPをエクスポートしてください。</string>
     <string name="settings_delete_permanently" formatted="false">完全に削除</string>
     <string name="settings_keep_trip" formatted="false">旅行を保持</string>
-    <string name="settings_paper" formatted="false">ペーパー</string>
+    <string name="settings_paper" formatted="false">ライト</string>
     <string name="settings_night" formatted="false">ナイト</string>
     <string name="settings_system" formatted="false">システム</string>
-    <string name="settings_paper_note" formatted="false">どんな明るさでも温かみのある紙色</string>
+    <string name="settings_paper_note" formatted="false">ライトテーマの落ち着いた紙色</string>
     <string name="settings_night_note" formatted="false">暗い客室や夜の確認に適した夜色</string>
     <string name="settings_system_note" formatted="false">端末のライト／ダーク設定に従う</string>
     <string name="settings_back_more" formatted="false">その他に戻る</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">再開</string>
     <string name="audit_deleted" formatted="false">削除</string>
     <string name="card_kept_locally" formatted="false">端末内に保存</string>
+    <string name="stats_by_merchant" formatted="false">支出額の多い店舗</string>
+    <string name="stats_no_merchant_spend" formatted="false">確定した支出に店舗名がある場合、合計が表示されます。</string>
+    <string name="stats_on_device_title" formatted="false">端末内のインテリジェンス</string>
+    <string name="stats_on_device_ocr" formatted="false">レシートOCR：AndroidではML Kit（ラテン文字、デーヴァナーガリー、日本語、韓国語、中国語）、iOSではApple Vision、デスクトップではTesseract。ブラウザーではOCRを利用できません。</string>
+    <string name="stats_on_device_voice" formatted="false">オフライン音声認識：Androidに内蔵された英語Voskモデル。音声はこの端末内にとどまります。</string>
+    <string name="stats_rules_not_ml" formatted="false">店舗カテゴリの記憶、予算予測、通常と異なる日の通知、定期的な支出パターンは機械学習ではなく固定ルールを使用します。</string>
 </resources>

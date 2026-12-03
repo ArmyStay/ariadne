@@ -74,6 +74,7 @@ import com.ariadne.design.Label
 import com.ariadne.design.Leaf
 import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.Masthead
+import com.ariadne.design.NightBackdrop
 import com.ariadne.design.OutlineAction
 import com.ariadne.design.Page
 import com.ariadne.design.Paper
@@ -177,15 +178,17 @@ public fun MorePage(state: AppUiState, model: AppModel, paper: Paper, wide: Bool
             Spacer(Modifier.height(30.dp))
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) { MoreTools(state, model, paper); Spacer(Modifier.height(18.dp)); MoreAbout(model, paper) }
+                    Column(Modifier.weight(1f)) { MoreTools(state, model, paper) }
                     Column(Modifier.weight(1f)) { FeedbackCard(state, model, paper) }
                 }
+                Spacer(Modifier.height(18.dp))
+                MoreAbout(model, paper)
             } else {
                 MoreTools(state, model, paper)
                 Spacer(Modifier.height(18.dp))
-                MoreAbout(model, paper)
-                Spacer(Modifier.height(24.dp))
                 FeedbackCard(state, model, paper)
+                Spacer(Modifier.height(18.dp))
+                MoreAbout(model, paper)
             }
             Spacer(Modifier.height(18.dp))
             Body(t.text(AppTextKey.MorePrivacyBoundariesNow),
@@ -306,9 +309,18 @@ private fun FeedbackCard(state: AppUiState, model: AppModel, paper: Paper) {
     LaunchedEffect(Unit) { model.clearFeedbackCopy() }
     Leaf(paper = paper, radius = 22.dp, inset = 16.dp, tint = paper.blueWash, edge = paper.blueEdge.copy(alpha = 0.65f)) {
         val innerShape = RoundedCornerShape(LocalContainerInnerRadius.current ?: 6.dp)
-        Title(t.text(AppTextKey.FeedbackCardTitle), paper, size = 26.sp, lineHeight = 30.sp)
-        Spacer(Modifier.height(8.dp))
-        Body(t.text(AppTextKey.FeedbackCardPrompt), paper, color = paper.inkSoft, size = 13.sp, lineHeight = 20.sp)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth >= 400.dp) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                    Title(t.text(AppTextKey.FeedbackCardTitle), paper, size = 24.sp, lineHeight = 28.sp, modifier = Modifier.weight(0.9f))
+                    Body(t.text(AppTextKey.FeedbackCardPrompt), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp, modifier = Modifier.weight(1.1f))
+                }
+            } else {
+                Title(t.text(AppTextKey.FeedbackCardTitle), paper, size = 26.sp, lineHeight = 30.sp)
+                Spacer(Modifier.height(6.dp))
+                Body(t.text(AppTextKey.FeedbackCardPrompt), paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp)
+            }
+        }
         Spacer(Modifier.height(16.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(AppTextKey.FeedbackProblem, AppTextKey.FeedbackSuggestion, AppTextKey.FeedbackSomethingElse).forEach { choiceKey ->
@@ -402,6 +414,8 @@ public fun ManualEntryPage(state: AppUiState, model: AppModel, paper: Paper, wid
         }
     }
     Box(Modifier.fillMaxSize().background(paper.bg), contentAlignment = Alignment.TopCenter) {
+        if (paper.isNight) NightBackdrop(paper, Modifier.fillMaxSize())
+        else ScannerBackdrop(paper, Modifier.fillMaxSize())
         Column(Modifier.widthIn(max = 740.dp).fillMaxSize()) {
             Column(
                 Modifier

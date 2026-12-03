@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ariadne.app.SpendingRecord
@@ -52,6 +54,7 @@ import com.ariadne.design.FlightSky
 import com.ariadne.design.Label
 import com.ariadne.design.Leaf
 import com.ariadne.design.Numeral
+import com.ariadne.design.OutlineAction
 import com.ariadne.design.Paper
 import com.ariadne.design.RailFigure
 import com.ariadne.design.QuietAction
@@ -69,6 +72,7 @@ import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
 import com.ariadne.model.unusualSpendingDay
 import com.ariadne.model.recurringExpenses
+import com.ariadne.model.reviewBusinessExpenses
 
 /**
  * A concise spending summary followed by a day chart and two register-like
@@ -97,6 +101,20 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
     val categoryTotals = converted
         .groupBy { it.category }
         .map { (category, rows) -> CategorySpend(category, rows.sumOf { it.homeMinor ?: 0L }, rows.size) }
+        .filter { it.amount > 0L }
+        .sortedByDescending { it.amount }
+    val merchantTotals = converted
+        .mapNotNull { record ->
+            record.merchant?.trim()?.takeIf(String::isNotEmpty)?.let { it.lowercase() to record }
+        }
+        .groupBy({ it.first }, { it.second })
+        .map { (_, rows) ->
+            MerchantSpend(
+                merchant = rows.first().merchant.orEmpty().trim(),
+                amount = rows.sumOf { it.homeMinor ?: 0L },
+                entries = rows.size,
+            )
+        }
         .filter { it.amount > 0L }
         .sortedByDescending { it.amount }
     val currencyTotals = inRange.groupBy { it.sourceCurrency }
@@ -163,6 +181,8 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             if (inRange.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 SpendingSnapshot(inRange, state.spendingHomeCurrency, paper, t)
+                Spacer(Modifier.height(16.dp))
+                MerchantSpending(merchantTotals, state.spendingHomeCurrency, paper, t)
             }
 
             // Trip totals are in the trip currency; do not compare partial FX totals.
@@ -178,7 +198,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 val alert = unusualSpendingDay(state.dayFigures[calendarDay.iso] ?: 0L, previous)
                 if (alert != null) {
                     Spacer(Modifier.height(16.dp))
-                    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                    StatsPanel(paper) {
                         Title(t.text(AppTextKey.StatsHigherDay), paper, size = 21.sp)
                         Spacer(Modifier.height(4.dp))
                         Body(t.text(AppTextKey.StatsHigherDayBody,
@@ -203,7 +223,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 val dismissedCount = allPatterns.size - patterns.size
                 if (patterns.isNotEmpty() || dismissedCount > 0) {
                     Spacer(Modifier.height(16.dp))
-                    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+                    StatsPanel(paper) {
                         Title(t.text(AppTextKey.StatsRecurringTitle), paper, size = 21.sp)
                         Spacer(Modifier.height(4.dp))
                         Body(t.text(AppTextKey.StatsRecurringBody),
@@ -260,10 +280,15 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
                 Spacer(Modifier.height(16.dp))
                 CurrencyBreakdown(currencyTotals, paper, t)
             }
+
+            Spacer(Modifier.height(16.dp))
+            ExpenseReportReadiness(state, model, paper, t)
+            Spacer(Modifier.height(16.dp))
+            OnDeviceIntelligence(paper, t)
         }
         if (state.spendingLoaded && records.isEmpty()) {
             Spacer(Modifier.height(16.dp))
-            Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+            StatsPanel(paper) {
                 Body(
                     t.text(AppTextKey.StatsNoFinishedBody),
                     paper,
@@ -304,13 +329,28 @@ private fun StatsBackdrop(paper: Paper) {
     }
 }
 
+@Composable
+private fun StatsPanel(
+    paper: Paper,
+    inset: Dp = 18.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Leaf(
+        paper = paper,
+        inset = inset,
+        radius = Bone.RadiusMedium,
+        surfaceAlpha = 0.95f,
+        content = content,
+    )
+}
+
 /** Counts include all finished expenses; money comparisons use only converted entries. */
 @Composable
 private fun SpendingSnapshot(records: List<SpendingRecord>, currency: CurrencyCode, paper: Paper, t: Language) {
     val spendingDays = records.map { it.date }.distinct().size
     val largest = records.filter { it.homeMinor != null }.maxByOrNull { it.homeMinor ?: 0L }
     val missingRates = records.count { it.homeMinor == null }
-    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+    StatsPanel(paper) {
         Title(t.text(AppTextKey.StatsAtAGlance), paper, size = 21.sp)
         Spacer(Modifier.height(3.dp))
         Body(t.text(AppTextKey.StatsSnapshotLede), paper, color = paper.inkSoft, size = 12.sp)
@@ -364,7 +404,7 @@ private fun SpendingSummary(
     wide: Boolean,
     t: Language,
 ) {
-    Leaf(paper = paper, inset = 20.dp, radius = Bone.RadiusMedium) {
+    StatsPanel(paper, inset = 20.dp) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -445,6 +485,12 @@ private data class CategorySpend(
     val entries: Int,
 )
 
+private data class MerchantSpend(
+    val merchant: String,
+    val amount: Long,
+    val entries: Int,
+)
+
 private fun roundedAverage(total: Long, days: Int): Long {
     val divisor = days.coerceAtLeast(1).toLong()
     val quotient = total / divisor
@@ -495,7 +541,7 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper, t: Languag
     val spent = state.tripTotalMinor.coerceAtLeast(0L)
     val remaining = budget - spent
     val progress = (spent.toDouble() / budget.coerceAtLeast(1L).toDouble()).toFloat().coerceIn(0f, 1f)
-    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+    StatsPanel(paper) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Title(t.text(AppTextKey.StatsBudgetTitle, "name" to trip.displayTitle()), paper, size = 18.sp)
@@ -559,34 +605,33 @@ private fun TripBudget(state: AppUiState, budget: Long, paper: Paper, t: Languag
             Modifier
                 .fillMaxWidth()
                 .height(6.dp)
-                .clip(RoundedCornerShape(Bone.RadiusFull))
+                .clip(RoundedCornerShape(3.dp))
                 .background(paper.edge),
         ) {
             Box(
                 Modifier
                     .fillMaxWidth(progress)
                     .fillMaxSize()
-                    .background(paper.blue, RoundedCornerShape(Bone.RadiusFull)),
+                    .background(paper.blue, RoundedCornerShape(3.dp)),
             )
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Body(
-                t.text(AppTextKey.StatsSpentOfBudget, "spent" to Money.ofMinor(spent).formatWithSymbol(trip.baseCurrency), "budget" to Money.ofMinor(budget).formatWithSymbol(trip.baseCurrency)),
-                paper,
-                color = paper.inkSoft,
-                size = 11.sp,
-                tnum = true,
-            )
-            Body(
-                if (remaining >= 0L) t.text(AppTextKey.StatsLeft, "amount" to Money.ofMinor(remaining).formatWithSymbol(trip.baseCurrency))
-                else t.text(AppTextKey.StatsOver, "amount" to Money.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency)),
-                paper,
-                color = paper.inkMid,
-                size = 11.sp,
-                tnum = true,
-            )
-        }
+        Spacer(Modifier.height(10.dp))
+        Body(
+            t.text(AppTextKey.StatsSpentOfBudget, "spent" to Money.ofMinor(spent).formatWithSymbol(trip.baseCurrency), "budget" to Money.ofMinor(budget).formatWithSymbol(trip.baseCurrency)),
+            paper,
+            color = paper.inkSoft,
+            size = 12.sp,
+            tnum = true,
+        )
+        Spacer(Modifier.height(2.dp))
+        Title(
+            if (remaining >= 0L) t.text(AppTextKey.StatsLeft, "amount" to Money.ofMinor(remaining).formatWithSymbol(trip.baseCurrency))
+            else t.text(AppTextKey.StatsOver, "amount" to Money.ofMinor(-remaining).formatWithSymbol(trip.baseCurrency)),
+            paper,
+            color = if (remaining >= 0L) paper.blue else paper.destructive,
+            size = 18.sp,
+            lineHeight = 22.sp,
+        )
     }
 }
 
@@ -600,7 +645,7 @@ private fun WhereMoneyWent(
     wide: Boolean,
     t: Language,
 ) {
-    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+    StatsPanel(paper) {
         Title(t.text(AppTextKey.StatsByCategory), paper, size = 21.sp)
         Spacer(Modifier.height(3.dp))
         Body(t.text(AppTextKey.StatsShareOf, "currency" to currency.code), paper, color = paper.inkSoft, size = 12.sp)
@@ -620,7 +665,7 @@ private fun WhereMoneyWent(
                 size = 13.sp,
                 lineHeight = 19.sp,
             )
-            return@Leaf
+            return@StatsPanel
         }
 
         CategoryRows(totals, total, currency, paper, t)
@@ -698,7 +743,7 @@ private fun CurrencyBreakdown(
     paper: Paper,
     t: Language,
 ) {
-    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+    StatsPanel(paper) {
         Title(t.text(AppTextKey.StatsByCurrency), paper, size = 21.sp)
         Spacer(Modifier.height(3.dp))
         Body(t.text(AppTextKey.StatsOriginalCurrencies), paper, color = paper.inkSoft, size = 12.sp)
@@ -727,8 +772,145 @@ private fun CurrencyBreakdown(
 }
 
 @Composable
+private fun MerchantSpending(
+    totals: List<MerchantSpend>,
+    currency: CurrencyCode,
+    paper: Paper,
+    t: Language,
+) {
+    StatsPanel(paper) {
+        Title(t.text(AppTextKey.StatsByMerchant), paper, size = 21.sp)
+        Spacer(Modifier.height(3.dp))
+        Body(t.text(AppTextKey.StatsShareOf, "currency" to currency.code), paper, color = paper.inkSoft, size = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        Rule(paper, color = paper.edge)
+        if (totals.isEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Body(t.text(AppTextKey.StatsNoMerchantSpend), paper, color = paper.inkSoft, size = 13.sp, lineHeight = 19.sp)
+            return@StatsPanel
+        }
+        totals.take(5).forEachIndexed { index, row ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Title(row.merchant, paper, size = 16.sp, lineHeight = 20.sp)
+                    Body(
+                        t.count(row.entries, AppTextKey.StatsExpenseOne, AppTextKey.StatsExpensesMany),
+                        paper,
+                        color = paper.inkFaint,
+                        size = 11.sp,
+                        tnum = true,
+                    )
+                }
+                Numeral(Money.ofMinor(row.amount).formatWithSymbol(currency), paper, size = 15.sp, weight = FontWeight.Medium)
+            }
+            if (index < totals.take(5).lastIndex) Rule(paper, color = paper.edge.copy(alpha = 0.7f))
+        }
+    }
+}
+
+@Composable
+private fun ExpenseReportReadiness(state: AppUiState, model: AppModel, paper: Paper, t: Language) {
+    val trip = state.trip
+    val exporter = LocalDataArchiveExporter.current
+    val tripCaptures = trip?.let { current ->
+        state.dayCapturesAll.values.asSequence().flatten().filter { it.tripId == current.id }.toList()
+    }.orEmpty()
+    val reviewItems = reviewBusinessExpenses(tripCaptures)
+
+    StatsPanel(paper) {
+        Title(t.text(AppTextKey.CardBusinessReview), paper, size = 21.sp)
+        Spacer(Modifier.height(4.dp))
+        Body(t.text(AppTextKey.CardReviewOptional), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+        if (trip == null) {
+            Spacer(Modifier.height(10.dp))
+            Body(t.text(AppTextKey.SettingsNoTripOpen), paper, color = paper.inkSoft, size = 13.sp)
+            return@StatsPanel
+        }
+        Spacer(Modifier.height(10.dp))
+        Label(t.text(AppTextKey.SettingsCurrentTrip), paper, color = paper.inkFaint)
+        Body("${trip.displayTitle()} · ${trip.baseCurrency.code}", paper, color = paper.ink, size = 14.sp)
+        if (state.tripPending.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Body(
+                t.count(state.tripPending.size, AppTextKey.CardPendingOne, AppTextKey.CardPendingMany),
+                paper,
+                color = paper.inkSoft,
+                size = 12.sp,
+                lineHeight = 18.sp,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        if (reviewItems.isEmpty()) {
+            Body(t.text(AppTextKey.CardNoMissing), paper, color = paper.inkSoft, size = 13.sp)
+        } else {
+            Body(
+                t.count(reviewItems.size, AppTextKey.CardEntriesOne, AppTextKey.CardEntriesMany),
+                paper,
+                color = paper.inkSoft,
+                size = 13.sp,
+            )
+            reviewItems.take(5).forEach { item ->
+                Spacer(Modifier.height(9.dp))
+                Rule(paper, color = paper.edge)
+                Spacer(Modifier.height(7.dp))
+                Body(
+                    "${item.capture.localDate.localizedShortDate()} · ${item.capture.merchant ?: t.text(AppTextKey.CardExpense)}",
+                    paper,
+                    size = 13.sp,
+                )
+                Body(item.issues.joinToString(" · ") { t.text(it) }, paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+                QuietAction(t.text(AppTextKey.CardOpenEntry), paper, { model.openDetail(item.capture.id) })
+            }
+            if (reviewItems.size > 5) {
+                QuietAction(t.text(AppTextKey.CardTheTripCard), paper, { model.go(com.ariadne.app.Route.TripCard(trip.id)) })
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlineAction(
+            t.text(AppTextKey.CardSaveSpreadsheet),
+            paper,
+            { model.exportBusinessCsv(exporter) },
+            enabled = exporter != null && !state.busy,
+        )
+        Spacer(Modifier.height(4.dp))
+        Body(t.text(AppTextKey.CardSpreadsheetNote), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        Spacer(Modifier.height(8.dp))
+        if (exporter?.canExportBusinessPdf == true) {
+            OutlineAction(
+                if (state.busy) t.text(AppTextKey.CardPreparingPdf) else t.text(AppTextKey.CardSavePdf),
+                paper,
+                { model.exportBusinessPdf(exporter) },
+                enabled = !state.busy,
+            )
+            Spacer(Modifier.height(4.dp))
+            Body(t.text(AppTextKey.CardPdfNote), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        } else {
+            Body(t.text(AppTextKey.CardPdfAndroidOnly), paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
+        }
+    }
+}
+
+@Composable
+private fun OnDeviceIntelligence(paper: Paper, t: Language) {
+    StatsPanel(paper) {
+        Title(t.text(AppTextKey.StatsOnDeviceTitle), paper, size = 21.sp)
+        Spacer(Modifier.height(10.dp))
+        Body(t.text(AppTextKey.StatsOnDeviceOcr), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+        Spacer(Modifier.height(10.dp))
+        Rule(paper, color = paper.edge)
+        Spacer(Modifier.height(10.dp))
+        Body(t.text(AppTextKey.StatsOnDeviceVoice), paper, color = paper.inkSoft, size = 12.sp, lineHeight = 18.sp)
+        Spacer(Modifier.height(10.dp))
+        Body(t.text(AppTextKey.StatsRulesNotMl), paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
+    }
+}
+
+@Composable
 private fun DailySpending(values: List<Pair<String, Long>>, currency: CurrencyCode, window: StatsWindow, paper: Paper, t: Language) {
-    Leaf(paper = paper, inset = 18.dp, radius = Bone.RadiusMedium) {
+    StatsPanel(paper) {
         Title(t.text(AppTextKey.StatsDailyPace), paper, size = 21.sp)
         Spacer(Modifier.height(3.dp))
         Body(

@@ -991,4 +991,10 @@ public enum class AppTextKey {
     AuditReopen,
     AuditDeleted,
     CardKeptLocally,
+    StatsByMerchant,
+    StatsNoMerchantSpend,
+    StatsOnDeviceTitle,
+    StatsOnDeviceOcr,
+    StatsOnDeviceVoice,
+    StatsRulesNotMl,
 }

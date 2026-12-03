@@ -226,6 +226,7 @@ public data class SpendingRecord(
     public val homeMinor: Long?,
     public val sourceMinor: Long,
     public val sourceCurrency: CurrencyCode,
+    public val merchant: String? = null,
 )
 
 public data class AppUiState(

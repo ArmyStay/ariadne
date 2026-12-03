@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">여행을 복원할 수도 있다면 먼저 ZIP 파일을 내보내세요.</string>
     <string name="settings_delete_permanently" formatted="false">영구 삭제</string>
     <string name="settings_keep_trip" formatted="false">여행 보관</string>
-    <string name="settings_paper" formatted="false">페이퍼</string>
+    <string name="settings_paper" formatted="false">라이트</string>
     <string name="settings_night" formatted="false">야간</string>
     <string name="settings_system" formatted="false">시스템</string>
-    <string name="settings_paper_note" formatted="false">어떤 조명에서도 따뜻한 종이 색상</string>
+    <string name="settings_paper_note" formatted="false">밝은 테마의 차분한 종이색</string>
     <string name="settings_night_note" formatted="false">어두운 객실과 저녁 검토를 위한 야간 종이</string>
     <string name="settings_system_note" formatted="false">기기의 라이트 또는 다크 설정을 따릅니다</string>
     <string name="settings_back_more" formatted="false">더보기로 돌아가기</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">다시 열기</string>
     <string name="audit_deleted" formatted="false">삭제됨</string>
     <string name="card_kept_locally" formatted="false">기기에 로컬로 보관됨</string>
+    <string name="stats_by_merchant" formatted="false">지출 상위 상점</string>
+    <string name="stats_no_merchant_spend" formatted="false">확인된 지출에 상점 이름이 있으면 합계가 표시됩니다.</string>
+    <string name="stats_on_device_title" formatted="false">기기 내 지능 기능</string>
+    <string name="stats_on_device_ocr" formatted="false">영수증 OCR: Android의 ML Kit(라틴 문자, 데바나가리, 일본어, 한국어, 중국어); iOS의 Apple Vision; 데스크톱의 Tesseract. 브라우저에서는 OCR을 사용할 수 없습니다.</string>
+    <string name="stats_on_device_voice" formatted="false">오프라인 음성 인식: Android에 포함된 Vosk 영어 모델. 오디오는 이 기기에만 저장됩니다.</string>
+    <string name="stats_rules_not_ml" formatted="false">상점별 분류 기억, 예산 예측, 평소와 다른 지출 알림, 반복 지출 패턴은 머신러닝이 아닌 정해진 규칙을 사용합니다.</string>
 </resources>

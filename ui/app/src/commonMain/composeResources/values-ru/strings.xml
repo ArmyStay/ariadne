@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">Сначала экспортируйте ZIP-архив, если поездку может понадобиться восстановить.</string>
     <string name="settings_delete_permanently" formatted="false">Удалить навсегда</string>
     <string name="settings_keep_trip" formatted="false">Оставить поездку</string>
-    <string name="settings_paper" formatted="false">Бумага</string>
+    <string name="settings_paper" formatted="false">Светлая</string>
     <string name="settings_night" formatted="false">Ночь</string>
     <string name="settings_system" formatted="false">Система</string>
-    <string name="settings_paper_note" formatted="false">Тёплая бумага при любом освещении</string>
+    <string name="settings_paper_note" formatted="false">Прохладная бумага светлой темы</string>
     <string name="settings_night_note" formatted="false">Ночной фон для тёмных кабин и вечернего просмотра</string>
     <string name="settings_system_note" formatted="false">Следует светлой или тёмной теме устройства</string>
     <string name="settings_back_more" formatted="false">Назад в раздел «Ещё»</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">открыто снова</string>
     <string name="audit_deleted" formatted="false">удалено</string>
     <string name="card_kept_locally" formatted="false">Хранится локально на устройстве</string>
+    <string name="stats_by_merchant" formatted="false">Наибольшие расходы по продавцам</string>
+    <string name="stats_no_merchant_spend" formatted="false">Итоги появятся, когда в подтверждённых расходах будет указан продавец.</string>
+    <string name="stats_on_device_title" formatted="false">Интеллектуальные функции на устройстве</string>
+    <string name="stats_on_device_ocr" formatted="false">OCR чеков: ML Kit на Android (латиница, деванагари, японский, корейский и китайский); Apple Vision на iOS; Tesseract на компьютере. В браузере OCR недоступен.</string>
+    <string name="stats_on_device_voice" formatted="false">Офлайн-распознавание речи: встроенная английская модель Vosk на Android. Аудио остаётся на устройстве.</string>
+    <string name="stats_rules_not_ml" formatted="false">Память категорий продавцов, прогнозы бюджета, уведомления о необычных днях и повторяющиеся траты используют фиксированные правила, а не машинное обучение.</string>
 </resources>

@@ -4,7 +4,7 @@
 > [`UI-AND-FLOW.md`](UI-AND-FLOW.md). This file is the rationale; that one is the
 > specification as built.
 
-**Ink.** A cool paper ground, one blue, a high-contrast serif for headlines, and
+**Ink.** A cool paper ground, one blue, a reserved bronze for irreversible actions, a high-contrast serif for headlines, and
 small tracked-out uppercase for everything structural. The colour is the
 reference's; the bones are the second reference's: big italic serif, ink-filled
 controls, and a bottom bar with the shutter seated in a notch cut out of it.
@@ -16,9 +16,9 @@ or a decision, it is removed.
 
 ## 1. Colour
 
-One chromatic value. Blue means *"this is the thing to do"* and appears **once per
-surface** — one button, one selected state, one figure you acted on. Two blues on
-a page means one of them is wrong.
+Blue means *"this is the thing to do"* and appears **once per
+surface** — one button, one selected state, one figure you acted on. The muted
+bronze is reserved for irreversible actions; it never replaces the constructive blue.
 
 | Token | Light | Night | Use |
 | --- | --- | --- | --- |
@@ -34,7 +34,9 @@ a page means one of them is wrong.
 | `InkGhost` | `#CBD5E1` | `#3A404A` | Ticks, plate line work. |
 | `Blue` | `#1C3155` | `#9DB4D8` | The one action — the dock's navy, not a second blue beside it. |
 | `BluePressed` | `#13243E` | `#2E4470` | Blue under a finger; the daily-spend panel's ground. |
-| `BlueWash` | `#E9EEF6` | `#1A2436` | A count pill, a selected row, an armed delete. |
+| `BlueWash` | `#E9EEF6` | `#1A2436` | A count pill or a selected row. |
+| `Destructive` | `#765A39` | `#D0A977` | Irreversible actions, only in the deletion confirmation. |
+| `DestructiveWash` | `#F4EEE4` | `#292219` | The restrained ground of a destructive action. |
 | `Navy` | `#1C3155` | `#1C3155` | The shutter's seat and the docked circle. The same value as `Blue`: the one control pressed without looking is not a different colour from the buttons. |
 | `TripGround` | `#F5F2E7` | `#14181E` | The kept card's warmer stock. |
 | `CaptureWell` | `#0B0E14` | same | The capture surface. A viewfinder is black because anything else is a cast on the photograph. |
@@ -42,7 +44,7 @@ a page means one of them is wrong.
 | `CaptureLens` | `#06080C` | same | The viewfinder's own well. |
 | `CaptureInk` | `#F3F6FA` | same | Ink on the capture surface. |
 
-**Three values do all the work: navy, white, grey.** There is no second accent hue. A
+**The palette stays restrained: navy, white, grey, and a reserved bronze for deletion.** A
 state that needs to shout uses the navy as a fill with white on it (today's chip on the
 timeline, the daily panel, the shutter); a state that only needs to be seen uses the
 grey ladder; and the one action is the same navy as the fill, because a control pressed
@@ -58,8 +60,8 @@ same token is a *label* far more often than a fill, so it has to come up far eno
 carry text (`#9DB4D8`). The docked shutter keeps the literal navy in both stocks, with
 white inside it.
 
-**No red.** It is not in the palette, so it cannot appear in the product: errors
-are ink, and a failure says what happened in words.
+**No alarm red.** Errors remain ink and a failure says what happened in words; the
+muted bronze is a destructive-action cue, not an error color.
 
 **Both stocks are shipped.** The palette above has always had a night half; since
 2026-11-26 it is chosen in Preferences (`Light` / `System` / `Night`), stored with

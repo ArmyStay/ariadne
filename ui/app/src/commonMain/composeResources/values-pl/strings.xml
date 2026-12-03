@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">Najpierw wyeksportuj archiwum ZIP, jeśli możesz chcieć odzyskać tę podróż.</string>
     <string name="settings_delete_permanently" formatted="false">Usuń trwale</string>
     <string name="settings_keep_trip" formatted="false">Zachowaj podróż</string>
-    <string name="settings_paper" formatted="false">Papier</string>
+    <string name="settings_paper" formatted="false">Jasny</string>
     <string name="settings_night" formatted="false">Noc</string>
     <string name="settings_system" formatted="false">System</string>
-    <string name="settings_paper_note" formatted="false">Ciepły papier w każdym świetle</string>
+    <string name="settings_paper_note" formatted="false">Chłodny papier w jasnym motywie</string>
     <string name="settings_night_note" formatted="false">Nocny papier do ciemnych kabin i wieczornego przeglądu</string>
     <string name="settings_system_note" formatted="false">Zgodnie z jasnym lub ciemnym motywem urządzenia</string>
     <string name="settings_back_more" formatted="false">Wróć do Więcej</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">ponownie otwarto</string>
     <string name="audit_deleted" formatted="false">usunięto</string>
     <string name="card_kept_locally" formatted="false">Zapisane lokalnie na urządzeniu</string>
+    <string name="stats_by_merchant" formatted="false">Największe wydatki według sprzedawcy</string>
+    <string name="stats_no_merchant_spend" formatted="false">Sumy pojawią się, gdy potwierdzone wydatki będą zawierać nazwę sprzedawcy.</string>
+    <string name="stats_on_device_title" formatted="false">Inteligencja działająca na urządzeniu</string>
+    <string name="stats_on_device_ocr" formatted="false">OCR paragonów: ML Kit na Androidzie (łacina, dewanagari, japoński, koreański i chiński); Apple Vision na iOS; Tesseract na komputerze. OCR w przeglądarce jest niedostępny.</string>
+    <string name="stats_on_device_voice" formatted="false">Rozpoznawanie mowy offline: wbudowany angielski model Vosk na Androidzie. Dźwięk pozostaje na tym urządzeniu.</string>
+    <string name="stats_rules_not_ml" formatted="false">Pamięć kategorii sprzedawców, prognozy budżetu, alerty nietypowych dni i wzorce powtarzanych wydatków korzystają ze stałych reguł, a nie z uczenia maszynowego.</string>
 </resources>

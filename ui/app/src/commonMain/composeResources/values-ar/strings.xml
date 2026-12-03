@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">صدّر أرشيف ZIP أولاً إن كنت قد تحتاج إلى استعادة الرحلة.</string>
     <string name="settings_delete_permanently" formatted="false">حذف نهائياً</string>
     <string name="settings_keep_trip" formatted="false">الاحتفاظ بالرحلة</string>
-    <string name="settings_paper" formatted="false">ورق</string>
+    <string name="settings_paper" formatted="false">فاتح</string>
     <string name="settings_night" formatted="false">ليلي</string>
     <string name="settings_system" formatted="false">النظام</string>
-    <string name="settings_paper_note" formatted="false">ورق دافئ في كل إضاءة</string>
+    <string name="settings_paper_note" formatted="false">ورق هادئ في السمة الفاتحة</string>
     <string name="settings_night_note" formatted="false">ورق ليلي للمقصورات المعتمة والمراجعة المسائية</string>
     <string name="settings_system_note" formatted="false">يتبع إعداد الإضاءة أو الوضع الداكن في جهازك</string>
     <string name="settings_back_more" formatted="false">العودة إلى المزيد</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">إعادة فتح</string>
     <string name="audit_deleted" formatted="false">حُذف</string>
     <string name="card_kept_locally" formatted="false">محفوظ محليًا على الجهاز</string>
+    <string name="stats_by_merchant" formatted="false">أعلى المتاجر إنفاقاً</string>
+    <string name="stats_no_merchant_spend" formatted="false">تظهر إجماليات المتاجر عند تضمين اسم متجر في المصروفات المؤكدة.</string>
+    <string name="stats_on_device_title" formatted="false">ذكاء يعمل على الجهاز</string>
+    <string name="stats_on_device_ocr" formatted="false">التعرّف على نص الإيصالات: ML Kit على Android (اللاتينية والديفاناغارية واليابانية والكورية والصينية)؛ وApple Vision على iOS؛ وTesseract على الكمبيوتر. لا يتوفر في المتصفح.</string>
+    <string name="stats_on_device_voice" formatted="false">تحويل الكلام إلى نص دون اتصال: نموذج Vosk الإنجليزي المضمّن على Android. يبقى الصوت على هذا الجهاز.</string>
+    <string name="stats_rules_not_ml" formatted="false">تستخدم ذاكرة تصنيف المتاجر وتوقعات الميزانية وتنبيهات الأيام غير المعتادة وأنماط الإنفاق المتكرر قواعد ثابتة، لا تعلماً آلياً.</string>
 </resources>

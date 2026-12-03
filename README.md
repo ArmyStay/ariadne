@@ -204,3 +204,5 @@ screen recording. Full detail in [`docs/AUDIT.md`](docs/AUDIT.md).
 
 Apache-2.0. [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/) entry. Essay:
 [`ESSAY.md`](ESSAY.md).
+
+Run : .\gradlew.bat :app:android:installDebug --console=plain

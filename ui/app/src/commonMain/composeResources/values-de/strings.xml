@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">Exportiere zuerst ein ZIP-Archiv, falls du diese Reise später wiederherstellen möchtest.</string>
     <string name="settings_delete_permanently" formatted="false">Dauerhaft löschen</string>
     <string name="settings_keep_trip" formatted="false">Reise behalten</string>
-    <string name="settings_paper" formatted="false">Papier</string>
+    <string name="settings_paper" formatted="false">Hell</string>
     <string name="settings_night" formatted="false">Nacht</string>
     <string name="settings_system" formatted="false">System</string>
-    <string name="settings_paper_note" formatted="false">Warmes Papier bei jedem Licht</string>
+    <string name="settings_paper_note" formatted="false">Kühles Papier im hellen Design</string>
     <string name="settings_night_note" formatted="false">Nachtpapier für dunkle Kabinen und die abendliche Durchsicht</string>
     <string name="settings_system_note" formatted="false">Folgt der Hell- oder Dunkel-Einstellung deines Geräts</string>
     <string name="settings_back_more" formatted="false">Zurück zu Mehr</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">wieder geöffnet</string>
     <string name="audit_deleted" formatted="false">gelöscht</string>
     <string name="card_kept_locally" formatted="false">Lokal auf dem Gerät aufbewahrt</string>
+    <string name="stats_by_merchant" formatted="false">Höchste Ausgaben nach Händler</string>
+    <string name="stats_no_merchant_spend" formatted="false">Händlersummen erscheinen, wenn bestätigte Ausgaben einen Händlernamen enthalten.</string>
+    <string name="stats_on_device_title" formatted="false">Geräteinterne Intelligenz</string>
+    <string name="stats_on_device_ocr" formatted="false">Beleg-OCR: ML Kit auf Android (Latein, Devanagari, Japanisch, Koreanisch und Chinesisch); Apple Vision auf iOS; Tesseract auf dem Desktop. Im Browser nicht verfügbar.</string>
+    <string name="stats_on_device_voice" formatted="false">Offline-Spracherkennung: integriertes englisches Vosk-Modell auf Android. Audio bleibt auf diesem Gerät.</string>
+    <string name="stats_rules_not_ml" formatted="false">Händler-Kategorie-Merkfunktion, Budgetprognosen, Hinweise auf ungewöhnliche Tage und wiederkehrende Ausgaben beruhen auf festen Regeln, nicht auf maschinellem Lernen.</string>
 </resources>

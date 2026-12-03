@@ -868,6 +868,7 @@ internal class LedgerState {
                     homeMinor = spendingAmountInHome(capture, trip, home),
                     sourceMinor = raw,
                     sourceCurrency = currency,
+                    merchant = capture.merchant,
                 )
             }
         }.sortedBy { LocalDay.toEpochDay(it.date) }

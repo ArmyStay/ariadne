@@ -251,10 +251,10 @@
     <string name="settings_export_before_delete" formatted="false">Export a ZIP archive first if you may ever want this trip back.</string>
     <string name="settings_delete_permanently" formatted="false">Delete permanently</string>
     <string name="settings_keep_trip" formatted="false">Keep trip</string>
-    <string name="settings_paper" formatted="false">Paper</string>
+    <string name="settings_paper" formatted="false">Light</string>
     <string name="settings_night" formatted="false">Night</string>
     <string name="settings_system" formatted="false">System</string>
-    <string name="settings_paper_note" formatted="false">Warm paper stock in every light</string>
+    <string name="settings_paper_note" formatted="false">Cool paper in the light theme</string>
     <string name="settings_night_note" formatted="false">Night paper for dim cabins and evening review</string>
     <string name="settings_system_note" formatted="false">Follows your device's light or dark setting</string>
     <string name="settings_back_more" formatted="false">Back to More</string>
@@ -989,4 +989,10 @@
     <string name="audit_reopen" formatted="false">reopen</string>
     <string name="audit_deleted" formatted="false">deleted</string>
     <string name="card_kept_locally" formatted="false">Kept locally on device</string>
+    <string name="stats_by_merchant" formatted="false">Top merchants by spend</string>
+    <string name="stats_no_merchant_spend" formatted="false">Merchant totals appear when confirmed expenses include a merchant.</string>
+    <string name="stats_on_device_title" formatted="false">On-device intelligence</string>
+    <string name="stats_on_device_ocr" formatted="false">Receipt OCR: ML Kit on Android (Latin, Devanagari, Japanese, Korean and Chinese); Apple Vision on iOS; Tesseract on desktop. Browser OCR is unavailable.</string>
+    <string name="stats_on_device_voice" formatted="false">Offline speech-to-text: bundled Vosk English model on Android. Audio stays on this device.</string>
+    <string name="stats_rules_not_ml" formatted="false">Merchant-category memory, budget forecasts, unusual-day notices and recurring-spend patterns use deterministic rules, not machine learning.</string>
 </resources>

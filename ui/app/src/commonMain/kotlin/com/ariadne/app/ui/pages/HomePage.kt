@@ -449,7 +449,7 @@ private fun HomeHero(title: String, paper: Paper, wide: Boolean, compact: Boolea
                 size = titleSize,
                 italic = true,
                 lineHeight = titleSize * 0.98f,
-                modifier = Modifier.padding(start = 8.dp).offset(y = 2.dp),
+                modifier = Modifier.padding(start = 8.dp).offset(x = 2.dp, y = 2.dp),
             )
             Spacer(Modifier.height(1.dp))
             Label(
@@ -513,7 +513,7 @@ private fun HomeBalancePanel(
                 .fillMaxWidth()
                 .padding(horizontal = 22.dp, vertical = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.offset(y = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(Color.White, CircleShape))
                 Spacer(Modifier.width(9.dp))
                 Body(t.text(AppTextKey.SpentSoFar), paper, color = Color.White, size = 13.sp)

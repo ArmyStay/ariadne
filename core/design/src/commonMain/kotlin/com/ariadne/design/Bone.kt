@@ -22,18 +22,18 @@ import org.jetbrains.compose.resources.Font
  * Ariadne's design language: Ink.
  *
  * Colour is taken from the reference palette — a cool off-white ground, a single
- * confident blue, and a slate for everything loud. The typography and the bones
+ * confident blue, and a reserved bronze for irreversible actions. The typography and the bones
  * come from the second reference: high-contrast serif headlines set large, small
  * tracked-out uppercase labels, ink-filled controls that sit *on* the page rather
  * than floating above it, and a filled tab bar under a camera button.
  *
  * The rules are short enough to hold in your head:
  *
- *   1. Blue is the only chromatic value, and it means "this is the thing to do".
- *      It appears once per surface. Everything else is ink, paper or slate.
+ *   1. Blue marks constructive actions and appears once per surface. Bronze is
+ *      reserved for irreversible actions. Everything else is ink, paper or slate.
  *   2. Headlines are serif. Labels are tracked uppercase. Numbers are tabular.
  *   3. Corners are square on control surfaces; only the shutter is a circle.
- *   4. There is no red in the palette, so there is no red in the product.
+ *   4. There is no alarm red in the palette; errors are explained in ink.
  *   5. Whitespace is the layout. When in doubt, remove something.
  */
 public object Bone {
@@ -75,7 +75,7 @@ public object Bone {
     public val InkGhost: Color = Color(0xFFCBD5E1)
 
     /**
-     * The one chromatic value. A button, a selected tab, a figure you acted on.
+     * The constructive action hue. A button, selected tab, or figure you acted on.
      *
      * It is the dock's navy — literally [Navy], not a cobalt near it. The shutter is
      * the control a person presses without looking, so every filled action is the
@@ -95,11 +95,15 @@ public object Bone {
     /** Blue under a finger; also the ground of the daily-spend panel. */
     public val BluePressed: Color = Color(0xFF13243E)
 
-    /** A wash of the same blue: a count pill, a selected row, an armed state. */
+    /** A wash of the same blue: a count pill or a selected row. */
     public val BlueWash: Color = Color(0xFFE9EEF6)
 
     /** The hairline weight of blue, for a ring or a tick's frame. */
     public val BlueEdge: Color = Color(0xFFB9C7DC)
+
+    /** A restrained bronze reserved for irreversible actions. */
+    public val Destructive: Color = Color(0xFF765A39)
+    public val DestructiveWash: Color = Color(0xFFF4EEE4)
 
     // ── night ────────────────────────────────────────────────────────────────
     /** Night is the same design on dark stock: blue lifts, ink inverts. */
@@ -126,6 +130,8 @@ public object Bone {
     public val NightBlue: Color = Color(0xFF9DB4D8)
     public val NightBlueWash: Color = Color(0xFF1A2436)
     public val NightBlueEdge: Color = Color(0xFF2E4470)
+    public val NightDestructive: Color = Color(0xFFD0A977)
+    public val NightDestructiveWash: Color = Color(0xFF292219)
 
     /**
      * The veil over a photograph when a sheet rises in front of it.
@@ -262,6 +268,8 @@ public data class Paper(
     public val blue: Color get() = if (isNight) Bone.NightBlue else Bone.Blue
     public val blueWash: Color get() = if (isNight) Bone.NightBlueWash else Bone.BlueWash
     public val blueEdge: Color get() = if (isNight) Bone.NightBlueEdge else Bone.BlueEdge
+    public val destructive: Color get() = if (isNight) Bone.NightDestructive else Bone.Destructive
+    public val destructiveWash: Color get() = if (isNight) Bone.NightDestructiveWash else Bone.DestructiveWash
 
     /** The pressed state of blue. Exposed so a control can ring itself in it. */
     public val bluePressed: Color get() = if (isNight) Bone.NightBlueEdge else Bone.BluePressed

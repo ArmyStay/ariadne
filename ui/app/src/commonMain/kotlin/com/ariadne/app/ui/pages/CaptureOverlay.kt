@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -147,6 +149,19 @@ public fun CaptureOverlay(
 
     var showGlasses by remember { mutableStateOf(false) }
     var showDays by remember { mutableStateOf(false) }
+    var showTrips by remember { mutableStateOf(false) }
+    var tripSwitchPending by remember { mutableStateOf(false) }
+    val filingToday = state.calendarToday ?: state.today
+    val selectableTrips = state.trips.filter { trip ->
+        trip.acceptsCaptures && filingToday?.let { trip.startDate <= it } == true
+    }
+
+    LaunchedEffect(state.trip?.id) {
+        if (tripSwitchPending) {
+            model.daysOpenForFiling().firstOrNull()?.let(model::chooseShutterDay)
+            tripSwitchPending = false
+        }
+    }
 
     // The camera is a page like any other: white paper in the day, dark stock at
     // night. It used to be pinned to a near-black palette, so switching the theme
@@ -177,12 +192,14 @@ public fun CaptureOverlay(
         ) {
             OverlayHead(
                 tripName = state.trip?.displayTitle() ?: "Ariadne",
+                canSelectTrip = selectableTrips.size > 1 && !state.busy,
                 paper = paper,
                 glasses = glasses,
                 camSurface = camSurface,
                 camEdge = camEdge,
                 camInk = camInk,
                 onOpenGlasses = { showGlasses = true },
+                onSelectTrip = { showTrips = true },
                 onClose = onClose,
             )
             Spacer(Modifier.height(12.dp))
@@ -295,6 +312,24 @@ public fun CaptureOverlay(
                 onClose = { showDays = false },
             )
         }
+        if (showTrips) {
+            TripDestinationSheet(
+                trips = selectableTrips,
+                selectedTripId = state.trip?.id,
+                paper = paper,
+                surface = camSurface,
+                edge = camEdge,
+                ink = camInk,
+                onChoose = { id ->
+                    showTrips = false
+                    if (id != state.trip?.id) {
+                        tripSwitchPending = true
+                        model.switchTrip(id)
+                    }
+                },
+                onClose = { showTrips = false },
+            )
+        }
     }
 }
 
@@ -309,12 +344,14 @@ public fun CaptureOverlay(
 @Composable
 private fun OverlayHead(
     tripName: String,
+    canSelectTrip: Boolean,
     paper: Paper,
     glasses: WearableCapture?,
     camSurface: Color,
     camEdge: Color,
     camInk: Color,
     onOpenGlasses: () -> Unit,
+    onSelectTrip: () -> Unit,
     onClose: () -> Unit,
 ) {
     val t = language()
@@ -334,22 +371,89 @@ private fun OverlayHead(
         ) {
             Body("✕", paper, color = camInk, size = 16.sp, lineHeight = 18.sp)
         }
-        Box(
-            Modifier
-                .weight(1f, fill = false)
-                .padding(horizontal = 10.dp)
-                .clip(CircleShape)
-                .background(camSurface, CircleShape)
-                .border(Bone.Hairline, camEdge, CircleShape)
-                .padding(horizontal = 16.dp, vertical = 9.dp),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier.weight(1f).padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Body(tripName, paper, color = camInk, size = 13.sp, lineHeight = 17.sp)
+            val shape = RoundedCornerShape(Bone.RadiusSmall)
+            Row(
+                Modifier
+                    .heightIn(min = 44.dp)
+                    .then(
+                        if (canSelectTrip) {
+                            Modifier.clip(shape)
+                                .background(camSurface, shape)
+                                .border(Bone.Hairline, camEdge, shape)
+                                .tap(t.text(AppTextKey.HomeChooseTrip), onClick = onSelectTrip)
+                        } else Modifier
+                    )
+                    .padding(horizontal = if (canSelectTrip) 10.dp else 0.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                androidx.compose.material3.Text(
+                    text = tripName,
+                    color = camInk,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontFamily = com.ariadne.design.LocalReadingTypeface.current ?: Bone.Sans,
+                        fontSize = 13.sp,
+                        lineHeight = 17.sp,
+                    ),
+                    modifier = Modifier.widthIn(max = 170.dp),
+                )
+                if (canSelectTrip) Icon(Glyph.Chevron, paper, size = 12.dp, color = camInk)
+            }
         }
         if (glasses?.available == true) {
             GlassesButton(glasses, paper, camSurface, camEdge, camInk, onOpenGlasses)
         } else {
             Spacer(Modifier.size(44.dp))
+        }
+    }
+}
+
+@Composable
+private fun TripDestinationSheet(
+    trips: List<com.ariadne.model.Trip>,
+    selectedTripId: String?,
+    paper: Paper,
+    surface: Color,
+    edge: Color,
+    ink: Color,
+    onChoose: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    val t = language()
+    Box(
+        Modifier.fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.30f))
+            .tap(t.text(AppTextKey.LabelCancel), onClick = onClose),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        val shape = RoundedCornerShape(Bone.RadiusMedium)
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp)
+                .clip(shape).background(surface, shape)
+                .border(Bone.Hairline, edge, shape)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+        ) {
+            Title(t.text(AppTextKey.HomeChooseTrip), paper, size = 22.sp)
+            Spacer(Modifier.height(8.dp))
+            trips.forEachIndexed { index, trip ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .tap(trip.displayTitle(), onClick = { onChoose(trip.id) })
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Body(trip.displayTitle(), paper, color = ink, size = 15.sp, modifier = Modifier.weight(1f))
+                    if (trip.id == selectedTripId) Icon(Glyph.Done, paper, size = 16.dp, color = paper.blue)
+                }
+                if (index < trips.lastIndex) Rule(paper, color = edge)
+            }
         }
     }
 }
