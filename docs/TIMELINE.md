@@ -11,7 +11,6 @@ Companion documents that survive, because they are not history:
 | File | What it is |
 | --- | --- |
 | [`../README.md`](../README.md) | the front door: demo link, stills, targets, promises |
-| [`../ESSAY.md`](../ESSAY.md) | the 300-word entry essay |
 | [`DESIGN.md`](DESIGN.md) | the design language: palette, type, spacing, motion |
 | [`UI-AND-FLOW.md`](UI-AND-FLOW.md) | every screen, with the words it actually prints |
 | [`SDK-SETUP.md`](SDK-SETUP.md) | the versions, the SDK path, and what each target needs |
@@ -161,7 +160,7 @@ the same `importPhotos` path as a camera frame. On iOS there is still no picker,
 
 ## 27 November — the first instalment
 
-`#24`, after the merge of `#23`. The judge's read of the repository (`PLAN.md`) said the
+`#24`, after the merge of `#23`. A judge-readiness assessment at `fdd90c7` said the
 work was a finalist and the submission was not, because a reviewer could not install
 anything, could not read a page that was true, and landed on a form.
 

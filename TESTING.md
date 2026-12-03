@@ -18,10 +18,9 @@ The frames are rendered from the **real** shared Compose UI — not a mockup, no
 Figma export. `docs/shots/` holds each page at full size, including the desktop
 spread, the night paper and the 200% text stills (44 frames in the harness).
 
-**Render before you look.** Everything from before 2026-11-26 has been moved to
-`docs/shots/archive-2026-11-26-pre-third-review/`, behind a README that lists what
-it predates. Those files still show a design that no longer exists; none of them is
-evidence for the current one.
+**Render before you look.** The pre-2026-11-26 screenshot archive was removed because
+it showed superseded UI. Regenerate screenshots from the current source before using
+them as visual evidence.
 
 This exists because "it compiles" is not the same as "it looks right", and the
 only honest way to check a layout is to see the frame.

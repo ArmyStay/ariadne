@@ -1,5 +1,12 @@
 # Repository hygiene inventory
 
+> **Later cleanup (2026-12-04):** At the user's direction, the Impeccable project
+> integration and the dated pre-review screenshot archive were removed. The inventory
+> below records the earlier `fcbf831` baseline; its keep recommendations and file
+> references are historical, not the current file set. The user also selected
+> `CHANGELOG.md`, `CONTRIBUTING.md`, and `PLAN.md` for removal after reviewing the
+> Markdown inventory.
+
 Inventory basis: commit `fcbf831` (clean `main`, before this report was added). No
 files were deleted, moved, or edited as cleanup. The grep results below were collected
 against that baseline; the report itself names some paths and is not an application

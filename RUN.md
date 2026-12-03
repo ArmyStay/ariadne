@@ -95,7 +95,7 @@ cd ariadne
 ```bash
 ./tools/run-preview.sh --shots docs/shots   # render all 44 pages to PNG, headless
 open docs/shots/contact-sheet.png           # macOS  (xdg-open on Linux, start on Windows)
-# pre-2026-11-26 renders live in docs/shots/archive-2026-11-26-pre-third-review/
+# Older screenshots were removed; render a fresh set from the current source.
 ```
 
 ### And check the logic

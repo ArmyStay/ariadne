@@ -26,8 +26,8 @@ updated.
 at the seeded browser demo on a phone; they do not verify every surface described here.
 The screenshots that do exist are under
 `docs/shots/current/` (Home and Record phone screenshots), `docs/shots/loop/` (six
-source frames), and `docs/shots/demo-loop.gif` (the seeded browser demo sequence);
-`docs/shots/archive-2026-11-26-pre-third-review/` is superseded.
+source frames), and `docs/shots/demo-loop.gif` (the seeded browser demo sequence).
+The older screenshot archive was removed because it showed superseded UI.
 
 **How strings are quoted here.** Exactly as they appear in the source. Two rules of the
 design system change how they appear on screen and are worth stating once:
