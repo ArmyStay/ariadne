@@ -45,18 +45,19 @@ behaviour changes are opted into, and moving the second is a product decision.
 
 ## 3. Redundant and unused dependencies
 
-These were declared and never imported. Each one is a download, a resolve, and — for
-Kotlin/Native and wasm — a link step, for code that does not exist in the binary.
+Several catalogue aliases had no module consumers and have been removed. The table also
+records direct test dependencies retained where test sources import them.
 
 | Declared | Used by | Action |
 | --- | --- | --- |
-| `okio` | nothing (`git grep 'import okio'` is empty) | removed from `:core:store`; SQLDelight's drivers bring the version they were built against |
-| `sqldelight-coroutines` | nothing (no `asFlow` extension is used; the store exposes its own `changes` flow) | removed from `:core:store` |
-| `ktor-client-*` (4 modules) | nothing | catalogue aliases kept with a "declared, not used" note; every module reference was already gone |
-| `coil-compose`, `coil-network-ktor` | nothing (images are decoded by `PhotoImageRenderer` per platform) | as above |
-| `junit`, `androidx-junit`, `kernel-core`, `kotlin-stdlib` aliases | nothing | deleted from the catalogue |
-| `kotlinx-serialization-json` | nothing | alias removed; the serialization **plugin** is still applied at the root so a module can opt in |
-| `androidx-lifecycle-runtime-compose`, `androidx-lifecycle-viewmodel` | nothing | aliases that nothing referenced; `androidx-lifecycle-compose` is the one that resolves `LocalLifecycleOwner` for CameraX, and it is what `app/android` uses |
+| `okio` | nothing (`git grep 'import okio'` is empty) | removed from `:core:store` and the catalogue; SQLDelight's drivers bring the version they were built against |
+| `sqldelight-coroutines` | nothing (no `asFlow` extension is used; the store exposes its own `changes` flow) | removed from `:core:store` and the catalogue |
+| `ktor-client-*` (4 modules) | nothing | removed from the catalogue; every module reference was already gone |
+| `coil-compose`, `coil-network-ktor` | nothing (images are decoded by `PhotoImageRenderer` per platform) | removed from the catalogue |
+| `junit` | Android instrumentation tests import JUnit 4 directly | declared explicitly by `:app:android` for `androidTest` |
+| `core` test-library alias | nothing; `androidx-test-core` is the used alias | removed from the catalogue |
+| `kotlinx-serialization-json` | nothing | alias and unused version removed; the serialization **plugin** remains available at the root |
+| `androidx-lifecycle-runtime-compose`, `androidx-lifecycle-viewmodel` | nothing | removed; `androidx-lifecycle-compose` is the one used by `app/android` for `LocalLifecycleOwner` |
 | `compose.material3` in `:ui:app` | four files (`Nav.kt`, `NewTripPage.kt`, `AppDiagnostics.kt`, `AriadneTheme.kt`'s theme wrapper) | kept, and now declared by `:ui:app` itself |
 
 **A dependency is declared by the module that imports it.** `:ui:app` compiled partly on

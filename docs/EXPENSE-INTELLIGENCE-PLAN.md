@@ -56,6 +56,20 @@ model when it demonstrably improves the result and can run on supported targets.
   amounts across currencies without conversion.
 - Test ambiguity, localization and unsupported queries; preserve ordinary text search.
 
+## Slow phones and networks
+- [x] Receipt photos are bounded before processing: Android rejects inputs over 20 MiB,
+  40 megapixels or 12,000 pixels per edge, downsizes OCR/camera images to 1,600 pixels,
+  and caps multi-photo selection at 12. Browser imports reject files over 20 MiB.
+- [x] Android receipt OCR uses bundled on-device ML Kit script models with an 8-second
+  timeout per recognizer. Accepted captures and photos remain local; the durable outbox
+  resumes interrupted work and retries failures with capped backoff.
+- [x] The web service worker caches versioned application assets only; it does not cache
+  receipt data or API responses. The expense/OCR flow has no app-level HTTP API client,
+  so there are no response headers for the app to control.
+- [ ] Profile on physical low-end devices and under throttled-network conditions. These
+  measurements have not been performed; browser asset loading is the only network path
+  in scope for this plan.
+
 ## Release gates
 - Add unit tests for pure calculations and parsers; integration tests for storage,
   receipt permissions and each platform exporter; verify light/dark and accessible UI.

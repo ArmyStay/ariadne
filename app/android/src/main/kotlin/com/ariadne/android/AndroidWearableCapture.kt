@@ -198,7 +198,6 @@ public class AndroidWearableCapture(
                     bytes = when (photo) {
                         is PhotoData.Bitmap -> photo.bitmap.toJpeg()
                         is PhotoData.HEIC -> photo.data.asBytes()
-                        else -> null
                     }
                 },
                 onFailure = { _, _ -> bytes = null },

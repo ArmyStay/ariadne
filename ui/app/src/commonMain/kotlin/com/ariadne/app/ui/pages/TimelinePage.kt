@@ -291,6 +291,8 @@ public fun TimelinePage(state: AppUiState, model: AppModel, paper: Paper, wide: 
             ) { model.openRecord(card.localDate) }
         }
 
+        Spacer(Modifier.height(24.dp))
+        ExpenseReviewReadiness(state, model, paper, t)
         Spacer(Modifier.height(48.dp))
     }
 }

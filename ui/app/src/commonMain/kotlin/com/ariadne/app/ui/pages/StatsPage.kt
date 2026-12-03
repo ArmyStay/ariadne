@@ -290,7 +290,7 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             }
 
             Spacer(Modifier.height(16.dp))
-            ExpenseReportReadiness(state, model, paper, t)
+            EmployeeExpenseReport(state, model, paper, t)
         }
         if (state.spendingLoaded && records.isEmpty()) {
             Spacer(Modifier.height(16.dp))
@@ -818,10 +818,9 @@ private fun MerchantSpending(
 }
 
 @Composable
-private fun ExpenseReportReadiness(state: AppUiState, model: AppModel, paper: Paper, t: Language) {
+internal fun ExpenseReviewReadiness(state: AppUiState, model: AppModel, paper: Paper, t: Language) {
     val trip = state.trip
     var reviewExpanded by remember(trip?.id) { mutableStateOf(false) }
-    val exporter = LocalDataArchiveExporter.current
     val tripCaptures = trip?.let { current ->
         state.dayCapturesAll.values.asSequence().flatten().filter { it.tripId == current.id }.toList()
     }.orEmpty()
@@ -917,7 +916,12 @@ private fun ExpenseReportReadiness(state: AppUiState, model: AppModel, paper: Pa
             Body(t.text(AppTextKey.CardReviewOptional), paper, color = paper.inkFaint, size = 11.sp, lineHeight = 16.sp)
         }
     }
+}
 
+@Composable
+private fun EmployeeExpenseReport(state: AppUiState, model: AppModel, paper: Paper, t: Language) {
+    val trip = state.trip
+    val exporter = LocalDataArchiveExporter.current
     Spacer(Modifier.height(24.dp))
     Title(t.text(AppTextKey.CardEmployeeReportTitle), paper, size = 24.sp, lineHeight = 29.sp)
     Spacer(Modifier.height(4.dp))

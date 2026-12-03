@@ -92,6 +92,7 @@ dependencies {
     implementation(libs.jna) { artifact { type = "aar" } }
     implementation(project(":ui:app"))
     implementation(project(":core:store"))
+    implementation(project(":core:queue"))
     implementation(project(":core:model"))
     implementation(project(":core:time"))
     implementation(project(":core:extract"))
@@ -131,8 +132,7 @@ dependencies {
 
     androidTestImplementation(project(":core:extract"))
     androidTestImplementation(project(":core:model"))
-    // The real-store reopen test calls AriadneStore's CaptureRepository surface.
-    androidTestImplementation(project(":core:queue"))
+    androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

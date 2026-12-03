@@ -63,7 +63,6 @@ public class AndroidFiles(private val context: Context,
         val file = requireNotNull(safeFile(path)) { "Photo path escapes private storage" }
         // Unlike File.exists()/delete(), this distinguishes absence from permission/I/O failure.
         Files.deleteIfExists(file.toPath())
-        Unit
     }
 
     override suspend fun markForDeletion(path: String): Unit = withContext(Dispatchers.IO) {
@@ -76,7 +75,6 @@ public class AndroidFiles(private val context: Context,
     override suspend fun finishDeletion(path: String): Unit = withContext(Dispatchers.IO) {
         val marker = requireNotNull(safeFile(path + ".delete"))
         Files.deleteIfExists(marker.toPath())
-        Unit
     }
 
     override suspend fun recoverablePhotos(): List<RecoverablePhoto> = withContext(Dispatchers.IO) {

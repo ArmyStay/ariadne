@@ -6,37 +6,6 @@ and what "done" looks like.
 
 Ordered by what a judge meets first.
 
-## 3. Film the loop (30 minutes, the highest-value half hour here)
-
-**What:** a phone screen recording, 45–60 seconds, no music, no title cards:
-
-1. Home with a trip open;
-2. the shutter, one photograph taken;
-3. the frame that comes back — amount typed, kept;
-4. **Close day** and the day's figure moving;
-5. the record for that day;
-6. the trip card.
-
-**Why:** it is the one artefact that proves the ritual is as fast as the README says. The
-stills prove the layout; only a recording proves the loop.
-
-**Done when:** the file is in `docs/shots/` and the README embeds it above the two stills.
-(`tools/record-phone-video.sh` automates the adb side of the capture.)
-
----
-
-## 4. Two stills, navy dock (10 minutes)
-
-`docs/shots/current/01-home-phone.png` and `02-record-phone.png` were taken before the
-dock's shutter changed to `paper.navy` (`#1C3155`). The README caption now admits it ("the
-dock's shutter has since gone navy"), which is honest but weaker than a still that is
-right.
-
-**Done when:** both stills are re-shot on a current build and the caption's admission is
-deleted rather than repeated.
-
----
-
 ## 5. Install the APK and tell me what breaks (15 minutes)
 
 **Where:** <https://github.com/ArmyStay/ariadne/releases/tag/v1.0.0> — `ariadne.apk`,
@@ -57,22 +26,7 @@ adb install -r ariadne.apk
 
 **What to look at, in this order:**
 
-1. The first page — three beats, one blue button. Is it crisp, or is the imprint crowded?
-2. **Begin a trip** → name, dates → the ledger Home.
-3. The shutter → a real receipt → the amount the recogniser read.
-4. **Close day** → the day's figure.
-5. Trip page → **the codes** → copy the trip code, paste it into a note to check it is the
-   sixteen characters the page claims.
-6. Settings → **the evening** → the reminder row → pick the next hour, **SET THE
-   REMINDER**, allow notifications when Android asks. Then close the app from the
-   switcher and wait for that hour: the notification should arrive with the app closed,
-   and tapping it should open Ariadne. If nothing arrives, say so — the fallback line
-   inside the app is the only thing tested so far, and the alarm path has never run on a
-   device.
 
-**Why:** none of this has been seen on a screen. CI compiles; it does not look.
-
----
 
 ## 6. A second phone, one ledger (20 minutes, two devices)
 
@@ -126,23 +80,6 @@ Info.plist key — a day, most of it in Swift/Xcode rather than in this reposito
 the table stays as it is now and nobody has to guess.
 
 ---
-
-## 9. Hardware: glasses and voice
-
-- **Glasses.** The mock path is compiled and tested (`--ez mock_glasses true`); no real
-  Meta Connect device has ever been in this loop. Pairing needs the developer switch in
-  Meta AI and the app id/token from the Wearables Developer Center
-  (`manifestPlaceholders` in `app/android/build.gradle.kts` are `0`/`0` today).
-- **Voice.** Bundled Vosk English dictation now requires Ariadne microphone permission,
-  not an external recognition service. Test a clean install in airplane mode; permission
-  denial/revocation; cancellation, background/rotation; first-use extraction with low
-  storage; 60-second timeout; and real Indian-English speech on an Android phone. Native
-  model inference was checked on desktop, not Android. Confirm APK native-library/16 KB
-  page compatibility, actual peak RAM, model-load latency and transcript accuracy before
-  claiming device validation. See `docs/OFFLINE-VOICE.md`.
-
----
-
 ## 10. Merge, then tag
 
 The PRs are yours to merge — that has been the rule throughout.
@@ -158,10 +95,3 @@ git push origin v1.0.0
 `release.yml` builds and attaches `ariadne.apk` and `ariadne-web.zip` from the tag, with
 notes that say the APK is a debug build.
 
----
-
-## 11. The essay
-
-`ESSAY.md` is a draft at 312 words in your voice and about your reasons. It should ship in
-your words or not at all — that was the rule from the start, and nothing in this pass
-changed it.

@@ -14,10 +14,29 @@ figures settled at the end of the day.
   <img src="docs/shots/demo-loop.gif" width="320" alt="Home, a receipt, an amount, the close-day total, the record, the trip card">
 </p>
 
-<p align="center">
-  <img src="docs/shots/current/01-home-phone.png" width="200" alt="Seeded trip Home on a phone: today's spend, the trip, and kept records">
-  <img src="docs/shots/current/02-record-phone.png" width="200" alt="The record for one day: date chips and kept receipt rows with amounts">
-</p>
+## App screens
+
+These are captures from the seeded browser demo, using sample trip data.
+
+| **Home** | **Timeline** | **Timeline review** |
+|:---:|:---:|:---:|
+| <img src="screenshots/home.png" width="200" alt="Home and trip spending summary"> | <img src="screenshots/timeline.png" width="200" alt="Trip timeline and daily totals"> | <img src="screenshots/timeline-review.png" width="200" alt="Before you submit expense review on the timeline"> |
+
+| **Receipt capture** | **Daily record** | **Close-day review** |
+|:---:|:---:|:---:|
+| <img src="screenshots/capture.png" width="200" alt="Receipt capture screen"> | <img src="screenshots/record.png" width="200" alt="A day's saved expenses"> | <img src="screenshots/close-day.png" width="200" alt="Close-day expense review"> |
+
+| **Receipt detail** | **Spending stats** | **Employee report** |
+|:---:|:---:|:---:|
+| <img src="screenshots/detail.png" width="200" alt="Receipt details and editable expense fields"> | <img src="screenshots/stats.png" width="200" alt="Trip spending statistics"> | <img src="screenshots/employee-report.png" width="200" alt="Employee report export options"> |
+
+| **More** | **Preferences** | **Trips** |
+|:---:|:---:|:---:|
+| <img src="screenshots/more.png" width="200" alt="More page destinations and feedback"> | <img src="screenshots/preferences.png" width="200" alt="Currency and language preferences"> | <img src="screenshots/trips.png" width="200" alt="Saved trips"> |
+
+| **Manual expense** | **Search** | **Trip card** |
+|:---:|:---:|:---:|
+| <img src="screenshots/manual-entry.png" width="200" alt="Manual expense entry"> | <img src="screenshots/search.png" width="200" alt="Search saved expenses"> | <img src="screenshots/trip-card.png" width="200" alt="Completed trip summary card"> |
 
 ## The origin story
 
