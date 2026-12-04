@@ -104,7 +104,7 @@ jobs:
 
       - name: Preserve compiler warnings and host test reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shared-build-diagnostics-${{ github.sha }}
           path: |
@@ -137,7 +137,7 @@ jobs:
         run: python3 tools/ci_failure_summary.py release-smoke.log
       - name: Preserve the release log
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-smoke-${{ github.sha }}
           path: release-smoke.log
@@ -174,7 +174,7 @@ jobs:
         run: python3 tools/ci_failure_summary.py migration-test.log
       - name: Preserve migration logs and test reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-migration-${{ matrix.api }}-${{ github.sha }}
           path: |
@@ -271,7 +271,7 @@ jobs:
             2>&1 | tee -a "$RUNNER_TEMP/build.log"
       - name: Upload simulator app for review
         if: ${{ !cancelled() && steps.ios-simulator-build.outcome == 'success' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ariadne-iphone-simulator
           path: build/ios-simulator/Build/Products/Debug-iphonesimulator/
@@ -303,7 +303,7 @@ jobs:
 
       - name: Upload iOS screenshots and verification logs even on failure
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-verification-${{ github.sha }}
           path: |
