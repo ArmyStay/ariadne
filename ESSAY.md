@@ -8,6 +8,6 @@ That boundary matters more to me than another automatic total. A chai in Kerala 
 
 Kotlin Multiplatform keeps the handoff codec, money arithmetic, queue transitions and Compose interface in one implementation across Android, iOS, desktop and Wasm. Native bridges handle cameras, pickers and local speech where available. I chose this separation so a platform adapter cannot quietly invent different financial rules. Money uses Long minor units; shared round-trip tests exercise the codes. I also made documentation testable: a check rejects nonexistent routes, missing hooks and permission claims that disagree with the Android manifest.
 
-I used AI assistance for implementation, debugging and review, reflected in coauthored commits. That assistance does not turn a build into hardware evidence. The README distinguishes compiled bindings, simulator checks and the camera, glasses and notification behavior still needing device tests.
+I used AI assistance for implementation, debugging and review; the agent sessions are credited in the README. That assistance does not turn a build into hardware evidence. The README distinguishes compiled bindings, simulator checks and the camera, glasses and notification behavior still needing device tests.
 
 The repository's first commits are dated November 24, 2026, after the contest opened on September 16. My aim is a trip record people can exchange deliberately, without an account, a backend or a silent rewrite of what somebody else kept.

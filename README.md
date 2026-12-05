@@ -4,6 +4,10 @@
 
 # Ariadne
 
+Solo entry. Built by me; AI agents were used as pair programmers and are credited below.
+
+**Credits:** Claude/arena-agent, Copilot, and Dependabot assisted with implementation, debugging, and review; all final decisions and integration are mine.
+
 **A trip's spending, remembered as photographs.** One shutter press in the shop, the
 figures settled at the end of the day.
 
