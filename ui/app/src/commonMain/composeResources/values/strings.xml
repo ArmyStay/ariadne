@@ -924,13 +924,13 @@
     <string name="card_why_change" formatted="false">Why does the record need to change?</string>
     <string name="card_reopen_trip" formatted="false">Reopen the trip and record the reason</string>
     <string name="card_business_review" formatted="false">BUSINESS EXPENSE REVIEW</string>
-    <string name="card_before_you_submit" formatted="false">Expense check</string>
-    <string name="card_review_optional" formatted="false">This optional check can help you catch missing details. It does not decide what your employer will reimburse and covers finished expenses only.</string>
-    <string name="card_pending_one" formatted="false">{count} entry still needs review or settlement and will not appear in the expense spreadsheet.</string>
-    <string name="card_pending_many" formatted="false">{count} entries still need review or settlement and will not appear in the expense spreadsheet.</string>
-    <string name="card_no_missing" formatted="false">All finished expenses have the details checked here.</string>
-    <string name="card_entries_one" formatted="false">{count} entry to check:</string>
-    <string name="card_entries_many" formatted="false">{count} entries to check:</string>
+    <string name="card_before_you_submit" formatted="false">Before you submit</string>
+    <string name="card_review_optional" formatted="false">Review is optional and does not determine what your employer will reimburse. Only finished entries are checked.</string>
+    <string name="card_pending_one" formatted="false">{count} entry still needs review or settlement and may not appear in the expense spreadsheet.</string>
+    <string name="card_pending_many" formatted="false">{count} entries still need review or settlement and may not appear in the expense spreadsheet.</string>
+    <string name="card_no_missing" formatted="false">No missing details found in finished expenses.</string>
+    <string name="card_entries_one" formatted="false">{count} entry has details to check:</string>
+    <string name="card_entries_many" formatted="false">{count} entries have details to check:</string>
     <string name="card_expense" formatted="false">Expense</string>
     <string name="card_open_entry" formatted="false">Open entry</string>
     <string name="card_save_spreadsheet" formatted="false">Save for Excel (CSV)</string>
