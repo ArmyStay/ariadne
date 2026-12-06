@@ -45,8 +45,8 @@ A compact look at the current app. Select any screenshot to open it full-size.
 
 No account is needed.
 
-1. **Start clean.** In Settings, choose *Delete this trip*. In the browser, clear site data if you want a completely fresh run.
-2. **Open the demo.** The [seeded browser demo](https://armystay.github.io/ariadne/?seed=demo) starts with a trip and sample records already in place. The Android build additionally exposes the camera, library, microphone, and glasses paths.
+1. **Start clean.** In Settings, choose *Delete this trip*. If your browser already has the older demo trip, clear this site's data and reopen the link to load the refreshed Poland sample.
+2. **Open the demo.** The [seeded browser demo](https://armystay.github.io/ariadne/?seed=demo) starts with a Poland trip and sample records already in place. The Android build additionally exposes the camera, library, microphone, and glasses paths.
 3. **Take a photograph.** Use the shutter in the dock, or import up to twelve images from the library. The photograph is the note; the amount can wait.
 4. **Close the day.** Choose *Review today*. Confirm one amount, keep one without an amount, and delete one with the two-step confirmation.
 5. **Read the record.** Search by shop, price, or day. Timeline shows the trip as days; Stats shows categories and totals.

@@ -33,6 +33,16 @@ try {
         await page.waitForFunction(expected => document.documentElement.dataset.ariadneReady === 'true' && document.documentElement.dataset.ariadneRoute === expected, route, {timeout:90000});
         await page.locator('canvas').first().waitFor({state:'visible'});
         await page.waitForTimeout(700); // allow the shared page transition to finish
+        if (route === 'home') {
+          const sample = await page.evaluate(() => ({
+            name: document.documentElement.dataset.ariadneTripName,
+            place: document.documentElement.dataset.ariadneTripPlace,
+            currency: document.documentElement.dataset.ariadneTripCurrency,
+            captures: Number(document.documentElement.dataset.ariadneSampleCount),
+          }));
+          if (sample.name !== 'A week in Poland' || sample.place !== 'Poland' || sample.currency !== 'PLN' || sample.captures !== 5)
+            throw Error(`Unexpected demo seed: ${JSON.stringify(sample)}`);
+        }
         const box = await page.locator('#ariadne-root').boundingBox();
         if (!box || Math.abs(box.width-width)>2 || box.height>height+2 || box.height<height-3) throw Error(`Viewport mismatch: ${JSON.stringify(box)}`);
         if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth+1)) throw Error('Horizontal document overflow');

@@ -259,12 +259,12 @@ internal class TripState {
         val today = clock.today()
         _state.value = _state.value.copy(
             draft = TripDraft(
-                name = "Bangkok & Home",
-                place = "Bangkok",
+                name = "A week in Poland",
+                place = "Poland",
                 startIso = today.iso,
                 endIso = today.plusDays(6).iso,
-                currency = settings.baseCurrency.code,
-                budget = "25000",
+                currency = "PLN",
+                budget = "1500",
             ),
         )
     }
