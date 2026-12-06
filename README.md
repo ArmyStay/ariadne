@@ -117,4 +117,4 @@ app/desktop   Tesseract and file dialog
 app/wasm      IndexedDB with an in-memory fallback
 ```
 
-Apache-2.0. Read the [300-word essay](ESSAY.md) and the [submission media guide](docs/submission/README.md).
+Apache-2.0. See the [submission media guide](docs/submission/README.md).
