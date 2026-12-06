@@ -1,10 +1,10 @@
-Drop the six final submission captures in this folder with these exact names:
+The current screenshot gallery uses these six captures:
 
-- `home.png`
-- `capture.png`
-- `close-day.png`
-- `timeline.png`
-- `stats.png`
-- `trip-card.png`
+- `home.jpg`
+- `timeline.jpg`
+- `capture.jpg`
+- `settings.jpg`
+- `spending-stats.jpg`
+- `reports.jpg`
 
-See [`../README.md`](../README.md) for the full media checklist. The root README contains a screenshot grid ready to uncomment after these files are uploaded.
+The root [`README.md`](../../../README.md) shows them in a compact, clickable gallery. See [`../README.md`](../README.md) for the media checklist.

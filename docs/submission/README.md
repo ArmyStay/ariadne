@@ -1,23 +1,21 @@
-# Submission media drop
+# Submission media
 
-This folder is reserved for the final Kotlin Multiplatform Contest submission media.
+This folder contains the current Kotlin Multiplatform Contest screenshots and screencast link.
 
 ## Screenshots
 
-Add six final PNG or JPG captures with these exact names:
+The root [`README.md`](../../README.md) embeds these six screenshots in a compact, clickable gallery. Select an image there to view it full-size.
 
 ```text
-screenshots/home.png
-screenshots/capture.png
-screenshots/close-day.png
-screenshots/timeline.png
-screenshots/stats.png
-screenshots/trip-card.png
+screenshots/home.jpg
+screenshots/timeline.jpg
+screenshots/capture.jpg
+screenshots/settings.jpg
+screenshots/spending-stats.jpg
+screenshots/reports.jpg
 ```
 
-Recommended order: home, receipt capture, close-day review, timeline, stats, and the keepsake trip card. Use the same seeded/sample state in each image so the story reads as one trip. Keep phone screenshots upright and crop away unrelated status bars where possible.
-
-After the six files are added, uncomment the screenshot grid in the root `README.md`.
+The set shows Home, Timeline, Capture, Settings, Spending/Stats, and Reports using the same sample trip. Keep replacements upright and similarly sized so the gallery stays compact.
 
 ## Screencast
 
@@ -30,4 +28,4 @@ The strongest cut is short: start on the seeded trip, capture or import a receip
 
 ## Final check
 
-Before submission, confirm that the README's browser demo, APK, screencast, and six screenshot links all open from a clean browser. Do not commit private recordings, API keys, device backups, or raw personal receipts.
+Before submission, confirm that the README's browser demo, APK, screencast, and six embedded screenshots all open from a clean browser. Do not commit private recordings, API keys, device backups, or raw personal receipts.
