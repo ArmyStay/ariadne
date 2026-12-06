@@ -38,22 +38,21 @@ import kotlin.coroutines.resume
 fun main() {
     val graph = AppGraph(WasmServices(), SystemClock())
 
-    // `?seed=demo` opens on a trip that has already been kept, instead of the first
-    // instalment: one link a reviewer can paste, no clicking through a form first.
-    // The intro's own "Or look at a sample trip" does the same thing without a URL.
-    graph.model.onStarted {
-        if (wantsDemoSeed() && graph.model.state.value.trip == null) {
-            graph.model.startTripDemo()
-        }
-    }
     val root = document.getElementById("ariadne-root") ?: error("Ariadne needs its viewport container")
     val reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ComposeViewport(root) {
         val state by graph.model.state.collectAsState()
         var opened by remember { mutableStateOf(false) }
+        var demoSeedReady by remember { mutableStateOf(!wantsDemoSeed()) }
         val page = requestedPage()
-        LaunchedEffect(state.isStartingUp, state.busy, state.trip, state.dayCaptures, opened) {
-            if (!state.isStartingUp && !state.busy && !opened && (!wantsDemoSeed() || state.trip != null)) {
+        LaunchedEffect(state.isStartingUp, demoSeedReady) {
+            if (!state.isStartingUp && !demoSeedReady && wantsDemoSeed()) {
+                graph.model.ensureDemoSeedCurrent()
+                demoSeedReady = true
+            }
+        }
+        LaunchedEffect(state.isStartingUp, state.busy, state.trip, state.dayCaptures, opened, demoSeedReady) {
+            if (!state.isStartingUp && !state.busy && !opened && (!wantsDemoSeed() || (demoSeedReady && state.trip != null))) {
                 opened = true
                 when (page) {
                     "new-trip" -> graph.model.startNewTrip()
@@ -71,6 +70,7 @@ fun main() {
                 state.shutterOpen,
                 state.trip != null,
                 state.tripPending.size,
+                state.tripPending.count { it.photoPath.startsWith("demo:photo:") },
                 state.reminderSheetOpen,
                 state.trip?.name.orEmpty(),
                 state.trip?.place.orEmpty(),
@@ -110,10 +110,11 @@ private fun wantsDemoSeed(): Boolean = js("new URLSearchParams(window.location.s
 private fun requestedPage(): String = js("new URLSearchParams(window.location.search).get('page') || ''")
 
 @OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-private fun browserReady(route: String, step: Int, confirmed: Boolean, shutterOpen: Boolean, tripPresent: Boolean, sampleCount: Int, reminderOpen: Boolean, tripName: String, tripPlace: String, tripCurrency: String): Unit = js("""(() => {
+private fun browserReady(route: String, step: Int, confirmed: Boolean, shutterOpen: Boolean, tripPresent: Boolean, sampleCount: Int, demoPhotoCount: Int, reminderOpen: Boolean, tripName: String, tripPlace: String, tripCurrency: String): Unit = js("""(() => {
     document.documentElement.dataset.ariadneShutterOpen = String(shutterOpen);
     document.documentElement.dataset.ariadneTripPresent = String(tripPresent);
     document.documentElement.dataset.ariadneSampleCount = String(sampleCount);
+    document.documentElement.dataset.ariadneDemoPhotoCount = String(demoPhotoCount);
     document.documentElement.dataset.ariadneTripName = tripName;
     document.documentElement.dataset.ariadneTripPlace = tripPlace;
     document.documentElement.dataset.ariadneTripCurrency = tripCurrency;

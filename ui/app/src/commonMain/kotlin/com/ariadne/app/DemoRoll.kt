@@ -1,13 +1,15 @@
 package com.ariadne.app
 
+import com.ariadne.design.DemoReceipt
+
 /**
- * The five receipt sketches from a week in Poland.
+ * The five sample entries from a week in Poland: four synthetic receipt photos
+ * and one drawn ticket sketch.
  *
  * A fresh install with no camera permission, no network and no photos of its
  * own still has to reach the payoff inside thirty seconds — acceptance
- * criterion 7 and the judge's whole demo. Each entry is a drawn sketch rather
- * than a bundled bitmap: it compiles into every target, keeps the Wasm payload
- * small, and cannot be mistaken for a real receipt.
+ * criterion 7 and the judge's whole demo. Receipt images are visibly marked as
+ * synthetic samples, never real evidence.
  */
 public data class DemoEntry(
     val merchant: String,
@@ -15,6 +17,7 @@ public data class DemoEntry(
     val currency: String,
     val sketch: Sketch,
     val confidence: Double,
+    val receiptPhoto: DemoReceipt? = null,
     val note: String? = null,
     /**
      * What it was, for the demo only. In the real app nothing is categorised for
@@ -34,15 +37,15 @@ public enum class Sketch {
 
 public object DemoRoll {
     public val entries: List<DemoEntry> = listOf(
-        DemoEntry("Old Town Cafe", 1_800, "PLN", Sketch.COFFEE_CUP, 0.92, category = com.ariadne.model.Category.Food),
-        DemoEntry("Market Shoe Shop", 26_900, "PLN", Sketch.SHOE, 0.88, category = com.ariadne.model.Category.Shopping),
+        DemoEntry("Old Town Cafe", 1_800, "PLN", Sketch.COFFEE_CUP, 0.92, DemoReceipt.CAFE, category = com.ariadne.model.Category.Food),
+        DemoEntry("Market Shoe Shop", 26_900, "PLN", Sketch.SHOE, 0.88, DemoReceipt.SHOE, category = com.ariadne.model.Category.Shopping),
         DemoEntry(
-            "Market Kiosk", 2_500, "PLN", Sketch.MARKET_BAG, 0.41,
+            "Market Kiosk", 2_500, "PLN", Sketch.MARKET_BAG, 0.41, DemoReceipt.KIOSK,
             note = "price read, merchant unsure",
             category = com.ariadne.model.Category.Shopping,
         ),
         DemoEntry(
-            "Pierogi Stand", 4_500, "PLN", Sketch.PIEROGI_PLATE, 0.0,
+            "Pierogi Stand", 4_500, "PLN", Sketch.PIEROGI_PLATE, 0.0, DemoReceipt.PIEROGI,
             note = "extraction failed — type it",
             category = com.ariadne.model.Category.Food,
         ),

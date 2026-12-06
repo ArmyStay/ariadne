@@ -317,13 +317,8 @@ public class AppModel(
     internal var onStartedAction: (() -> Unit)? = null
 
     /**
-     * A callback for platform entry points: invoked once, right after
-     * [start] has run the initial routing pass.
-     *
-     * The browser build registers one: when the page carries `?seed=demo` it opens on
-     * the sample trip instead of the first instalment, so a reviewer can be sent one
-     * link that lands on a kept trip. The intro also offers the same thing as a quiet
-     * action, so the URL is a shortcut rather than the only door.
+     * A callback for target-specific startup work, invoked once after [start]
+     * finishes its initial routing pass.
      */
     public fun onStarted(action: () -> Unit) {
         onStartedAction = action
@@ -414,6 +409,9 @@ public class AppModel(
 
     /** The demo path, still one call so the judged route stays short. */
     public fun startTripDemo() = captureState.run { this@AppModel.startTripDemoImpl() }
+
+    /** Creates the demo trip when absent and refreshes only the untouched legacy demo seed. */
+    public suspend fun ensureDemoSeedCurrent() = tripState.run { this@AppModel.ensureDemoSeedCurrentImpl() }
 
     /** Capture a placeholder frame (the platform camera supplies bytes in the real build). */
     public fun capturePlaceholder() = captureState.run { this@AppModel.capturePlaceholderImpl() }
