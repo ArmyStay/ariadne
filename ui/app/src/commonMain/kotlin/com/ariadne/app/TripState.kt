@@ -4,6 +4,7 @@ import com.ariadne.fx.FxTable
 import com.ariadne.fx.MvpRates
 import com.ariadne.model.Capture
 import com.ariadne.model.CaptureState as CaptureStatus
+import com.ariadne.model.Category
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
@@ -13,6 +14,65 @@ import com.ariadne.model.Trip
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
+private data class LegacyDemoEntry(
+    val photoPath: String,
+    val merchant: String,
+    val amountMinor: Long,
+    val currency: String,
+    val category: Category,
+    val confidence: Double,
+    val note: String? = null,
+)
+
+private val legacyDemoEntries = listOf(
+    LegacyDemoEntry("demo:CHAI_GLASS", "Shree Ganesh Chai", 4_000, "INR", Category.Food, 0.92),
+    LegacyDemoEntry("demo:SHOE", "Bata Footwear", 120_000, "INR", Category.Shopping, 0.88),
+    LegacyDemoEntry("demo:KIOSK_BAG", "Chatuchak Kiosk", 8_000, "THB", Category.Shopping, 0.41, "price read, merchant unsure"),
+    LegacyDemoEntry("demo:STALL_BOWL", "Night Market Stall", 2_500, "THB", Category.Food, 0.0, "extraction failed — type it"),
+    LegacyDemoEntry("demo:MUSEUM_TICKET", "City Museum", 35_000, "INR", Category.Entertainment, 0.94),
+)
+
+internal fun isLegacyDemoSeed(trip: Trip, captures: List<Capture>): Boolean {
+    if (trip.name != "Bangkok & Home" || trip.place != "Bangkok" ||
+        trip.baseCurrency.code != "INR" || trip.homeCurrency.code != "INR" ||
+        trip.budgetMinor != 2_500_000L || trip.endDate != trip.startDate.plusDays(6) ||
+        trip.isClosed || trip.phase != com.ariadne.model.TripPhase.ACTIVE ||
+        trip.lastPaymentMethod != null ||
+        trip.duplicateWindowMillis != com.ariadne.model.CaptureIntegrity.DEFAULT_WINDOW_MILLIS ||
+        trip.receiptRequiredCategories != com.ariadne.model.ReceiptPolicy.newTripDefaults ||
+        captures.size != legacyDemoEntries.size
+    ) return false
+
+    val byPhotoPath = captures.associateBy { it.photoPath }
+    if (byPhotoPath.size != legacyDemoEntries.size) return false
+    return legacyDemoEntries.all { entry ->
+        val capture = byPhotoPath[entry.photoPath] ?: return@all false
+        capture.localDate == trip.startDate &&
+        capture.tripId == trip.id &&
+            capture.state == CaptureStatus.NEEDS_AMOUNT &&
+            capture.amountMinor == entry.amountMinor &&
+            capture.currency?.code == entry.currency &&
+            capture.merchant == entry.merchant &&
+            capture.category == entry.category &&
+            capture.extractionConfidence == entry.confidence &&
+            capture.note == entry.note &&
+            capture.confirmedAt == null &&
+            !capture.markedNoAmount &&
+            capture.rateScaled == null &&
+            capture.rateDate == null &&
+            capture.failedAttempts == 0 &&
+            capture.retryNotBefore == null &&
+            !capture.photoPresent &&
+            capture.photoHash == null &&
+            capture.integrityReview == null &&
+            capture.integrityIssues.isEmpty() &&
+            capture.paymentMethod == null &&
+            capture.reimbursable == null &&
+            !capture.unsettled &&
+            !capture.batchEligible &&
+            !capture.rateFrozen
+    }
+}
 
 internal class TripState {
     var fx = FxTable(MvpRates.rates)
@@ -48,6 +108,104 @@ internal class TripState {
         if (offerReminder) offerReminderOnce()
     }
 
+    internal suspend fun AppModel.ensureDemoSeedCurrentImpl() {
+        val trip = _state.value.trip
+        if (trip == null) {
+            startTripDemo()
+            return
+        }
+        val legacySeed = try {
+            isLegacyDemoSeed(trip, store.capturesForTrip(trip.id)) &&
+                store.dayCards(trip.id).isEmpty() &&
+                store.travellers(trip.id).isEmpty() &&
+                store.recordLines(trip.id).isEmpty()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            report(failure)
+            say("The saved sample could not be checked. Your trip was left unchanged.")
+            return
+        }
+        if (!legacySeed) return
+
+        _state.value = _state.value.copy(busy = true)
+        try {
+            photoLifecycle.deleteTrip(trip.id)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            report(failure)
+            _state.value = _state.value.copy(busy = false)
+            say("The older sample could not be refreshed. No new sample was created.")
+            return
+        }
+
+        val previous = _state.value
+        index.rebuild(emptyList())
+        _state.value = previous.copy(
+            route = Route.NewTrip,
+            isStartingUp = false,
+            trip = null,
+            today = clock.today(),
+            dayCards = emptyList(),
+            dayCaptures = emptyList(),
+            stack = emptyList(),
+            stackIndex = 0,
+            amountInput = "",
+            amountInputCurrency = null,
+            dayTotalMinor = 0,
+            dayCurrency = settings.baseCurrency.code,
+            dayHomeTotalMinor = 0,
+            dayHomeUnconvertedCount = 0,
+            dayPerCurrency = emptyMap(),
+            tripPerCurrency = emptyMap(),
+            tripTotalMinor = 0,
+            tripProjection = null,
+            dismissedRecurringPatterns = emptySet(),
+            ocrCandidates = emptyMap(),
+            ocrSuggestedDate = null,
+            ocrTaxHint = null,
+            tripHomeTotalMinor = 0,
+            tripHomeUnconvertedCount = 0,
+            dayUnconverted = emptyMap(),
+            dayRateDates = emptyMap(),
+            tripUnconverted = emptyMap(),
+            detail = null,
+            detailOrigin = DetailOrigin.Record,
+            detailAmount = "",
+            detailAmountEdited = false,
+            detailMerchant = "",
+            detailNote = "",
+            detailCategory = null,
+            reconcilePreview = null,
+            tripSummary = null,
+            recordLines = emptyList(),
+            categoryTotals = emptyList(),
+            dayCapturesAll = emptyMap(),
+            dayFigures = emptyMap(),
+            searchQuery = "",
+            searchResults = emptyList(),
+            busy = false,
+            draft = TripDraft(),
+            deleteArmed = false,
+            entryDeleteArmed = false,
+            trips = previous.trips.filterNot { it.id == trip.id },
+            tripRegisterMetrics = previous.tripRegisterMetrics - trip.id,
+            activeTripId = null,
+            shutterOpen = false,
+            sheetCaptureId = null,
+            travellers = emptyList(),
+            travellerShares = emptyList(),
+            travellerSharesForDay = emptyList(),
+            reminderSheetOpen = false,
+            reminderIsOffer = false,
+            notice = null,
+            captureError = null,
+            shutterDay = null,
+        )
+        startTripDemo()
+    }
+
     internal fun AppModel.startTripImpl(
         name: String,
         start: LocalDay,
@@ -73,6 +231,7 @@ internal class TripState {
             bindTrip(trip, offerReminder = !withDemoRoll)
             _state.value = _state.value.copy(busy = false)
         }
+
     }
 
     internal suspend fun AppModel.seedDemoRollImpl(trip: Trip) {
@@ -86,7 +245,7 @@ internal class TripState {
                     id = id,
                     tripId = trip.id,
                     localDate = day,
-                    photoPath = "demo:${entry.sketch}",
+                    photoPath = entry.receiptPhoto?.photoPath ?: "demo:${entry.sketch}",
                     createdAt = clock.nowMillis() + i,
                     state = CaptureStatus.NEEDS_AMOUNT,
                     amountMinor = entry.amountMinor,

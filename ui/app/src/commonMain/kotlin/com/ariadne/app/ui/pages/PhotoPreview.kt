@@ -5,6 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import com.ariadne.app.AppTextKey
 import com.ariadne.app.language
+import com.ariadne.design.DemoReceipt
+import com.ariadne.design.DemoReceiptPhoto
 import com.ariadne.design.Paper
 import com.ariadne.design.Plate
 import com.ariadne.design.Subject
@@ -27,6 +29,10 @@ public fun PhotoPreview(
     val t = language()
     when {
         photoPath.isEmpty() -> PhotographPlaceholder(paper, t.text(AppTextKey.PhotoManualNoPhotograph), modifier)
+        photoPath.startsWith("demo:photo:") -> {
+            val receipt = checkNotNull(DemoReceipt.fromPhotoPath(photoPath)) { "Unknown demo photo: $photoPath" }
+            DemoReceiptPhoto(receipt, caption, modifier)
+        }
         photoPath.startsWith("demo:") -> Plate(
             subject = Subject.forMerchant(caption),
             paper = paper,
