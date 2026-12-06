@@ -3,13 +3,19 @@
 build/
 out/
 *.class
+*.hprof
 .kotlin/
 /kotlin-js-store/
 
 # IDE
 .idea/
 *.iml
+.vscode/*.log
+.cxx/
+.cache/
+.captures/
 .DS_Store
+Thumbs.db
 
 # Local build output from the preview harness
 /preview/build/
@@ -18,20 +24,21 @@ out/
 # Machine-local SDK path
 local.properties
 
-# store/entry check output
-/build/
-/tools/storecheck/build/
-/tools/storecheck/.gradle/
-
 # Local demo/browser verification dependencies and Python bytecode
 node_modules/
 __pycache__/
 *.pyc
+*.pyo
+.coverage
+coverage/
+htmlcov/
 
 # Generated iPhone host project and local Xcode state (project.yml is canonical)
 /app/iosHost/Ariadne.xcodeproj/
 /app/iosHost/DerivedData/
 **/xcuserdata/
+Pods/
+*.xcworkspace/
 
 # Production Android signing material: never commit keys or passwords.
 keystore.properties
@@ -40,7 +47,8 @@ keystore.properties
 *.p12
 
 /.venv/
-/release-smoke.log
-/migration-test.log
+*.log
+*.tmp
+*.temp
 
 /dist/
