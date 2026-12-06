@@ -22,7 +22,7 @@ Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move
 
 This is an entry for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
 
-**Solo entry:** built by me, with AI agents used as pair programmers for implementation, debugging, and review; final decisions and integration are mine.
+**Solo entry:** built by me, with AI agents used as pair programmers for implementation, debugging, and review; final decisions and integration are mine.Naeha-S is my college account and Armystay is my personal account both are mine.
 
 ## Screenshots
 

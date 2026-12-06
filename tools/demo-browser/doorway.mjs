@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 
 export async function checkDoorways(browser, {base, output, requireTripEvidence = false} = {}) {
   const readme = await fs.readFile('README.md', 'utf8');
-  const match = readme.match(/\[\*\*Open the app in your browser\*\*\]\((https:\/\/[^)]+)\)/);
+  const match = readme.match(/\[\*\*Open the app in your browser\*\*\]\((https:\/\/[^)]+)\)/)
+    ?? readme.match(/<a href="(https:\/\/[^"]+)"\s*><strong>Try the browser demo<\/strong><\/a>/);
   if (!match) throw Error('README headline URL is missing');
   const headline = new URL(match[1]);
   if (headline.searchParams.get('seed') !== 'demo' || headline.searchParams.has('page'))
