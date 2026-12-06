@@ -1,7 +1,7 @@
 package com.ariadne.app
 
 /**
- * The five photographs from the walk through the market.
+ * The five receipt sketches from a week in Poland.
  *
  * A fresh install with no camera permission, no network and no photos of its
  * own still has to reach the payoff inside thirty seconds — acceptance
@@ -25,29 +25,27 @@ public data class DemoEntry(
 )
 
 public enum class Sketch {
-    CHAI_GLASS,
+    COFFEE_CUP,
     SHOE,
-    KIOSK_BAG,
-    STALL_BOWL,
+    MARKET_BAG,
+    PIEROGI_PLATE,
     MUSEUM_TICKET,
 }
 
 public object DemoRoll {
     public val entries: List<DemoEntry> = listOf(
-        DemoEntry("Shree Ganesh Chai", 4_000, "INR", Sketch.CHAI_GLASS, 0.92, category = com.ariadne.model.Category.Food),
-        DemoEntry("Bata Footwear", 120_000, "INR", Sketch.SHOE, 0.88, category = com.ariadne.model.Category.Shopping),
-        // The kiosk is in baht: two currencies before the first minute is the
-        // entire novelty argument compressed into a single card.
+        DemoEntry("Old Town Cafe", 1_800, "PLN", Sketch.COFFEE_CUP, 0.92, category = com.ariadne.model.Category.Food),
+        DemoEntry("Market Shoe Shop", 26_900, "PLN", Sketch.SHOE, 0.88, category = com.ariadne.model.Category.Shopping),
         DemoEntry(
-            "Chatuchak Kiosk", 8_000, "THB", Sketch.KIOSK_BAG, 0.41,
+            "Market Kiosk", 2_500, "PLN", Sketch.MARKET_BAG, 0.41,
             note = "price read, merchant unsure",
             category = com.ariadne.model.Category.Shopping,
         ),
         DemoEntry(
-            "Night Market Stall", 2_500, "THB", Sketch.STALL_BOWL, 0.0,
+            "Pierogi Stand", 4_500, "PLN", Sketch.PIEROGI_PLATE, 0.0,
             note = "extraction failed — type it",
             category = com.ariadne.model.Category.Food,
         ),
-        DemoEntry("City Museum", 35_000, "INR", Sketch.MUSEUM_TICKET, 0.94, category = com.ariadne.model.Category.Entertainment),
+        DemoEntry("City Museum", 6_000, "PLN", Sketch.MUSEUM_TICKET, 0.94, category = com.ariadne.model.Category.Entertainment),
     )
 }

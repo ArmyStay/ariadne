@@ -17,7 +17,7 @@ def sources():
     paths = []
     for folder in ('ui/app/src/commonMain', 'core/design/src/commonMain', 'app/wasm/src'):
         paths.extend(p for p in (ROOT / folder).rglob('*') if p.is_file())
-    return {str(p.relative_to(ROOT)): digest(p) for p in sorted(paths)}
+    return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)}
 
 def source_identity(hashes):
     return hashlib.sha256('\n'.join(f'{name} {value}' for name, value in sorted(hashes.items())).encode()).hexdigest()
@@ -56,13 +56,13 @@ def stamp(site):
     version = sha + '-' + source_id
     worker.write_text(worker.read_text().replace('__ARIADNE_OFFLINE_VERSION__', version))
     offline = {'version': version, 'assets': {
-        str(p.relative_to(site)): digest(p) for p in sorted(site.rglob('*'))
+        p.relative_to(site).as_posix(): digest(p) for p in sorted(site.rglob('*'))
         if p.is_file() and p.name not in ('offline-assets.json', 'build-info.json', 'service-worker.js')}}
     (site / 'offline-assets.json').write_text(json.dumps(offline, indent=2) + '\n')
     manifest = {'commit': sha, 'dirty': dirty, 'sourceId': source_id,
                 'builtAt': datetime.now(timezone.utc).isoformat(), 'renderer': 'shared-compose',
                 'sources': source_hashes,
-                'assets': {str(p.relative_to(site)): digest(p) for p in sorted(site.rglob('*')) if p.is_file() and p.name != 'build-info.json'}}
+                'assets': {p.relative_to(site).as_posix(): digest(p) for p in sorted(site.rglob('*')) if p.is_file() and p.name != 'build-info.json'}}
     (site / 'build-info.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'demo-site: shared Compose build {sha[:12]}, source {source_id[:12]}, dirty={dirty}')
 
