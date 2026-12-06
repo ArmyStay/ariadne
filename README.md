@@ -22,21 +22,24 @@ Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move
 
 This is an entry for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
 
-**Solo entry:** built by me, with AI agents used as pair programmers for implementation, debugging, and review; final decisions and integration are mine.Naeha-S is my college account and Armystay is my personal account both are mine.
+**Solo entry:** built by me, with AI agents used as pair programmers for implementation, debugging, and review; final decisions and integration are mine. The GitHub accounts `Naeha-S` (college) and `ArmyStay` (personal) are both mine.
 
 ## Screenshots
 
-Final submission captures will be added to [`docs/submission/screenshots/`](docs/submission/screenshots/). The exact filenames and upload checklist are in the [submission media guide](docs/submission/README.md).
+A compact look at the current app. Select any screenshot to open it full-size.
 
-<!-- Uncomment this grid after adding the six files listed in docs/submission/README.md.
-| Home | Receipt capture | Close day |
-|:---:|:---:|:---:|
-| ![Home](docs/submission/screenshots/home.png) | ![Receipt capture](docs/submission/screenshots/capture.png) | ![Close day](docs/submission/screenshots/close-day.png) |
-
-| Timeline | Spending stats | Trip card |
-|:---:|:---:|:---:|
-| ![Timeline](docs/submission/screenshots/timeline.png) | ![Spending stats](docs/submission/screenshots/stats.png) | ![Trip card](docs/submission/screenshots/trip-card.png) |
--->
+<table align="center">
+  <tr>
+    <td align="center"><a href="docs/submission/screenshots/home.jpg"><img src="docs/submission/screenshots/home.jpg" width="128" alt="Ariadne home screen" /></a><br /><sub>Home</sub></td>
+    <td align="center"><a href="docs/submission/screenshots/timeline.jpg"><img src="docs/submission/screenshots/timeline.jpg" width="128" alt="Ariadne timeline screen" /></a><br /><sub>Timeline</sub></td>
+    <td align="center"><a href="docs/submission/screenshots/capture.jpg"><img src="docs/submission/screenshots/capture.jpg" width="128" alt="Ariadne receipt capture screen" /></a><br /><sub>Capture</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/submission/screenshots/settings.jpg"><img src="docs/submission/screenshots/settings.jpg" width="128" alt="Ariadne settings screen" /></a><br /><sub>Settings</sub></td>
+    <td align="center"><a href="docs/submission/screenshots/spending-stats.jpg"><img src="docs/submission/screenshots/spending-stats.jpg" width="128" alt="Ariadne spending and stats screen" /></a><br /><sub>Spending &amp; stats</sub></td>
+    <td align="center"><a href="docs/submission/screenshots/reports.jpg"><img src="docs/submission/screenshots/reports.jpg" width="128" alt="Ariadne reports screen" /></a><br /><sub>Reports</sub></td>
+  </tr>
+</table>
 
 ## Try it in ten minutes
 
@@ -47,7 +50,7 @@ No account is needed.
 3. **Take a photograph.** Use the shutter in the dock, or import up to twelve images from the library. The photograph is the note; the amount can wait.
 4. **Close the day.** Choose *Review today*. Confirm one amount, keep one without an amount, and delete one with the two-step confirmation.
 5. **Read the record.** Search by shop, price, or day. Timeline shows the trip as days; Stats shows categories and totals.
-6. **Keep the trip.** Open *Trip → Card* to save a keepsake PNG. Settings can export the complete record as a ZIP.
+6. **Keep the trip.** Open *Trip → Card* to save a keepsake PNG. Settings can export a readable ZIP copy of the complete record; importing or restoring an archive is not implemented yet.
 
 For Android-only testing, the microphone opens manual entry with the bundled Vosk model. The glasses path can be exercised in a debug build with the Meta mock device:
 
@@ -67,7 +70,7 @@ Ariadne reverses the order: capture first, settle later.
 2. **On-device recognition.** ML Kit runs on Android, Vision on iOS, and Tesseract on desktop. The app works without a network connection.
 3. **No amount is required.** A blank amount is a valid state. Recognition is best effort, editable, and never blocks keeping the photograph.
 4. **Money stays exact.** `Money` uses `Long` minor units. Conversion rounds `HALF_UP` once at the boundary.
-5. **Exports are real.** The trip card is a PNG; the complete record is a restorable ZIP archive.
+5. **Exports are real.** The trip card is a PNG; the complete record can be exported as a readable ZIP copy. Import and restore are not implemented yet.
 6. **The glasses path is honest.** Meta's Wearables Device Access Toolkit is behind `WearableCapture` and has been run against the Android mock device. A physical pair has not been tested.
 
 ## Run it locally
