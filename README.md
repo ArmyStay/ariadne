@@ -89,11 +89,20 @@ adb install -r app/android/build/outputs/apk/debug/*.apk
 ./gradlew jvmTest testAndroidHostTest
 ```
 
-For iOS, open `app/iosHost` in Xcode and run the host application after building the Kotlin framework.
+### iOS (macOS only)
+
+Install [XcodeGen](https://github.com/yonaska/XcodeGen), then build the native host and shared framework together:
+
+```bash
+brew install xcodegen
+bash tools/ios-build.sh simulator
+```
+
+Use `bash tools/ios-build.sh device` for an unsigned device build, or set `IOS_SIMULATOR_ID` and use `bash tools/ios-build.sh test` for the iOS XCTest suite. The script generates `app/iosHost/Ariadne.xcodeproj` from the checked-in specification, so the Xcode project itself does not need to be committed.
 
 ## Project shape
 
-The UI, domain model, queue, parser, FX table, and search live in shared `commonMain`. Platform code is limited to adapters for the SQLDelight driver, photo storage, text recognition, clipboard, and wearable capture.
+The UI, domain model, queue, parser, FX table, and search live in shared `commonMain`; platform code is limited to adapters for the SQLDelight driver, photo storage, text recognition, clipboard, and wearable capture. This is the core KMP design decision in Ariadne: behavior and Compose UI are implemented once, while each target supplies only the capabilities that genuinely belong to that platform.
 
 ```text
 core/model    money, currencies, captures, outcomes
@@ -108,4 +117,4 @@ app/desktop   Tesseract and file dialog
 app/wasm      IndexedDB with an in-memory fallback
 ```
 
-Apache-2.0. See [`ESSAY.md`](ESSAY.md) and the [submission media guide](docs/submission/README.md).
+Apache-2.0. Read the [300-word essay](ESSAY.md) and the [submission media guide](docs/submission/README.md).
