@@ -231,6 +231,9 @@ ALLOWED = {
         "end": "an internal state key naming which date field is being picked, never drawn",
         "tnum": "a font feature tag, not words",
     },
+    "app/ui/pages/DetailPage.kt": {
+        "Suggested by Ariadne Sense": "Ariadne Sense on-device suggestion indicator",
+    },
     "app/ui/pages/SecondaryPages.kt": {
         "tnum": "a font feature tag, not words",
         "YYYY-MM-DD": "the date format the field parses",

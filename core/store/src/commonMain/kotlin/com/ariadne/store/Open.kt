@@ -135,6 +135,7 @@ private val CurrentTables: List<String> = listOf(
     // repair list that put it back would undo the migration on the next launch.
     "CREATE INDEX IF NOT EXISTS capture_state_created ON capture(state, createdAt)",
     "CREATE INDEX IF NOT EXISTS traveller_trip_fingerprint ON traveller(tripId, codeFingerprint)",
+    "CREATE TABLE IF NOT EXISTS sense_correction (merchant_key TEXT NOT NULL PRIMARY KEY, category TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL)",
 )
 
 /** Creates whichever of [CurrentTables] the file is missing. Safe to run twice. */

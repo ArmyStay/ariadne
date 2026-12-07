@@ -42,6 +42,7 @@ public class ExtractionService(
     private val onSettled: suspend () -> Unit = {},
     parentScope: CoroutineScope? = null,
     private val rememberedCategory: suspend (String) -> com.ariadne.model.Category? = { null },
+    private val categorizeReceipt: (suspend (text: String, merchant: String?) -> com.ariadne.model.Category?)? = null,
 ) {
     private val scope = CoroutineScope(
         (parentScope?.coroutineContext ?: extractionDispatcher) +
@@ -131,7 +132,8 @@ public class ExtractionService(
                     // It must not vanish just because it missed the parser's auto-fill floor.
                     val candidate = outcome.candidates.firstOrNull()
                     val merchant = outcome.merchant ?: current.merchant
-                    val category = current.category ?: merchant?.let { rememberedCategoryOrNull(it) }
+                    val category = current.category ?: (categorizeReceipt?.invoke(outcome.text, merchant)
+                        ?: merchant?.let { rememberedCategoryOrNull(it) })
                     repository.updateDetail(id, candidate?.amountMinor ?: current.amountMinor,
                         candidate?.currency?.code ?: current.currency?.code, merchant, category?.name, current.note)
                     repository.recordOcrQuality(id, outcome.confidence, false)
@@ -147,8 +149,15 @@ public class ExtractionService(
                         repository.recordOcrQuality(id, outcome.confidence, clear)
                         repository.updateDetails(id, outcome.amountMinorOrNull, outcome.currencyOrNull?.code,
                             merchant, markedNoAmount = false, confirmedAt = null)
-                        val suggested = if (merchant != null && current.category == null)
-                            rememberedCategoryOrNull(merchant) else null
+                        val suggested = if (current.category == null) {
+                            val text = when (outcome) {
+                                is ExtractionOutcome.AmountAndMerchant -> outcome.text
+                                is ExtractionOutcome.AmountOnly -> outcome.text
+                                else -> ""
+                            }
+                            categorizeReceipt?.invoke(text, merchant)
+                                ?: (if (merchant != null) rememberedCategoryOrNull(merchant) else null)
+                        } else null
                         if (current.category == null && suggested != null) {
                             repository.updateDetail(id, outcome.amountMinorOrNull, outcome.currencyOrNull?.code,
                                 merchant, suggested.name, current.note)

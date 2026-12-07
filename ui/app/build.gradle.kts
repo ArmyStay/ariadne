@@ -31,6 +31,7 @@ kotlin {
             implementation(project(":core:search"))
             implementation(project(":core:store"))
             implementation(project(":core:design"))
+            implementation(project(":core:intelligence"))
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.napier)
             implementation(compose.runtime)

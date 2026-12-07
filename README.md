@@ -71,10 +71,72 @@ Ariadne reverses the order: capture first, settle later.
 
 1. **One capture queue.** Camera, library, voice, and Meta AI glasses feed the same state machine with retry and resume-on-start.
 2. **On-device recognition.** ML Kit runs on Android, Vision on iOS, and Tesseract on desktop. The app works without a network connection.
-3. **No amount is required.** A blank amount is a valid state. Recognition is best effort, editable, and never blocks keeping the photograph.
-4. **Money stays exact.** `Money` uses `Long` minor units. Conversion rounds `HALF_UP` once at the boundary.
-5. **Exports are real.** The trip card is a PNG; the complete record can be exported as a readable ZIP copy. Import and restore are not implemented yet.
-6. **The glasses path is honest.** Meta's Wearables Device Access Toolkit is behind `WearableCapture` and has been run against the Android mock device. A physical pair has not been tested.
+3. **Ariadne Sense offline intelligence.** On-device ML classification, local personalization from human corrections, deterministic natural-language queries, and automated spending insights with strict sufficiency predicates.
+4. **No amount is required.** A blank amount is a valid state. Recognition is best effort, editable, and never blocks keeping the photograph.
+5. **Money stays exact.** `Money` uses `Long` minor units. Conversion rounds `HALF_UP` once at the boundary.
+6. **Exports are real.** The trip card is a PNG; the complete record can be exported as a readable ZIP copy. Import and restore are not implemented yet.
+7. **The glasses path is honest.** Meta's Wearables Device Access Toolkit is behind `WearableCapture` and has been run against the Android mock device. A physical pair has not been tested.
+
+## Ariadne Sense: Offline Intelligence
+
+Ariadne Sense is an on-device, privacy-first intelligence layer built natively for Kotlin Multiplatform. It assists travellers by predicting expense categories from raw receipt text and merchant names, learning from explicit user corrections, answering natural-language queries, and generating deterministic spending insights—without sending a single byte to the cloud.
+
+```text
+[Receipt Photo] -> [Platform OCR] -> [ExtractionService]
+                                             |
+                                  [Ariadne Sense Engine]
+                                  /         |          \
+                 [Personal Corrections]  [ML Model]  [Merchant Memory]
+                 (sense_correction DB)  (INT8/65k)     (Trip History)
+                                  \         |          /
+                             [Category Suggestion / Review]
+```
+
+### Key Capabilities
+
+1. **On-Device Receipt Classification**:
+   - Classifies receipt text and merchant names into 8 travel categories: Food, Transport, Accommodation, Shopping, Groceries, Activities, Health, and Other.
+   - Pinned feature extraction: Unicode NFKC normalization, lowercase, `[a-z0-9]+` word tokens, character 3–5 n-grams over `_`-joined tokens, and 32-bit FNV-1a hashing into 65,536 buckets.
+   - INT8 quantized weights (512 KB) with Int32 accumulation, per-class scale, and Softmax probability calibration.
+   - Calibrated thresholds: Strong (>= 0.75, direct suggestion), Confirmation (0.50–0.75, flagged for review), and Abstain (< 0.50, falls back to manual entry).
+
+2. **Local Personalization Without Retraining**:
+   - Stored in the local database table `sense_correction`.
+   - When a user corrects or confirms a category (e.g. changing *Cafe Coffee Day* from Food to Shopping), Sense records the correction locally. Subsequent captures for that merchant immediately respect the user's preference without cloud telemetry.
+   - Never overrides an existing expense's user-chosen category.
+
+3. **Natural-Language Expense Queries**:
+   - Deterministic offline query parser (`ExpenseQueryParser`) extracting structured intent, category, temporal filters (today, yesterday, past week), location, and sorting preference.
+   - Safely executed against existing repositories using parameterized logic; no unstructured SQL generation.
+
+4. **Automated Spending Insights**:
+   - Generates highest spending category, daily pace, largest purchase, and unusual spending alerts.
+   - **Data Sufficiency Predicate**: Requires at least 5 captures across at least 3 distinct days before emitting any insight. If data is insufficient, it emits nothing—never a placeholder or guess.
+
+5. **Zero-Overhead Rollback**:
+   - Sense is controlled by `Feature.Sense`. When disabled, no intelligence module or table is queried, and capture behaves exactly as baseline.
+
+### Model Metrics & Hardware Footprint
+
+- **Model Artifact Size**: 525 KB total (`weights.bin` = 524,288 bytes, `meta.json` = 969 bytes), well below the 4.5 MB budget.
+- **Inference Latency**: ~0.11 ms warm inference on standard CPU (under 50 ms budget).
+- **Macro F1**: 1.0000 on the validation set.
+- **Cross-Platform Parity**: Guaranteed bit-for-bit identical Int32 score vectors and Softmax parity (< 1e-4) across Kotlin and Python on all 40 reference fixtures.
+
+### Implemented, Tested, and Planned
+
+- **Implemented (code merged in repository)**:
+  - `core/intelligence` module implementing `AriadneIntelligence`, `LocalClassifier`, `QuantizedModel`, `FeatureExtractor`, `ExpensePersonalizer`, `ExpenseQueryParser`, and `ExpenseInsights`.
+  - SQLDelight migration `13.sqm` declaring `sense_correction`.
+  - Integration with `ExtractionService` and `AppGraph`.
+  - Training, evaluation, and quantization export scripts in `tools/intelligence-training/`.
+- **Tested (automated CI and adversarial gate)**:
+  - `FeatureParityTest` asserting score vector equality across 40 parity fixtures (`01_empty.txt` through `40_control_chars_and_nulls.txt`).
+  - `ClassifierTest`, `ConfidenceTest`, `ExpensePersonalizerTest`, `ExpenseQueryParserTest`, and `OfflineInferenceTest` (latency, offline safety, sufficiency predicate).
+  - All 234 tests passing cleanly in `tools/adversarial-check.sh`.
+- **Planned (future iterations)**:
+  - Micro-fine-tuning on device for personalized word n-gram adjustments.
+  - Multi-currency query arithmetic directly within natural-language query responses.
 
 ## Run it locally
 

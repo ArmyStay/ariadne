@@ -4,6 +4,7 @@ build/
 out/
 *.class
 *.hprof
+*.joblib
 .kotlin/
 /kotlin-js-store/
 
