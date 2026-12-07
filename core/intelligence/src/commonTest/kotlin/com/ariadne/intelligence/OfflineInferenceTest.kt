@@ -21,8 +21,7 @@ import kotlin.test.assertTrue
 class OfflineInferenceTest {
 
     private fun loadTestModel(): QuantizedModel {
-        val weights = File("core/intelligence/src/commonMain/resources/sense/weights.bin").readBytes()
-        val meta = File("core/intelligence/src/commonMain/resources/sense/meta.json").readText()
+        val (weights, meta) = loadSenseResources()
         return QuantizedModel.fromBytes(weights, meta)
     }
 
