@@ -3,7 +3,16 @@ package com.ariadne.app.ui.pages
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -25,7 +34,9 @@ import com.ariadne.app.LocalLanguage
 import com.ariadne.app.OnboardingCopy
 import com.ariadne.app.SetupText
 import com.ariadne.app.AppTextKey
-import com.ariadne.design.*
+import com.ariadne.design.Body
+import com.ariadne.design.Bone
+import com.ariadne.design.Paper
 
 /** An explicitly illustrative trip, drawn as Compose UI; never stored or treated as real totals. */
 @Composable

@@ -61,7 +61,7 @@ public object OfflineVoiceModel {
                 val output = File(target, relative).canonicalFile
                 require(output.path.startsWith(safeRoot)) { "Unsafe voice archive path" }
                 if (entry.isDirectory) output.mkdirs() else {
-                    output.parentFile!!.mkdirs()
+                    output.parentFile?.mkdirs()
                     output.outputStream().use { stream ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {

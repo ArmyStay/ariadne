@@ -88,7 +88,7 @@ public interface Store : CaptureRepository {
             createTrip(trip.copy(phase = com.ariadne.model.TripPhase.ACTIVE, closedAt = null))
             snapshot.captures.filter { it.tripId == trip.id }.sortedBy { it.createdAt }.forEach { insert(it) }
             snapshot.days.filter { it.tripId == trip.id && it.closedAt != null }.forEach { day ->
-                closeDay(trip.id, day.localDate, day.closedAt!!)
+                day.closedAt?.let { closedAt -> closeDay(trip.id, day.localDate, closedAt) }
             }
             snapshot.travellers.filter { it.tripId == trip.id }.forEach { addTraveller(it) }
         }

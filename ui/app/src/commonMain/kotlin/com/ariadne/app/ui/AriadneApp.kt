@@ -221,6 +221,7 @@ private fun AriadneContent(
         LocalMotionPreference provides MotionPreference(reducedMotion),
         LocalKeyboardUp provides keyboardUp,
     ) {
+        val t = language()
         Box(
             Modifier
                 .fillMaxSize()

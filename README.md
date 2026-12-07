@@ -16,11 +16,14 @@
     <a href="https://armystay.github.io/ariadne/?seed=demo"><strong>Try the browser demo</strong></a> ·
     <a href="https://github.com/ArmyStay/ariadne/releases"><strong>Install the APK</strong></a>
   </p>
+  <p><strong>Created for the Kotlin Multiplatform Contest</strong></p>
 </div>
 
 Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move on; at nightfall, the day returns as a small stack of cards and two taps settle each one. There is no form at the counter, no amount required, no account, and no server. The record stays on the device unless you choose to export it.
 
-This is an entry for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
+This project was created for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
+
+▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo) — no install, no account, no server.
 
 **Solo entry:** built by me, with AI agents used as pair programmers for implementation, debugging, and review; final decisions and integration are mine. The GitHub accounts `Naeha-S` (college) and `ArmyStay` (personal) are both mine.
 
@@ -75,7 +78,7 @@ Ariadne reverses the order: capture first, settle later.
 
 ## Run it locally
 
-**Prerequisites:** JDK 21, Android SDK (`minSdk 29`), and Xcode for iOS. Version details and SDK setup are in [`docs/SDK-SETUP.md`](docs/SDK-SETUP.md).
+**Prerequisites:** JDK 21, Android SDK (`minSdk 29`), and Xcode for iOS.
 
 ```bash
 # Fastest path: desktop preview
@@ -122,6 +125,6 @@ app/wasm      IndexedDB with an in-memory fallback
 
 ## Screencast
 
-The recording is included in this repository as [horizontal video.mp4](horizontal%20video.mp4). You can also [watch it on YouTube](https://youtu.be/7rJUWO85qPY).
+The recording is included in this repository as `horizontal video.mp4`. You can also [watch it on YouTube](https://youtu.be/7rJUWO85qPY).
 
 Apache-2.0. See the [submission media guide](docs/submission/README.md).

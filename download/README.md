@@ -58,7 +58,7 @@ in `vercel.json`, and Vercel picks them up because the file sits beside `index.h
   as both `ariadne-<version>.apk` and the stable `ariadne.apk` this page links. Play Protect may
   still warn about a build from outside a store. The 1.0.0 preview was debug-signed, so Android
   will refuse to update it in place; uninstalling to force the change deletes local trips, so
-  export a ZIP first (`docs/RELEASE-AND-RECOVERY.md`).
+  export a ZIP first from Settings.
 - **The mock-glasses path needs a debug build.** `mock_glasses` is gated on `BuildConfig.DEBUG`,
   so a release APK cannot drive it; build from source for that walkthrough step.
 - **The release workflow needs four secrets.** `release.yml` stops at `Missing release signing

@@ -1,7 +1,22 @@
 package com.ariadne.fx
 
-import com.ariadne.model.*
-import kotlin.test.*
+import com.ariadne.model.Capture
+import com.ariadne.model.CaptureState
+import com.ariadne.model.Category
+import com.ariadne.model.CategoryTotal
+import com.ariadne.model.CurrencyCode
+import com.ariadne.model.DayCard
+import com.ariadne.model.IntegrityIssue
+import com.ariadne.model.LocalDay
+import com.ariadne.model.PaymentMethod
+import com.ariadne.model.Rate
+import com.ariadne.model.RecordLine
+import com.ariadne.model.Traveller
+import com.ariadne.model.TravellerEntry
+import com.ariadne.model.Trip
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class TripSummaryTest {
     private val day = LocalDay.of(2026, 11, 24)

@@ -668,6 +668,7 @@ private fun HomeShortcut(
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun HomeTopBar(
     displayName: String,

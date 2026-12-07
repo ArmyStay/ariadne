@@ -26,6 +26,7 @@ class ModelAdversarialTest {
         val extraction = ExtractionService(object : TextRecognizer {
             override suspend fun recognize(imagePath: String): OcrResult = awaitCancellation()
         }, store, outbox, { ReceiptParser(it) }, { currency }, Dispatchers.Unconfined, parentScope = scope)
+        var requests = 0
         var deviceDay = day
         private var sequence = 0
         val model = AppModel(store, outbox, extraction, SearchIndex(), files = files, clipboard = clipboard,

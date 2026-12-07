@@ -24,8 +24,11 @@ val releaseKeyPassword = signingValue("ARIADNE_KEY_PASSWORD", "keyPassword")
 val signingComplete = listOf(releaseKeystore, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { it != null }
 val validateReleaseSigning = tasks.register("validateReleaseSigning") {
     doLast {
-        check(signingComplete) { "Release signing is required. Configure all four ARIADNE_* variables or root keystore.properties; never use the debug key." }
-        check(rootProject.file(releaseKeystore!!).isFile) { "Release keystore file does not exist." }
+        check(signingComplete) {
+            "Release signing is required. Configure all four ARIADNE_* variables or root keystore.properties; never use the debug key."
+        }
+        val keystorePath = checkNotNull(releaseKeystore) { "Release keystore is not configured." }
+        check(rootProject.file(keystorePath).isFile) { "Release keystore file does not exist." }
     }
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(validateReleaseSigning) }
@@ -44,15 +47,18 @@ android {
         manifestPlaceholders["mwdatClientToken"] = "0"
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = releaseVersion.getProperty("versionCode").toInt().also { require(it > 0) }
-        versionName = releaseVersion.getProperty("versionName").also { require(it.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?"))) }
+        versionName = releaseVersion.getProperty("versionName").also {
+            require(it.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?")))
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Local properties or CI environment, never a partial mixture or debug fallback.
     if (signingComplete) {
+        val keystorePath = checkNotNull(releaseKeystore) { "Release keystore is not configured." }
         signingConfigs {
             create("production") {
-                storeFile = rootProject.file(releaseKeystore!!)
+                storeFile = rootProject.file(keystorePath)
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
