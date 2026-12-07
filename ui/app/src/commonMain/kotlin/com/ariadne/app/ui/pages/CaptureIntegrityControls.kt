@@ -1,6 +1,13 @@
 package com.ariadne.app.ui.pages
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -9,8 +16,15 @@ import com.ariadne.app.AppTextKey
 import com.ariadne.app.categoryKey
 import com.ariadne.app.language
 import com.ariadne.app.paymentMethodKey
-import com.ariadne.design.*
-import com.ariadne.model.*
+import com.ariadne.design.Body
+import com.ariadne.design.Label
+import com.ariadne.design.OutlineAction
+import com.ariadne.design.Paper
+import com.ariadne.design.QuietAction
+import com.ariadne.design.SelectableChip
+import com.ariadne.model.Capture
+import com.ariadne.model.IntegrityIssue
+import com.ariadne.model.PaymentMethod
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

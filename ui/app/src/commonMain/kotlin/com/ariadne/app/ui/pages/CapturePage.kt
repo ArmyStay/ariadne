@@ -325,6 +325,7 @@ internal fun Shutter(paper: Paper, onClick: () -> Unit) {
  * as a plate waiting for an image rather than as an empty box — which matters,
  * because on a device with no camera bound the frame is exactly what it is.
  */
+@Suppress("unused")
 @Composable
 private fun PlateField(paper: Paper) {
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {

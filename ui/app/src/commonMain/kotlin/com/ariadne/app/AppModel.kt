@@ -50,7 +50,7 @@ public class AppModel(
     internal val initialCaptureOpenSheet: Boolean = true,
     internal val preferredLocales: List<String> = emptyList(),
 ) {
-    private val captureState = CaptureState(store, files, outbox, clock)
+    private val captureState = CaptureWorkflowState(store, files, outbox, clock)
     internal val photoLifecycle: PhotoLifecycle get() = captureState.photoLifecycle
 
     internal val _state = MutableStateFlow(

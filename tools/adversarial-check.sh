@@ -52,7 +52,8 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
 "$T/kotlinc/bin/kotlinc" -nowarn -jvm-target 17 -Xallow-kotlin-package -cp "$CP" \
   "${SOURCES[@]}" "$OUT/Test.kt" "$OUT/Runner.kt" "$OUT/Clock.kt" "$OUT/Reminders.kt" \
   "$ROOT"/core/store/src/commonMain/kotlin/com/ariadne/store/{Store,InMemoryStore,PhotoPaths}.kt \
-  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{AppCopy,Language,PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DataArchiveCodec,PngCodec,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft,OnboardingPreferences,OnboardingCopy}.kt \
+  "$ROOT"/core/design/src/commonMain/kotlin/com/ariadne/design/DemoReceipt.kt \
+  "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{AppCopy,AppCopyCatalogues,AppTextKey,Language,PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DataArchiveCodec,PngCodec,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft,OnboardingPreferences,OnboardingCopy,CaptureState,LedgerState,ReminderState,SettingsState,ShareState,TripState}.kt \
   "$ROOT"/ui/app/src/jvmTest/kotlin/com/ariadne/app/ui/pages/TripCardPngTest.kt \
   "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/DesktopFiles.kt \
   "$ROOT"/tools/adversarial/*.kt "$ROOT"/tools/adversarial/stubs/*.kt \

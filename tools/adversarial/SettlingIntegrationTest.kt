@@ -172,7 +172,7 @@ class SettlingIntegrationTest {
 
     @Test fun base_currency_edit_requires_reopening_and_clears_old_target_snapshots() = runBlocking {
         val store = InMemoryStore(); store.createTrip(trip)
-        store.insert(capture("r").copy(state = CaptureState.CONFIRMED, currency = CurrencyCode.of("GBP"), rateScaled = 2_000_000, rateDate = day))
+        store.insert(capture("r").copy(state = CaptureState.CONFIRMED, currency = CurrencyCode.of("ZWL"), rateScaled = 2_000_000, rateDate = day))
         store.closeTrip("t", 1)
         val rig = Rig(store)
         try {

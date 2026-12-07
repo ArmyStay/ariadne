@@ -22,7 +22,10 @@ public data class TripProjection(
             allAmountsConverted: Boolean = true,
         ): TripProjection? {
             if (trip.isClosed || today < trip.startDate || today > trip.endDate ||
-                !allAmountsConverted || knownSpentMinor < 0) return null
+                !allAmountsConverted || knownSpentMinor < 0
+            ) {
+                return null
+            }
             val days = trip.startDate.daysUntil(trip.endDate) + 1
             if (days <= 0) return null
             val samples = closedDayTotals.filterKeys { it >= trip.startDate && it <= today && it <= trip.endDate }.values
@@ -40,11 +43,16 @@ public data class TripProjection(
             val projected = whole * days
             if (fraction > Long.MAX_VALUE - projected) return null
             val estimate = maxOf(projected + fraction, knownSpentMinor)
-            return TripProjection(estimate, samples.size, days,
-                trip.budgetMinor?.takeIf { it > 0 }?.minus(estimate))
+            return TripProjection(
+                estimate,
+                samples.size,
+                days,
+                trip.budgetMinor?.takeIf { it > 0 }?.minus(estimate),
+            )
         }
     }
 }
+
 /** A detected pattern expressed entirely in the trip currency. */
 public data class RecurringProjectionInput(
     public val lastDate: LocalDay,
@@ -59,11 +67,18 @@ public data class RecurringProjectionInput(
  * When assumptions cannot be safely computed the caller should use the ordinary estimate.
  */
 public fun recurringProjection(
-    trip: Trip, today: LocalDay, closedDayTotals: Map<LocalDay, Long>, knownSpentMinor: Long,
-    patterns: List<RecurringProjectionInput>, allAmountsConverted: Boolean,
+    trip: Trip,
+    today: LocalDay,
+    closedDayTotals: Map<LocalDay, Long>,
+    knownSpentMinor: Long,
+    patterns: List<RecurringProjectionInput>,
+    allAmountsConverted: Boolean,
 ): TripProjection? {
     if (patterns.isEmpty() || trip.isClosed || today < trip.startDate || today >= trip.endDate ||
-        knownSpentMinor < 0 || !allAmountsConverted) return null
+        knownSpentMinor < 0 || !allAmountsConverted
+    ) {
+        return null
+    }
     val days = trip.startDate.daysUntil(trip.endDate) + 1
     val futureDays = today.daysUntil(trip.endDate)
     if (days <= 0 || futureDays <= 0) return null
@@ -116,10 +131,18 @@ public data class BudgetGuidance(
         /** Includes today in the remaining days; before departure, includes the whole trip.
          * A missing FX rate makes the recorded total incomplete, so no allowance is offered.
          */
-        public fun calculate(trip: Trip, today: LocalDay, spentMinor: Long, allAmountsConverted: Boolean): BudgetGuidance? {
+        public fun calculate(
+            trip: Trip,
+            today: LocalDay,
+            spentMinor: Long,
+            allAmountsConverted: Boolean,
+        ): BudgetGuidance? {
             val budget = trip.budgetMinor?.takeIf { it > 0L } ?: return null
             if (trip.isClosed || today > trip.endDate || trip.startDate > trip.endDate ||
-                spentMinor < 0L || !allAmountsConverted) return null
+                spentMinor < 0L || !allAmountsConverted
+            ) {
+                return null
+            }
             val firstRemaining = if (today < trip.startDate) trip.startDate else today
             val days = firstRemaining.daysUntil(trip.endDate) + 1
             if (days <= 0) return null
@@ -130,9 +153,16 @@ public data class BudgetGuidance(
 }
 
 /** An advisory comparison with prior recorded spending days, not a budget violation. */
-public data class UnusualDay(public val todayMinor: Long, public val typicalMinor: Long, public val sampleDays: Int)
+public data class UnusualDay(
+    public val todayMinor: Long,
+    public val typicalMinor: Long,
+    public val sampleDays: Int,
+)
 
-public fun unusualSpendingDay(todayMinor: Long, priorDays: List<Long>): UnusualDay? {
+public fun unusualSpendingDay(
+    todayMinor: Long,
+    priorDays: List<Long>,
+): UnusualDay? {
     val samples = priorDays.filter { it > 0L }.takeLast(30).sorted()
     if (todayMinor <= 0L || samples.size < 3) return null
     val typical = samples[samples.size / 2]
@@ -142,9 +172,17 @@ public fun unusualSpendingDay(todayMinor: Long, priorDays: List<Long>): UnusualD
 }
 
 /** Identity used for a traveler's temporary opt-out of a possible pattern. */
-public data class RecurringPatternKey(public val tripId: String, public val merchant: String, public val currency: CurrencyCode)
-public fun recurringPatternKey(tripId: String, merchant: String, currency: CurrencyCode): RecurringPatternKey? =
-    MerchantMemory.key(merchant)?.let { RecurringPatternKey(tripId, it, currency) }
+public data class RecurringPatternKey(
+    public val tripId: String,
+    public val merchant: String,
+    public val currency: CurrencyCode,
+)
+
+public fun recurringPatternKey(
+    tripId: String,
+    merchant: String,
+    currency: CurrencyCode,
+): RecurringPatternKey? = MerchantMemory.key(merchant)?.let { RecurringPatternKey(tripId, it, currency) }
 
 /** Possible repeated spending from the actual ledger. It is never added to the forecast. */
 public data class RecurringExpense(
@@ -156,20 +194,37 @@ public data class RecurringExpense(
 )
 
 /** Only exact normalized merchants, one observation per date, and steady daily/weekly cadence. */
-public fun recurringExpenses(captures: List<Capture>, today: LocalDay): List<RecurringExpense> =
-    captures.asSequence().filter {
-        it.countsTowardTotal && it.hasAmount && (it.amountMinor ?: 0L) > 0L && it.localDate <= today &&
-            MerchantMemory.key(it.merchant) != null
-    }.groupBy { Triple(it.tripId, MerchantMemory.key(it.merchant) ?: "", it.currency!!) }
-        .values.mapNotNull { rows ->
+public fun recurringExpenses(
+    captures: List<Capture>,
+    today: LocalDay,
+): List<RecurringExpense> =
+    captures
+        .asSequence()
+        .filter {
+            it.countsTowardTotal && it.hasAmount && (it.amountMinor ?: 0L) > 0L && it.localDate <= today &&
+                MerchantMemory.key(it.merchant) != null && it.currency != null
+        }.groupBy { capture ->
+            val currency = capture.currency ?: CurrencyCode.of("INR")
+            Triple(capture.tripId, MerchantMemory.key(capture.merchant) ?: "", currency)
+        }.values
+        .mapNotNull { rows ->
             val byDay = rows.groupBy { it.localDate }.filterValues { it.size == 1 }
-            val ordered = byDay.values.map { it.single() }.sortedBy { LocalDay.toEpochDay(it.localDate) }.takeLast(8)
+            val ordered =
+                byDay.values
+                    .map { it.single() }
+                    .sortedBy { LocalDay.toEpochDay(it.localDate) }
+                    .takeLast(8)
             if (ordered.size < 3) return@mapNotNull null
             val lastThree = ordered.takeLast(3)
             val gaps = lastThree.zipWithNext { a, b -> a.localDate.daysUntil(b.localDate) }
             if (gaps[0] != gaps[1] || gaps[0] !in listOf(1, 7)) return@mapNotNull null
             // Do not advertise an old pattern as a current recurring cost.
             if (lastThree.last().localDate.daysUntil(today) > gaps[0] * 2) return@mapNotNull null
-            RecurringExpense(lastThree.last().merchant ?: return@mapNotNull null,
-                lastThree.last().currency ?: return@mapNotNull null, gaps[0], 3, lastThree.last().localDate)
+            RecurringExpense(
+                lastThree.last().merchant ?: return@mapNotNull null,
+                lastThree.last().currency ?: return@mapNotNull null,
+                gaps[0],
+                3,
+                lastThree.last().localDate,
+            )
         }.sortedWith(compareByDescending<RecurringExpense> { LocalDay.toEpochDay(it.lastDate) }.thenBy { it.merchant })

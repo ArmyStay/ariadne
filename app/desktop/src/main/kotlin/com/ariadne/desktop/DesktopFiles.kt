@@ -22,7 +22,8 @@ internal class DesktopFiles(private val root: File) : PhotoFiles {
             "Photo path escapes private storage"
         }
         check(!file.exists()) { "A photograph with this id already exists" }
-        check(file.parentFile!!.isDirectory || file.parentFile!!.mkdirs()) { "Cannot create photo directory" }
+        val parent = checkNotNull(file.parentFile) { "Parent directory must not be null" }
+        check(parent.isDirectory || parent.mkdirs()) { "Cannot create photo directory" }
         val temp = requireNotNull(safeFile(file.path + ".part"))
         // fsync the bytes before publishing the final name. Rename failure is failure,
         // never a fallback direct write that could expose a half-JPEG to recovery.
@@ -64,7 +65,8 @@ internal class DesktopFiles(private val root: File) : PhotoFiles {
     override suspend fun markForDeletion(path: String): Unit = withContext(Dispatchers.IO) {
         val file = requireNotNull(safeFile(path)) { "Photo path escapes private storage" }
         val marker = requireNotNull(safeFile(file.path + ".delete"))
-        check(marker.parentFile!!.isDirectory || marker.parentFile!!.mkdirs()) { "Cannot record deletion" }
+        val markerParent = checkNotNull(marker.parentFile) { "Parent directory must not be null" }
+        check(markerParent.isDirectory || markerParent.mkdirs()) { "Cannot record deletion" }
         FileOutputStream(marker).use { it.fd.sync() }
     }
 

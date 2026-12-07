@@ -14,4 +14,4 @@ Real receipt images with expected OCR text, organised per platform. These fixtur
 - `synthetic-receipt.png` files currently present are placeholders, not real receipts; replace them with real photos per platform.
 - Android instrumented tests also need fixtures mirrored into `app/android/src/androidTest/assets/recogniser-fixtures/android/` so they are packaged on-device.
 - Platform tests should skip with a clear message or degrade gracefully when fixtures or required OCR runtime assets (Tesseract natives/traineddata, browser OCR bundle, Apple frameworks) are unavailable.
-- See [docs/RECOGNISER-TESTING.md](../docs/RECOGNISER-TESTING.md) for step-by-step testing instructions (Android phone/emulator without Mac/iPhone).
+- See the [submission media guide](../docs/submission/README.md) for step-by-step testing instructions (Android phone/emulator without Mac/iPhone).
