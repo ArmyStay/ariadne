@@ -29,6 +29,8 @@ def summary(text):
     lines = text.splitlines()
     selected: list[str] = []
     for line in lines:
+        if 'KotlinNativeBundleArtifactsTypes' in line or 'org.jetbrains.kotlin.gradle.targets.native' in line:
+            continue
         if FAILURE.search(line) or ACTIONABLE.search(line) or TEST_LINE.search(line):
             selected.append(line.rstrip())
     if not selected:

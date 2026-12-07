@@ -19,11 +19,11 @@
   <p><strong>Created for the Kotlin Multiplatform Contest</strong></p>
 </div>
 
-Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move on; at nightfall, the day returns as a small stack of cards and two taps settle each one. There is no form at the counter, no amount required, no account, and no server. The record stays on the device unless you choose to export it.
+Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move on; at nightfall, the day returns as a small stack of cards and two taps settle each one. There is no form at the counter, no amount required, no account, and no backend server. All receipts and ledger data stay on the device unless you choose to export them.
 
 This project was created for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
 
-▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo) — no install, no account, no server.
+▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo) — no install, no account, and no backend server.
 
 **Solo entry:** built by me, with AI agents used as pair programmers for implementation, debugging, and review; final decisions and integration are mine. The GitHub accounts `Naeha-S` (college) and `ArmyStay` (personal) are both mine.
 
@@ -70,7 +70,7 @@ Ariadne reverses the order: capture first, settle later.
 ## What is shared
 
 1. **One capture queue.** Camera, library, voice, and Meta AI glasses feed the same state machine with retry and resume-on-start.
-2. **On-device recognition.** ML Kit runs on Android, Vision on iOS, and Tesseract on desktop. The app works without a network connection.
+2. **On-device recognition.** ML Kit runs on Android, Vision on iOS, and Tesseract on desktop. The app is otherwise fully offline; optional exchange-rate queries are the only outbound request, and no server is used for receipts, intelligence, or user accounts.
 3. **Ariadne Sense offline intelligence.** On-device ML classification, local personalization from human corrections, deterministic natural-language queries, and automated spending insights with strict sufficiency predicates.
 4. **No amount is required.** A blank amount is a valid state. Recognition is best effort, editable, and never blocks keeping the photograph.
 5. **Money stays exact.** `Money` uses `Long` minor units. Conversion rounds `HALF_UP` once at the boundary.

@@ -5,10 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,7 +38,14 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppTextKey
 import com.ariadne.app.language
 import com.ariadne.design.Bone
+import com.ariadne.design.Glyph
+import com.ariadne.design.Icon
+import com.ariadne.design.LocalContainerInnerRadius
+import com.ariadne.design.LocalReadingTypeface
+import com.ariadne.design.OnboardingFormIcon
 import com.ariadne.design.Paper
+import com.ariadne.design.nestedCornerRadius
+import com.ariadne.design.tap
 
 /** Read-only geometry for browser interaction tests. No test-only navigation or state mutation. */
 public val LocalOnboardingBoundsObserver = compositionLocalOf<((Rect) -> Unit)?> { null }

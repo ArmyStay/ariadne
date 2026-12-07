@@ -10,8 +10,7 @@ import kotlin.test.assertTrue
 class ClassifierTest {
 
     private fun loadTestClassifier(): LocalClassifier {
-        val weights = File("core/intelligence/src/commonMain/resources/sense/weights.bin").readBytes()
-        val meta = File("core/intelligence/src/commonMain/resources/sense/meta.json").readText()
+        val (weights, meta) = loadSenseResources()
         val model = QuantizedModel.fromBytes(weights, meta)
         return LocalClassifier(model)
     }

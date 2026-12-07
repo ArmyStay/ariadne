@@ -237,6 +237,16 @@ class MainActivity : ComponentActivity() {
 private class AndroidServices(
     private val activity: ComponentActivity,
 ) : PlatformServices {
+    init {
+        com.ariadne.intelligence.SenseModelProvider.defaultLoader = {
+            runCatching {
+                val w = AndroidServices::class.java.getResourceAsStream("/sense/weights.bin")?.readBytes()
+                val m = AndroidServices::class.java.getResourceAsStream("/sense/meta.json")?.bufferedReader()?.readText()
+                if (w != null && m != null) Pair(w, m) else null
+            }.getOrNull()
+        }
+    }
+
     override fun preferredLocales(): List<String> =
         androidx.core.os.ConfigurationCompat.getLocales(activity.resources.configuration).toLanguageTags().split(',')
 
