@@ -3,6 +3,7 @@ package com.ariadne.app
 import com.ariadne.core.time.Clock
 import com.ariadne.extract.ExtractionService
 import com.ariadne.extract.ReceiptParser
+import com.ariadne.intelligence.modelCategory
 import com.ariadne.model.CurrencyCode
 import com.ariadne.queue.Outbox
 import com.ariadne.search.SearchIndex
