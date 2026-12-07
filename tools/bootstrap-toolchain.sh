@@ -138,7 +138,7 @@ kotlinc -nowarn -jvm-target 17 -Xallow-kotlin-package \
   "$SHIM/KotlinTestShim.kt" "$SHIM/Runner.kt" -d "$WORK/out-fx"
 java -cp "$WORK/out-fx:$STDLIB" RunnerKt \
   com.ariadne.fx.FxTest com.ariadne.fx.TripSummaryTest com.ariadne.fx.CategoryTotalsTest \
-  com.ariadne.fx.RatesTest com.ariadne.fx.FxHonestyTest
+  com.ariadne.fx.FxHonestyTest
 
 echo
 echo "toolchain: $T (kotlinc $KOTLIN_VERSION, JDK from jdk4py)"

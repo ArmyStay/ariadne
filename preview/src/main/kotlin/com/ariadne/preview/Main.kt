@@ -57,6 +57,16 @@ fun main(args: Array<String>) {
  * the same thing a phone in a dead zone reports.
  */
 private class PreviewServices : PlatformServices {
+    init {
+        com.ariadne.intelligence.SenseModelProvider.defaultLoader = {
+            runCatching {
+                val w = PreviewServices::class.java.getResourceAsStream("/sense/weights.bin")?.readBytes()
+                val m = PreviewServices::class.java.getResourceAsStream("/sense/meta.json")?.bufferedReader()?.readText()
+                if (w != null && m != null) Pair(w, m) else null
+            }.getOrNull()
+        }
+    }
+
     private val store = InMemoryStore()
 
     override fun store(): com.ariadne.store.Store = store

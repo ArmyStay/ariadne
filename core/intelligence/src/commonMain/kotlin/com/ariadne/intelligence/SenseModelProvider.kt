@@ -9,19 +9,22 @@ public object SenseModelProvider {
 
     private var cachedModel: QuantizedModel? = null
 
+    /**
+     * Optional provider for platform-loaded bundled weights and metadata.
+     */
+    public var defaultLoader: (() -> Pair<ByteArray, String>?)? = null
+
     public fun loadModel(weights: ByteArray? = null, metaJson: String? = null): QuantizedModel? {
         if (weights != null && metaJson != null) {
             return QuantizedModel.fromBytes(weights, metaJson).also { cachedModel = it }
         }
         cachedModel?.let { return it }
 
-        return runCatching {
-            val weightsBytes = QuantizedModel::class.java.getResourceAsStream("/sense/weights.bin")?.readBytes()
-            val metaStr = QuantizedModel::class.java.getResourceAsStream("/sense/meta.json")?.bufferedReader()?.readText()
-            if (weightsBytes != null && metaStr != null) {
-                QuantizedModel.fromBytes(weightsBytes, metaStr).also { cachedModel = it }
-            } else null
-        }.getOrNull()
+        val loaded = defaultLoader?.invoke()
+        if (loaded != null) {
+            return QuantizedModel.fromBytes(loaded.first, loaded.second).also { cachedModel = it }
+        }
+        return null
     }
 
     public fun createEngine(
