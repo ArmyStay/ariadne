@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">Receipt OCR: ML Kit on Android (Latin, Devanagari, Japanese, Korean and Chinese); Apple Vision on iOS; Tesseract on desktop. Browser OCR is unavailable.</string>
     <string name="stats_on_device_voice" formatted="false">Offline speech-to-text: bundled Vosk English model on Android. Audio stays on this device.</string>
     <string name="stats_rules_not_ml" formatted="false">Merchant-category memory, budget forecasts, unusual-day notices and recurring-spend patterns use deterministic rules, not machine learning.</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">Top category prediction: {category} ({confidence}% confidence) from on-device analysis.</string>
+    <string name="stats_sense_subtitle" formatted="false">Offline receipt category classification and spending insights.</string>
 </resources>

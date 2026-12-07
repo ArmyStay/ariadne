@@ -1000,4 +1000,7 @@ public enum class AppTextKey {
     StatsOnDeviceOcr,
     StatsOnDeviceVoice,
     StatsRulesNotMl,
+    StatsSenseAiTitle,
+    StatsSensePrediction,
+    StatsSenseSubtitle,
 }

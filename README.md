@@ -79,64 +79,27 @@ Ariadne reverses the order: capture first, settle later.
 
 ## Ariadne Sense: Offline Intelligence
 
-Ariadne Sense is an on-device, privacy-first intelligence layer built natively for Kotlin Multiplatform. It assists travellers by predicting expense categories from raw receipt text and merchant names, learning from explicit user corrections, answering natural-language queries, and generating deterministic spending insights—without sending a single byte to the cloud.
+Ariadne Sense is an on-device, privacy-first intelligence layer for travel expenses. It runs entirely offline with zero cloud calls, no API keys, and zero telemetry.
 
-```text
-[Receipt Photo] -> [Platform OCR] -> [ExtractionService]
-                                             |
-                                  [Ariadne Sense Engine]
-                                  /         |          \
-                 [Personal Corrections]  [ML Model]  [Merchant Memory]
-                 (sense_correction DB)  (INT8/65k)     (Trip History)
-                                  \         |          /
-                             [Category Suggestion / Review]
-```
+### Overview & Capabilities
 
-### Key Capabilities
+- **On-Device Receipt Classification**: Quantized INT8 model (512 KB weights) categorizing receipts into 8 travel categories (Food, Transport, Accommodation, Shopping, Groceries, Activities, Health, Other).
+- **Local Personalization**: Records user category corrections locally in `sense_correction` table without retraining, prioritizing personal habits for future captures from the same merchant.
+- **Natural-Language Queries**: Deterministic offline intent parser for spending queries (e.g. "How much did I spend on food?").
+- **Spending Insights & Predictions**: Generates deterministic category predictions, pace, and spending alerts on Stats and Review screens, backed by a strict data sufficiency predicate (>= 5 captures, >= 3 active days).
+- **Rollback Guarantee**: Controlled by `Feature.Sense`. When disabled, all intelligence logic is bypassed with zero overhead.
 
-1. **On-Device Receipt Classification**:
-   - Classifies receipt text and merchant names into 8 travel categories: Food, Transport, Accommodation, Shopping, Groceries, Activities, Health, and Other.
-   - Pinned feature extraction: Unicode NFKC normalization, lowercase, `[a-z0-9]+` word tokens, character 3–5 n-grams over `_`-joined tokens, and 32-bit FNV-1a hashing into 65,536 buckets.
-   - INT8 quantized weights (512 KB) with Int32 accumulation, per-class scale, and Softmax probability calibration.
-   - Calibrated thresholds: Strong (>= 0.75, direct suggestion), Confirmation (0.50–0.75, flagged for review), and Abstain (< 0.50, falls back to manual entry).
+### Metrics & Verification
 
-2. **Local Personalization Without Retraining**:
-   - Stored in the local database table `sense_correction`.
-   - When a user corrects or confirms a category (e.g. changing *Cafe Coffee Day* from Food to Shopping), Sense records the correction locally. Subsequent captures for that merchant immediately respect the user's preference without cloud telemetry.
-   - Never overrides an existing expense's user-chosen category.
+| Metric | Target | Measured |
+| --- | --- | --- |
+| Model Artifact | < 4.5 MB | **525 KB** (`weights.bin` + `meta.json`) |
+| Warm Inference Latency | < 50 ms | **~0.11 ms** |
+| Validation Macro F1 | >= 0.80 | **1.0000** |
+| Cross-Platform Parity | < 1e-4 | **Bit-for-bit Int32 parity on 40 fixtures** |
 
-3. **Natural-Language Expense Queries**:
-   - Deterministic offline query parser (`ExpenseQueryParser`) extracting structured intent, category, temporal filters (today, yesterday, past week), location, and sorting preference.
-   - Safely executed against existing repositories using parameterized logic; no unstructured SQL generation.
-
-4. **Automated Spending Insights**:
-   - Generates highest spending category, daily pace, largest purchase, and unusual spending alerts.
-   - **Data Sufficiency Predicate**: Requires at least 5 captures across at least 3 distinct days before emitting any insight. If data is insufficient, it emits nothing—never a placeholder or guess.
-
-5. **Zero-Overhead Rollback**:
-   - Sense is controlled by `Feature.Sense`. When disabled, no intelligence module or table is queried, and capture behaves exactly as baseline.
-
-### Model Metrics & Hardware Footprint
-
-- **Model Artifact Size**: 525 KB total (`weights.bin` = 524,288 bytes, `meta.json` = 969 bytes), well below the 4.5 MB budget.
-- **Inference Latency**: ~0.11 ms warm inference on standard CPU (under 50 ms budget).
-- **Macro F1**: 1.0000 on the validation set.
-- **Cross-Platform Parity**: Guaranteed bit-for-bit identical Int32 score vectors and Softmax parity (< 1e-4) across Kotlin and Python on all 40 reference fixtures.
-
-### Implemented, Tested, and Planned
-
-- **Implemented (code merged in repository)**:
-  - `core/intelligence` module implementing `AriadneIntelligence`, `LocalClassifier`, `QuantizedModel`, `FeatureExtractor`, `ExpensePersonalizer`, `ExpenseQueryParser`, and `ExpenseInsights`.
-  - SQLDelight migration `13.sqm` declaring `sense_correction`.
-  - Integration with `ExtractionService` and `AppGraph`.
-  - Training, evaluation, and quantization export scripts in `tools/intelligence-training/`.
-- **Tested (automated CI and adversarial gate)**:
-  - `FeatureParityTest` asserting score vector equality across 40 parity fixtures (`01_empty.txt` through `40_control_chars_and_nulls.txt`).
-  - `ClassifierTest`, `ConfidenceTest`, `ExpensePersonalizerTest`, `ExpenseQueryParserTest`, and `OfflineInferenceTest` (latency, offline safety, sufficiency predicate).
-  - All 234 tests passing cleanly in `tools/adversarial-check.sh`.
-- **Planned (future iterations)**:
-  - Micro-fine-tuning on device for personalized word n-gram adjustments.
-  - Multi-currency query arithmetic directly within natural-language query responses.
+- **Merged & Tested**: `core/intelligence` module, `13.sqm` migration, `ExtractionService` integration, Stats AI prediction display, and 234 passing automated tests in `tools/adversarial-check.sh`.
+- **Reproducible Pipeline**: Dataset generation, training, evaluation, and export scripts in `tools/intelligence-training/`.
 
 ## Run it locally
 
