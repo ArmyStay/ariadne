@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">OCR des reçus : ML Kit sur Android (latin, devanagari, japonais, coréen et chinois) ; Apple Vision sur iOS ; Tesseract sur ordinateur. OCR indisponible dans le navigateur.</string>
     <string name="stats_on_device_voice" formatted="false">Transcription hors ligne : modèle anglais Vosk intégré sur Android. L’audio reste sur cet appareil.</string>
     <string name="stats_rules_not_ml" formatted="false">La mémoire des catégories par commerçant, les prévisions de budget, alertes de journées inhabituelles et habitudes récurrentes suivent des règles déterministes, pas de l’apprentissage automatique.</string>
+    <string name="stats_sense_ai_title" formatted="false">IA Ariadne Sense</string>
+    <string name="stats_sense_prediction" formatted="false">Prédiction de catégorie : {category} (confiance {confidence}%) par analyse locale.</string>
+    <string name="stats_sense_subtitle" formatted="false">Classification hors ligne des reçus et aperçus des dépenses.</string>
 </resources>

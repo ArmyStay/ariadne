@@ -88,14 +88,27 @@ public interface Store : CaptureRepository {
             createTrip(trip.copy(phase = com.ariadne.model.TripPhase.ACTIVE, closedAt = null))
             snapshot.captures.filter { it.tripId == trip.id }.sortedBy { it.createdAt }.forEach { insert(it) }
             snapshot.days.filter { it.tripId == trip.id && it.closedAt != null }.forEach { day ->
-                closeDay(trip.id, day.localDate, day.closedAt!!)
+                day.closedAt?.let { closedAt -> closeDay(trip.id, day.localDate, closedAt) }
             }
             snapshot.travellers.filter { it.tripId == trip.id }.forEach { addTraveller(it) }
         }
     }
 
     public val changes: Flow<Long>
+
+    public suspend fun getCorrection(merchantKey: String): SenseCorrection? = null
+    public suspend fun saveCorrection(merchantKey: String, category: String, updatedAt: Long): Unit = Unit
+    public suspend fun allCorrections(): List<SenseCorrection> = emptyList()
+    public suspend fun deleteCorrection(merchantKey: String): Unit = Unit
 }
+
+/** Offline personalization record from user category corrections. */
+public data class SenseCorrection(
+    public val merchantKey: String,
+    public val category: String,
+    public val hits: Int = 1,
+    public val updatedAt: Long = 0L,
+)
 
 /** Complete local snapshot used for archive restore and durable browser storage. */
 public data class StoreSnapshot(

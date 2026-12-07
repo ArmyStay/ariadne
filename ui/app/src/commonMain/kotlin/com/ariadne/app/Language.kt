@@ -167,7 +167,9 @@ public fun interface Language {
                         }.toTypedArray()
                         bestLiteral = candidate.literal
                     }
-                    bestKey?.let { key -> return fill(AppCopy.text(resolved, key), bestValues!!) }
+                    if (bestKey != null && bestValues != null) {
+                        return fill(AppCopy.text(resolved, bestKey), bestValues)
+                    }
 
                     val setupKey = exactSetupSourceKeys[sourceKey]
                     return setupKey?.let { OnboardingCopy.text(resolved, it) } ?: source

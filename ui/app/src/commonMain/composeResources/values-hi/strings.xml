@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">रसीद OCR: Android पर ML Kit (लैटिन, देवनागरी, जापानी, कोरियाई और चीनी); iOS पर Apple Vision; डेस्कटॉप पर Tesseract। ब्राउज़र में OCR उपलब्ध नहीं है।</string>
     <string name="stats_on_device_voice" formatted="false">ऑफ़लाइन वाक्-से-पाठ: Android पर शामिल Vosk अंग्रेज़ी मॉडल। ऑडियो इसी डिवाइस पर रहता है।</string>
     <string name="stats_rules_not_ml" formatted="false">व्यापारी-श्रेणी स्मृति, बजट अनुमान, असामान्य दिन की सूचनाएँ और बार-बार होने वाले खर्च के पैटर्न निश्चित नियमों पर चलते हैं, मशीन लर्निंग पर नहीं।</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">शीर्ष श्रेणी अनुमान: {category} ({confidence}% विश्वास) ऑन-डिवाइस विश्लेषण से।</string>
+    <string name="stats_sense_subtitle" formatted="false">ऑफ़लाइन रसीद श्रेणी वर्गीकरण और व्यय विश्लेषण।</string>
 </resources>

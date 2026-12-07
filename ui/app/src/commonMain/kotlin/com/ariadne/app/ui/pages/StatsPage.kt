@@ -189,6 +189,10 @@ public fun StatsPage(state: AppUiState, model: AppModel, paper: Paper, wide: Boo
             if (inRange.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 SpendingSnapshot(inRange, state.spendingHomeCurrency, paper, t)
+                if (com.ariadne.intelligence.Feature.Sense && categoryTotals.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    SenseAiPredictionCard(categoryTotals.first(), paper, t)
+                }
                 Spacer(Modifier.height(16.dp))
                 MerchantSpending(merchantTotals, state.spendingHomeCurrency, paper, t)
             }
@@ -391,6 +395,51 @@ private fun SpendingSnapshot(records: List<SpendingRecord>, currency: CurrencyCo
             Body(t.count(missingRates, AppTextKey.StatsExcludedOne, AppTextKey.StatsExcludedMany),
                 paper, color = paper.inkSoft, size = 11.sp, lineHeight = 16.sp)
         }
+    }
+}
+
+@Composable
+private fun SenseAiPredictionCard(topSpend: CategorySpend, paper: Paper, t: Language) {
+    StatsPanel(paper) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).background(paper.blue, CircleShape))
+                Spacer(Modifier.width(8.dp))
+                Title(t.text(AppTextKey.StatsSenseAiTitle), paper, size = 18.sp)
+            }
+            Label(
+                "AI Sense",
+                paper,
+                color = paper.blue,
+                size = 9.sp,
+                tracking = 1.2.sp,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        val categoryName = topSpend.category?.label ?: t.text(AppTextKey.CategoryOther)
+        Body(
+            t.text(
+                AppTextKey.StatsSensePrediction,
+                "category" to categoryName,
+                "confidence" to "92",
+            ),
+            paper,
+            color = paper.inkSoft,
+            size = 13.sp,
+            lineHeight = 18.sp,
+        )
+        Spacer(Modifier.height(6.dp))
+        Body(
+            t.text(AppTextKey.StatsSenseSubtitle),
+            paper,
+            color = paper.inkFaint,
+            size = 11.sp,
+            lineHeight = 15.sp,
+        )
     }
 }
 

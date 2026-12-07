@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">التعرّف على نص الإيصالات: ML Kit على Android (اللاتينية والديفاناغارية واليابانية والكورية والصينية)؛ وApple Vision على iOS؛ وTesseract على الكمبيوتر. لا يتوفر في المتصفح.</string>
     <string name="stats_on_device_voice" formatted="false">تحويل الكلام إلى نص دون اتصال: نموذج Vosk الإنجليزي المضمّن على Android. يبقى الصوت على هذا الجهاز.</string>
     <string name="stats_rules_not_ml" formatted="false">تستخدم ذاكرة تصنيف المتاجر وتوقعات الميزانية وتنبيهات الأيام غير المعتادة وأنماط الإنفاق المتكرر قواعد ثابتة، لا تعلماً آلياً.</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">توقع الفئة: {category} (ثقة {confidence}%) من التحليل على الجهاز.</string>
+    <string name="stats_sense_subtitle" formatted="false">تصنيف الإيصالات بدون إنترنت ورؤى الإنفاق.</string>
 </resources>

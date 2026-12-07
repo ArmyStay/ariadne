@@ -68,7 +68,7 @@ fun main() = runBlocking {
     println("trip place and budget")
     expect("no place by default", store.trip("trip-1")?.place, null)
     expect("no budget by default", store.trip("trip-1")?.budgetMinor, null)
-    val withFence = store.trip("trip-1")!!.copy(place = "Bangkok", budgetMinor = 2_500_050L)
+    val withFence = checkNotNull(store.trip("trip-1")).copy(place = "Bangkok", budgetMinor = 2_500_050L)
     store.updateTrip(withFence)
     expect("place survives the round trip", store.trip("trip-1")?.place, "Bangkok")
     expect("budget survives the round trip", store.trip("trip-1")?.budgetMinor, 2_500_050L)
@@ -95,7 +95,7 @@ fun main() = runBlocking {
     val outbox = Outbox(store) { 2_000L }
     outbox.apply(id, QueueEvent.AmountEntered)
     outbox.apply(id, QueueEvent.Confirmed)
-    val done = store.findById(id)!!
+    val done = checkNotNull(store.findById(id))
     expect("amount is minor units", done.amountMinor, 4_000L)
     expect("currency kept beside it", done.currency?.code, "INR")
     expect("merchant kept", done.merchant, "Shree Ganesh Chai")

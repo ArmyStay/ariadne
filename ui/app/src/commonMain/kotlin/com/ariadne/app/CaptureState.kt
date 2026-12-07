@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
 
-internal class CaptureState(
+internal class CaptureWorkflowState(
     store: Store,
     files: PhotoFiles?,
     outbox: Outbox,
@@ -454,5 +454,4 @@ internal class CaptureState(
     internal fun AppModel.closeSheetImpl() {
         _state.value = _state.value.copy(sheetCaptureId = null)
     }
-
 }

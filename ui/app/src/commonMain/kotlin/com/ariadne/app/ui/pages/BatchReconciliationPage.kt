@@ -1,14 +1,22 @@
 package com.ariadne.app.ui.pages
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppTextKey
 import com.ariadne.app.language
-import com.ariadne.design.*
-import com.ariadne.model.*
+import com.ariadne.design.Body
+import com.ariadne.design.Label
+import com.ariadne.design.Paper
+import com.ariadne.design.ScrollingMargin
+import com.ariadne.design.Title
+import com.ariadne.model.Capture
+import com.ariadne.model.CaptureState
+import com.ariadne.model.DayReconciliation
+import com.ariadne.model.Money
 
 @Composable
 internal fun BatchReconciliationPage(rows: List<Capture>, model: AppModel, paper: Paper, wide: Boolean) {

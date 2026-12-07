@@ -578,6 +578,7 @@ private fun RateRow(
 }
 
 /** A setting that is a fact, not a choice. It says so rather than pretending. */
+@Suppress("unused")
 @Composable
 private fun PrefReadout(glyph: Glyph, label: String, value: String, paper: Paper) {
     // Same block as the index rows on the front page: glyph in the hanging
@@ -589,6 +590,7 @@ private fun PrefReadout(glyph: Glyph, label: String, value: String, paper: Paper
 }
 
 /** An icon and a tracked label that is a control. Nothing about it is a link blue. */
+@Suppress("unused")
 @Composable
 private fun IconAction(
     glyph: Glyph,

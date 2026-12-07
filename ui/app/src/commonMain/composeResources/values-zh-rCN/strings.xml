@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">收据 OCR：Android 使用 ML Kit（拉丁文、天城文、日文、韩文和中文）；iOS 使用 Apple Vision；桌面使用 Tesseract。浏览器不支持 OCR。</string>
     <string name="stats_on_device_voice" formatted="false">离线语音转文字：Android 内置 Vosk 英语模型。音频保留在此设备上。</string>
     <string name="stats_rules_not_ml" formatted="false">商家类别记忆、预算预测、异常支出日提示和周期性支出模式使用确定性规则，而非机器学习。</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">端侧分析类别预测: {category} (置信度 {confidence}%)。</string>
+    <string name="stats_sense_subtitle" formatted="false">离线收据类别分类与支出洞察。</string>
 </resources>

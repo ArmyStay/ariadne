@@ -75,6 +75,7 @@ public class ReceiptParser(
                 date = date,
                 candidates = candidates,
                 taxHint = tax,
+                text = text,
             )
         } else {
             ExtractionOutcome.AmountOnly(
@@ -84,6 +85,7 @@ public class ReceiptParser(
                 date = date,
                 candidates = candidates,
                 taxHint = tax,
+                text = text,
             )
         }
     }

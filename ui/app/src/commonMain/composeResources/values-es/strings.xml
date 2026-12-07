@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">OCR de recibos: ML Kit en Android (latino, devanagari, japonés, coreano y chino); Apple Vision en iOS; Tesseract en escritorio. OCR no disponible en el navegador.</string>
     <string name="stats_on_device_voice" formatted="false">Voz sin conexión: modelo inglés Vosk incluido en Android. El audio permanece en este dispositivo.</string>
     <string name="stats_rules_not_ml" formatted="false">La memoria de categorías por comercio, las previsiones de presupuesto, avisos de días inusuales y patrones recurrentes usan reglas deterministas, no aprendizaje automático.</string>
+    <string name="stats_sense_ai_title" formatted="false">IA Ariadne Sense</string>
+    <string name="stats_sense_prediction" formatted="false">Predicción de categoría: {category} ({confidence}% de confianza) mediante análisis local.</string>
+    <string name="stats_sense_subtitle" formatted="false">Clasificación de recibos sin conexión y análisis de gastos.</string>
 </resources>

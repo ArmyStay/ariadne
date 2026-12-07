@@ -25,6 +25,7 @@ public sealed interface ExtractionOutcome {
         val date: LocalDay? = null,
         override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
         override val taxHint: TaxHint? = null,
+        val text: String = "",
     ) : ExtractionOutcome
 
     public data class AmountOnly(
@@ -34,6 +35,7 @@ public sealed interface ExtractionOutcome {
         val date: LocalDay? = null,
         override val candidates: List<com.ariadne.model.AmountCandidate> = emptyList(),
         override val taxHint: TaxHint? = null,
+        val text: String = "",
     ) : ExtractionOutcome
 
     /** Text was read but nothing usable came out of it. Not an error. */
