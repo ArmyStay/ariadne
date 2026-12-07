@@ -29,7 +29,7 @@ kotlin {
                 implementation(libs.tess4j)
             }
         }
-        val jvmTest by getting {
+        jvmTest {
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.kotlinx.coroutines.test)
