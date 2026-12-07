@@ -71,7 +71,7 @@ fun main() {
                 state.shutterOpen,
                 state.trip != null,
                 allCaps.size,
-                allCaps.count { it.photoPath.startsWith("demo:photo:") && it.entryStatus.isConfirmed },
+                allCaps.count { it.photoPath.startsWith("demo:photo:") && it.confirmedAt != null },
                 state.reminderSheetOpen,
                 state.trip?.name.orEmpty(),
                 state.trip?.place.orEmpty(),
