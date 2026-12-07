@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -57,12 +58,14 @@ import com.ariadne.app.AppModel
 import com.ariadne.app.AppUiState
 import com.ariadne.app.Language
 import com.ariadne.app.OnboardingCopy
+import com.ariadne.app.SetupLanguage
 import com.ariadne.app.SetupText
 import com.ariadne.app.language
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
 import com.ariadne.design.Glyph
 import com.ariadne.design.Icon
+import com.ariadne.design.LocalContainerInnerRadius
 import com.ariadne.design.LocalReadingTypeface
 import com.ariadne.design.OnboardingBenefitIcon
 import com.ariadne.design.OnboardingLandmarks
