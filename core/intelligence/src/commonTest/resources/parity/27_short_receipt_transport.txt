@@ -1,0 +1,4 @@
+Uber Trip Receipt
+Pickup: Airport Terminal 2
+Dropoff: Hotel
+Fare: 34.50 EUR

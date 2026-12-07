@@ -49,6 +49,7 @@ public class AppModel(
     internal val initialCaptureBytes: ByteArray? = null,
     internal val initialCaptureOpenSheet: Boolean = true,
     internal val preferredLocales: List<String> = emptyList(),
+    internal val intelligence: com.ariadne.intelligence.AriadneIntelligence? = null,
 ) {
     private val captureState = CaptureWorkflowState(store, files, outbox, clock)
     internal val photoLifecycle: PhotoLifecycle get() = captureState.photoLifecycle

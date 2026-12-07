@@ -48,11 +48,12 @@ for name, source, package, imports in [
 PY_CONTRACTS
 cd "$ROOT"
 CP="$T/kotlinc/lib/kotlin-stdlib.jar:$T/kotlinc/lib/kotlin-test.jar:$T/kotlinc/lib/kotlinx-coroutines-core-jvm.jar"
-mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/commonMain -name '*.kt')
+mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search,intelligence}/src/commonMain -name '*.kt')
 "$T/kotlinc/bin/kotlinc" -nowarn -jvm-target 17 -Xallow-kotlin-package -cp "$CP" \
   "${SOURCES[@]}" "$OUT/Test.kt" "$OUT/Runner.kt" "$OUT/Clock.kt" "$OUT/Reminders.kt" \
   "$ROOT"/core/store/src/commonMain/kotlin/com/ariadne/store/{Store,InMemoryStore,PhotoPaths}.kt \
   "$ROOT"/core/design/src/commonMain/kotlin/com/ariadne/design/DemoReceipt.kt \
+  "$ROOT"/core/intelligence/src/commonTest/kotlin/com/ariadne/intelligence/*.kt \
   "$ROOT"/ui/app/src/commonMain/kotlin/com/ariadne/app/{AppCopy,AppCopyCatalogues,AppTextKey,Language,PhotoFiles,PhotoLifecycle,AppModel,Route,DataArchive,DataArchiveCodec,PngCodec,DemoRoll,AppReviewManager,ViewportPolicy,CalendarPresentation,LegalContent,TripsPresentation,ManualExpenseDraft,OnboardingPreferences,OnboardingCopy,CaptureState,LedgerState,ReminderState,SettingsState,ShareState,TripState}.kt \
   "$ROOT"/ui/app/src/jvmTest/kotlin/com/ariadne/app/ui/pages/TripCardPngTest.kt \
   "$ROOT"/app/desktop/src/main/kotlin/com/ariadne/desktop/DesktopFiles.kt \
@@ -69,6 +70,7 @@ mapfile -t SOURCES < <(find "$ROOT/core/"{model,queue,extract,fx,search}/src/com
   -d "$OUT/classes"
 # A hard process deadline catches even a non-cooperative parser/worker hang.
 timeout 120 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Xmx512m -cp "$OUT/classes:$CP" RunnerKt \
+  com.ariadne.intelligence.FeatureParityTest com.ariadne.intelligence.ClassifierTest com.ariadne.intelligence.ConfidenceTest com.ariadne.intelligence.ExpensePersonalizerTest com.ariadne.intelligence.ExpenseQueryParserTest com.ariadne.intelligence.OfflineInferenceTest \
   com.ariadne.model.LocalIntelligenceTest com.ariadne.model.CaptureIntegrityTest com.ariadne.model.SettlingTest com.ariadne.fx.TripSummaryTest com.ariadne.audit.SettlingIntegrationTest com.ariadne.audit.LocalIntelligenceIntegrationTest com.ariadne.audit.CaptureIntegrityIntegrationTest com.ariadne.audit.OnboardingTest com.ariadne.audit.CoreFlowCopyTest com.ariadne.audit.OfflineVoiceTest com.ariadne.audit.PresentationAdversarialTest com.ariadne.audit.AndroidFileAlgorithmTest com.ariadne.audit.ArtifactAdversarialTest com.ariadne.queue.QueueStateMachineTest \
   com.ariadne.audit.ReceiptAdversarialTest com.ariadne.audit.QueueAdversarialTest \
   com.ariadne.audit.PhotoLifecycleTest com.ariadne.audit.ExtractionAdversarialTest com.ariadne.audit.ModelAdversarialTest \

@@ -361,6 +361,26 @@ public class InMemoryStore : Store {
         bump()
     }
 
+    private val corrections = mutableMapOf<String, SenseCorrection>()
+
+    public override suspend fun getCorrection(merchantKey: String): SenseCorrection? =
+        corrections[merchantKey]
+
+    public override suspend fun saveCorrection(merchantKey: String, category: String, updatedAt: Long) {
+        val existing = corrections[merchantKey]
+        val hits = (existing?.hits ?: 0) + 1
+        corrections[merchantKey] = SenseCorrection(merchantKey, category, hits, updatedAt)
+        bump()
+    }
+
+    public override suspend fun allCorrections(): List<SenseCorrection> =
+        corrections.values.sortedByDescending { it.updatedAt }
+
+    public override suspend fun deleteCorrection(merchantKey: String) {
+        corrections.remove(merchantKey)
+        bump()
+    }
+
     public override val changes: Flow<Long> get() = revision
 
     public fun changeFlow(): Flow<Long> = revision.map { it }

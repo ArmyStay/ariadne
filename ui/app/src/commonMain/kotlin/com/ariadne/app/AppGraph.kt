@@ -59,11 +59,15 @@ public class AppGraph(
 
     public val index: SearchIndex = SearchIndex()
 
+    public val intelligence: com.ariadne.intelligence.AriadneIntelligence
+
     public val extraction: ExtractionService
 
     public val model: AppModel
 
     init {
+        intelligence = platform.intelligence()
+            ?: com.ariadne.intelligence.SenseModelProvider.createEngine(store)
         extraction = ExtractionService(
             recognizer = platform.recognizer(),
             repository = store,
@@ -76,6 +80,12 @@ public class AppGraph(
             rememberedCategory = { merchant ->
                 com.ariadne.model.MerchantMemory.categoryFor(merchant,
                     store.trips().flatMap { store.confirmedForTrip(it.id) })
+            },
+            categorizeReceipt = { text, merchant ->
+                if (com.ariadne.intelligence.Feature.Sense) {
+                    val suggestion = intelligence.categorize(text, merchant)
+                    suggestion.modelCategory
+                } else null
             },
         )
         model = AppModel(
@@ -97,6 +107,7 @@ public class AppGraph(
             initialCaptureBytes = initialCaptureBytes,
             initialCaptureOpenSheet = initialCaptureOpenSheet,
             preferredLocales = platform.preferredLocales(),
+            intelligence = intelligence,
         ).also { m -> m.onFailure = { lastFailure = it } }
     }
 
@@ -134,6 +145,7 @@ public interface PlatformServices {
     public fun preferredLocales(): List<String> = emptyList()
     public fun store(): Store
     public fun recognizer(): com.ariadne.extract.TextRecognizer
+    public fun intelligence(): com.ariadne.intelligence.AriadneIntelligence? = null
 
     /** What this build actually persists locally, stated for Preferences. */
     public val storageDisclosure: String

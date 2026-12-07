@@ -32,6 +32,7 @@ include(
     ":core:search",
     ":core:design",
     ":core:store",
+    ":core:intelligence",
     ":ui:app",
     ":app:android",
     ":app:desktop",
