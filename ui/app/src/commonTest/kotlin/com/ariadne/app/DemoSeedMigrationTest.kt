@@ -31,10 +31,50 @@ class DemoSeedMigrationTest {
         capture("demo:STALL_BOWL", "Night Market Stall", 2_500, "THB", Category.Food, 0.0, "extraction failed — type it"),
         capture("demo:MUSEUM_TICKET", "City Museum", 35_000, "INR", Category.Entertainment, 0.94),
     )
+    private val previousPolandTrip = Trip(
+        id = "previous-poland-demo",
+        name = "A week in Poland",
+        place = "Poland",
+        startDate = start,
+        endDate = start.plusDays(6),
+        baseCurrency = CurrencyCode.of("PLN"),
+        homeCurrency = CurrencyCode.of("INR"),
+        budgetMinor = 150_000L,
+        receiptRequiredCategories = ReceiptPolicy.newTripDefaults,
+    )
+    private val previousPolandCaptures = DemoRoll.entries.map { entry ->
+        val photoPath = if (entry.merchant == "City Museum") "demo:MUSEUM_TICKET" else entry.receiptPhoto!!.photoPath
+        capture(
+            photoPath,
+            entry.merchant,
+            entry.amountMinor,
+            entry.currency,
+            entry.category!!,
+            entry.confidence,
+            entry.note,
+            previousPolandTrip,
+        )
+    }
 
     @Test
     fun untouched_legacy_sample_is_eligible_for_refresh() {
         assertTrue(isLegacyDemoSeed(legacyTrip, captures))
+    }
+
+    @Test
+    fun untouched_previous_poland_sample_is_eligible_for_refresh() {
+        assertTrue(isPreviousPolandDemoSeed(previousPolandTrip, previousPolandCaptures))
+
+        assertFalse(isPreviousPolandDemoSeed(previousPolandTrip.copy(name = "My Poland trip"), previousPolandCaptures))
+        assertFalse(isPreviousPolandDemoSeed(previousPolandTrip, previousPolandCaptures.dropLast(1)))
+        assertFalse(
+            isPreviousPolandDemoSeed(
+                previousPolandTrip,
+                previousPolandCaptures.mapIndexed { index, capture ->
+                    if (index == 0) capture.copy(merchant = "My cafe") else capture
+                },
+            ),
+        )
     }
 
     @Test
@@ -58,10 +98,11 @@ class DemoSeedMigrationTest {
         category: Category,
         confidence: Double,
         note: String? = null,
+        trip: Trip = legacyTrip,
     ) = Capture(
         id = path,
-        tripId = legacyTrip.id,
-        localDate = start,
+        tripId = trip.id,
+        localDate = trip.startDate,
         photoPath = path,
         createdAt = start.hashCode().toLong(),
         state = CaptureState.NEEDS_AMOUNT,

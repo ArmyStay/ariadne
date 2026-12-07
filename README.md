@@ -12,7 +12,7 @@
   <p><strong>One shared Compose Multiplatform codebase for the UI and domain logic.</strong></p>
 
   <p>
-    <a href="docs/submission/SCREENCAST_LINK.md"><strong>Watch the screencast</strong></a> ·
+    <a href="horizontal%20video.mp4"><strong>Watch the screencast</strong></a> ·
     <a href="https://armystay.github.io/ariadne/?seed=demo"><strong>Try the browser demo</strong></a> ·
     <a href="https://github.com/ArmyStay/ariadne/releases"><strong>Install the APK</strong></a>
   </p>
@@ -45,12 +45,12 @@ A compact look at the current app. Select any screenshot to open it full-size.
 
 No account is needed.
 
-1. **Start clean.** If your browser still has the original, untouched Bangkok demo, opening the link refreshes it to Poland. Other trips and edits to the older trip are preserved.
-2. **Open the demo.** The [seeded browser demo](https://armystay.github.io/ariadne/?seed=demo) starts with a Poland trip, four clearly marked synthetic receipt photos, and one ticket sketch. The Android build additionally exposes the camera, library, microphone, and glasses paths.
-3. **Take a photograph.** Use the shutter in the dock, or import up to twelve images from the library. The photograph is the note; the amount can wait.
-4. **Close the day.** Choose *Review today*. Confirm one amount, keep one without an amount, and delete one with the two-step confirmation.
-5. **Read the record.** Search by shop, price, or day. Timeline shows the trip as days; Stats shows categories and totals.
-6. **Keep the trip.** Open *Trip → Card* to save a keepsake PNG. Settings can export a readable ZIP copy of the complete record; importing or restoring an archive is not implemented yet.
+
+1. **Open the demo.** The [seeded browser demo](https://armystay.github.io/ariadne/?seed=demo) starts with a Poland trip and five clearly marked synthetic receipt photos across three days. Timeline shows all five; Stats shows settled expenses by category with PLN totals converted into the home currency, INR. The Android build additionally exposes the camera, library, microphone, and glasses paths.
+2. **Take a photograph.** Use the shutter in the dock, or import up to twelve images from the library. The photograph is the note; the amount can wait.
+3. **Close the day.** Choose *Review today*. Confirm one amount, keep one without an amount, and delete one with the two-step confirmation.
+4. **Read the record.** Search by shop, price, or day. Timeline shows the trip as days; Stats shows categories and totals.
+5. **Keep the trip.** Open *Trip → Card* to save a keepsake PNG. Settings can export a readable ZIP copy of the complete record; importing or restoring an archive is not implemented yet.
 
 For Android-only testing, the microphone opens manual entry with the bundled Vosk model. The glasses path can be exercised in a debug build with the Meta mock device:
 
@@ -119,5 +119,9 @@ app/ios       Vision, SQLite, and exporters
 app/desktop   Tesseract and file dialog
 app/wasm      IndexedDB with an in-memory fallback
 ```
+
+## Screencast
+
+The recording is included in this repository as [horizontal video.mp4](horizontal%20video.mp4). You can also [watch it on YouTube](https://youtu.be/7rJUWO85qPY).
 
 Apache-2.0. See the [submission media guide](docs/submission/README.md).
