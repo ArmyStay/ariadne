@@ -13,6 +13,7 @@ kotlin {
             kotlin.srcDir("src/main/kotlin")
             dependencies {
                 implementation(project(":ui:app"))
+                implementation(project(":core:intelligence"))
                 implementation(project(":core:store"))
                 implementation(project(":core:time"))
                 implementation(project(":core:queue"))

@@ -97,6 +97,7 @@ dependencies {
     implementation(libs.vosk.android) { artifact { type = "aar" } }
     implementation(libs.jna) { artifact { type = "aar" } }
     implementation(project(":ui:app"))
+    implementation(project(":core:intelligence"))
     implementation(project(":core:store"))
     implementation(project(":core:queue"))
     implementation(project(":core:model"))

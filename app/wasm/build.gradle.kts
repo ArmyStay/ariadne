@@ -18,6 +18,7 @@ kotlin {
     sourceSets {
         wasmJsMain.dependencies {
             implementation(project(":ui:app"))
+            implementation(project(":core:intelligence"))
             implementation(project(":core:store"))
             // The model types the photo store names (`LocalDay`) and the day rules.
             implementation(project(":core:model"))

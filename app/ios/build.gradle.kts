@@ -14,6 +14,7 @@ kotlin { iosArm64(); iosSimulatorArm64()
     sourceSets {
         iosMain.dependencies {
             implementation(project(":ui:app"))
+            implementation(project(":core:intelligence"))
             implementation(project(":core:model"))
             implementation(project(":core:time"))
             implementation(project(":core:extract"))
