@@ -14,7 +14,7 @@
   <p>
     <a href="horizontal%20video.mp4"><strong>Watch the screencast</strong></a> ·
     <a href="https://armystay.github.io/ariadne/?seed=demo"><strong>Try the browser demo</strong></a> ·
-    <a href="https://github.com/ArmyStay/ariadne/releases"><strong>Install the APK</strong></a>
+    <a href="https://github.com/ArmyStay/ariadne/releases/latest/download/ariadne.apk"><strong>Download Android APK</strong></a>
   </p>
   <p><strong>Created for the Kotlin Multiplatform Contest</strong></p>
 </div>
@@ -151,5 +151,7 @@ app/wasm      IndexedDB with an in-memory fallback
 ## Screencast
 
 The recording is included in this repository as `horizontal video.mp4`. You can also [watch it on YouTube](https://youtu.be/7rJUWO85qPY).
+
+## License
 
 Apache-2.0. See the [submission media guide](docs/submission/README.md).
