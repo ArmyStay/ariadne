@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,9 +50,15 @@ import androidx.compose.ui.unit.sp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppTextKey
 import com.ariadne.app.AppUiState
+import com.ariadne.app.TripRegisterMetrics
 import com.ariadne.app.TripsFilter
+import com.ariadne.app.displayPlace
+import com.ariadne.app.displayTitle
+import com.ariadne.app.isPast
 import com.ariadne.app.language
 import com.ariadne.app.registerStatusKey
+import com.ariadne.app.tripCoverSlots
+import com.ariadne.app.tripsForRegister
 import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
@@ -70,6 +77,7 @@ import com.ariadne.design.StatusTag
 import com.ariadne.design.Title
 import com.ariadne.design.TravelGlobeArtwork
 import com.ariadne.design.TripStockPhoto
+import com.ariadne.design.nestedCornerRadius
 import com.ariadne.design.tap
 import com.ariadne.model.LocalDay
 import com.ariadne.model.Money
