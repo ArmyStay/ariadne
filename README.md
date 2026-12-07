@@ -12,7 +12,7 @@
   <p><strong>One shared Compose Multiplatform codebase for the UI and domain logic.</strong></p>
 
   <p>
-    <a href="horizontal%20video.mp4"><strong>Watch the screencast</strong></a> ·
+    <a href="https://youtu.be/7rJUWO85qPY"><strong>Watch the screencast</strong></a> ·
     <a href="https://armystay.github.io/ariadne/?seed=demo"><strong>Try the browser demo</strong></a> ·
     <a href="https://github.com/ArmyStay/ariadne/releases"><strong>Install the APK</strong></a>
   </p>
@@ -55,15 +55,9 @@ No account is needed.
 4. **Read the record.** Search by shop, price, or day. Timeline shows the trip as days; Stats shows categories and totals.
 5. **Keep the trip.** Open *Trip → Card* to save a keepsake PNG. Settings can export a readable ZIP copy of the complete record; importing or restoring an archive is not implemented yet.
 
-For Android-only testing, the microphone opens manual entry with the bundled Vosk model. The glasses path can be exercised in a debug build with the Meta mock device:
-
-```bash
-adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true
-```
-
 ## Why it exists
 
-On a trip last year I bought a chai in Kerala and replacement sandals in Seoul. By evening I could not tell which receipt was the shoe. A notes app would have taken all of them, but it asks you to open it and type while a vendor waits for change. Four seconds too many, every time, so the note never happened.
+When you're on a trip, the moments you want to remember shouldn't get lost in bookkeeping. You stop for a warm drink at a street stall, or pick up a souvenir while rushing to catch a train. By evening, sitting at the end of a long day with a pocketful of crumpled paper, you can barely tell what was what. A notes app could have recorded them, but it asks you to step out of the moment, unlock your phone, and stand there typing while someone waits with your change. Four seconds too many, every single time—so the note never happens.
 
 Ariadne reverses the order: capture first, settle later.
 
@@ -89,17 +83,7 @@ Ariadne Sense is an on-device, privacy-first intelligence layer for travel expen
 - **Spending Insights & Predictions**: Generates deterministic category predictions, pace, and spending alerts on Stats and Review screens, backed by a strict data sufficiency predicate (>= 5 captures, >= 3 active days).
 - **Rollback Guarantee**: Controlled by `Feature.Sense`. When disabled, all intelligence logic is bypassed with zero overhead.
 
-### Metrics & Verification
-
-| Metric | Target | Measured |
-| --- | --- | --- |
-| Model Artifact | < 4.5 MB | **525 KB** (`weights.bin` + `meta.json`) |
-| Warm Inference Latency | < 50 ms | **~0.11 ms** |
-| Validation Macro F1 | >= 0.80 | **1.0000** |
-| Cross-Platform Parity | < 1e-4 | **Bit-for-bit Int32 parity on 40 fixtures** |
-
-- **Merged & Tested**: `core/intelligence` module, `13.sqm` migration, `ExtractionService` integration, Stats AI prediction display, and 234 passing automated tests in `tools/adversarial-check.sh`.
-- **Reproducible Pipeline**: Dataset generation, training, evaluation, and export scripts in `tools/intelligence-training/`.
+For benchmark targets, measured inference latency, model artifact sizes, and verification suite details, see [Metrics & Verification](docs/METRICS.md).
 
 ## Run it locally
 
@@ -146,6 +130,14 @@ app/android   camera, ML Kit, Vosk, glasses, alarms
 app/ios       Vision, SQLite, and exporters
 app/desktop   Tesseract and file dialog
 app/wasm      IndexedDB with an in-memory fallback
+```
+
+### Android testing & device mock
+
+For Android-only testing, the microphone opens manual entry with the bundled Vosk model. The glasses path can be exercised in a debug build with the Meta mock device:
+
+```bash
+adb shell am start -n com.ariadne.app/com.ariadne.android.MainActivity --ez mock_glasses true
 ```
 
 ## Screencast
