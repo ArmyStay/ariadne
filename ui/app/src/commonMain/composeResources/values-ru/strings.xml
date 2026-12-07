@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">OCR чеков: ML Kit на Android (латиница, деванагари, японский, корейский и китайский); Apple Vision на iOS; Tesseract на компьютере. В браузере OCR недоступен.</string>
     <string name="stats_on_device_voice" formatted="false">Офлайн-распознавание речи: встроенная английская модель Vosk на Android. Аудио остаётся на устройстве.</string>
     <string name="stats_rules_not_ml" formatted="false">Память категорий продавцов, прогнозы бюджета, уведомления о необычных днях и повторяющиеся траты используют фиксированные правила, а не машинное обучение.</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">Прогноз категории: {category} (достоверность {confidence}%) из локального анализа.</string>
+    <string name="stats_sense_subtitle" formatted="false">Офлайн-классификация чеков и анализ расходов.</string>
 </resources>

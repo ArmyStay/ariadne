@@ -53,7 +53,7 @@ class OfflineVoiceTest {
         // whole body closed itself and navigated. That panel is gone: the assertion that
         // matters was never its existence, it was that Home has no second save path and
         // no second parser, and that the microphone ends up on the shared manual page.
-        val home = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/TabPages.kt").readText()
+        val home = File("ui/app/src/commonMain/kotlin/com/ariadne/app/ui/pages/HomePage.kt").readText()
             .substringAfter("public fun HomePage(")
             .substringBefore("@Composable\nprivate fun HomeTopBar(")
         assertFalse(home.contains("saveManualEntry"), "Home must not save; the shared manual page does")

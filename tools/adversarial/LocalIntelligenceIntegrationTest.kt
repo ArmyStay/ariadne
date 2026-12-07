@@ -174,7 +174,7 @@ class LocalIntelligenceIntegrationTest {
             assertEquals(1000L, model.state.value.tripTotalMinor, "Forecast never alters actual totals")
             store.reopenDay("t", day.plusDays(1)); model.bindTrip(trip)
             assertEquals(5000L, model.state.value.tripProjection?.estimatedMinor)
-            store.insert(capture("foreign").copy(state = CaptureState.CONFIRMED, amountMinor = 1000, currency = CurrencyCode.of("KWD")))
+            store.insert(capture("foreign").copy(state = CaptureState.CONFIRMED, amountMinor = 1000, currency = CurrencyCode.of("ZWL")))
             model.bindTrip(trip)
             assertNull(model.state.value.tripProjection, "Missing FX must not become a misleading estimate")
         } finally { service.close(); scope.cancel() }

@@ -38,6 +38,20 @@ DELETE FROM travellerEntry WHERE travellerId IN (SELECT id FROM traveller WHERE 
 deleteCapturesForTrip:
 DELETE FROM capture WHERE tripId = ?;
 
+-- Ariadne Sense offline personalisation
+selectSenseCorrection:
+SELECT merchant_key, category, hits, updated_at FROM sense_correction WHERE merchant_key = ?;
+
+selectAllSenseCorrections:
+SELECT merchant_key, category, hits, updated_at FROM sense_correction ORDER BY updated_at DESC;
+
+deleteSenseCorrection:
+DELETE FROM sense_correction WHERE merchant_key = ?;
+
+clearSenseCorrections:
+DELETE FROM sense_correction;
+
+
 deleteDayCardsForTrip:
 DELETE FROM dayCard WHERE tripId = ?;
 

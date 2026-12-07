@@ -1,16 +1,26 @@
 package com.ariadne.store
 
-import com.ariadne.model.*
+import com.ariadne.model.Capture
+import com.ariadne.model.CaptureIntegrity
+import com.ariadne.queue.CaptureRepository
+import com.ariadne.model.CaptureState
 import com.ariadne.model.Category
 import com.ariadne.model.CategoryTotal
-import com.ariadne.model.CaptureState
 import com.ariadne.model.CurrencyCode
 import com.ariadne.model.DayCard
+import com.ariadne.model.DayReconciliation
 import com.ariadne.model.LocalDay
+import com.ariadne.model.PaymentMethod
+import com.ariadne.model.PhotoEvidence
 import com.ariadne.model.Rate
+import com.ariadne.model.RecordLine
 import com.ariadne.model.Settings
 import com.ariadne.model.Traveller
 import com.ariadne.model.Trip
+import com.ariadne.model.TripEvent
+import com.ariadne.model.TripLifecycle
+import com.ariadne.model.TripPhase
+import com.ariadne.model.TripTransition
 import com.ariadne.model.dayRange
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -348,6 +358,26 @@ public class InMemoryStore : Store {
             }
         }
         snapshot.recordLines.filter { trips.containsKey(it.tripId) }.forEach(records::add)
+        bump()
+    }
+
+    private val corrections = mutableMapOf<String, SenseCorrection>()
+
+    public override suspend fun getCorrection(merchantKey: String): SenseCorrection? =
+        corrections[merchantKey]
+
+    public override suspend fun saveCorrection(merchantKey: String, category: String, updatedAt: Long) {
+        val existing = corrections[merchantKey]
+        val hits = (existing?.hits ?: 0) + 1
+        corrections[merchantKey] = SenseCorrection(merchantKey, category, hits, updatedAt)
+        bump()
+    }
+
+    public override suspend fun allCorrections(): List<SenseCorrection> =
+        corrections.values.sortedByDescending { it.updatedAt }
+
+    public override suspend fun deleteCorrection(merchantKey: String) {
+        corrections.remove(merchantKey)
         bump()
     }
 

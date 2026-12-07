@@ -1017,6 +1017,9 @@ internal object AppCopyCatalogues {
         "Receipt OCR: ML Kit on Android (Latin, Devanagari, Japanese, Korean and Chinese); Apple Vision on iOS; Tesseract on desktop. Browser OCR is unavailable.",
         "Offline speech-to-text: bundled Vosk English model on Android. Audio stays on this device.",
         "Merchant-category memory, budget forecasts, unusual-day notices and recurring-spend patterns use deterministic rules, not machine learning.",
+        "Ariadne Sense AI",
+        "Top category prediction: {category} ({confidence}% confidence) from on-device analysis.",
+        "Offline receipt category classification and spending insights.",
     ) }
 
     private val ta: List<String> by lazy { listOf(
@@ -2018,6 +2021,9 @@ internal object AppCopyCatalogues {
         "ரசீது OCR: Android-இல் ML Kit (லத்தீன், தேவநாகரி, ஜப்பானியம், கொரியம், சீனம்); iOS-இல் Apple Vision; கணினியில் Tesseract. உலாவியில் OCR இல்லை.",
         "ஆஃப்லைன் பேச்சு-உரை: Android-இல் Vosk ஆங்கில மாதிரி. ஒலி இந்தச் சாதனத்திலேயே இருக்கும்.",
         "வணிகர்-வகை நினைவகம், பட்ஜெட் கணிப்புகள், வழக்கமற்ற நாள் அறிவிப்புகள் மற்றும் மீளும் செலவு முறைகள் இயந்திரக் கற்றல் அல்ல; நிரந்தர விதிகளைப் பயன்படுத்துகின்றன.",
+        "Ariadne Sense AI",
+        "முதன்மையான வகை கணிப்பு: {category} (நம்பகத்தன்மை {confidence}%) சாதனப் பகுப்பாய்வு மூலம்.",
+        "ஆஃப்லைன் ரசீது வகைப்படுத்தல் மற்றும் செலவு நுண்ணறிவு.",
     ) }
 
     private val hi: List<String> by lazy { listOf(
@@ -3019,6 +3025,9 @@ internal object AppCopyCatalogues {
         "रसीद OCR: Android पर ML Kit (लैटिन, देवनागरी, जापानी, कोरियाई और चीनी); iOS पर Apple Vision; डेस्कटॉप पर Tesseract। ब्राउज़र में OCR उपलब्ध नहीं है।",
         "ऑफ़लाइन वाक्-से-पाठ: Android पर शामिल Vosk अंग्रेज़ी मॉडल। ऑडियो इसी डिवाइस पर रहता है।",
         "व्यापारी-श्रेणी स्मृति, बजट अनुमान, असामान्य दिन की सूचनाएँ और बार-बार होने वाले खर्च के पैटर्न निश्चित नियमों पर चलते हैं, मशीन लर्निंग पर नहीं।",
+        "Ariadne Sense AI",
+        "शीर्ष श्रेणी अनुमान: {category} ({confidence}% विश्वास) ऑन-डिवाइस विश्लेषण से।",
+        "ऑफ़लाइन रसीद श्रेणी वर्गीकरण और व्यय विश्लेषण।",
     ) }
 
     private val fr: List<String> by lazy { listOf(
@@ -4020,6 +4029,9 @@ internal object AppCopyCatalogues {
         "OCR des reçus : ML Kit sur Android (latin, devanagari, japonais, coréen et chinois) ; Apple Vision sur iOS ; Tesseract sur ordinateur. OCR indisponible dans le navigateur.",
         "Transcription hors ligne : modèle anglais Vosk intégré sur Android. L’audio reste sur cet appareil.",
         "La mémoire des catégories par commerçant, les prévisions de budget, alertes de journées inhabituelles et habitudes récurrentes suivent des règles déterministes, pas de l’apprentissage automatique.",
+        "IA Ariadne Sense",
+        "Prédiction de catégorie : {category} (confiance {confidence}%) par analyse locale.",
+        "Classification hors ligne des reçus et aperçus des dépenses.",
     ) }
 
     private val de: List<String> by lazy { listOf(
@@ -5021,6 +5033,9 @@ internal object AppCopyCatalogues {
         "Beleg-OCR: ML Kit auf Android (Latein, Devanagari, Japanisch, Koreanisch und Chinesisch); Apple Vision auf iOS; Tesseract auf dem Desktop. Im Browser nicht verfügbar.",
         "Offline-Spracherkennung: integriertes englisches Vosk-Modell auf Android. Audio bleibt auf diesem Gerät.",
         "Händler-Kategorie-Merkfunktion, Budgetprognosen, Hinweise auf ungewöhnliche Tage und wiederkehrende Ausgaben beruhen auf festen Regeln, nicht auf maschinellem Lernen.",
+        "Ariadne Sense KI",
+        "Kategorie-Vorhersage: {category} ({confidence}% Konfidenz) durch On-Device-Analyse.",
+        "Offline-Kategorisierung von Belegen und Ausgaben-Einblicke.",
     ) }
 
     private val pl: List<String> by lazy { listOf(
@@ -6022,6 +6037,9 @@ internal object AppCopyCatalogues {
         "OCR paragonów: ML Kit na Androidzie (łacina, dewanagari, japoński, koreański i chiński); Apple Vision na iOS; Tesseract na komputerze. OCR w przeglądarce jest niedostępny.",
         "Rozpoznawanie mowy offline: wbudowany angielski model Vosk na Androidzie. Dźwięk pozostaje na tym urządzeniu.",
         "Pamięć kategorii sprzedawców, prognozy budżetu, alerty nietypowych dni i wzorce powtarzanych wydatków korzystają ze stałych reguł, a nie z uczenia maszynowego.",
+        "Ariadne Sense AI",
+        "Przewidywana kategoria: {category} ({confidence}% pewności) z analizy na urządzeniu.",
+        "Klasyfikacja paragonów offline i wnioski o wydatkach.",
     ) }
 
     private val es: List<String> by lazy { listOf(
@@ -7023,6 +7041,9 @@ internal object AppCopyCatalogues {
         "OCR de recibos: ML Kit en Android (latino, devanagari, japonés, coreano y chino); Apple Vision en iOS; Tesseract en escritorio. OCR no disponible en el navegador.",
         "Voz sin conexión: modelo inglés Vosk incluido en Android. El audio permanece en este dispositivo.",
         "La memoria de categorías por comercio, las previsiones de presupuesto, avisos de días inusuales y patrones recurrentes usan reglas deterministas, no aprendizaje automático.",
+        "IA Ariadne Sense",
+        "Predicción de categoría: {category} ({confidence}% de confianza) mediante análisis local.",
+        "Clasificación de recibos sin conexión y análisis de gastos.",
     ) }
 
     private val ko: List<String> by lazy { listOf(
@@ -8021,9 +8042,12 @@ internal object AppCopyCatalogues {
         "지출 상위 상점",
         "확인된 지출에 상점 이름이 있으면 합계가 표시됩니다.",
         "기기 내 지능 기능",
-        "영수증 OCR: Android의 ML Kit(라틴 문자, 데바나가리, 일본어, 한국어, 중국어); iOS의 Apple Vision; 데스크톱의 Tesseract. 브라우저에서는 OCR을 사용할 수 없습니다.",
+        "영수증 OCR: Android의 ML Kit(라틴 문자, 데바нага리, 일본어, 한국어, 중국어); iOS의 Apple Vision; 데스크톱의 Tesseract. 브라우저에서는 OCR을 사용할 수 없습니다.",
         "오프라인 음성 인식: Android에 포함된 Vosk 영어 모델. 오디오는 이 기기에만 저장됩니다.",
         "상점별 분류 기억, 예산 예측, 평소와 다른 지출 알림, 반복 지출 패턴은 머신러닝이 아닌 정해진 규칙을 사용합니다.",
+        "Ariadne Sense AI",
+        "주요 카테고리 예측: 온디바이스 분석 기반 {category} (신뢰도 {confidence}%).",
+        "오프라인 영수증 카테고리 분류 및 지출 인사이트.",
     ) }
 
     private val ja: List<String> by lazy { listOf(
@@ -9025,6 +9049,9 @@ internal object AppCopyCatalogues {
         "レシートOCR：AndroidではML Kit（ラテン文字、デーヴァナーガリー、日本語、韓国語、中国語）、iOSではApple Vision、デスクトップではTesseract。ブラウザーではOCRを利用できません。",
         "オフライン音声認識：Androidに内蔵された英語Voskモデル。音声はこの端末内にとどまります。",
         "店舗カテゴリの記憶、予算予測、通常と異なる日の通知、定期的な支出パターンは機械学習ではなく固定ルールを使用します。",
+        "Ariadne Sense AI",
+        "カテゴリ予測: オンデバイス分析による {category} (信頼度 {confidence}%)。",
+        "オフラインでのレシート分類と支出分析。",
     ) }
 
     private val zhHans: List<String> by lazy { listOf(
@@ -10026,6 +10053,9 @@ internal object AppCopyCatalogues {
         "收据 OCR：Android 使用 ML Kit（拉丁文、天城文、日文、韩文和中文）；iOS 使用 Apple Vision；桌面使用 Tesseract。浏览器不支持 OCR。",
         "离线语音转文字：Android 内置 Vosk 英语模型。音频保留在此设备上。",
         "商家类别记忆、预算预测、异常支出日提示和周期性支出模式使用确定性规则，而非机器学习。",
+        "Ariadne Sense AI",
+        "端侧分析类别预测: {category} (置信度 {confidence}%)。",
+        "离线收据类别分类与支出洞察。",
     ) }
 
     private val ar: List<String> by lazy { listOf(
@@ -11027,6 +11057,9 @@ internal object AppCopyCatalogues {
         "التعرّف على نص الإيصالات: ML Kit على Android (اللاتينية والديفاناغارية واليابانية والكورية والصينية)؛ وApple Vision على iOS؛ وTesseract على الكمبيوتر. لا يتوفر في المتصفح.",
         "تحويل الكلام إلى نص دون اتصال: نموذج Vosk الإنجليزي المضمّن على Android. يبقى الصوت على هذا الجهاز.",
         "تستخدم ذاكرة تصنيف المتاجر وتوقعات الميزانية وتنبيهات الأيام غير المعتادة وأنماط الإنفاق المتكرر قواعد ثابتة، لا تعلماً آلياً.",
+        "Ariadne Sense AI",
+        "توقع الفئة: {category} (ثقة {confidence}%) من التحليل على الجهاز.",
+        "تصنيف الإيصالات بدون إنترنت ورؤى الإنفاق.",
     ) }
 
     private val ru: List<String> by lazy { listOf(
@@ -12028,6 +12061,9 @@ internal object AppCopyCatalogues {
         "OCR чеков: ML Kit на Android (латиница, деванагари, японский, корейский и китайский); Apple Vision на iOS; Tesseract на компьютере. В браузере OCR недоступен.",
         "Офлайн-распознавание речи: встроенная английская модель Vosk на Android. Аудио остаётся на устройстве.",
         "Память категорий продавцов, прогнозы бюджета, уведомления о необычных днях и повторяющиеся траты используют фиксированные правила, а не машинное обучение.",
+        "Ariadne Sense AI",
+        "Прогноз категории: {category} (достоверность {confidence}%) из локального анализа.",
+        "Офлайн-классификация чеков и анализ расходов.",
     ) }
 
     private val catalogues: Map<String, List<String>> by lazy { mapOf(

@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">ரசீது OCR: Android-இல் ML Kit (லத்தீன், தேவநாகரி, ஜப்பானியம், கொரியம், சீனம்); iOS-இல் Apple Vision; கணினியில் Tesseract. உலாவியில் OCR இல்லை.</string>
     <string name="stats_on_device_voice" formatted="false">ஆஃப்லைன் பேச்சு-உரை: Android-இல் Vosk ஆங்கில மாதிரி. ஒலி இந்தச் சாதனத்திலேயே இருக்கும்.</string>
     <string name="stats_rules_not_ml" formatted="false">வணிகர்-வகை நினைவகம், பட்ஜெட் கணிப்புகள், வழக்கமற்ற நாள் அறிவிப்புகள் மற்றும் மீளும் செலவு முறைகள் இயந்திரக் கற்றல் அல்ல; நிரந்தர விதிகளைப் பயன்படுத்துகின்றன.</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">முதன்மையான வகை கணிப்பு: {category} (நம்பகத்தன்மை {confidence}%) சாதனப் பகுப்பாய்வு மூலம்.</string>
+    <string name="stats_sense_subtitle" formatted="false">ஆஃப்லைன் ரசீது வகைப்படுத்தல் மற்றும் செலவு நுண்ணறிவு.</string>
 </resources>

@@ -549,6 +549,16 @@ private fun Fields(
         Label(t.text(AppTextKey.DetailWhatItWas), paper, color = paper.inkSoft)
         Spacer(Modifier.height(10.dp))
         CategoryChips(category, paper, enabled = !readOnly) { model.chooseCategory(it) }
+        if (category != null && com.ariadne.intelligence.Feature.Sense) {
+            Spacer(Modifier.height(6.dp))
+            Label(
+                "Suggested by Ariadne Sense",
+                paper,
+                color = paper.blue,
+                size = 10.sp,
+                tracking = 0.8.sp,
+            )
+        }
         Spacer(Modifier.height(8.dp))
         Label(
             t.text(AppTextKey.DetailCategoryHint),

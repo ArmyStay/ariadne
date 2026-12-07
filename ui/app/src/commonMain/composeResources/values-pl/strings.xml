@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">OCR paragonów: ML Kit na Androidzie (łacina, dewanagari, japoński, koreański i chiński); Apple Vision na iOS; Tesseract na komputerze. OCR w przeglądarce jest niedostępny.</string>
     <string name="stats_on_device_voice" formatted="false">Rozpoznawanie mowy offline: wbudowany angielski model Vosk na Androidzie. Dźwięk pozostaje na tym urządzeniu.</string>
     <string name="stats_rules_not_ml" formatted="false">Pamięć kategorii sprzedawców, prognozy budżetu, alerty nietypowych dni i wzorce powtarzanych wydatków korzystają ze stałych reguł, a nie z uczenia maszynowego.</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">Przewidywana kategoria: {category} ({confidence}% pewności) z analizy na urządzeniu.</string>
+    <string name="stats_sense_subtitle" formatted="false">Klasyfikacja paragonów offline i wnioski o wydatkach.</string>
 </resources>

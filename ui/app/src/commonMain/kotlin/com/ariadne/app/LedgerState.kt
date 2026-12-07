@@ -718,6 +718,11 @@ internal class LedgerState {
                 // Same rule as the stack: the figure someone just saved is converted at
                 // the rate of that capture's day, and pinned there.
                 pinRate(capture, parsed?.minorUnits, currency)
+                val confirmedMerchant = _state.value.detailMerchant.trim().ifBlank { null }
+                val confirmedCategory = _state.value.detailCategory
+                if (confirmedMerchant != null && confirmedCategory != null) {
+                    intelligence?.recordCorrection(confirmedMerchant, confirmedCategory.name)
+                }
             }) return@launch
             val saved = store.findById(capture.id)
             index.rebuild(store.confirmedForTrip(capture.tripId))

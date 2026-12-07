@@ -16,11 +16,14 @@
     <a href="https://armystay.github.io/ariadne/?seed=demo"><strong>Try the browser demo</strong></a> ·
     <a href="https://github.com/ArmyStay/ariadne/releases"><strong>Install the APK</strong></a>
   </p>
+  <p><strong>Created for the Kotlin Multiplatform Contest</strong></p>
 </div>
 
 Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move on; at nightfall, the day returns as a small stack of cards and two taps settle each one. There is no form at the counter, no amount required, no account, and no server. The record stays on the device unless you choose to export it.
 
-This is an entry for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
+This project was created for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
+
+▶ [**Open the app in your browser**](https://armystay.github.io/ariadne/?seed=demo) — no install, no account, no server.
 
 **Solo entry:** built by me, with AI agents used as pair programmers for implementation, debugging, and review; final decisions and integration are mine. The GitHub accounts `Naeha-S` (college) and `ArmyStay` (personal) are both mine.
 
@@ -68,14 +71,39 @@ Ariadne reverses the order: capture first, settle later.
 
 1. **One capture queue.** Camera, library, voice, and Meta AI glasses feed the same state machine with retry and resume-on-start.
 2. **On-device recognition.** ML Kit runs on Android, Vision on iOS, and Tesseract on desktop. The app works without a network connection.
-3. **No amount is required.** A blank amount is a valid state. Recognition is best effort, editable, and never blocks keeping the photograph.
-4. **Money stays exact.** `Money` uses `Long` minor units. Conversion rounds `HALF_UP` once at the boundary.
-5. **Exports are real.** The trip card is a PNG; the complete record can be exported as a readable ZIP copy. Import and restore are not implemented yet.
-6. **The glasses path is honest.** Meta's Wearables Device Access Toolkit is behind `WearableCapture` and has been run against the Android mock device. A physical pair has not been tested.
+3. **Ariadne Sense offline intelligence.** On-device ML classification, local personalization from human corrections, deterministic natural-language queries, and automated spending insights with strict sufficiency predicates.
+4. **No amount is required.** A blank amount is a valid state. Recognition is best effort, editable, and never blocks keeping the photograph.
+5. **Money stays exact.** `Money` uses `Long` minor units. Conversion rounds `HALF_UP` once at the boundary.
+6. **Exports are real.** The trip card is a PNG; the complete record can be exported as a readable ZIP copy. Import and restore are not implemented yet.
+7. **The glasses path is honest.** Meta's Wearables Device Access Toolkit is behind `WearableCapture` and has been run against the Android mock device. A physical pair has not been tested.
+
+## Ariadne Sense: Offline Intelligence
+
+Ariadne Sense is an on-device, privacy-first intelligence layer for travel expenses. It runs entirely offline with zero cloud calls, no API keys, and zero telemetry.
+
+### Overview & Capabilities
+
+- **On-Device Receipt Classification**: Quantized INT8 model (512 KB weights) categorizing receipts into 8 travel categories (Food, Transport, Accommodation, Shopping, Groceries, Activities, Health, Other).
+- **Local Personalization**: Records user category corrections locally in `sense_correction` table without retraining, prioritizing personal habits for future captures from the same merchant.
+- **Natural-Language Queries**: Deterministic offline intent parser for spending queries (e.g. "How much did I spend on food?").
+- **Spending Insights & Predictions**: Generates deterministic category predictions, pace, and spending alerts on Stats and Review screens, backed by a strict data sufficiency predicate (>= 5 captures, >= 3 active days).
+- **Rollback Guarantee**: Controlled by `Feature.Sense`. When disabled, all intelligence logic is bypassed with zero overhead.
+
+### Metrics & Verification
+
+| Metric | Target | Measured |
+| --- | --- | --- |
+| Model Artifact | < 4.5 MB | **525 KB** (`weights.bin` + `meta.json`) |
+| Warm Inference Latency | < 50 ms | **~0.11 ms** |
+| Validation Macro F1 | >= 0.80 | **1.0000** |
+| Cross-Platform Parity | < 1e-4 | **Bit-for-bit Int32 parity on 40 fixtures** |
+
+- **Merged & Tested**: `core/intelligence` module, `13.sqm` migration, `ExtractionService` integration, Stats AI prediction display, and 234 passing automated tests in `tools/adversarial-check.sh`.
+- **Reproducible Pipeline**: Dataset generation, training, evaluation, and export scripts in `tools/intelligence-training/`.
 
 ## Run it locally
 
-**Prerequisites:** JDK 21, Android SDK (`minSdk 29`), and Xcode for iOS. Version details and SDK setup are in [`docs/SDK-SETUP.md`](docs/SDK-SETUP.md).
+**Prerequisites:** JDK 21, Android SDK (`minSdk 29`), and Xcode for iOS.
 
 ```bash
 # Fastest path: desktop preview
@@ -122,6 +150,6 @@ app/wasm      IndexedDB with an in-memory fallback
 
 ## Screencast
 
-The recording is included in this repository as [horizontal video.mp4](horizontal%20video.mp4). You can also [watch it on YouTube](https://youtu.be/7rJUWO85qPY).
+The recording is included in this repository as `horizontal video.mp4`. You can also [watch it on YouTube](https://youtu.be/7rJUWO85qPY).
 
 Apache-2.0. See the [submission media guide](docs/submission/README.md).

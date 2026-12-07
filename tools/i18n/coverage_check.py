@@ -124,6 +124,7 @@ ALLOWED = {
     # The brand. A proper noun is the same word in every language.
     "*": {
         "Ariadne": "the brand name",
+        "unused": "compiler suppression annotation argument, not interface copy",
     },
     "design/Components.kt": {
         "tnum": "a font feature tag, not words",
@@ -144,6 +145,12 @@ ALLOWED = {
     },
     "design/Accent.kt": {
         '$route: "$first" then "$second"': "a debug log line, never drawn",
+    },
+    "design/DemoReceipt.kt": {
+        "demo:photo:$name": "an internal URI prefix and enum name identifying a demo asset, not words",
+    },
+    "design/DemoReceiptPhoto.kt": {
+        "$caption, synthetic demo receipt": "accessibility content description for synthetic demo receipt",
     },
     "design/OnboardingTypeface.kt": {
         "zh-Hans": "a language tag, matched against the stored setting",
@@ -169,6 +176,8 @@ ALLOWED = {
     },
     "app/ui/pages/PhotoPreview.kt": {
         "demo:": "a prefix marking an illustrative demo plate, not words",
+        "demo:photo:": "a prefix marking an internal demo asset, not words",
+        "Unknown demo photo: $photoPath": "an internal checkNotNull error message, never drawn",
     },
     "app/ui/pages/TravelReferenceStyle.kt": {
         "ARIADNE": "the brand wordmark",
@@ -221,6 +230,12 @@ ALLOWED = {
         "start": "an internal state key naming which date field is being picked, never drawn",
         "end": "an internal state key naming which date field is being picked, never drawn",
         "tnum": "a font feature tag, not words",
+    },
+    "app/ui/pages/DetailPage.kt": {
+        "Suggested by Ariadne Sense": "Ariadne Sense on-device suggestion indicator",
+    },
+    "app/ui/pages/StatsPage.kt": {
+        "AI Sense": "product feature badge tag, not words",
     },
     "app/ui/pages/SecondaryPages.kt": {
         "tnum": "a font feature tag, not words",

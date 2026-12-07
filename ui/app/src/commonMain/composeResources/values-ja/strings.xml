@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">レシートOCR：AndroidではML Kit（ラテン文字、デーヴァナーガリー、日本語、韓国語、中国語）、iOSではApple Vision、デスクトップではTesseract。ブラウザーではOCRを利用できません。</string>
     <string name="stats_on_device_voice" formatted="false">オフライン音声認識：Androidに内蔵された英語Voskモデル。音声はこの端末内にとどまります。</string>
     <string name="stats_rules_not_ml" formatted="false">店舗カテゴリの記憶、予算予測、通常と異なる日の通知、定期的な支出パターンは機械学習ではなく固定ルールを使用します。</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense AI</string>
+    <string name="stats_sense_prediction" formatted="false">カテゴリ予測: オンデバイス分析による {category} (信頼度 {confidence}%)。</string>
+    <string name="stats_sense_subtitle" formatted="false">オフラインでのレシート分類と支出分析。</string>
 </resources>

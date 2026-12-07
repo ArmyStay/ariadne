@@ -34,7 +34,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Failures are returned as [OcrResult.Failure], never thrown to the app/capture path.
  */
 internal class MlKitTextRecognizer(
-    private val context: Context,
+    context: Context,
     private val maxEdge: Int = 1600,
     private val timeoutMs: Long = 8_000L,
 ) : TextRecognizer {

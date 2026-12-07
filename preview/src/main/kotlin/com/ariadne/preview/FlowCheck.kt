@@ -120,7 +120,7 @@ fun main() {
     check("the frame becomes the sheet over the same page", captureId != null)
     check("the camera closes when the frame is kept", !model.state.value.shutterOpen)
     check("and the page underneath never changed", model.state.value.route == shutterWasOver)
-    check("the frame is in the record", graph.store.findCapture(captureId!!) != null)
+    check("the frame is in the record", captureId?.let { graph.store.findCapture(it) != null } ?: false)
     check("the frame waits for the day to be closed", model.state.value.stack.isNotEmpty())
 
     // ---- photo bytes actually reached storage ----------------------------
@@ -222,7 +222,7 @@ fun main() {
     check("the demo trip carries a budget from the form", model.state.value.trip?.budgetMinor == 2_500_000L)
 
     // ---- the controls that used to be decoration ------------------------
-    val live = model.state.value.trip!!
+    val live = checkNotNull(model.state.value.trip) { "Trip must be live" }
     model.editTripCurrency("THB")
     settleCheck()
     check("changing the base currency reaches the store", graph.store.tripSnapshot(live.id)?.baseCurrency?.code == "THB")
