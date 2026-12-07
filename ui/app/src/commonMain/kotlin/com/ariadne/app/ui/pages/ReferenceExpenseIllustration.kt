@@ -36,7 +36,10 @@ import com.ariadne.app.SetupText
 import com.ariadne.app.AppTextKey
 import com.ariadne.design.Body
 import com.ariadne.design.Bone
+import com.ariadne.design.Glyph
+import com.ariadne.design.Icon
 import com.ariadne.design.Paper
+import com.ariadne.design.nestedCornerRadius
 
 /** An explicitly illustrative trip, drawn as Compose UI; never stored or treated as real totals. */
 @Composable
