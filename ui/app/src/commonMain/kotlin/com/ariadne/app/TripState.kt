@@ -443,7 +443,7 @@ internal class TripState {
         val today = clock.today()
         _state.value = _state.value.copy(
             draft = TripDraft(
-                name = "A week in Poland",
+                name = "Poland",
                 place = "Poland",
                 startIso = today.plusDays(-2).iso,
                 endIso = today.plusDays(4).iso,

@@ -24,7 +24,7 @@ Use one of these options:
 1. Upload a compressed `screencast.mp4` here, ideally under GitHub's file-size limit, and link it from [`SCREENCAST_LINK.md`](SCREENCAST_LINK.md).
 2. Upload the video to a stable public host and replace the placeholder URL in [`SCREENCAST_LINK.md`](SCREENCAST_LINK.md).
 
-The strongest cut is short: start on the seeded trip, capture or import a receipt, show Nightfall settling the amount, then end on the trip card. Keep the important interaction visible instead of adding a long voice-over.
+The strongest cut is short: start on the seeded trip, capture or import a receipt, show Close Day settling the amount, then end on the trip card. Keep the important interaction visible instead of adding a long voice-over.
 
 ## Final check
 

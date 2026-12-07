@@ -179,7 +179,7 @@ class ModelAdversarialTest {
         } finally { rig.close() }
     }
 
-    @Test fun nightfall_is_trip_scoped_in_the_actual_model() = runBlocking {
+    @Test fun close_day_is_trip_scoped_in_the_actual_model() = runBlocking {
         // Seed while active, then close explicitly: closed stores now reject inserts.
         val store = store(openOld = true)
         for (trip in listOf("current", "old")) {
@@ -214,7 +214,7 @@ class ModelAdversarialTest {
         } finally { rig.close(); root.deleteRecursively() }
     }
 
-    @Test fun interruption_mid_nightfall_can_resume_without_losing_rows() = runBlocking {
+    @Test fun interruption_mid_close_day_can_resume_without_losing_rows() = runBlocking {
         val actual = store()
         for (id in listOf("a", "b", "c")) actual.insert(Capture(id, "current", day, "demo:$id", 1, CaptureState.NEEDS_AMOUNT))
         val broken = object : Store by actual {

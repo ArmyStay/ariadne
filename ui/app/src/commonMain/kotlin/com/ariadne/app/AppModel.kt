@@ -505,7 +505,7 @@ public class AppModel(
 
     // -- the frame just taken ---------------------------------------------
 
-    /** Nothing to change: the photograph waits for nightfall as it is. */
+    /** Nothing to change: the photograph waits for Close Day as it is. */
     public fun editTripBudget(text: String) = tripState.run { this@AppModel.editTripBudgetImpl(text) }
 
     /** Base currency is what every total is stated in, so changing it re-states them. */
@@ -549,7 +549,7 @@ public class AppModel(
 
     public fun attachDetailReceipt(bytes: ByteArray) = captureState.run { this@AppModel.attachDetailReceiptImpl(bytes) }
 
-    // -- nightfall ---------------------------------------------------------
+    // -- Close Day ---------------------------------------------------------
 
     public fun openCloseDay(day: LocalDay? = null) = ledgerState.run { this@AppModel.openCloseDayImpl(day) }
 

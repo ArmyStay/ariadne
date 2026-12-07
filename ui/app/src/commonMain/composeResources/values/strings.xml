@@ -27,7 +27,7 @@
     <string name="home_tagline" formatted="false">Plan · Track · Spend</string>
     <string name="home_create_trip" formatted="false">Create a trip</string>
     <string name="home_open_register" formatted="false">Open the trip register</string>
-    <string name="home_no_trips_body" formatted="false">A journey, from its first day to its last. Photographs now; figures at nightfall.</string>
+    <string name="home_no_trips_body" formatted="false">A journey, from its first day to its last. Photographs now; figures in Close Day.</string>
     <string name="home_all_trips_closed_body" formatted="false">Every trip on this device is closed. Open one from the register, or begin another.</string>
     <string name="home_trip_closed_body" formatted="false">This trip is closed. Nothing new can be filed against it; the record and the card stay exactly as they were.</string>
     <string name="home_see_card" formatted="false">See the card</string>

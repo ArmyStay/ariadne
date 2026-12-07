@@ -132,7 +132,7 @@ public fun dayStateOf(closed: Boolean, counts: DayCounts): DayState = when {
  *
  *  - nothing at all                     → "Nothing kept today"
  *  - three photographs, one still blank → "2 kept · 1 waiting"
- *  - closed at nightfall                → "Day closed · 3 kept"
+ *  - closed with Close Day              → "Day closed · 3 kept"
  */
 /**
  * What the day's line says, as parts rather than as a sentence.

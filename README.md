@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/brand/ariadne-icon.png" alt="Ariadne" width="128" />
   <h1>Ariadne</h1>
-  <p><strong>A trip's spending, remembered as photographs.</strong><br />One shutter press in the shop. The figures settle at nightfall.</p>
+  <p><strong>A trip's spending, remembered as photographs.</strong><br />One shutter press in the shop. The figures settle with Close Day.</p>
 
   [![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/docs/multiplatform.html)
   [![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://www.android.com/)
@@ -19,7 +19,7 @@
   <p><strong>Created for the Kotlin Multiplatform Contest</strong></p>
 </div>
 
-Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move on; at nightfall, the day returns as a small stack of cards and two taps settle each one. There is no form at the counter, no amount required, no account, and no backend server. All receipts and ledger data stay on the device unless you choose to export them.
+Ariadne is a photo-first expense ledger for trips. Photograph a receipt and move on; Close Day brings the day back as a small stack of cards and two taps settle each one. There is no form at the counter, no amount required, no account, and no backend server. All receipts and ledger data stay on the device unless you choose to export them.
 
 This project was created for the [Kotlin Multiplatform Contest](https://kotlinconf.com/contest/), built for Android, iOS, desktop, and WebAssembly.
 

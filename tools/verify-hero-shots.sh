@@ -5,7 +5,7 @@
 # prints an OK/STALE table and exits non-zero when anything is stale.
 #
 # Run it after any visual change: intended changes update docs/shots/golden/
-# (the six hero frames — shutter, Nightfall, record, card, timeline, stats).
+# (the six hero frames — shutter, Close Day, record, card, timeline, stats).
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"

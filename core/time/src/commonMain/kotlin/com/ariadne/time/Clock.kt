@@ -9,7 +9,7 @@ import kotlin.time.Instant
 /**
  * Time as a dependency, not an ambient fact.
  *
- * Injected everywhere and faked in tests, so "nightfall" and "the trip is over"
+ * Injected everywhere and faked in tests, so "Close Day" and "the trip is over"
  * are decided by a value the test owns. Backed by kotlinx-datetime rather than
  * `expect/actual` because it already covers all four targets, including Wasm.
  */

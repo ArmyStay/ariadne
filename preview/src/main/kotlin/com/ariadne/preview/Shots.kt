@@ -157,10 +157,10 @@ fun main(args: Array<String>) {
         // The front door on a phone with the tab bar hidden, and a seeded Stats page
         // so the budget fence is visible against real numbers.
         // The whole stack finished through the real ritual, then Stats: the budget
-        // line is arithmetic over captures that went through Nightfall, not a fixture.
+        // line is arithmetic over captures that went through Close Day, not a fixture.
         // A fence is set on the trip (the same call a budget field makes), then the
         // whole stack is finished through the real ritual, then Stats: the budget
-        // line is arithmetic over captures that went through Nightfall.
+        // line is arithmetic over captures that went through Close Day.
         Shot("02c-stats-budget", 440, 900, settle = 12, route = { m ->
             when {
                 budgetStep == 0 -> {

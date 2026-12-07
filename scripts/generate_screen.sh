@@ -10,7 +10,7 @@
 #   ui/app/src/commonTest/kotlin/com/ariadne/app/ui/pages/<Name>UiStateTest.kt
 #       A one-file test so every page starts with something green.
 #
-# Usage (from the repo root): ./scripts/generate_screen.sh Nightfall
+# Usage (from the repo root): ./scripts/generate_screen.sh CloseDay
 
 set -e
 

@@ -912,7 +912,7 @@ internal class LedgerState {
 
     internal suspend fun AppModel.refreshDayImpl(day: LocalDay) {
         val trip = _state.value.trip ?: return
-        // Nightfall is trip-and-day scoped; the global open-capture queue is only for background work.
+        // Close Day is trip-and-day scoped; the global open-capture queue is only for background work.
         val editingId = _state.value.current?.id
         val editingAmount = _state.value.amountInput
         val editingCurrency = _state.value.amountInputCurrency

@@ -160,7 +160,7 @@ public class Outbox(
 
     public fun failuresFor(id: String): Int = _pending.value.firstOrNull { it.id == id }?.failedAttempts ?: 0
 
-    /** The day's captures, oldest first — the order Nightfall stacks them in. */
+    /** The day's captures, oldest first — the order Close Day stacks them in. */
     public suspend fun forDay(tripId: String, day: LocalDay): List<Capture> =
         repository.capturesForDay(tripId, day).sortedBy { it.createdAt }
 

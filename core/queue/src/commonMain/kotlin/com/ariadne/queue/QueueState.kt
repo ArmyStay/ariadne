@@ -22,7 +22,7 @@ public sealed interface QueueEvent {
     /** Extraction produced nothing usable, below the floor, or crashed. */
     public data class ExtractionFailed(val reason: String) : QueueEvent
 
-    /** The human typed an amount in Nightfall. */
+    /** The human typed an amount in Close Day. */
     public data object AmountEntered : QueueEvent
 
     /** The human confirmed the capture (with or without an amount). */

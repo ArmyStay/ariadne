@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
  * Best-effort extraction, off the capture path.
  *
  * OCR failure does not delete a capture or its photo: it leaves a human-editable
- * row for Nightfall. drain() schedules work without blocking the shutter;
+ * row for Close Day. drain() schedules work without blocking the shutter;
  * suspend entry points propagate cancellation and may report storage failures.
  */
 public class ExtractionService(

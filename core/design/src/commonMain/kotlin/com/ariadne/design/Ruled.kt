@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 /**
  * The two ruled objects that more than one page needs.
  *
- * Both used to be private copies: the keypad was typed twice (Nightfall and the
+ * Both used to be private copies: the keypad was typed twice (Close Day and the
  * photograph detail) and the measured rule once. A copy of a control is how a
  * product acquires two slightly different heads, so they live here now, next to
  * the rules and numerals they are drawn from.

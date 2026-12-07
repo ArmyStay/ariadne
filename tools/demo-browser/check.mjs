@@ -41,7 +41,7 @@ try {
             captures: Number(document.documentElement.dataset.ariadneSampleCount),
             photos: Number(document.documentElement.dataset.ariadneDemoPhotoCount),
           }));
-          if (sample.name !== 'A week in Poland' || sample.place !== 'Poland' || sample.currency !== 'PLN' || sample.captures !== 5 || sample.photos !== 4)
+          if (sample.name !== 'Poland' || sample.place !== 'Poland' || sample.currency !== 'PLN' || sample.captures !== 5 || sample.photos !== 4)
             throw Error(`Unexpected demo seed: ${JSON.stringify(sample)}`);
         }
         const box = await page.locator('#ariadne-root').boundingBox();

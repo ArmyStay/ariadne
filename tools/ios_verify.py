@@ -158,7 +158,7 @@ def launch_and_capture(commands, udid, app, screenshot, sleep=time.sleep):
     launch = commands.run([
         "xcrun", "simctl", "launch", "--terminate-running-process",
         f"--stdout={stdout_path}", f"--stderr={stderr_path}", udid, BUNDLE,
-    ])
+    ], timeout=180)
     match = re.search(re.escape(BUNDLE) + r":\s*(\d+)", launch.stdout)
     if not match:
         raise RuntimeError("simctl launch did not return an application PID")

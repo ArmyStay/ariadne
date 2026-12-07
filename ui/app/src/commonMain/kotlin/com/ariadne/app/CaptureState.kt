@@ -132,7 +132,7 @@ internal class CaptureWorkflowState(
      * A real capture: photo bytes arrive already downscaled by the platform.
      *
      * The caller is told the id because the shutter now hands the frame straight
-     * back to the person holding it: keep it for nightfall, or fill it in now.
+     * back to the person holding it: keep it for Close Day, or fill it in now.
      */
     internal fun AppModel.capturePhotoImpl(
         bytes: ByteArray,

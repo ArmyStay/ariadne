@@ -14,7 +14,7 @@ public enum class CaptureState {
     /** An amount is known; the human has not confirmed it yet. */
     NEEDS_CONFIRMATION,
 
-    /** The human confirmed it at Nightfall. Immutable except by explicit edit. */
+    /** The human confirmed it at Close Day. Immutable except by explicit edit. */
     CONFIRMED,
 
     /** Day closed. Reads only, and the state a trip card is drawn from. */

@@ -37,7 +37,7 @@ HomeChooseTrip	Choose a Trip
 HomeTagline	Plan · Track · Spend
 HomeCreateTrip	Create a trip
 HomeOpenRegister	Open the trip register
-HomeNoTripsBody	A journey, from its first day to its last. Photographs now; figures at nightfall.
+HomeNoTripsBody	A journey, from its first day to its last. Photographs now; figures in Close Day.
 HomeAllTripsClosedBody	Every trip on this device is closed. Open one from the register, or begin another.
 HomeTripClosedBody	This trip is closed. Nothing new can be filed against it; the record and the card stay exactly as they were.
 HomeSeeCard	See the card

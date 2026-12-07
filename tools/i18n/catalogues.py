@@ -33,7 +33,7 @@ CATALOGUES = {
     "Trip total", "Something went wrong. Please try again.", "Nothing kept yet", "Nothing kept today", "{count} closed", "Day closed · nothing kept", "Day closed · {count} kept", "{kept} kept · {waiting} waiting", "{kept} kept · nothing waiting",
     "Somewhere New", "Choose a Trip", "Plan · Track · Spend", "Create a trip",
     "Open the trip register",
-    "A journey, from its first day to its last. Photographs now; figures at nightfall.",
+    "A journey, from its first day to its last. Photographs now; figures in Close Day.",
     "Every trip on this device is closed. Open one from the register, or begin another.",
     "This trip is closed. Nothing new can be filed against it; the record and the card stay exactly as they were.",
     "See the card", "The register", "The trip has not started yet",
