@@ -90,6 +90,15 @@ class FxTest {
     }
 
     @Test
+    fun fixed_reference_rate_converts_polish_zloty_to_home_rupees() {
+        val pln = CurrencyCode.of("PLN")
+        val conversion = FxTable(MvpRates.rates).convert(Money.ofMinor(100), pln, inr, day)
+
+        assertTrue(conversion.applied)
+        assertEquals(2_269L, conversion.amount.minorUnits)
+    }
+
+    @Test
     fun a_missing_rate_never_zeroes_a_record() {
         val missing = FxTable(emptyList()).convert(Money.ofMinor(5_000), thb, inr, day)
         assertEquals(5_000L, missing.amount.minorUnits)

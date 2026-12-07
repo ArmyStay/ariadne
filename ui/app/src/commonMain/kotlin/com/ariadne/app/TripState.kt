@@ -32,23 +32,22 @@ private val legacyDemoEntries = listOf(
     LegacyDemoEntry("demo:MUSEUM_TICKET", "City Museum", 35_000, "INR", Category.Entertainment, 0.94),
 )
 
-internal fun isLegacyDemoSeed(trip: Trip, captures: List<Capture>): Boolean {
-    if (trip.name != "Bangkok & Home" || trip.place != "Bangkok" ||
-        trip.baseCurrency.code != "INR" || trip.homeCurrency.code != "INR" ||
-        trip.budgetMinor != 2_500_000L || trip.endDate != trip.startDate.plusDays(6) ||
-        trip.isClosed || trip.phase != com.ariadne.model.TripPhase.ACTIVE ||
-        trip.lastPaymentMethod != null ||
-        trip.duplicateWindowMillis != com.ariadne.model.CaptureIntegrity.DEFAULT_WINDOW_MILLIS ||
-        trip.receiptRequiredCategories != com.ariadne.model.ReceiptPolicy.newTripDefaults ||
-        captures.size != legacyDemoEntries.size
-    ) return false
+private val previousPolandDemoEntries = listOf(
+    LegacyDemoEntry("demo:photo:CAFE", "Old Town Cafe", 1_800, "PLN", Category.Food, 0.92),
+    LegacyDemoEntry("demo:photo:SHOE", "Market Shoe Shop", 26_900, "PLN", Category.Shopping, 0.88),
+    LegacyDemoEntry("demo:photo:KIOSK", "Market Kiosk", 2_500, "PLN", Category.Shopping, 0.41, "price read, merchant unsure"),
+    LegacyDemoEntry("demo:photo:PIEROGI", "Pierogi Stand", 4_500, "PLN", Category.Food, 0.0, "extraction failed — type it"),
+    LegacyDemoEntry("demo:MUSEUM_TICKET", "City Museum", 6_000, "PLN", Category.Entertainment, 0.94),
+)
 
+private fun matchesLegacyDemoCaptures(trip: Trip, captures: List<Capture>, entries: List<LegacyDemoEntry>): Boolean {
+    if (captures.size != entries.size) return false
     val byPhotoPath = captures.associateBy { it.photoPath }
-    if (byPhotoPath.size != legacyDemoEntries.size) return false
-    return legacyDemoEntries.all { entry ->
+    if (byPhotoPath.size != entries.size) return false
+    return entries.all { entry ->
         val capture = byPhotoPath[entry.photoPath] ?: return@all false
         capture.localDate == trip.startDate &&
-        capture.tripId == trip.id &&
+            capture.tripId == trip.id &&
             capture.state == CaptureStatus.NEEDS_AMOUNT &&
             capture.amountMinor == entry.amountMinor &&
             capture.currency?.code == entry.currency &&
@@ -72,6 +71,32 @@ internal fun isLegacyDemoSeed(trip: Trip, captures: List<Capture>): Boolean {
             !capture.batchEligible &&
             !capture.rateFrozen
     }
+}
+
+internal fun isLegacyDemoSeed(trip: Trip, captures: List<Capture>): Boolean {
+    if (trip.name != "Bangkok & Home" || trip.place != "Bangkok" ||
+        trip.baseCurrency.code != "INR" || trip.homeCurrency.code != "INR" ||
+        trip.budgetMinor != 2_500_000L || trip.endDate != trip.startDate.plusDays(6) ||
+        trip.isClosed || trip.phase != com.ariadne.model.TripPhase.ACTIVE ||
+        trip.lastPaymentMethod != null ||
+        trip.duplicateWindowMillis != com.ariadne.model.CaptureIntegrity.DEFAULT_WINDOW_MILLIS ||
+        trip.receiptRequiredCategories != com.ariadne.model.ReceiptPolicy.newTripDefaults
+    ) return false
+
+    return matchesLegacyDemoCaptures(trip, captures, legacyDemoEntries)
+}
+
+internal fun isPreviousPolandDemoSeed(trip: Trip, captures: List<Capture>): Boolean {
+    if (trip.name != "A week in Poland" || trip.place != "Poland" ||
+        trip.baseCurrency.code != "PLN" || trip.homeCurrency.code != "INR" ||
+        trip.budgetMinor != 150_000L || trip.endDate != trip.startDate.plusDays(6) ||
+        trip.isClosed || trip.phase != com.ariadne.model.TripPhase.ACTIVE ||
+        trip.lastPaymentMethod != null ||
+        trip.duplicateWindowMillis != com.ariadne.model.CaptureIntegrity.DEFAULT_WINDOW_MILLIS ||
+        trip.receiptRequiredCategories != com.ariadne.model.ReceiptPolicy.newTripDefaults
+    ) return false
+
+    return matchesLegacyDemoCaptures(trip, captures, previousPolandDemoEntries)
 }
 
 internal class TripState {
@@ -115,7 +140,8 @@ internal class TripState {
             return
         }
         val legacySeed = try {
-            isLegacyDemoSeed(trip, store.capturesForTrip(trip.id)) &&
+            val captures = store.capturesForTrip(trip.id)
+            (isLegacyDemoSeed(trip, captures) || isPreviousPolandDemoSeed(trip, captures)) &&
                 store.dayCards(trip.id).isEmpty() &&
                 store.travellers(trip.id).isEmpty() &&
                 store.recordLines(trip.id).isEmpty()
@@ -235,23 +261,22 @@ internal class TripState {
     }
 
     internal suspend fun AppModel.seedDemoRollImpl(trip: Trip) {
-        // Every demo capture lands on today: the stack a visitor sees at
-        // Closing the day has to be a stack, not a single card.
-        val day = clock.today()
         DemoRoll.entries.forEachIndexed { i, entry ->
             val id = newId()
+            val createdAt = clock.nowMillis() + i
             store.insert(
                 Capture(
                     id = id,
                     tripId = trip.id,
-                    localDate = day,
+                    localDate = trip.startDate.plusDays(entry.dayOffset),
                     photoPath = entry.receiptPhoto?.photoPath ?: "demo:${entry.sketch}",
-                    createdAt = clock.nowMillis() + i,
-                    state = CaptureStatus.NEEDS_AMOUNT,
+                    createdAt = createdAt,
+                    state = if (entry.confirmed) CaptureStatus.CONFIRMED else CaptureStatus.NEEDS_AMOUNT,
                     amountMinor = entry.amountMinor,
                     currency = CurrencyCode.of(entry.currency),
                     merchant = entry.merchant,
                     extractionConfidence = entry.confidence,
+                    confirmedAt = createdAt.takeIf { entry.confirmed },
                     category = entry.category,
                     note = entry.note,
                 ),
@@ -420,8 +445,8 @@ internal class TripState {
             draft = TripDraft(
                 name = "A week in Poland",
                 place = "Poland",
-                startIso = today.iso,
-                endIso = today.plusDays(6).iso,
+                startIso = today.plusDays(-2).iso,
+                endIso = today.plusDays(4).iso,
                 currency = "PLN",
                 budget = "1500",
             ),

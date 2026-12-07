@@ -3,8 +3,8 @@ package com.ariadne.app
 import com.ariadne.design.DemoReceipt
 
 /**
- * The five sample entries from a week in Poland: four synthetic receipt photos
- * and one drawn ticket sketch.
+ * The five sample entries from a week in Poland: synthetic receipt photos
+ * spread across three days.
  *
  * A fresh install with no camera permission, no network and no photos of its
  * own still has to reach the payoff inside thirty seconds — acceptance
@@ -25,6 +25,8 @@ public data class DemoEntry(
      * here rather than letting the OCR appear to know.
      */
     val category: com.ariadne.model.Category? = null,
+    val dayOffset: Int = 0,
+    val confirmed: Boolean = true,
 )
 
 public enum class Sketch {
@@ -37,18 +39,21 @@ public enum class Sketch {
 
 public object DemoRoll {
     public val entries: List<DemoEntry> = listOf(
-        DemoEntry("Old Town Cafe", 1_800, "PLN", Sketch.COFFEE_CUP, 0.92, DemoReceipt.CAFE, category = com.ariadne.model.Category.Food),
-        DemoEntry("Market Shoe Shop", 26_900, "PLN", Sketch.SHOE, 0.88, DemoReceipt.SHOE, category = com.ariadne.model.Category.Shopping),
+        DemoEntry("Old Town Cafe", 1_800, "PLN", Sketch.COFFEE_CUP, 0.92, dayOffset = 0, receiptPhoto = DemoReceipt.CAFE, category = com.ariadne.model.Category.Food),
+        DemoEntry("Market Shoe Shop", 26_900, "PLN", Sketch.SHOE, 0.88, dayOffset = 0, receiptPhoto = DemoReceipt.SHOE, category = com.ariadne.model.Category.Shopping),
         DemoEntry(
             "Market Kiosk", 2_500, "PLN", Sketch.MARKET_BAG, 0.41, DemoReceipt.KIOSK,
+            dayOffset = 1,
             note = "price read, merchant unsure",
             category = com.ariadne.model.Category.Shopping,
         ),
         DemoEntry(
-            "Pierogi Stand", 4_500, "PLN", Sketch.PIEROGI_PLATE, 0.0, DemoReceipt.PIEROGI,
+            "Pierogi Stand", 4_500, "PLN", Sketch.PIEROGI_PLATE, 0.0, receiptPhoto = DemoReceipt.PIEROGI,
+            dayOffset = 2,
             note = "extraction failed — type it",
             category = com.ariadne.model.Category.Food,
+            confirmed = false,
         ),
-        DemoEntry("City Museum", 6_000, "PLN", Sketch.MUSEUM_TICKET, 0.94, category = com.ariadne.model.Category.Entertainment),
+        DemoEntry("City Museum", 6_000, "PLN", Sketch.MUSEUM_TICKET, 0.94, dayOffset = 2, receiptPhoto = DemoReceipt.MUSEUM, category = com.ariadne.model.Category.Entertainment),
     )
 }
