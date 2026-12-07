@@ -8,9 +8,12 @@ import androidx.compose.ui.unit.dp
 import com.ariadne.app.AppModel
 import com.ariadne.app.AppTextKey
 import com.ariadne.app.language
+import com.ariadne.design.Action
 import com.ariadne.design.Body
 import com.ariadne.design.Label
 import com.ariadne.design.Paper
+import com.ariadne.design.QuietAction
+import com.ariadne.design.Rule
 import com.ariadne.design.ScrollingMargin
 import com.ariadne.design.Title
 import com.ariadne.model.Capture

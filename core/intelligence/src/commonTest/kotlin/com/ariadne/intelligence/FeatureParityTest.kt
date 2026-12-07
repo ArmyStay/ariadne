@@ -10,12 +10,11 @@ class FeatureParityTest {
 
     @Test
     fun parityAcrossAll40Fixtures() {
-        val root = File("core/intelligence/src/commonTest/resources/parity")
+        val root = resolveFile("core/intelligence/src/commonTest/resources/parity")
         val manifestFile = File(root, "parity_manifest.json")
         assertTrue(manifestFile.exists(), "parity_manifest.json must exist")
 
-        val weightsBytes = File("core/intelligence/src/commonMain/resources/sense/weights.bin").readBytes()
-        val metaJson = File("core/intelligence/src/commonMain/resources/sense/meta.json").readText()
+        val (weightsBytes, metaJson) = loadSenseResources()
         val model = QuantizedModel.fromBytes(weightsBytes, metaJson)
 
         val manifestText = manifestFile.readText()

@@ -13,8 +13,7 @@ class ExpensePersonalizerTest {
 
     @Test
     fun personalCorrectionOverridesModel() = runBlocking {
-        val weights = File("core/intelligence/src/commonMain/resources/sense/weights.bin").readBytes()
-        val meta = File("core/intelligence/src/commonMain/resources/sense/meta.json").readText()
+        val (weights, meta) = loadSenseResources()
         val model = QuantizedModel.fromBytes(weights, meta)
         val classifier = LocalClassifier(model)
 
@@ -48,8 +47,7 @@ class ExpensePersonalizerTest {
 
     @Test
     fun deletionOfCorrectionRestoresModel() = runBlocking {
-        val weights = File("core/intelligence/src/commonMain/resources/sense/weights.bin").readBytes()
-        val meta = File("core/intelligence/src/commonMain/resources/sense/meta.json").readText()
+        val (weights, meta) = loadSenseResources()
         val model = QuantizedModel.fromBytes(weights, meta)
         val classifier = LocalClassifier(model)
 
