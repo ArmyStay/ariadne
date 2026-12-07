@@ -114,7 +114,7 @@ Ariadne Sense is an on-device, privacy-first intelligence layer for travel expen
 
 # Android
 ./gradlew :app:android:assembleDebug
-adb install -r app/android/build/outputs/apk/debug/*.apk
+adb install -r app/android/build/outputs/apk/debug/android-debug.apk
 
 # Shared suites
 ./gradlew jvmTest testAndroidHostTest
