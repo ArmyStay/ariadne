@@ -62,15 +62,16 @@ fun main() {
                 }
             }
         }
-        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed, state.shutterOpen, state.trip, state.tripPending.size, state.reminderSheetOpen) {
+        LaunchedEffect(state.route, state.isStartingUp, opened, state.onboardingStep, state.preferencesConfirmed, state.shutterOpen, state.trip, state.dayCapturesAll, state.reminderSheetOpen) {
+            val allCaps = state.dayCapturesAll.values.flatten()
             if (!state.isStartingUp && opened) browserReady(
                 routeSlug(state.route),
                 state.onboardingStep,
                 state.preferencesConfirmed,
                 state.shutterOpen,
                 state.trip != null,
-                state.tripPending.size,
-                state.tripPending.count { it.photoPath.startsWith("demo:photo:") },
+                allCaps.size,
+                allCaps.count { it.photoPath.startsWith("demo:photo:") },
                 state.reminderSheetOpen,
                 state.trip?.name.orEmpty(),
                 state.trip?.place.orEmpty(),
