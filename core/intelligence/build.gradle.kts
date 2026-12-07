@@ -23,6 +23,7 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(project(":core:model"))
+            implementation(project(":core:queue"))
             implementation(project(":core:time"))
             implementation(project(":core:store"))
             implementation(project(":core:fx"))

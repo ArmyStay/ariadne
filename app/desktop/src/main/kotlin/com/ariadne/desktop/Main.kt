@@ -53,6 +53,16 @@ fun main() {
 }
 
 private class DesktopServices : PlatformServices {
+    init {
+        com.ariadne.intelligence.SenseModelProvider.defaultLoader = {
+            runCatching {
+                val w = DesktopServices::class.java.getResourceAsStream("/sense/weights.bin")?.readBytes()
+                val m = DesktopServices::class.java.getResourceAsStream("/sense/meta.json")?.bufferedReader()?.readText()
+                if (w != null && m != null) Pair(w, m) else null
+            }.getOrNull()
+        }
+    }
+
     override fun preferredLocales(): List<String> = listOf(java.util.Locale.getDefault().toLanguageTag())
     private val dbFile = File(System.getProperty("user.home"), ".ariadne/ariadne.db")
     val photosDirectory: File = File(dbFile.parentFile, "photographs")
