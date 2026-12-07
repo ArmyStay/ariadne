@@ -998,4 +998,7 @@
     <string name="stats_on_device_ocr" formatted="false">Beleg-OCR: ML Kit auf Android (Latein, Devanagari, Japanisch, Koreanisch und Chinesisch); Apple Vision auf iOS; Tesseract auf dem Desktop. Im Browser nicht verfügbar.</string>
     <string name="stats_on_device_voice" formatted="false">Offline-Spracherkennung: integriertes englisches Vosk-Modell auf Android. Audio bleibt auf diesem Gerät.</string>
     <string name="stats_rules_not_ml" formatted="false">Händler-Kategorie-Merkfunktion, Budgetprognosen, Hinweise auf ungewöhnliche Tage und wiederkehrende Ausgaben beruhen auf festen Regeln, nicht auf maschinellem Lernen.</string>
+    <string name="stats_sense_ai_title" formatted="false">Ariadne Sense KI</string>
+    <string name="stats_sense_prediction" formatted="false">Kategorie-Vorhersage: {category} ({confidence}% Konfidenz) durch On-Device-Analyse.</string>
+    <string name="stats_sense_subtitle" formatted="false">Offline-Kategorisierung von Belegen und Ausgaben-Einblicke.</string>
 </resources>
