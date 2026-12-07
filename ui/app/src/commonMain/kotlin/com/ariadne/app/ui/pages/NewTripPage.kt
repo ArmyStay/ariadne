@@ -144,17 +144,16 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                     t.text(if (state.trips.isEmpty()) AppTextKey.NewTripFirstTitle else AppTextKey.NewTripNextTitle),
                     paper,
                     italic = true,
-                    size = if (wide) 44.sp else 38.sp,
-                    lineHeight = if (wide) 48.sp else 42.sp,
+                    size = if (wide) 44.sp else 34.sp,
+                    lineHeight = if (wide) 46.sp else 36.sp,
                 )
                 Spacer(Modifier.height(6.dp))
                 Body(
                     t.text(AppTextKey.NewTripTagline),
                     paper,
-                    serif = true,
                     color = paper.inkSoft,
-                    size = 20.sp,
-                    lineHeight = 26.sp,
+                    size = 15.sp,
+                    lineHeight = 22.sp,
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -231,10 +230,10 @@ public fun NewTripPage(state: AppUiState, model: AppModel, paper: Paper, wide: B
                         TravelIcon(Glyph.Budget, paper)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Body(t.text(AppTextKey.NewTripTripCurrency), paper, serif = true, size = 16.sp)
+                            Body(t.text(AppTextKey.NewTripTripCurrency), paper, size = 14.sp)
                             Body(t.text(AppTextKey.NewTripHomeCurrency, "code" to state.homeCurrency), paper, color = paper.inkSoft, size = 11.sp)
                         }
-                        Body(d.currency, paper, serif = true, size = 22.sp, color = paper.blue)
+                        Body(d.currency, paper, size = 18.sp, color = paper.blue)
                         Spacer(Modifier.width(10.dp))
                         Icon(Glyph.Edit, paper, size = 16.dp, color = paper.blue)
                     }
@@ -383,11 +382,11 @@ private fun TripInput(
         TravelIcon(glyph, paper, coins = glyph == Glyph.Budget)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Body(label, paper, serif = true, color = paper.inkSoft, size = 15.sp)
+            Body(label, paper, color = paper.inkSoft, size = 13.sp)
             Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth()) {
                 if (value.isEmpty()) {
-                    Body(placeholder, paper, serif = true, color = paper.inkFaint, size = 20.sp)
+                    Body(placeholder, paper, color = paper.inkFaint, size = 16.sp)
                 }
                 BasicTextField(
                     value = value,
@@ -395,8 +394,8 @@ private fun TripInput(
                     enabled = enabled,
                     singleLine = true,
                     textStyle = TextStyle(
-                        fontFamily = LocalReadingTypeface.current ?: Bone.Serif,
-                        fontSize = 20.sp,
+                        fontFamily = LocalReadingTypeface.current ?: Bone.Sans,
+                        fontSize = 16.sp,
                         color = paper.ink,
                         fontFeatureSettings = if (keyboard == KeyboardType.Decimal) "tnum" else null,
                     ),
@@ -424,9 +423,9 @@ private fun TripDate(label: String, value: String, paper: Paper, enabled: Boolea
         TravelIcon(Glyph.Date, paper)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Body(label, paper, serif = true, color = paper.inkSoft, size = 15.sp)
+            Body(label, paper, color = paper.inkSoft, size = 13.sp)
             Spacer(Modifier.height(3.dp))
-            Body(shown, paper, serif = true, size = 20.sp, lineHeight = 25.sp, color = paper.ink)
+            Body(shown, paper, size = 16.sp, lineHeight = 22.sp, color = paper.ink)
         }
         Icon(Glyph.Chevron, paper, size = 15.dp, color = paper.inkFaint)
     }
