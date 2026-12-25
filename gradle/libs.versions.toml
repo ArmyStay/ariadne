@@ -7,7 +7,7 @@ compose-plugin = "1.12.2"
 android-minSdk = "29"
 android-targetSdk = "36"
 coroutines = "1.11.0"
-datetime = "0.8.0"
+datetime = "0.9.1"
 sqldelight = "2.4.1"
 # Okio is no longer declared: nothing in this repository imports `okio`, and SQLDelight's
 # drivers bring it in at the version they were built against. Declaring it here pinned a
